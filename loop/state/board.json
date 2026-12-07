@@ -634,14 +634,14 @@
     },
     "T-010-supply": {
       "id": "T-010-supply",
-      "state": "REVIEW",
+      "state": "DONE",
       "round": 0,
       "returnTo": null,
       "candidate": "316f995b90434e35a50eed221384d559c08cfdf7",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T08:38:21.756Z",
-        "log": "loop/tasks/T-010-supply/gate/gate-r0-architect.log",
+        "at": "2026-12-07T08:42:06.916Z",
+        "log": "loop/tasks/T-010-supply/gate/gate-r0-main.log",
         "summary": "pass=145 fail=0"
       },
       "history": [
@@ -677,7 +677,8 @@
           "round": 0
         }
       ],
-      "reviewBase": "babc4000c5f6d643b0e1b90f9a16bc7932f77259"
+      "reviewBase": "babc4000c5f6d643b0e1b90f9a16bc7932f77259",
+      "mergedSha": "b1aab729e165658cd48c9ad738fd2688b380d881"
     },
     "T-011-step-engine": {
       "id": "T-011-step-engine",

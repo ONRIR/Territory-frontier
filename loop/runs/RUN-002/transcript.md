@@ -129,3 +129,12 @@ Gate: PASS pass=145 fail=0 (loop/tasks/T-010-supply/gate/gate-r0-architect.log)
 Files: M loop/tasks/T-010-supply/decisions/D-001-the-value.md, M loop/tasks/T-010-supply/decisions/D-002-the-sources.md, M loop/tasks/T-010-supply/decisions/D-003-one-entry-point.md, M loop/tasks/T-010-supply/decisions/D-004-reachability-and-the-walk.md, A loop/tasks/T-010-supply/decisions/D-005-a-sources-level.md, A src/core/supply.mjs, A tests/unit/supply.test.mjs
 
 T-010 code round. O-1 answered by D-005: a source at level L holds full value for its own tile and the L-1 steps beyond it, then falls four a step, so a level-5 warehouse reaches 26 steps instead of 22 - the upgrade T-009 prices at 245 gold now buys reach. O-2 answered by D-003 revision 2: the scan fails a file that defines a supply function or value and allows any file that imports supplyAt, and the detector itself is asserted against five source strings. Three notes taken: the 23-step pin uses synthetic strips (the map is 24 wide), D-004 revision 2 says the per-call walk is the contract, D-002 revision 2 says what a new nation's first screen shows and that T-009's warehouse row waits for this task. src/core/supply.mjs exports exactly one supplyAt; tests/unit/supply.test.mjs has A1, A2, A3 and O-1. Gate 145/145. Seven mutations run, each failing the test it should, tabulated in D-001 revision 2.
+
+## Turn - reviewer - T-010-supply - REVIEW -> DONE
+Round: 0 / 4
+Commit: 3e00c58986
+Gate: PASS pass=145 fail=0 (loop/tasks/T-010-supply/gate/gate-r0-reviewer.log) | main: PASS pass=145 fail=0
+Verdict: APPROVE
+Files: M loop/tasks/T-010-supply/acceptance.md, M loop/tasks/T-010-supply/objections/O-1-a-source-level-buys-nothing.md, M loop/tasks/T-010-supply/objections/O-2-the-a3-scan-will-fail-the-next-caller.md, A loop/tasks/T-010-supply/reviews/R-0.md
+
+APPROVE. A1, A2, A3 verified: gate 145 pass 0 fail on my machine, 810/810 tile values match my own independent walk over three generated maps at three source levels, five mutations each fail the test that pins them. O-1 and O-2 RESOLVED (D-005 level reach with numbers, D-003 rev 2 definition scan). Three notes, no objections: the A3 detector trips on a caller that declares a variable named supply; D-004 says one walk from all sources when the code walks once per source; A2's foreign-source block only asserts a buildings refusal. See loop/tasks/T-010-supply/reviews/R-0.md.
