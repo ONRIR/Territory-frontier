@@ -825,6 +825,13 @@
           "role": "reviewer",
           "state": "REVIEW",
           "round": 1
+        },
+        {
+          "at": "2026-12-07T10:20:54.402Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "CHANGES_REQUESTED",
+          "round": 2
         }
       ],
       "reviewBase": "03d30bb435631427955ba56b85d9d320b69ec258"
