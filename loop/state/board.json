@@ -1246,9 +1246,9 @@
       "candidate": "e49fd206c69214004c2f7a564d79a26066f0ac28",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T17:53:20.772Z",
+        "at": "2026-12-07T17:56:05.493Z",
         "log": "loop/tasks/T-017-screen-fills-the-device/gate/gate-r0-architect.log",
-        "summary": "pass=271 fail=0"
+        "summary": "pass=273 fail=0"
       },
       "history": [
         {
