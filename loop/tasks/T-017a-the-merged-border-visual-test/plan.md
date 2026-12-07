@@ -151,3 +151,19 @@ nations whose edge moved, and the band's path.
   produces, and the plan says so rather than implying motion the owner cannot see.
 - If the path cost at 432 tiles turns out to be the frame's bottleneck, the measured numbers will say so and the
   answer is a smaller dirty set, not a bigger grid.
+
+## Round 1: what landed
+
+- `93c898b` the merged border: one `<path>` per owner from `boundaries()`' own segments, the per-segment `<line>`
+  border gone, no tile stroke in the scene (`src/render/scene.mjs`, `src/render/svg.mjs`).
+- `3fb4f64` the front as a pure function: `diffOwners`, `bandAt`, `nextFrame` in `src/render/front.mjs`, the band
+  element in the drawn overlay, and six tests.
+- `9e9fef0` the ring walk rewritten: directed half-edges, one ring per region, both sides of a shared edge traced
+  (D-007), with A8's hole and second-holding states in `tests/unit/merged-border.test.mjs`.
+- the A7 loop: `mountScreen` advances the frame counter, rewrites only the band element, and can be advanced and
+  captured without a browser (`tests/unit/front-loop.test.mjs`, three tests), and the page carries `front.mjs`.
+
+Gate at the tip: **290 tests, 290 pass, 0 fail** (`npm test` in the worktree). A4's full redraw on the demo state at
+393x852, measured by `node agents/muse/evidence/t017a-a4-baseline.mjs` on this code: 145,090 bytes of SVG, median
+11.602 ms over 25 draws, min 6.298, max 28.527, 0 `<line>`, 49 `<path>`, 432 polygons and 0 of them stroked. The
+committed page is 211,202 bytes.

@@ -499,6 +499,37 @@ export function unitIcons({ map, ownership, camera, viewport, seed = 0 } = {}) {
   return { icons };
 }
 
+/* ------------------------------------------------------------------ the front's line
+ */
+
+/**
+ * The line the growth front is drawn on (A7, D-005): the outline of the tiles whose owner just changed.
+ *
+ * The band is a picture of a step, not a claim about ownership: it traces the changed tiles' own outline - an
+ * edge is on the front when exactly one of its two sides changed owner - and carries no fill. It is built from
+ * the same `boundaries()` segment list and the same merged walk as the nation borders, so the band and the
+ * settled edge cannot disagree about where an edge is.
+ */
+export function frontLine({ map, ownership, camera, viewport, diff } = {}) {
+  checkMapAndOwnership(map, ownership, 'frontLine');
+  checkCameraAndViewport(camera, viewport, 'frontLine');
+  if (!Array.isArray(diff)) throw new Error('frontLine needs the step diff');
+  const changed = new Set(diff.map((entry) => entry.tile));
+  const dx = viewport.width / 2 - camera.center.x;
+  const dy = viewport.height / 2 - camera.center.y;
+  const { segments } = boundaries({ map, ownership, size: camera.size });
+  const onFront = segments
+    .filter((segment) => changed.has(segment.from) !== (segment.to !== null && changed.has(segment.to)))
+    .map((segment) => ({
+      ...segment,
+      a: { x: segment.a.x + dx, y: segment.a.y + dy },
+      b: { x: segment.b.x + dx, y: segment.b.y + dy },
+    }));
+  // One group: the front is one line whatever nations it runs between, and each edge is drawn once.
+  const [line] = mergeBorders(onFront, () => ({ from: 'front', to: null }));
+  return { d: line ? line.d : '', tiles: onFront.length };
+}
+
 /* ------------------------------------------------------------------ together
  */
 
