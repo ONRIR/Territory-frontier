@@ -1,6 +1,26 @@
 # T-017b plan - the page listens and plays
 
-Round 0, architect. Written against `origin/main` at `7767f83`.
+Round 0, architect. Written against `origin/main` at `7767f83`. Revised for round 2 - see below for what round 1
+changed and where each change is recorded.
+
+## What round 1 changed in this plan
+
+The reviewer raised five objections. Three are resolved and left the plan's shape alone; two changed it, and each change
+lives in a decision record rather than in a sentence here, so the reasoning can be read and argued with on its own.
+
+- **O-1 (A7 has no owner inside this task)** - resolved. A7 stays in T-017b's acceptance and is verified against T-025's
+  tests at build time; T-017b does not implement it and never absorbs it.
+- **O-2 (the byte-identity test compares the new code to itself)** - resolved. The test compares against the tree as it
+  stands before the change, not against the change's own output.
+- **O-3 (the send control has no rectangle to be drawn in)** - **open, answered by D-001.** The strip's height stays the
+  same at every size: one more item in the landscape row, a third row at `rowH` 20 in portrait, with the re-baselined
+  assertions and the re-taken renders named in the record.
+- **O-4 (the press test has no way to reach the handler)** - resolved. `tests/helpers/dom.mjs` is the new piece that lets
+  a press reach a listener without calling it, and the test fails when the handler is removed.
+- **O-5 (the send command needs a unit type and a second tile)** - **open, answered by D-002.** The unit type is read from
+  the state through the engine's own `recordsAt`/`countAt`; the destination is the one thing the screen cannot supply, so
+  the send control supplies it itself when armed. The record opens with the correction to my own first draft, which had
+  assumed a selected target that the screen does not have.
 
 ## What already exists, so the plan does not rebuild it
 
