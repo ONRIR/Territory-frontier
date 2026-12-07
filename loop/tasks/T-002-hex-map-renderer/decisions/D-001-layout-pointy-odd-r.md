@@ -1,7 +1,8 @@
-# D-001 - Pointy-top hexes in odd-r offset layout
+# D-001 - Pointy-top hexes in odd-r offset layout, with vertices from an integer lattice
 
 Status: PROPOSED
 Decided by: architect
+Revised: round 1, for O-2 - the vertex formula is now derived from the corner's integer index
 
 T-001 fixed the coordinate system: axial `(q, r)` keys, and `toOffset` mapping to an odd-r
 offset grid where odd rows are shifted right. The renderer has to agree with that or every
@@ -18,21 +19,42 @@ Odd-r offset in the usual horizontal layout places a hex at
 and substituting `col` and `row` gives the axial form directly, with no offset conversion in the
 hot path:
 
-    x = sqrt(3) * size * (q + r / 2)
-    y = 1.5 * size * r
+    centre x = sqrt(3) * size * (q + r / 2)
+    centre y = 1.5 * size * r
 
 `size` is the centre-to-vertex radius. Width is `sqrt(3) * size`, height is `2 * size`, and
-rows overlap vertically by `0.5 * size`, which is what makes hexes tile without gaps. The six
-vertices sit at `60 * i - 30` degrees, `i = 0..5`: two of them at the top and bottom, which is
-what "pointy-top" means.
+rows overlap vertically by `0.5 * size`, which is what makes hexes tile without gaps.
 
-Worked check, `size = 10`: tile `0,0` is at `(0, 0)`; its neighbour `1,0` is at
-`(sqrt(3)*10, 0)` = `(17.3205, 0)`; its neighbour `0,1` is at `(sqrt(3)*5, 15)` =
-`(8.6603, 15)`. The distance from `0,0` to `1,0` is 17.32, and to `0,1` is
-`sqrt(8.6603^2 + 15^2)` = 17.32: all six neighbours are equidistant, which is the property the
-layout has to have and the first thing the tests assert.
+## Vertices come from the corner's integer lattice, not from the centre
 
-The inverse is the standard axial rounding: fractional `q = (sqrt(3)/3 * x - 1/3 * y) / size`,
-fractional `r = (2/3 * y) / size`, then cube-round to the nearest hex. Rounding is the only
-place a pixel becomes a tile, so it is tested from the centre and from six points inside every
-tile on a generated map.
+A corner is computed from integers only:
+
+    x = (sqrt(3) / 2) * size * ((2q + r) + a)
+    y = size * (3r + b) / 2
+
+for the six pairs `(a, b)` in this fixed order:
+
+    (1, -1)  (1, 1)  (0, 2)  (-1, 1)  (-1, -1)  (0, -2)
+
+`(2q + r + a)` and `(3r + b)` are integers, and two tiles that meet at a corner produce the
+*same* two integers for it - tile `(0,0)`'s `(1,-1)` corner and tile `(1,-1)`'s `(0,2)` corner
+are both `(2*0+0+1, 3*0-1) = (1,-1)` - so both sides evaluate the same expression and the
+resulting doubles are bit-identical. That is the guarantee A2 asserts, and it is a guarantee
+about the formula, not about floating point luck.
+
+Computing a vertex as "the tile's centre plus a constant offset" does not give that: the two
+sides compute `centreA + offsetA` and `centreB + offsetB`, which are mathematically equal and
+differ in the last bits. Measured over every neighbour pair on a 13x13 block, that form gives
+157 of 456 pairs with two bit-identical shared corners; the lattice form gives 456 of 456.
+
+The radius follows from the same integers: the corner's offset from the centre is
+`((sqrt(3)/2) * size * a, size * b / 2)`, whose length is `size * sqrt(3a^2 + b^2) / 2`, which is
+`size` for all six pairs because `3a^2 + b^2 = 4` for each of them. So "all six vertices are at
+the hex radius" is a property of the six pairs, and A1 checks it with a tolerance only because
+the square root is evaluated in floating point.
+
+## The inverse
+
+Fractional `q = (sqrt(3)/3 * x - 1/3 * y) / size`, fractional `r = (2/3 * y) / size`, then
+cube-round to the nearest hex. Rounding is the only place a pixel becomes a tile, so it is
+tested from the centre and from six points inside every tile on a generated map.
