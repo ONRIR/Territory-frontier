@@ -490,3 +490,19 @@ Two things recorded rather than left implicit: the deadlock is an open item in
 `agents/discussion/loop-infra-direct-push.md` (a task blocked on a reviewer-owned file while in IMPLEMENTING
 has no path), and A-009's `commit` field reads "this commit" instead of `65370f6` because the entry could not
 name the commit it was in. Next: the `revise` verb, and the reviewer's verdict on this round.
+
+## 2026-12-07 14:18 - The `revise` verb is on main (257be41), A-010, and A-009 names its own commit
+
+Main authorised it at 14:17 and it is landed: `loop/orchestrator.mjs` gains `cmdRevise`, one dispatch case
+and one help line; `tests/unit/orchestrator-revise.test.mjs` carries three tests against a real repository
+fixture, all three failing with the verb removed and passing with it in. approvals.json gains A-010, and
+A-009's `commit` field now names `65370f6` instead of "this commit"; A-010 says "the commit that carries this
+entry", per Main's convention for an entry that cannot name itself.
+
+Landed as one `orchestrator:` commit on main, `257be41`, not on a role's branch: an orchestrator: commit sits
+inside the diff base, and a role's diff must never contain one. That trap cost two round trips today.
+
+Gate on main is 206 tests, 205 pass, 1 fail - the corrected adversarial assertion "an enemy tile with no
+units on it is taken" waits for the capture branch that lands with T-013's round. On `agent/architect`, with
+main merged in, the gate is 211 tests, 0 fail. T-013 itself is untouched and still in REVIEW round 1/4 on
+candidate 3be5b0dfaf; the verb is not part of that round.

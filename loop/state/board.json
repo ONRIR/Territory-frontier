@@ -954,9 +954,22 @@
           "role": "architect",
           "state": "IMPLEMENTING",
           "summary": "pass=207 fail=1"
+        },
+        {
+          "at": "2026-12-07T12:22:28.953Z",
+          "event": "review-base",
+          "base": "5f1cb388c943baced1f5f71f4c5930c6827a4140",
+          "candidate": "3be5b0dfaf67b9c4e3ed3c137f2fbf705cda677d"
+        },
+        {
+          "at": "2026-12-07T12:22:28.958Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 1
         }
       ],
-      "reviewBase": null
+      "reviewBase": "5f1cb388c943baced1f5f71f4c5930c6827a4140"
     },
     "T-014-playable-screen": {
       "id": "T-014-playable-screen",
