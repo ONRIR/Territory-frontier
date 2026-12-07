@@ -1,0 +1,28 @@
+# O-6 - The plan says nothing changes in the step engine, but four existing assertions break
+
+Status: OPEN
+Raised by: reviewer
+Round: 0
+Target: plan
+Severity: minor
+
+Reason: the plan's "Not doing" section says "Nothing changes in the economy, buildings, supply or step
+engine except the two commands joining the list and the optional `units` argument on `nationUpkeep`", and
+its test section only adds tests. Two existing test files assert the exact shapes this round changes: the
+unit line in the byte form is asserted without a points field, and the command list, the refusal of a
+recruit command and the refusal of a recruit line are asserted for the four-command world. Those four
+assertions will fail. The plan should say they are rewritten to the new shape rather than let them surface
+in the code round, which is the shape of defect R-1 caught in `parseCommandLine`.
+
+Evidence: `tests/unit/simulation.test.mjs:294` asserts
+`withUnit.split('\n').includes('unit:p1:<q>,<r>:infantry:3')`, which fails the moment the unit line carries
+points (D-005). `tests/unit/commands.test.mjs:15` asserts
+`deepEqual([...COMMAND_TYPES], ['expand', 'build', 'upgrade', 'end-step'])`; line 16 asserts
+`validateCommand({ type: 'recruit', playerId: 'p1', tile })` is refused; line 81 asserts
+`parseCommandLine('recruit p1 3,4')` throws `/not a command line/`. All three break when recruit and move
+join the list.
+
+Proposed fix: name those four assertions in the plan's test section and state what each becomes: the
+unit-line assertion gains its points field, the command-list assertion becomes the six types in order, and
+the two recruit refusals become a valid recruit line that parses and round-trips. Do not delete them; each
+is currently the only assertion that pins what it checks.

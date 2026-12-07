@@ -1,0 +1,27 @@
+# O-3 - The two new command shapes contradict their own token counts and the repository's tile form
+
+Status: OPEN
+Raised by: reviewer
+Round: 0
+Target: plan
+Severity: major
+
+Reason: D-007 writes `recruit <player> <q> <r> <type> <count>` and
+`move <player> <q> <r> <toQ> <toR> <type> <count>`, with each tile as two tokens, and states their token
+counts as 6 and 7. Counted as written they are 6 and 8. Every other command in the repository writes a
+tile as one `q,r` token, and T-011's parser now refuses a line whose token count does not match its type,
+so a line built from D-007's shapes is refused by the code it is meant to feed, while the count that
+matches the repository's form (move 7) is the one the record gets wrong for the shape it actually wrote.
+
+Evidence: D-007's block: "recruit <player> <q> <r> <type> <count>      expand 3, upgrade 3, build 5 ->
+recruit 6" and "move <player> <q> <r> <toQ> <toR> <type> <count>   move 7". The repository's form:
+`src/core/commands.mjs` after the T-011 cleanup (`8f7ea96`) counts with
+`const tokens = { expand: 3, upgrade: 3, build: 5, 'end-step': 2 }`, so `expand p1 3,4` is three tokens
+because the tile is one token, and `tests/unit/commands.test.mjs:81` already writes its recruit fixture as
+`parseCommandLine('recruit p1 3,4')`. Under that form recruit is 5 tokens and move is 7, so the record's 6
+matches neither shape and its 7 matches the shape it did not write.
+
+Proposed fix: write the shapes with the tile as one token, `recruit <player> <q>,<r> <type> <count>`
+(5 tokens) and `move <player> <q>,<r> <toQ>,<toR> <type> <count>` (7 tokens), add both to the token map in
+`src/core/commands.mjs`, and have the round-trip test build each line with `commandLine(...)` and parse it
+back, so a shape and its count cannot drift apart again.
