@@ -772,3 +772,20 @@ sizes with no letterboxing; every panel inside the screen at each size; the map 
 - no toggle, a resize redraws. The plan went to the operator before any build, including the one call that is
 his: a bigger portrait map needs cropping or zooming the board, which changes what the player sees.
 
+## 2026-12-07 16:23 - T-015 plan revision 2 resubmitted: PLAN_REVIEW 1/4
+
+The plan was rejected on O-1 (T-013's A3 cannot stay green: with the fix, seed 11 draws at the step limit and
+only two of four seeds decide), O-2 (the committed page must be rebuilt in the round) and O-3 (D-003 handed O-15
+to a task that did not own it). Main's ruling at 16:21 was that the criterion was measured against a buggy
+economy and the criterion is what changes. Three commits carry the answer on main: A-020 (`1e51a3a`) re-baselines
+T-013's A3 to every seed reaching an ending with at least two of four decided and the drawn set named as exactly
+`[7, 11]`, with the reviewer's measured table in D-008; A-021 (`0453d3b`) registers T-018-churn-and-stalemate
+behind T-017 carrying the bar back at three of four, and names O-15 in T-016's A4. The plan now carries the table,
+puts `node demo/build.mjs` and the page in the round, and cites the independent evidence D-001 was missing:
+`src/core/ai.mjs` already plans against `balance - spend + gross - upkeep`.
+
+One deviation, reported to Main: A3's test lands in the code round with the fix rather than in the A-020 commit,
+because a test expecting the drawn set `[7, 11]` cannot be green on main while the economy still charges twice.
+
+Board: T-015 PLAN_REVIEW 1/4, T-016, T-017, T-018 queued at PLAN. State on main `a4e2a28`, pushed.
+
