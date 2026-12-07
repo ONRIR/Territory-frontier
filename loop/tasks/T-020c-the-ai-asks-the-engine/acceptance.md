@@ -22,7 +22,9 @@ taken while every build fails is not a baseline.
       criterion passes vacuously if the AI simply orders nothing, so the same test file must also carry A2's accepted
       build: an AI that orders nothing fails A2, and an AI that orders and is refused fails A3.
 - [ ] **A4 Income and upkeep are reused safely while the state has not changed, with an invalidation condition a test can
-      violate.** The cache is reused within one candidate evaluation and recomputed when an order is accepted. Two tests,
+      violate.** `settlement()` and `ownedTiles()` leave the per-candidate loop: computed once per decision, reused across
+      candidates, and **recomputed when an order is accepted** - that is the invalidation condition, and it is the fix the
+      owner approved as the first item of his order, not a deferred one. Two tests,
       and the second is the one that matters: a counting wrapper asserts reuse inside a candidate evaluation, and a test
       that accepts an order and then asserts the AI's affordability verdict reflects the **new** balance - which a cache
       never invalidated would fail. A test that only compares two identical steps passes both a cache that is never
@@ -39,10 +41,10 @@ taken while every build fails is not a baseline.
 - [ ] **A6 Decision time is measured separately from command application and drawing**, at **432, 4,000, 8,000 and
       16,000** cells, with the three figures reported as three figures - decision seconds, apply milliseconds, draw
       milliseconds - and the state shape (cells, nations, owned per nation) recorded beside each row. The measurement uses
-      `scripts/bench/` (`decide1.mjs`, `tick.mjs`, `scene3.mjs`), and the report says **which defect each size buys**:
-      at 432 the failing build attempts are what falls; at 4,096 and 8,000 the settlement cost is 84-86% of the decision
-      and **stays**, because hoisting it out of the per-candidate loop is a separate item with its own task. At 16,000
-      the document says plainly that this task does not make that size playable.
+      `scripts/bench/` (`decide1.mjs`, `tick.mjs`, `scene3.mjs`), and the report says **which defect each size buys**: at 432
+      the failing build attempts and the repeated settlement work fall; at 4,096 and 8,000 the settlement cost falls,
+      because it runs once per decision instead of about 4,955 times; at 16,000 the same change applies and **whether the
+      size becomes playable is measured and reported, not promised**.
 - [ ] **A7 Before and after are compared on fresh, matching cases.** Same seed, same claim prep, a fresh state per rep,
       ten reps or a GC-free run on the apply rows, and the same number of reps before and after. A comparison that reuses
       a state, or compares a three-rep row to a ten-rep row, is not accepted.
