@@ -1275,6 +1275,14 @@
           "role": "architect",
           "state": "IMPLEMENTING",
           "round": 0
+        },
+        {
+          "at": "2026-12-07T17:57:55.302Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 0,
+          "state": "REVIEW",
+          "branchHead": "2bcf053b89cb201798e7479fcade94ceaef5bb62"
         }
       ],
       "reviewBase": null
