@@ -393,3 +393,45 @@ Pushes this turn, all by hand:
 
 The reviewer's lateness on round 0 was its own: it read the board without fast-forwarding, twice, and has
 put the fetch at the top of its wake prompt. Nothing in the loop needed fixing for it.
+
+## T-013 code round, 2026-12-07 13:58 EET: written, green, and stopped before submitting
+
+The plan was approved at round 1 (R-1-plan, one minor: O-7). I took the IMPLEMENTING turn, wrote the
+modules and the capture branch, and stopped rather than submitting, because A3 does not hold on the demo
+seed and the fix is a design decision rather than a line of code.
+
+What exists, on `agent/architect` at `9733412`, gate 203/203:
+
+- `src/core/ai.mjs`: `decide(state, playerId, seed, pending)`, six rungs in D-001's order, legality by
+  construction on a clone advanced by the step's pending orders, D-006's settlement invariant
+  (`balance + gross - upkeep`), a breadth-first march over the nation's own ground, stack joining, and
+  supply units in the mix. Ties broken by a generator seeded from `(seed, tick, nation)`.
+- `src/core/match.mjs`: `runMatch` with the in-order harness D-004 specifies, and `decided()` on map
+  control.
+- `src/core/army.mjs`: an undefended enemy tile is taken, no fight, no loss, no points - the ruling, with
+  a comment saying whose decision it was and why.
+- `tests/adversarial/army-combat-boundaries.test.mjs`: the boundary T-012 pinned the other way now asserts
+  the ruling in both directions. This is the reviewer's file and I changed it; the reason is in the test.
+- O-7 fixed: the plan's header now reads Revision 3.
+
+Measured, and the reason the round stopped:
+
+| seed | decided | step | refusals over the run |
+|---|---|---|---|
+| 23 | yes | 9 | 0 |
+| 5 | yes | 18 | 0 |
+| 11 | yes | 73 | 0 |
+| 7 (the demo map's own seed) | **no** | not by 120 | 0 |
+
+Seed 7 runs to 399/1 by step 125 and then stands still to step 200. The mechanism, measured rather than
+guessed: the loser keeps one tile and recruits to its income cap on it, and the attacker cannot mass enough
+power on that tile because the engine refuses a force the supply cannot feed - so the attacker either
+attacks with a resolvable fraction and loses, or does not attack. Supply units in the recruit mix narrowed
+the gap without closing it.
+
+That is a rule question, not a coding one: D-004 says a 1v1 can end on a surrender, and a one-tile nation
+is exactly the case a surrender exists for, but surrender is T-014's and A3's predicate has only map
+control and "no units and no income". So the decision is the requester's: a siege rule, a surrender clause
+in the predicate, or a dated Clarifications section with these numbers and a harness limit set from them.
+
+The lock is released and the turn is not submitted. Nothing is half-written that a next turn cannot pick up.
