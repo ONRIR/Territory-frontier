@@ -55,5 +55,6 @@ docs/
 
 | | |
 |---|---|
-| Loop | built and running its first cycle. `loop/runs/RUN-001/transcript.md` holds the turns that have actually completed, and `loop/state/board.json` the state they reached. There is no completed cycle yet, so nothing here claims one. |
-| Game | no game code yet. T-001 (core territory model) is in plan review. |
+| Loop | Built, and through one full cycle. RUN-001 ran seven tasks to DONE - T-001 to T-007 - through plan review, code review, objections and a round cap, and `loop/runs/RUN-001/transcript.md` holds every turn with the state `loop/state/board.json` reached. The orchestrator still has no credentials: each turn ends with a push by hand. |
+| Game | After RUN-001: the core territory model (map generation with six terrains and population and resource per tile, ownership, an integer expansion rule with ordered refusals, a money ledger, canonical serialisation), the hex renderer with a contain-fit camera, the HUD at both viewports with every panel and hit rectangle, map overlays with non-overlapping labels and icons, and the portrait composition. 131 tests pass. What does not exist yet is anything that advances a game: the build buttons and the turn control are hit rectangles, the turn number is demo data, and two card fields are marked PLACEHOLDER. |
+| Next | RUN-002, registered as T-008 to T-014: the playable core loop - economy, buildings, supply, a deterministic step engine, land army and combat, one AI nation, and the screen wired to that state. |
