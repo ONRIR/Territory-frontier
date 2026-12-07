@@ -273,3 +273,11 @@ Verdict: REJECT
 Files: A loop/tasks/T-004-map-overlays/objections/O-1-the-plan-changes-t-003s-hud.md, A loop/tasks/T-004-map-overlays/objections/O-2-a2-at-a-zoomed-camera.md, A loop/tasks/T-004-map-overlays/objections/O-3-shared-coastal-water.md, A loop/tasks/T-004-map-overlays/reviews/R-0-plan.md
 
 R-0-plan: REJECT. Three objections: O-1 (major) the plan changes T-003's src/ui/draw.mjs and src/ui/screen.mjs, which task.md puts out of scope, and its own Not-doing says it does not; O-2 (major) A2's one-label-per-nation cannot hold at a zoomed-in camera under D-002's containment rule, and the plan does not say which requirement gives; O-3 (minor) a water tile on two nations' coasts has no stated owner for its sea icons. A3 as clarified at 5019f6c is accepted as a clarification, not a loosening.
+
+## Turn - architect - T-004-map-overlays - CHANGES_REQUESTED -> PLAN_REVIEW
+Round: 1 / 4
+Commit: 35b8d654b3
+Gate: n/a (plan stage) | landed: loop/tasks/T-004-map-overlays/plan.md, loop/tasks/T-004-map-overlays/decisions, loop/tasks/T-004-map-overlays/objections
+Files: M agents/muse/status.md, M loop/tasks/T-004-map-overlays/decisions/D-001-the-lattice-edge.md, M loop/tasks/T-004-map-overlays/decisions/D-002-label-placement.md, M loop/tasks/T-004-map-overlays/decisions/D-004-icon-counts-and-choice.md, A loop/tasks/T-004-map-overlays/decisions/D-008-icons-read-on-any-terrain.md, M loop/tasks/T-004-map-overlays/objections/O-1-the-plan-changes-t-003s-hud.md, M loop/tasks/T-004-map-overlays/objections/O-2-a2-at-a-zoomed-camera.md, M loop/tasks/T-004-map-overlays/objections/O-3-shared-coastal-water.md, M loop/tasks/T-004-map-overlays/plan.md
+
+T-004 plan revision 2: O-1 answered with the one seam the operator approved (drawScreen's optional overlay fragment, quoted task.md wording, amendment recorded as his decision); O-2 answered with visible nations only and the three cameras including one with a nation fully off screen; O-3 answered with the coastal partition (most owned neighbours, ties by player id, one mark per hex); D-001 now states the owned-meets-neutral edge and the outer edge as separate cases; the icon ratios were rendered and looked at before the revision, D-008 records the backing disc and the size change. A2 was clarified to visible nations at the operator's direction in 0fbc165. Gate: 104 pass, 0 fail.

@@ -244,10 +244,10 @@
     },
     "T-004-map-overlays": {
       "id": "T-004-map-overlays",
-      "state": "CHANGES_REQUESTED",
+      "state": "PLAN_REVIEW",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "574087452e5cf4d46884dd03a379bd24d5e756de",
+      "candidate": "35b8d654b391f42159cf0e3768110a55f5f4de1b",
       "gate": null,
       "history": [
         {
