@@ -391,6 +391,20 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 18:29 EET",
       "note": "Main's second order: register the owner's arc as tasks that sort after T-017b, in the owner's own order - the movement, combat and expansion feel first (T-021), then the extra layers (T-022: air, naval, occupation and administration), then drawing on the map (T-023). The ids sort after T-017b as asked. T-021 and T-022 are plans and costs with no src/ or tests/ change: Main's third order is that the real-time arc is a plan and nothing else, and no engine rewrite begins until he has read the plan and the owner has seen what it costs. T-016's review and T-017 do not yield to the arc."
+    },
+    {
+      "id": "A-028",
+      "kind": "record",
+      "paths": [
+        "loop/tasks/T-021-the-feel-of-the-two-games/acceptance.md",
+        "docs/design/direction-2026-12-07-the-feel-of-the-two-games.md",
+        "loop/state/approvals.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 18:33 EET",
+      "note": "Main's word on two protected-file changes, as one commit touching only these files. (1) T-021 gains A5: the plan answers the seven questions he set, in his order, each with its counted cost where it applies, and A5 passing authorises no code - the plan is approved by no one until he has read it and the owner has seen the cost. (2) The direction document gains the owner's reopen clause in his own terms: hex stays and it is not settled for ever; if the movement tests turn up a fundamental problem the grid is reopened by him, not by the implementer, when he sees the movement working. No date, and no test invented as the trigger."
     }
   ]
 }

@@ -52,6 +52,13 @@ He asked directly whether the grid should be thrown away for squares or fine lan
 3. **Hex is the better grid for fronts.** Six neighbours, no diagonal ambiguity: a front line is a line, not a
    staircase with corners that behave differently from their edges.
 
+### The grid is not a decision for ever
+
+In the owner's own terms, as relayed: the grid stays, and it is not settled for ever - if the movement tests turn up
+a fundamental problem, the grid is reopened **by him, not by the implementer**, and when he sees the movement working
+rather than at a date set in advance. No test is named here as the trigger, and none should be invented: the trigger
+is his judgement when he sees the movement working.
+
 ## What this document is not
 
 It is not a plan, and it authorises no code. The arc is registered as tasks that sort after T-017b, in his order:
