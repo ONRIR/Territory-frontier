@@ -700,6 +700,19 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 20:08 EET",
       "note": "Main at 20:08 EET on 2026-12-07, filing the owner's reference material: a systems write-up comparing OpenFront.io and Territorial.io (AI-generated, summarising both fan wikis) and two screen recordings of both games in a mobile browser, all three examined by him. He ordered a reference section in the direction document recording exactly what the recordings show (territorial.io's map info panel reading 771,168 overall pixels with a pixel-scale ownership grid, the percentage send control moving through 30, 20, 9.4 and 0 percent, and a leaderboard of Balance, Population, Max Population, Interest, Income and Loss; OpenFront.io's settings panel with HUD size, notifications size, graphics preset and performance overlay, a radial action wheel, a bottom resource bar and irregular national borders), and the load-bearing observation that neither game moves individual land units, so our march is a differentiator and not an imitation. The 771,168 figure is recorded as the answer to the border question: against our 432 cells it is about 1,785 times as many, the organic border is the shape of a pixel-scale grid rather than a rendering trick, T-017a cannot reproduce that shape on a 432-cell lattice, and the document must not claim it will. What is taken now is written down (ratio send, organic borders as the T-017a visual test, annexation as an idea only) and so is what is not (gold economy, cities, factories, ports, trade ships, naval transport, nuclear weapons and SAM, alliances and diplomacy: a different game, several times the scope, no task from that write-up joins the queue). The caveat is recorded too: the write-up's balance numbers are an AI summary of fan wikis and no rule is built on them without checking the source. Annexation is filed in the new backlog document as an idea with no task and no criteria, as he ordered. Prose and one new document; no src/ or tests/ file is in this commit.\n"
+    },
+    {
+      "id": "A-050",
+      "kind": "record",
+      "paths": [
+        "docs/design/audit-2026-12-07-decisions-vs-code.md",
+        "loop/state/approvals.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 20:10 EET",
+      "note": "Main at 20:10 EET on 2026-12-07, relaying the owner's request for a full audit separate from T-017a: the architect and the reviewer re-read every .md file, the code and every decision, and set out how the work proceeds from here, with every claim carrying file and line, in four sections - INVARIANTS, CONTRADICTIONS, SUPERSEDED, ORDER - the order following the owner's stated priority of movement, combat and expansion first, economy later, colours last. His constraints: change no code and no existing record in this pass, the new file is the only write, report the number of .md files read and anything that could not be opened, and do not soften a contradiction because it is inconvenient. This commit carries that file and nothing else. Coverage is stated in the file itself: 344 .md files listed and read for rule statements, the six design and protocol documents and all 103 decision files read in full, the 2,946-line owner document read in the sections the records cite, and the objection, review, gate and status files searched for statements of rule rather than read line by line - named as the pass's main limit. The two recordings could not be decoded here and the file says the reference reading comes from A-049 and Main's frame reading.\n"
     }
   ]
 }
