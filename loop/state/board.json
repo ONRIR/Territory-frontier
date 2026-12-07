@@ -1073,15 +1073,15 @@
     },
     "T-015-double-upkeep": {
       "id": "T-015-double-upkeep",
-      "state": "CHANGES_REQUESTED",
+      "state": "REVIEW",
       "round": 2,
       "returnTo": "REVIEW",
-      "candidate": "7bccad153b02bd4debe8d3a7f8e5add7db1c42bf",
+      "candidate": "732b8fbf3c01640441729379562a76df22da948a",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T15:00:33.988Z",
-        "log": "loop/tasks/T-015-double-upkeep/gate/gate-r1-architect.log",
-        "summary": "pass=235 fail=0"
+        "at": "2026-12-07T15:30:14.325Z",
+        "log": "loop/tasks/T-015-double-upkeep/gate/gate-r2-architect.log",
+        "summary": "pass=236 fail=0"
       },
       "history": [
         {
