@@ -1,6 +1,6 @@
 # O-3 - The harness passes a tax level that `createState` does not accept
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -29,3 +29,5 @@ Accepted. The call was copied from the pace table's prose rather than from the c
 `'medium'`, written per nation at `src/core/simulation.mjs:20` and used at line 46 where `state.taxLevels`
 is built, and a command changes it from there. The harness does not set the tax level and does not claim
 to.
+
+Resolved in revision 3: the harness call no longer passes a tax level, and D-004 says every nation starts at `DEFAULT_TAX`, `'medium'`, in `state.taxLevels`, and that a command changes it from there. Verified against `src/core/simulation.mjs` lines 20, 27 and 46.
