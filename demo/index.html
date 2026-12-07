@@ -2344,72 +2344,104 @@ function nationValue(tiles) {
 const pointKey = (p) => `${p.x.toFixed(3)},${p.y.toFixed(3)}`;
 
 /**
+ * One group's segments walked into rings (T-017a's D-001).
+ *
+ * The walk chains **directed half-edges**: each segment is indexed by its start point only, never by both
+ * ends. `boundaries()` emits every segment in its own tile's corner order, so within a group the emitting
+ * tile - the group's own ground - lies on one fixed side of a -> b, and the direction of a segment is
+ * therefore the direction the boundary is walked. An undirected index (both ends, as the first draft had)
+ * lets a walk enter a segment backwards; on a nation with a hole in it the walk then steps off its ring at
+ * the first vertex and the group comes out as a handful of open chains instead of two closed rings.
+ *
+ * A vertex where more than one unused half-edge starts can only be a float-level meeting, not a grid
+ * feature - in a hex grid two tiles share an edge or nothing - but the turn rule stays: of the ways out,
+ * take the sharpest turn in one fixed direction, so the choice cannot depend on insertion order.
+ */
+function walkRings(list) {
+  const outgoing = new Map();
+  const halfEdges = [];
+  for (const segment of list) {
+    const half = { from: segment.a, to: segment.b };
+    halfEdges.push(half);
+    const k = pointKey(half.from);
+    if (!outgoing.has(k)) outgoing.set(k, []);
+    outgoing.get(k).push(half);
+  }
+  const used = new Set();
+  const rings = [];
+  for (const start of halfEdges) {
+    if (used.has(start)) continue;
+    used.add(start);
+    const points = [start.from];
+    let prev = start.from;
+    let at = start.to;
+    for (let guard = 0; guard <= list.length + 1; guard += 1) {
+      if (pointKey(at) === pointKey(points[0])) break;
+      points.push(at);
+      const cands = (outgoing.get(pointKey(at)) || []).filter((h) => !used.has(h));
+      if (!cands.length) break;
+      let next = cands[0];
+      if (cands.length > 1) {
+        const incoming = Math.atan2(at.y - prev.y, at.x - prev.x);
+        let bestTurn = -Infinity;
+        for (const c of cands) {
+          let turn = Math.atan2(c.to.y - at.y, c.to.x - at.x) - incoming;
+          while (turn <= -Math.PI) turn += 2 * Math.PI;
+          while (turn > Math.PI) turn -= 2 * Math.PI;
+          if (turn > bestTurn) { bestTurn = turn; next = c; }
+        }
+      }
+      used.add(next);
+      prev = at;
+      at = next.to;
+    }
+    // A walk that came back to where it started is a closed ring and gets the Z; one that dead-ended -
+    // the rim of unowned ground is an open network, not a set of rings - is emitted open rather than
+    // closed with a chord across the map.
+    const closed = points.length > 2 && pointKey(at) === pointKey(points[0]);
+    if (points.length > 1) rings.push({ points, closed });
+  }
+  return rings;
+}
+
+/**
  * The boundary segments chained into closed rings, one path per owner (T-017a's D-001).
  *
  * A `<path>`'s subpaths do not join each other: a per-edge emission would put a cap-to-cap meeting at every
  * vertex, which is a hairline gap with butt caps and an overlap with round caps. So the segment list is walked
- * by shared endpoints and each closed walk becomes one subpath. A nation with a hole, a nation split into two
- * holdings and the map's rim are each their own ring, and an outer segment whose tile has an owner belongs to
- * that owner's rings rather than being drawn as a separate line.
+ * into rings and each ring becomes one subpath.
  *
- * `ownerOf(segment)` gives the segment's owner, or null for the rim of unowned ground.
+ * A ring belongs to a **region**, not to an edge: an edge between two nations bounds both of them, so it is
+ * traced in both paths, once in each direction, coincident and in the same stroke (D-007). Assigning each
+ * shared edge to one nation instead leaves the other nation's ring open, and an open ring is a butt cap at a
+ * vertex where three nations meet, which is the gap A2 forbids.
+ *
+ * `ownersOf(segment)` gives the two owners of the ground on either side of the segment, as `{ from, to }`:
+ * `from` is the owner of the tile that emitted it - the ground on the right of a -> b - and `to` the owner of
+ * the other side, `null` for the rim of the map. An unowned side is not traced against an owned one: the owned
+ * side's own ring already draws that edge, so only the map's own rim, where neither side has an owner, is drawn
+ * as the rim's path.
  */
-function mergeBorders(segments, ownerOf = () => null) {
+function mergeBorders(segments, ownersOf = () => ({ from: null, to: null })) {
   const groups = new Map();
-  for (const segment of segments) {
-    const owner = ownerOf(segment);
+  const add = (owner, from, to) => {
     const k = owner === null || owner === undefined ? '' : String(owner);
     if (!groups.has(k)) groups.set(k, []);
-    groups.get(k).push(segment);
+    groups.get(k).push({ a: from, b: to });
+  };
+  for (const segment of segments) {
+    const { from, to } = ownersOf(segment) || {};
+    const hasFrom = from !== null && from !== undefined;
+    const hasTo = to !== null && to !== undefined;
+    // Each side is traced with its own ground on the right of a -> b, so the direction of the half-edge is
+    // the direction its region is walked.
+    if (hasFrom) add(from, segment.a, segment.b);
+    if (hasTo) add(to, segment.b, segment.a);
+    if (!hasFrom && !hasTo) add(null, segment.a, segment.b);
   }
   const out = [];
   for (const [owner, list] of [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
-    const byPoint = new Map();
-    for (const segment of list) {
-      for (const [from, to] of [[segment.a, segment.b], [segment.b, segment.a]]) {
-        const k = pointKey(from);
-        if (!byPoint.has(k)) byPoint.set(k, []);
-        byPoint.get(k).push({ segment, from, to });
-      }
-    }
-    const used = new Set();
-    const rings = [];
-    for (const start of list) {
-      if (used.has(start)) continue;
-      used.add(start);
-      const ring = [start.a];
-      let prev = start.a;
-      let at = start.b;
-      // A vertex where four segments meet - a corner where a boundary touches itself - has two ways out.
-      // Taking the first unused one walks into the neighbouring ring and the Z closes the subpath with a
-      // chord straight across the map. The turn rule keeps the walk on one side: of the ways out, take the
-      // sharpest turn in one fixed direction.
-      for (let guard = 0; guard <= list.length + 1; guard += 1) {
-        if (pointKey(at) === pointKey(ring[0])) break;
-        ring.push(at);
-        const cands = (byPoint.get(pointKey(at)) || []).filter((c) => !used.has(c.segment));
-        if (!cands.length) break;
-        let next = cands[0];
-        if (cands.length > 1) {
-          const incoming = Math.atan2(at.y - prev.y, at.x - prev.x);
-          let bestTurn = -Infinity;
-          for (const c of cands) {
-            let turn = Math.atan2(c.to.y - at.y, c.to.x - at.x) - incoming;
-            while (turn <= -Math.PI) turn += 2 * Math.PI;
-            while (turn > Math.PI) turn -= 2 * Math.PI;
-            if (turn > bestTurn) { bestTurn = turn; next = c; }
-          }
-        }
-        used.add(next.segment);
-        prev = at;
-        at = next.to;
-      }
-      // A walk that came back to where it started is a closed ring and gets the Z; one that dead-ended -
-      // the rim of unowned ground is an open network, not a set of rings - is emitted open rather than
-      // closed with a chord across the map.
-      const closed = ring.length > 2 && pointKey(at) === pointKey(ring[0]);
-      if (ring.length > 1) rings.push({ points: ring, closed });
-    }
+    const rings = walkRings(list);
     const d = rings
       .map((ring) => `M ${ring.points.map((p) => `${Number(p.x.toFixed(3))} ${Number(p.y.toFixed(3))}`).join(' L ')}${ring.closed ? ' Z' : ''}`)
       .join(' ');
@@ -2727,10 +2759,11 @@ function buildOverlay({ map, ownership, camera, viewport, nameOf, formatValue, s
   // T-017a's D-001: one merged path per owner, built from boundaries()'s own segments. boundaries() and
   // its test are untouched; the owner of a segment is the owner of the tile that emitted it, and the rim of
   // unowned ground is its own path rather than a separate line.
-  const borders = mergeBorders(shifted, (segment) => {
-    const tile = map.tiles.get(segment.from);
+  const ownerAt = (k) => {
+    const tile = k ? map.tiles.get(k) : null;
     return tile ? ownership.ownerOf(tile) : null;
-  });
+  };
+  const borders = mergeBorders(shifted, (segment) => ({ from: ownerAt(segment.from), to: ownerAt(segment.to) }));
 
   return {
     segments: shifted,

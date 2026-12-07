@@ -249,14 +249,16 @@ test('A1: two nations whose territories interleave get boxes that do not overlap
 const GOLDEN = {
   '844x390': {
     // T-017a's D-001 changed the border layer on purpose: the per-segment <line> border is replaced by one
-    // merged <path> per owner, its subpaths the closed rings of that owner's boundary. The hash moves with it,
-    // and the assertions below the loop say what the new layer has to be, so this is a described change
-    // rather than a golden number quietly re-pinned.
-    borders: '5363ce767af14f6887c88ef3e0c94e321a820cb58fffe7476fe3993e235b56a4',
+    // merged <path> per owner, its subpaths the closed rings of that owner's boundary. The hash moved with it,
+    // and the assertions below the loop say what the new layer has to be, so this is a described change rather
+    // than a golden number quietly re-pinned. D-007 moved it once more: a ring is a property of a region, so an
+    // edge between two nations is traced in both paths and each nation's boundary closes; the points per path
+    // grew by the shared border and nothing else about the layer changed.
+    borders: 'eb38388307cd52b1b264eb66d845c94c1b83b4c44ba01f647ede60043b6c53ac',
     icons: 'ac14c2ef07c32d25bdae412680afe7e4ef1ef2c7aba5384a788d4fc5f9abe723',
   },
   '390x844': {
-    borders: 'e50281fa607d9a70ed1fd82637a7f8bc1ae81f764f592cc306d86184d0f043cd',
+    borders: 'b3fa035301175f8d66610e67b2eb0bf801c987782763bb9b308395e71a8d7257',
     icons: '02e8fdd8050bae7cd394de294319063be597cf7a1275bc93f75e9369bab4fdd3',
   },
 };
