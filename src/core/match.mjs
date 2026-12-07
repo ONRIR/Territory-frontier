@@ -116,7 +116,11 @@ export function runMatch({ seed = MATCH_SETUP.seed, steps = STEP_LIMIT, setup = 
     const result = decided(state);
     if (result) return { state, steps: state.tick, result, refusals, log };
   }
-  return { state, steps: state.tick, result: null, refusals, log };
+  // T-014's D-004, the owner's 14:45 ruling: a match not decided within the step limit ends as a DRAW - the
+  // third of his three endings - so the harness reports it rather than returning null, and a caller cannot
+  // mistake a stalemate for a match still running. The ground each nation holds is part of the record.
+  const ground = Object.fromEntries(players.map((playerId) => [playerId, state.ownership.ownedTiles(playerId).length]));
+  return { state, steps: state.tick, result: { winner: null, reason: 'draw at the step limit', ground }, refusals, log };
 }
 
 /**
@@ -129,10 +133,10 @@ export function reportMatches(seeds = [7, 5, 11, 23], steps = STEP_LIMIT) {
     const match = runMatch({ seed, steps });
     return {
       seed,
-      outcome: match.result ? 'decided' : 'not decided',
-      step: match.result ? match.steps : steps,
-      reason: match.result ? match.result.reason : 'the frontier churns (D-009)',
-      winner: match.result ? match.result.winner : null,
+      outcome: match.result.winner ? 'decided' : 'draw',
+      step: match.result.winner ? match.steps : steps,
+      reason: match.result.reason,
+      winner: match.result.winner,
       tiles: {
         p1: match.state.ownership.ownedTiles('p1').length,
         p2: match.state.ownership.ownedTiles('p2').length,

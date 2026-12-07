@@ -176,9 +176,11 @@ export function demoScreen({
   const before = legacy ? stateFromWorld({ map, ownership, turn, players: DEMO.players }) : state;
   let drawn = before;
   let refused = [];
+  let outcomes = [];
   if (!legacy && Array.isArray(commands) && commands.length > 0) {
     const stepped = step({ state: before, commands });
     drawn = stepped.state;
+    outcomes = stepped.outcomes;
     refused = stepped.outcomes.filter((outcome) => !outcome.ok);
   }
   if (legacy) {
@@ -194,6 +196,7 @@ export function demoScreen({
     state: drawn,
     controls: controlsFor({ hud, playerId, tile }),
     refused,
+    outcomes,
   };
 }
 
@@ -220,7 +223,8 @@ function drawState({ state, selected, viewport, result }) {
   const ownership = state.ownership;
   const playerId = selectedPlayerId(state, selected);
   const playerIds = [...new Set(ownership.entries().map(([, owner]) => owner))].sort();
-  const snapshot = buildSnapshot({ state, selectedId: playerId });
+  const tile = selectedTile(state, playerId, selected);
+  const snapshot = buildSnapshot({ state, selectedId: playerId, selectedTile: tile });
   // T-007 (O-1): the camera is fitted once, the rectangle the map is drawn at is derived from it,
   // and both the scene and the layout are given it. Before this the layout ran one line before
   // `fitCamera` and could not see the bands the fit leaves.

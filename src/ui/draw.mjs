@@ -189,6 +189,11 @@ function drawCard({ hud, snapshot }) {
   const out = [panel(card, 'card')];
   out.push(rect(card.swatch, selected.color, { rx: 1 }));
   out.push(text(selected.name, card.title, { size: card.title.size, weight: 700, attrs: 'data-field="name"' }));
+  if (selected.building) {
+    // A1: the building standing on the selected tile is named on the card.
+    const half = { ...card.title, x: card.title.x + Math.floor(card.title.w / 2), w: Math.floor(card.title.w / 2), size: 8 };
+    out.push(text(String(selected.building).toUpperCase(), half, { size: 8, weight: 600, fill: ACCENT, attrs: 'data-field="building"' }));
+  }
   // T-014's D-003: the two PLACEHOLDER fields are gone. The card draws the nation's army and the upkeep it
   // pays, both from the state, because a number the model does not have must not be on the screen.
   const labels = {

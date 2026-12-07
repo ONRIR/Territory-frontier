@@ -144,7 +144,7 @@ function resourcesFor(totals, { gold = 0, goldDelta = 0 } = {}) {
  * population / 4 and stability was 50 + Math.min(20, floor(tiles / 5)), neither of them in the model - and the
  * card draws the nation's army and the upkeep it pays instead, both read from the state.
  */
-function selectedFor({ map, ownership, playerId, playerIds, totals, ledger, buildings, units, taxLevel }) {
+function selectedFor({ map, ownership, playerId, playerIds, totals, ledger, buildings, units, taxLevel, tile }) {
   const income = nationIncome({ map, ownership, playerId, taxLevel, buildings });
   const upkeep = nationUpkeep({ map, ownership, playerId, buildings, units });
   const goldIncome = income.ok ? income.income.gold : 0;
@@ -158,6 +158,9 @@ function selectedFor({ map, ownership, playerId, playerIds, totals, ledger, buil
     army: recordsOf(units, playerId).reduce((sum, record) => sum + record.count, 0),
     upkeep: goldUpkeep,
     treasury: ledger.balanceOf(playerId),
+    // T-014's A1: the card names the building standing on the selected tile, when there is one, so a build
+    // the player pressed is visible on the card rather than only in the state.
+    building: tile && buildings.buildingAt && buildings.buildingAt(tile) ? buildings.buildingAt(tile).type : null,
   };
 }
 
@@ -167,7 +170,7 @@ function selectedFor({ map, ownership, playerId, playerIds, totals, ledger, buil
  * `selectedId` defaults to the first player id in sorted order, so a caller that has not chosen a
  * nation yet still gets a card that describes a nation on the map rather than nothing.
  */
-export function buildSnapshot({ state, map, ownership, turn = 0, selectedId } = {}) {
+export function buildSnapshot({ state, map, ownership, turn = 0, selectedId, selectedTile = null } = {}) {
   // T-014's D-002: the screen is given a state, and everything it draws comes from it. The old
   // `{ map, ownership, turn }` shape still works for the tests that call the snapshot directly; it gets an
   // empty ledger, no buildings and no units, so its treasury reads 0 and its army 0 rather than inventing them.
@@ -235,6 +238,7 @@ export function buildSnapshot({ state, map, ownership, turn = 0, selectedId } = 
       buildings,
       units,
       taxLevel: taxOf(chosen),
+      tile: selectedTile,
     }),
     toast: {
       id: 'turn-toast',

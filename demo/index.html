@@ -2996,7 +2996,7 @@ function resourcesFor(totals, { gold = 0, goldDelta = 0 } = {}) {
  * population / 4 and stability was 50 + Math.min(20, floor(tiles / 5)), neither of them in the model - and the
  * card draws the nation's army and the upkeep it pays instead, both read from the state.
  */
-function selectedFor({ map, ownership, playerId, playerIds, totals, ledger, buildings, units, taxLevel }) {
+function selectedFor({ map, ownership, playerId, playerIds, totals, ledger, buildings, units, taxLevel, tile }) {
   const income = nationIncome({ map, ownership, playerId, taxLevel, buildings });
   const upkeep = nationUpkeep({ map, ownership, playerId, buildings, units });
   const goldIncome = income.ok ? income.income.gold : 0;
@@ -3010,6 +3010,9 @@ function selectedFor({ map, ownership, playerId, playerIds, totals, ledger, buil
     army: recordsOf(units, playerId).reduce((sum, record) => sum + record.count, 0),
     upkeep: goldUpkeep,
     treasury: ledger.balanceOf(playerId),
+    // T-014's A1: the card names the building standing on the selected tile, when there is one, so a build
+    // the player pressed is visible on the card rather than only in the state.
+    building: tile && buildings.buildingAt && buildings.buildingAt(tile) ? buildings.buildingAt(tile).type : null,
   };
 }
 
@@ -3019,7 +3022,7 @@ function selectedFor({ map, ownership, playerId, playerIds, totals, ledger, buil
  * `selectedId` defaults to the first player id in sorted order, so a caller that has not chosen a
  * nation yet still gets a card that describes a nation on the map rather than nothing.
  */
-function buildSnapshot({ state, map, ownership, turn = 0, selectedId } = {}) {
+function buildSnapshot({ state, map, ownership, turn = 0, selectedId, selectedTile = null } = {}) {
   // T-014's D-002: the screen is given a state, and everything it draws comes from it. The old
   // `{ map, ownership, turn }` shape still works for the tests that call the snapshot directly; it gets an
   // empty ledger, no buildings and no units, so its treasury reads 0 and its army 0 rather than inventing them.
@@ -3087,6 +3090,7 @@ function buildSnapshot({ state, map, ownership, turn = 0, selectedId } = {}) {
       buildings,
       units,
       taxLevel: taxOf(chosen),
+      tile: selectedTile,
     }),
     toast: {
       id: 'turn-toast',
@@ -3854,6 +3858,11 @@ function drawCard({ hud, snapshot }) {
   const out = [panel(card, 'card')];
   out.push(rect(card.swatch, selected.color, { rx: 1 }));
   out.push(text(selected.name, card.title, { size: card.title.size, weight: 700, attrs: 'data-field="name"' }));
+  if (selected.building) {
+    // A1: the building standing on the selected tile is named on the card.
+    const half = { ...card.title, x: card.title.x + Math.floor(card.title.w / 2), w: Math.floor(card.title.w / 2), size: 8 };
+    out.push(text(String(selected.building).toUpperCase(), half, { size: 8, weight: 600, fill: ACCENT, attrs: 'data-field="building"' }));
+  }
   // T-014's D-003: the two PLACEHOLDER fields are gone. The card draws the nation's army and the upkeep it
   // pays, both from the state, because a number the model does not have must not be on the screen.
   const labels = {
@@ -4208,9 +4217,11 @@ function demoScreen({
   const before = legacy ? stateFromWorld({ map, ownership, turn, players: DEMO.players }) : state;
   let drawn = before;
   let refused = [];
+  let outcomes = [];
   if (!legacy && Array.isArray(commands) && commands.length > 0) {
     const stepped = step({ state: before, commands });
     drawn = stepped.state;
+    outcomes = stepped.outcomes;
     refused = stepped.outcomes.filter((outcome) => !outcome.ok);
   }
   if (legacy) {
@@ -4226,6 +4237,7 @@ function demoScreen({
     state: drawn,
     controls: controlsFor({ hud, playerId, tile }),
     refused,
+    outcomes,
   };
 }
 
@@ -4252,7 +4264,8 @@ function drawState({ state, selected, viewport, result }) {
   const ownership = state.ownership;
   const playerId = selectedPlayerId(state, selected);
   const playerIds = [...new Set(ownership.entries().map(([, owner]) => owner))].sort();
-  const snapshot = buildSnapshot({ state, selectedId: playerId });
+  const tile = selectedTile(state, playerId, selected);
+  const snapshot = buildSnapshot({ state, selectedId: playerId, selectedTile: tile });
   // T-007 (O-1): the camera is fitted once, the rectangle the map is drawn at is derived from it,
   // and both the scene and the layout are given it. Before this the layout ran one line before
   // `fitCamera` and could not see the bands the fit leaves.
