@@ -37,3 +37,10 @@ prep (28% of land per nation, shared border, no AI in prep). Fresh state per rep
 
 Withdrawn: the full-step rows 0.54 / 3.01 / 6.21 / 25.26 / 33.31 (one mutating state
 reused across reps). The flat 0.001 ms expand figure (batches with refused commands).
+
+## See also
+
+`NEXT.md` in this directory tracks where the measurement stands. It carries the ten-rep rerun of the 4,000-cell tick
+(22.98 ms median, 38.98 worst) which supersedes the three-rep 28.55 ms above, and it records that the 0.365 ms cold
+single-command expand figure is withdrawn in favour of the in-tick 0.208 ms - which is what reconciles the expansion
+column with the apply row. Numbers here stay the ones cited by the design documents.

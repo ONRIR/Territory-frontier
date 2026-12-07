@@ -1207,6 +1207,21 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:23 EET",
       "note": "Main at 22:23 EET on 2026-12-07: take the NEXT.md pointer out of section 5 rather than leave a dangling reference, because a record that names a missing file is the defect the guard test exists to catch, and the file will be handed over to land under scripts/bench/ with its own approvals entry when the measurement agent sends it. Applied: the pointer sentence is removed from section 5, which now lists only the three open items - the zoom answer, ten reps or a GC-free run on the apply rows, and the expansion-versus-apply reconciliation. The study stands at the A-081 content otherwise, which Main has declared the version that holds.\n"
+    },
+    {
+      "id": "A-084",
+      "kind": "record",
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "scripts/bench/NEXT.md",
+        "scripts/bench/results.md",
+        "docs/design/study-2026-12-07-where-the-cost-goes.md",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:24 EET",
+      "note": "Main at 22:24 EET on 2026-12-07, attaching NEXT.md written by the measurement agent and asking it landed under scripts/bench/ with an approvals entry, with two conditions honoured: it is a working note and not a results document, so results.md stays the file numbers are cited from and NEXT.md says so in its own text; and its numbers are Node 22 on a 1 vCPU box, so they set shape and ratio and not the owner's device, which stays in the file. Judged on reading it that it does not duplicate results.md in a drifting way but adds to it, so it is landed rather than folded: NEXT.md keeps its own text with the two lines above added at the top, results.md gains a 'See also' section naming the ten-rep 4,000-cell tick (22.98 ms median, 38.98 worst) as superseding the three-rep 28.55 ms and recording that the 0.365 ms cold single-command expand figure is withdrawn in favour of the in-tick 0.208 ms, and the study's section 5 points at both files with that reconciliation marked closed. That closes the expansion-versus-apply reconciliation, which was one of the three open items, and leaves the zoom answer and the ten-rep reruns for 432 and 8,000. Records only: no engine or test change.\n"
     }
   ]
 }

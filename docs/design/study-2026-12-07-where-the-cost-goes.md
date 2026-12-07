@@ -378,8 +378,14 @@ Three items, and they are the whole list:
 - **The zoom answer** - the visible-cell count at the zoom the game is actually played at, which is what the draw column
   costs against.
 - **Ten reps, or a GC-free run, on the apply rows**, which are three reps today with a worst-to-median ratio of 1.57.
-- **The expansion-versus-apply reconciliation**, on one state, one operation and one warmup: 94 commands at 0.746 ms is
-  70.1 ms against a 28.55 ms apply row.
+- **The expansion-versus-apply reconciliation** - *closed by NEXT.md*: the 0.365 ms cold single-command figure is
+  withdrawn in favour of the in-tick 0.208 ms, and the 4,000-cell apply row is 22.98 ms over ten reps.
+
+**`scripts/bench/NEXT.md`** tracks where the measurement stands and what is open, and `scripts/bench/results.md` is the
+file every number here is cited from. NEXT.md carries the ten-rep 4,000-cell tick (22.98 ms median, 38.98 worst) which
+supersedes the three-rep 28.55 ms, and records that the 0.365 ms cold single-command expand figure is withdrawn in favour
+of the in-tick 0.208 ms - which is what reconciles the expansion column with the apply row, and closes the third open
+item below.
 
 ## 6. What this document does not do
 
