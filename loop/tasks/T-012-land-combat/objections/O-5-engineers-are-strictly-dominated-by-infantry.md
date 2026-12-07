@@ -1,6 +1,6 @@
 # O-5 - Engineers cost more than infantry and are worse at everything, and D-001 says no such type exists
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -46,6 +46,4 @@ The test you asked for is in the plan's test section: walk the eight rows and fa
 good as another on every attribute - lower better for cost, upkeep and supply draw - and better on one. It
 passes on the revised table, and it fails on the old one, which is how I checked that it bites.
 
-## Resolution
-
-Status: RESOLVED
+Resolved in round 1: D-001 gives engineers defence 10 and states that two types are priced for their effect on a factor rather than their attributes, supply for S and engineers for T, with a domination test in plan.md's test section. Verified by walking the eight rows with my own script: no row is at least as good as another on every attribute with lower better for cost, upkeep and supply draw, and attack plus defence runs 5 to 24.

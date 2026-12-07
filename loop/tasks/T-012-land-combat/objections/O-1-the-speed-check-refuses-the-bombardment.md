@@ -1,6 +1,6 @@
 # O-1 - The speed check refuses the bombardment D-006 was written for
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -46,6 +46,4 @@ The three assertions you asked for are in the plan's test section: artillery at 
 resolves as a bombardment and the tile's owner does not change, artillery at distance 4 is refused, and
 infantry at distance 2 is refused.
 
-## Resolution
-
-Status: RESOLVED
+Resolved in round 1: D-007 revision 2 classifies the destination before anything limits the move, with a table whose third row is another nation's tile beyond one hex, limited by range alone with speed irrelevant, and it states that a type whose range is 1 can never bombard and names artillery as the case the rule exists for. plan.md's test section carries the three assertions: artillery at distance 2 bombards and the owner does not change, artillery at distance 4 is refused, infantry at distance 2 is refused. Verified by reading D-007 and plan.md at the reviewed tree.

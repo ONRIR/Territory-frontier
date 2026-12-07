@@ -1,6 +1,6 @@
 # O-2 - A5 says the level is in the byte form and D-005 says it is not stored
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -43,6 +43,4 @@ The A5 test now tells the two designs apart, which your objection is right that 
 a unit at 100 points serialises with level 5 in its line, two states whose units differ only in points
 produce different bytes, and a hand-written line whose level contradicts its points is refused.
 
-## Resolution
-
-Status: RESOLVED
+Resolved in round 1: D-005 revision 2 states the unit line as `unit:<player>:<q>,<r>:<type>:<count>:<points>:<level>`, the level written by the serialiser from the points, with the parser refusing a line whose level contradicts them. plan.md's A5 test asserts that a 100-point unit's bytes read level 5, that two states differing only in a unit's points differ in the bytes, and that a hand-written line whose level contradicts its points is refused. Verified by reading D-005 and plan.md at the reviewed tree.

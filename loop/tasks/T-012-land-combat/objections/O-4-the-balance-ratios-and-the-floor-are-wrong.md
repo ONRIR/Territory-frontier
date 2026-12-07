@@ -1,6 +1,6 @@
 # O-4 - The balance argument's ratio and floor are both wrong, and three other records state numbers their own tables refute
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -46,6 +46,4 @@ recompute.
   fight**, not with 9.4x, which was the swing at the floor D-008 rejects.
 - D-001: the attack-plus-defence range is **5 to 24**, matching its own rows.
 
-## Resolution
-
-Status: RESOLVED
+Resolved in round 1: D-008 states 6.67 to one and shows the floor arithmetic (attacker B x T x E = 2,400,000; 54,144,000 / 2,400,000 = 22.56; 22 loses at 52,800,000, 23 wins at 55,200,000; 25 chosen for the 1.108x margin), D-005 compares experience's 1.5x with supply's 4x at the floor and 3.8x in the worked fight, D-004 carries the same boundary, and D-001 says 5 to 24. Verified by recomputing every figure with my own script at the reviewed tree.
