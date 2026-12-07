@@ -559,3 +559,27 @@ Verdict: APPROVE
 Files: M loop/tasks/T-017-screen-fills-the-device/acceptance.md, M loop/tasks/T-017-screen-fills-the-device/objections/O-1-mountscreen-draws-and-the-page-draws-again.md, M loop/tasks/T-017-screen-fills-the-device/objections/O-2-the-fixed-map-overflows-the-viewport-by-the-scrollbar.md, A loop/tasks/T-017-screen-fills-the-device/reviews/R-0.md
 
 R-0 APPROVE at 2bcf053b89: gate 273/273/0 in 99.4s run by me on the candidate content; all five criteria met and ticked; the five operator items answered per item (gap bounded at 56/41 with the coverage floor at 87%, portrait band positively non-overlapping, fallback at 320x568 with 390x844 as the banded control, overlay group found by its own name, chevrons dropped below 393 with A4 proved to bite); O-1 and O-2 resolved with the tests that prove them; attribution spoofed five ways and the author field is not consulted.
+
+## Turn - architect - T-017a-the-merged-border-visual-test - PLAN -> PLAN_REVIEW
+Round: 0 / 4
+Commit: ca2d68e66e
+Gate: n/a (plan stage) | landed: loop/tasks/T-017a-the-merged-border-visual-test/plan.md, loop/tasks/T-017a-the-merged-border-visual-test/decisions
+Files: M agents/muse/status.md, A loop/tasks/T-017a-the-merged-border-visual-test/decisions/D-001-the-outline-is-the-absence-of-a-stroke.md, A loop/tasks/T-017a-the-merged-border-visual-test/decisions/D-002-the-front-never-claims-ground.md, A loop/tasks/T-017a-the-merged-border-visual-test/decisions/D-003-the-band-comes-from-a-diff-of-the-engine-owner-map.md, A loop/tasks/T-017a-the-merged-border-visual-test/decisions/D-004-the-frame-redraws-only-what-moved.md, A loop/tasks/T-017a-the-merged-border-visual-test/plan.md
+
+T-017a round 0, plan only: no src/ or tests/ file changes in this round.
+
+The task is a visual test, and the plan says so in its first line: it exists to establish how coarse 432 cells read once the hex grid stops being visible, not to be the accepted solution. No cell count changes, no re-scale, the engine's ownership unit is untouched, and nothing here claims territorial.io's look.
+
+What the plan proposes, in three parts.
+
+The merged outline. Tiles keep their fill and lose their stroke, which is what removes the grid inside a territory: no tile draws a line at all. Each nation's border is one SVG path assembled from the tile edges whose neighbour across them is missing or of a different owner, so the stroked element count is the number of nations, not the length of the border, and there are no doubled strokes or hairline gaps at tile joins. The position of that path is a fact of the owner map and of nothing else.
+
+The gliding front. At each engine step the drawing layer diffs the owner map before the step against the owner map after it, and the tiles that changed owner are the whole input to the band. The newly owned tiles are painted at once, so at every frame the picture claims exactly the tiles the engine claims, and the band is a glow along the boundary of those tiles that starts where the change began, lands on the settled boundary and fades. It paints no ground of its own, so "never paints ground that is not his" holds by construction rather than by care.
+
+The per-frame redraw. A frame touches the fills of the tiles that changed, the boundary segments of the nations whose edge moved, and the band's path, found by the data attributes the drawing already carries. Everything else stays in the SVG. The cost is counted against the full redraw's 42.9 ms and 216,174 bytes at 393x852, with the command that produced each number.
+
+Four decisions are recorded, each with what it refuses: D-001 the outline is the absence of a stroke plus one path per nation rather than a mask over the grid; D-002 the front is an overlay that never claims ground rather than a band painted ahead of the settled edge; D-003 the band comes from diffing the engine's own owner map rather than a renderer-held interpolation; D-004 a frame redraws only what moved rather than the whole board.
+
+Acceptance mapping. A1: a unit test moves one tile's owner and the drawn boundary changes only there, plus a deepEqual of the drawn owner of every tile against the engine's owner map. A2: no tile shape carries a stroke, the stroked path count equals the nation count, and the renders are inspected at all three sizes. A3: the animation is stepped frame by frame and every frame's claimed set is compared with the engine's map, with the last frame's boundary path compared for exact equality with the settled path - no sampling. A4: counted numbers with their commands. A5: three renders at device scale 2, inspected before delivery, with the turn counter, the end-turn controls and the old palette labelled as still to come. A6: the visual-test statement in the plan, the decisions and the report.
+
+Risks stated rather than hidden: the palette is still the old one, the turn counter is still in the page, the landscape overlay known item is untouched, and a coarse lattice still quantises the border's shape - this task makes the border clean, not fine.
