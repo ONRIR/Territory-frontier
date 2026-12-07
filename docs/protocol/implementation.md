@@ -257,6 +257,13 @@ written afterwards, once the files had already been committed: the record shows 
 rather than pretending the paperwork came first. The Reviewer raised the missing line as O-1 on
 T-006; it is answered here by the operator, not by the Architect.
 
+The same grant covers one later wording change. A1's first text asked for a map whose territories
+interleave, "a checkerboard of owned tiles"; on 2026-12-07 the operator amended it to ask for
+interleaving close enough that the two nations' label boxes genuinely compete, naming the column
+pattern as the map that demonstrates it, after the Architect measured that a parity map makes both
+nations fall back and never asks the guard at all (T-006's D-002). The amendment landed as an
+`orchestrator:` commit on 2026-12-07, the same form as the grant itself.
+
 Every task without a grant of its own has its `task.md` and `acceptance.md` outside both roles'
 write scopes, and the Reviewer's objection that no role may give itself a task stands as the
 reason this section exists.

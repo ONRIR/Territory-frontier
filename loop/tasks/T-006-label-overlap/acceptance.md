@@ -6,10 +6,16 @@ verifying it. Every box needs at least one test that would fail without the work
 ## The guard compares one coordinate space
 
 - [ ] **A1** The overlap guard compares boxes in one coordinate space, and a fixture exists that
-      fails before the fix and passes after it. The fixture is a map whose two nations' territories
-      interleave - a checkerboard of owned tiles - so both nations have acceptable label boxes in
-      the same place. The test asserts every visible nation is labelled, `flagged === 0`, and no
-      two label boxes overlap; run against the code before the fix it reports the overlapping pair.
+      fails before the fix and passes after it. The fixture's two nations interleave closely enough
+      that their label boxes genuinely compete for the same place: run against the code before the
+      fix, a guard comparing boxes in mixed coordinate spaces puts the two boxes on top of each
+      other, and after the fix they are disjoint. The map that demonstrates this is a column
+      pattern - bands of two columns per nation, `p2, p2, p1, p1` - and not a checkerboard: a
+      checkerboard of owned tiles was measured and proves nothing here, because a three-column box's
+      corners land on tiles of mixed parity, neither nation finds an acceptable box, both fall back,
+      and the guard is never asked. The test asserts every visible nation is labelled,
+      `flagged === 0`, and no two label boxes overlap; run against the code before the fix it
+      reports the overlapping pair.
 
 ## Nothing else moves
 
