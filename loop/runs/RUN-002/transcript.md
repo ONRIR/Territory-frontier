@@ -257,3 +257,11 @@ Verdict: APPROVE
 Files: M loop/tasks/T-012-land-combat/reviews/R-2.md
 
 T-012 code round 2: APPROVE, re-submitted after the approve-path fix. Gate 201/201 on a tree containing f6f8077445; landing verified on main (source byte-identical to the candidate, 201 pass there); A1-A5 ticked, O-7..O-10 resolved.
+
+## Turn - architect - T-013-ai-nation - PLAN -> PLAN_REVIEW
+Round: 0 / 4
+Commit: e433b04010
+Gate: n/a (plan stage) | landed: loop/tasks/T-013-ai-nation/plan.md, loop/tasks/T-013-ai-nation/decisions
+Files: M agents/muse/status.md, M loop/tasks/T-012-land-combat/decisions/D-005-experience-points-levels-and-the-byte-form.md, M loop/tasks/T-012-land-combat/decisions/D-007-recruit-and-move.md, A loop/tasks/T-013-ai-nation/decisions/D-001-the-spend-ladder.md, A loop/tasks/T-013-ai-nation/decisions/D-002-legality-by-construction.md, A loop/tasks/T-013-ai-nation/decisions/D-003-determinism-and-the-seed.md, A loop/tasks/T-013-ai-nation/decisions/D-004-the-harness.md, A loop/tasks/T-013-ai-nation/decisions/D-005-the-attack-margin-and-losing.md, A loop/tasks/T-013-ai-nation/decisions/D-006-never-bankrupt.md, A loop/tasks/T-013-ai-nation/decisions/D-007-an-undefended-enemy-tile.md, A loop/tasks/T-013-ai-nation/evidence/probe-opening.mjs, A loop/tasks/T-013-ai-nation/evidence/probe-policy.mjs, A loop/tasks/T-013-ai-nation/plan.md
+
+T-013 plan submitted: the spend ladder with its measurements, legality by construction, the harness at budget 150 / 40 steps, seven decision records, and R-1's two open notes cleared in T-012's D-007 and D-005. One question needs the requester: an undefended enemy tile cannot be taken (D-007's table calls the move an attack, D-006 refuses a fight with no defender), so a bankrupt nation's last tiles never fall; the fix is a rule change T-013's out-of-scope list forbids, so it waits for a yes. Gate 203/203.
