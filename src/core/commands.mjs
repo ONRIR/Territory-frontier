@@ -8,7 +8,7 @@
 
 import { BUILDING_TYPES, MAX_LEVEL } from './buildings.mjs';
 
-/** D-002: the six types whose rules exist. `recruit` and `move` arrive with T-012. */
+/** D-002: the six types whose rules exist. `recruit` and `move` landed with T-012. */
 export const COMMAND_TYPES = Object.freeze(['expand', 'build', 'upgrade', 'end-step', 'recruit', 'move']);
 
 const KEYS = Object.freeze({

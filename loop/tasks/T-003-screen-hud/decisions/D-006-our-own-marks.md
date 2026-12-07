@@ -1,6 +1,6 @@
 # D-006 - Every mark is our own path data, and every colour is our own palette
 
-Status: PROPOSED
+Status: ACCEPTED - T-003-screen-hud reached DONE at candidate 52512ea7, gate PASS (pass=104 fail=0, `loop/tasks/T-003-screen-hud/gate/gate-r2-main.log`)
 Decided by: architect
 
 There is no artwork in this repository by rule, and the mockup stays out of it. So the chrome's

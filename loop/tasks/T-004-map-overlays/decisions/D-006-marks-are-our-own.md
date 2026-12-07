@@ -1,6 +1,6 @@
 # D-006 - Every mark is our own path data, and nothing is imported from the HUD
 
-Status: PROPOSED
+Status: ACCEPTED - T-004-map-overlays reached DONE at candidate fc8ebc13, gate PASS (pass=117 fail=0, `loop/tasks/T-004-map-overlays/gate/gate-r1-main.log`)
 Decided by: architect
 
 The mockup shows flags and unit sprites. Neither comes into the repository: a nation's mark is a

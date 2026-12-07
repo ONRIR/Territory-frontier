@@ -1,6 +1,6 @@
 # D-010 - The page draws through one exported function, and the test calls the same one
 
-Status: PROPOSED
+Status: ACCEPTED - T-003-screen-hud reached DONE at candidate 52512ea7, gate PASS (pass=104 fail=0, `loop/tasks/T-003-screen-hud/gate/gate-r2-main.log`)
 Decided by: architect (revision 2, answering O-7)
 
 A5's third clause is the join between its two halves: the page must draw one leaderboard row per

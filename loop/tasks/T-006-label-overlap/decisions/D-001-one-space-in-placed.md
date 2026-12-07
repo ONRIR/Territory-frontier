@@ -1,6 +1,6 @@
 # D-001 - `placed` holds world boxes, and the shift happens at output
 
-Status: PROPOSED
+Status: ACCEPTED - T-006-label-overlap reached DONE at candidate eb7a6d21, gate PASS (pass=124 fail=0, `loop/tasks/T-006-label-overlap/gate/gate-r1-main.log`)
 
 Two ways to get the guard into one coordinate space: keep `placed` in world coordinates and shift
 once when the label is emitted, or build candidates already shifted and compare screen with screen.

@@ -1,6 +1,6 @@
 # D-007 - K, M and B, three significant digits, and a sign that means something
 
-Status: PROPOSED
+Status: ACCEPTED - T-003-screen-hud reached DONE at candidate 52512ea7, gate PASS (pass=104 fail=0, `loop/tasks/T-003-screen-hud/gate/gate-r2-main.log`)
 Decided by: architect
 
 A4 asks for values and deltas "formatted with K, M and B suffixes and a sign that matches the

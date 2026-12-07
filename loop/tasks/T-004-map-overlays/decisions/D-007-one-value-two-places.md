@@ -1,6 +1,6 @@
 # D-007 - The label's value is the leaderboard's value, and a test keeps them equal
 
-Status: PROPOSED
+Status: ACCEPTED - T-004-map-overlays reached DONE at candidate fc8ebc13, gate PASS (pass=117 fail=0, `loop/tasks/T-004-map-overlays/gate/gate-r1-main.log`)
 Decided by: architect
 
 A2 asks a label to carry "a value" without saying which. The number the player already sees for a

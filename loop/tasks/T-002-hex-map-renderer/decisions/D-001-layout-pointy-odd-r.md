@@ -1,6 +1,6 @@
 # D-001 - Pointy-top hexes in odd-r offset layout, with vertices from an integer lattice
 
-Status: PROPOSED
+Status: ACCEPTED - T-002-hex-map-renderer reached DONE at candidate 2903b7f9, gate PASS (pass=77 fail=0, `loop/tasks/T-002-hex-map-renderer/gate/gate-r1-main.log`)
 Decided by: architect
 Revised: round 1, for O-2 - the vertex formula is now derived from the corner's integer index
 

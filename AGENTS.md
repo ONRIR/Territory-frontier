@@ -28,6 +28,26 @@ you must never write, and the exact commands for your turn.
    history rewrites, no repository settings. The orchestrator blocks the ones it can see and
    you do not attempt the rest.
 
+## The operator's three rules of 2026-12-07
+
+Both were set after a commit went to `main` that no round had judged. Both are enforced by the gate, not by
+goodwill, and the full reasoning is in
+[`docs/protocol/implementation.md`](docs/protocol/implementation.md) §5 and
+[`agents/discussion/loop-infra-direct-push.md`](agents/discussion/loop-infra-direct-push.md).
+
+1. **An `orchestrator:` commit never carries `src/` or `tests/`** unless `loop/state/approvals.json` holds an
+   entry naming those exact paths. `tests/unit/orchestrator-commits.test.mjs` audits every such commit and
+   fails the gate on a path no entry covers.
+2. **An acceptance criterion may precede the code; a test asserting it may not.** A criterion is written by the
+   operator's `orchestrator:` commit. The test travels with the code that makes it pass, in the same `submit`.
+   A test that fails until a later round reddens the gate for both roles in between.
+3. **An objection may not be left `OPEN` on a task that is `DONE`.** At an approval, set every objection to
+   `RESOLVED` with its proof, or to `CARRIED` with a line `Carried by: T-0NN` naming a task on the board. The
+   orchestrator refuses an approval while any objection is `OPEN`, minor or not, and refuses a carry that names
+   no task on the board. `verify` fails a `DONE` task with an `OPEN` objection. The reason is in
+   [`loop/objections-register.md`](loop/objections-register.md): seven minor objections were still open on tasks
+   already `DONE`, and only the Reviewer can close them, in `PLAN_REVIEW` or `REVIEW`.
+
 ## Turn loop, in four commands
 
 Run the orchestrator from the repository root. It governs the main checkout whichever

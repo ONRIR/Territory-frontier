@@ -1,6 +1,6 @@
 # D-004 - Terrain table
 
-Status: PROPOSED
+Status: ACCEPTED - T-001-territory-core reached DONE at candidate 1efb98ab, gate PASS (pass=55 fail=0, `loop/tasks/T-001-territory-core/gate/gate-r3-main.log`)
 Decided by: architect
 
 Reason: The six terrains in the design (section 3) each carry three numbers that later systems

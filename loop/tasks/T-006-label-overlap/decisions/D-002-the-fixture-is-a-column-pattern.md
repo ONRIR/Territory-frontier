@@ -1,6 +1,6 @@
 # D-002 - The fixture is a column pattern, not a checkerboard
 
-Status: PROPOSED
+Status: ACCEPTED - T-006-label-overlap reached DONE at candidate eb7a6d21, gate PASS (pass=124 fail=0, `loop/tasks/T-006-label-overlap/gate/gate-r1-main.log`)
 
 The fixture has to put two nations' acceptable boxes in the same place, which needs territories that
 interleave. Two patterns were measured:

@@ -22,13 +22,18 @@ It is a long export, in this order:
 ## Build order
 
 The owner's own recommendation (section 21): build the map, the expansion system, the
-economy and the combat first, then attach the rest. The board follows that order:
+economy and the combat first, then attach the rest. The board followed that order. The task ids in this
+list were wrong until 2026-12-07 - they named T-002 to T-005 against work those tasks do not do, and T-005
+does not exist - and they now read against `loop/state/board.json`:
 
 1. **T-001** core territory model: hex map, deterministic generation, ownership, expansion.
-2. **T-002** economy core: resources, production, upkeep, taxation from owned territory.
-3. **T-003** land combat: unit stacks, attack resolution, terrain modifiers.
-4. **T-004** renderer and input: canvas map, pan/zoom, touch and mouse.
-5. **T-005** match loop: tick scheduler, victory conditions, AI opponent.
+2. **T-002** hex map renderer: the map drawn, the camera and its culling.
+3. **T-003**, **T-004**, **T-006**, **T-007** the screen: HUD, overlays, labels, and the portrait layout.
+4. **T-008**, **T-009**, **T-010** the economy: resources, production, upkeep, taxation, buildings, supply.
+5. **T-011** the step engine: a command log and a replay.
+6. **T-012** land combat: unit stacks, attack resolution, terrain modifiers.
+7. **T-013** the AI nation.
+8. **T-014** to **T-017** the playable screen, and the screen filling the device.
 
 Tasks are added to `loop/tasks/` with a `task.md` and an `acceptance.md`; the loop takes them
 from there.

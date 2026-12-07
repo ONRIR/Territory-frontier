@@ -227,8 +227,8 @@ export function buildSnapshot({ state, map, ownership, turn = 0, selectedId, sel
       gold: ledger.balanceOf(chosen),
       // T-014's D-005 as O-12 corrected it: when a step ran, the chip's delta is the movement the ledger
       // actually made - balance after less balance before - and never the settlement's reported net, which
-      // is one upkeep short until T-015 lands. With no step to measure, the nation's net income stands in,
-      // and T-015 makes the two the same number.
+      // was one upkeep short until T-015 removed the second debit. T-015's O-7 is still open on the one
+      // place the two can differ. With no step to measure, the nation's net income stands in.
       goldDelta: goldDelta === null ? (selectedIncome.ok ? selectedIncome.income.gold : 0) : goldDelta,
     }),
     nations: ranked,

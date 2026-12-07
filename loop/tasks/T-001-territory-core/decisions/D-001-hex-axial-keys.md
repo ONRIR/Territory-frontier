@@ -1,6 +1,6 @@
 # D-001 - Axial hex coordinates with "q,r" string keys
 
-Status: PROPOSED
+Status: ACCEPTED - T-001-territory-core reached DONE at candidate 1efb98ab, gate PASS (pass=55 fail=0, `loop/tasks/T-001-territory-core/gate/gate-r3-main.log`)
 Decided by: architect
 
 Reason: Axial coordinates need two integers and no third redundant one, and every operation

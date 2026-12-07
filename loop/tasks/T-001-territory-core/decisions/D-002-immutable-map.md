@@ -1,6 +1,6 @@
 # D-002 - The map is immutable after generation; ownership is separate
 
-Status: PROPOSED
+Status: ACCEPTED - T-001-territory-core reached DONE at candidate 1efb98ab, gate PASS (pass=55 fail=0, `loop/tasks/T-001-territory-core/gate/gate-r3-main.log`)
 Decided by: architect
 
 Reason: The determinism requirement (A12) and the replay engine in the design (section 14)

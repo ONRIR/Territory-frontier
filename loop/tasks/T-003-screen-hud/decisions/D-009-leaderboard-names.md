@@ -1,6 +1,6 @@
 # D-009 - Leaderboard names come from a fixed table, and the eight-row clause has its own snapshot
 
-Status: PROPOSED
+Status: ACCEPTED - T-003-screen-hud reached DONE at candidate 52512ea7, gate PASS (pass=104 fail=0, `loop/tasks/T-003-screen-hud/gate/gate-r2-main.log`)
 Decided by: architect (revision 1, answering O-2)
 
 The model holds player ids and nothing else, so a nation's display name has to come from

@@ -1,6 +1,6 @@
 # D-003 - "Water that nation holds" means water on its coast, because it cannot own water
 
-Status: PROPOSED
+Status: ACCEPTED - T-004-map-overlays reached DONE at candidate fc8ebc13, gate PASS (pass=117 fail=0, `loop/tasks/T-004-map-overlays/gate/gate-r1-main.log`)
 Decided by: architect
 
 A3 says sea icons go "only on water that nation holds". The model does not allow that: both

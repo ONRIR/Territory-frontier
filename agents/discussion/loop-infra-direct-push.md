@@ -280,8 +280,9 @@ then, and the test with the fix. Approved at 16:23 on the reasoning above. The d
 asserted on `main` while the economy still charges twice; it becomes true in the round that removes the second
 debit, so that is where the test goes.
 
-**Owed to `docs/protocol/`.** This rule and the orchestrator-commit rule above belong in the protocol document,
-which is a protected path: they move there in the next `orchestrator:` commit the operator authorises for it.
+**Owed to `docs/protocol/` - paid.** This rule and the orchestrator-commit rule above now sit in
+`docs/protocol/implementation.md` §5, and in `AGENTS.md` under the operator's two rules, in the `orchestrator:`
+commit the operator authorised for it on 2026-12-07 at 20:16 (A-051).
 
 **The guard, since this was last written.** It landed after all, as the first commit of T-014's code round:
 `tests/unit/orchestrator-commits.test.mjs` (`bce2ddb`) audits every `orchestrator:` commit from `f23b38e` to HEAD

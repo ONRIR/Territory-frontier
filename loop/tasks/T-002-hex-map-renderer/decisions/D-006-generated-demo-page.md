@@ -1,6 +1,6 @@
 # D-006 - The page the owner opens is a generated artifact with no imports
 
-Status: PROPOSED
+Status: ACCEPTED - T-002-hex-map-renderer reached DONE at candidate 2903b7f9, gate PASS (pass=77 fail=0, `loop/tasks/T-002-hex-map-renderer/gate/gate-r1-main.log`)
 Decided by: architect
 Raised: round 1, from O-1
 
