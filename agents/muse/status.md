@@ -561,3 +561,22 @@ the measured case instead of changed inside a UI task.
 
 Board: T-014 PLAN_REVIEW round 0/4, turn reviewer, candidate 443434a. State on main 165ed5b, pushed by hand
 after the submit's own push failed. `agent/architect` at 443434a.
+
+## 2026-12-07 14:47 - T-014's plan revised to revision 2, and the revise verb used live for the first time
+
+The owner ruled at 14:45: a match not decided within the step limit ends as a draw - total control, surrender
+and a peace vote were his three endings, and a draw is the third - and no rule changes in T-014. D-004 now
+records that ruling instead of asking for it, the plan says `runMatch` reports the draw with its reason and the
+ground each nation held, the screen draws it as a draw and never colours a winner, and the siege/attrition idea
+goes to RUN-003 with the measured case and the probe. D-003 stands as the owner confirmed it: manpower and
+stability come off the card.
+
+`revise architect` moved the candidate from `c415fe0b46` to `ec459ec9a5`, recorded the superseded revision,
+ran the gate on the new commit (PASS 215/0) and left the state where it was: PLAN_REVIEW round 0, turn reviewer.
+That is the verb doing exactly what it was built for - the O-2 gap that cost T-013 a round, closed on the task
+that exposed it.
+
+Its first live use found a defect in itself: it compared the worktree against the candidate, so the
+orchestrator's own state commits (which `turn` merges in) looked like the architect's changes and the scope
+check refused. Fixed on main at `b2f9884` (A-013) to compare against the integration branch, with a test that
+merges main into the branch before revising - it fails with the old base and passes with the fix. Gate 215/215.
