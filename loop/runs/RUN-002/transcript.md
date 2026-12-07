@@ -676,3 +676,12 @@ T-017b plan submitted. The change is the wiring and only the wiring: `src/ui/inp
 The page keeps no geometry, no command table and no count of its own: it holds the last `controls` and the last `state`. The send control is one entry in `CONTROL_LIST`, so D-001's test covers it, and its count comes from the same function that produces the army panel's number.
 
 Six tests are planned, each with what it fails on, including the mutation that removes the handler and turns the press test red, and the byte-identical comparison with the switch off. Item 6 of the task document is excluded because T-025 owns that change; task.md is a protected path, so removing item 6 from it is the operator's edit and the plan records the exclusion so the two documents cannot disagree.
+
+## Turn - reviewer - T-017b-the-page-listens-and-plays - PLAN_REVIEW -> CHANGES_REQUESTED
+Round: 1 / 4
+Commit: b2f05a8d54
+Gate: last gate: PASS pass=297 fail=0
+Verdict: REJECT
+Files: A loop/tasks/T-017b-the-page-listens-and-plays/objections/O-1-a7-has-no-owner-inside-this-task.md, A loop/tasks/T-017b-the-page-listens-and-plays/objections/O-2-the-byte-identity-test-compares-the-new-code-to-itself.md, A loop/tasks/T-017b-the-page-listens-and-plays/objections/O-3-the-send-control-has-no-rectangle-to-be-drawn-in.md, A loop/tasks/T-017b-the-page-listens-and-plays/objections/O-4-the-press-test-has-no-way-to-reach-the-handler.md, A loop/tasks/T-017b-the-page-listens-and-plays/reviews/R-0-plan.md
+
+Round 0 rejected. R-0-plan.md at b2f05a8 carries four major objections, each with a proposed fix: O-1 A7 has no owner in this task and the plan resolves it by having acceptance.md edited; O-2 A3's byte-identity test compares the new code to itself instead of to a golden from the base commit; O-3 the send control needs a layout hit rectangle, so a CONTROL_LIST entry alone draws nothing; O-4 the page test has no way to make a press reach the handler today, so A1 would be met by calling it directly. Notes, not objections: two line numbers drifted, and toViewportPoint is the identity in this tree so the plan should say why it exists.
