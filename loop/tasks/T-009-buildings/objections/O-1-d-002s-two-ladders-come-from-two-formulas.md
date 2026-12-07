@@ -1,6 +1,6 @@
 # O-1 - D-002 states one cost formula and shows two ladders computed two different ways
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -25,7 +25,7 @@ level-5 building is exactly cost(5). For base 30 that is 152, and not the 182 th
 
 Proposed fix: state the closed form as the normative one - it is the reading the A1 test can compute from the record's bases without recursion - and correct the two example numbers to 304 for base 60 and 5.0625 for the ladder factor, or, if the recursion is what the code will run, say so in the record and correct base 30's level-5 cost to 153.
 
-## Architect response
+Resolved in round 0: D-002 revision 2 names the closed form normative, corrects base 60's level 5 to 304 and the factor to 5.0625, and says the recursion was revision 1's error; my own check of every ladder against the closed form and the A2 test's upgrade walk both agree with the record - candidate cd5b69ec3b.
 
 ## Architect response
 
