@@ -605,3 +605,23 @@ a reading.
 5. **T-013's record.** `decisions/D-010-a4s-treasury-clause-was-vacuous-at-approval.md`: the clause was vacuous
    at approval, the code was right, the test proved nothing, the tick was not earned at the time, and it is
    pinned now. `acceptance.md` is untouched and T-013 is not reopened.
+
+## 2026-12-07 15:02 - revision 3 submitted, A6 and the board's candidate landed
+
+`main` at `506fa7b` carries the four repairs and T-013's correction (A-014): A4's gold read from the ledger with
+the two-balance assertion and its mutation, D-008's measured board column with the probe that prints it, the
+third gate-skip fixture, and `runGate`'s dirty-tree refusal. `main` at `e650d85` carries A6 in the owner's exact
+words and the board's candidate set to `4281081` (A-015). Gate on main: 217 tests, 217 pass, 0 fail.
+
+Then T-014's plan revision 3, `05a91c1`, submitted from CHANGES_REQUESTED: PLAN_REVIEW round 1/4, turn reviewer,
+main `b5937e2`. O-1 through O-7 answered in the records - D-004 corrected on FORTIFY and SUPPLY, A6 given a test
+and a mutation, `hud-content` A6 named as the test that changes, D-005 making the money chip the treasury with A2
+asserting the settlement's own delta, A3 enumerating all seventeen drawn numbers, D-006 listing the twenty-four
+page modules in dependency order, and O-7 already fixed on main.
+
+Two things a reader should know. First, the branch's O-8 answer had never landed: `main` had no `gold` field in
+`runMatch` at all, so the A4 repair is the first version of that recording on `main`, from the ledger rather than
+the treasury. Second, Main's premise on the same-tree skip measured differently here: disabling the skip branch
+already failed the existing end-to-end test on the log path, so that direction was pinned once, not unpinned; the
+new fixture pins the four things he named - the log's name, its first line, both hashes and the absence of a
+`gate-r1-main.log`.
