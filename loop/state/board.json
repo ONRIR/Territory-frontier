@@ -832,9 +832,22 @@
           "role": "architect",
           "state": "CHANGES_REQUESTED",
           "round": 2
+        },
+        {
+          "at": "2026-12-07T10:32:31.592Z",
+          "event": "review-base",
+          "base": "8e71b65b34c6f334bf548b0412ed24bb30ac9a20",
+          "candidate": "f6f8077445504952c90500f588e0cb7dcf760524"
+        },
+        {
+          "at": "2026-12-07T10:32:31.594Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 2
         }
       ],
-      "reviewBase": "03d30bb435631427955ba56b85d9d320b69ec258"
+      "reviewBase": "8e71b65b34c6f334bf548b0412ed24bb30ac9a20"
     },
     "T-013-ai-nation": {
       "id": "T-013-ai-nation",
