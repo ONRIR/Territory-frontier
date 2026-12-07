@@ -43,6 +43,10 @@ node agents/muse/evidence/t021-criteria.mjs          # the re-baselined criteria
 The first writes `/tmp/t021-render/report.json` and `/tmp/t021-render/state-393.html` and prints the same report.
 Neither touches `src/` or `tests/`, and both import only modules the page already loads.
 
+**What this plan is not.** The 12.5 table in `docs/design/game-design.md` is a direction from the design, not a plan:
+the queue below does not target it, no stage here is scheduled against it, and a reader comparing the two is comparing
+a wish to a schedule.
+
 Where this maps to `acceptance.md`: A1 to 2.1-2.3 and 3, A2 to 3, A3 to 4, A4 to 0.1 and 6, A5 to 2. Where it maps to
 the six further contents the requester set: files touched, 3; systems preserved, 2.1 and 5; how each stage is tested,
 6; rollback, 6; risk and the phone estimate, 7; local against server, 8.
@@ -70,6 +74,11 @@ Not a summary of the code. Each line is a run.
 - **One redraw is expensive.** At 393x852 a full screen is a 216,174 byte SVG string built in 42.9 ms at the median
   (215,981 bytes at 844x390). That number decides question 7, and it is not the simulation.
 
+  **Correction, 2026-12-07 22:15.** Those two figures are the harness's played end-of-match board, not the state the
+  page draws. What the page draws is **182 KB in about 19 ms** at 393x852 (the operator's correction), and the
+  per-commit measurement is in `agents/muse/evidence/t017a-a4-baseline.out.txt`. Every "42.9 ms" and "216,174 bytes"
+  below is the same mistake and reads as this correction.
+
 The last two lines are the point of the plan: two of the three rules are engine rules, and the third is real only if
 the drawing changes too. A force that moves invisibly has not moved.
 
@@ -79,8 +88,9 @@ the drawing changes too. A force that moves invisibly has not moved.
 
 The hex systems are not touched, and that is a design decision, not a hope. `hex.mjs`, `map.mjs`, `ownership.mjs`,
 `expansion.mjs`, `combat.mjs` and `supply.mjs` are not in the touched set in 3 at all. Distance, adjacency, terrain
-factors and the fight formula stay byte for byte what they are. The proof they still work: 26 of the 52 test files
-import none of the modules this plan touches, so they must pass unchanged.
+factors and the fight formula stay byte for byte what they are. The proof they still work: 26 of the 52 test files as the plan was written
+import none of the modules this plan touches, so they must pass unchanged. On 2026-12-07 22:15 the same grep gives
+31 of 62, and every count in this section is as of the day it was taken, not a standing fact.
 
 What changes is where time comes from.
 
@@ -250,8 +260,9 @@ The measurements in 1 answer this, and in an unexpected direction: the simulatio
 - **The simulation.** 79.5 µs per command applied, and a player issues a handful of commands a second rather than the
   AI's 43.6 a step. At 10 ticks a second with a few commands in each, the simulation costs a fraction of a millisecond
   a tick. The AI's 43.6 commands a step spread over 300 ticks is 0.15 commands a tick.
-- **The drawing.** One full redraw is 42.9 ms and 216,174 bytes at 393x852. Ten a second is 429 ms of work every second
-  on one core, which is not a phone budget. So the page draws only what changed: the map layer when ownership or a
+- **The drawing.** One full redraw is 182 KB and about 19 ms at 393x852 (corrected above; the plan's 42.9 ms and
+  216,174 bytes were the harness's end-of-match board). Ten a second is 190 ms of work every second on one core, which
+  is not a phone budget. So the page draws only what changed: the map layer when ownership or a
   march changes (a dirty flag the simulation sets), the HUD once a second, and the drawn state built once per change
   rather than once per frame.
 - **The budget the plan sets**: 10 ticks a second of simulation, at most 4 map redraws a second (172 ms of work a
@@ -268,12 +279,12 @@ Counted from the tree as it stands, with the command that produces each number.
 
 | what | count | the command that produces it |
 | --- | --- | --- |
-| source modules in the tree | 29 | `find src -name '*.mjs' \| wc -l` |
+| source modules in the tree | 29 as written, **31 on 2026-12-07 22:15** | `find src -name '*.mjs' \| wc -l` |
 | lines in `src/core` | 2543 | `wc -l src/core/*.mjs \| tail -1` |
 | lines in all of `src` | 5030 | `find src -name '*.mjs' -exec wc -l {} + \| tail -1` |
 | **source modules the change touches** | **11** (9 existing, 2 new) | see below |
 | demo files | 1 | `demo/build.mjs`, because the page's tail becomes a loop |
-| test files in the tree | 52 | `find tests -name '*.test.mjs' \| wc -l` |
+| test files in the tree | 52 as written, **62 on 2026-12-07 22:15** | `find tests -name '*.test.mjs' \| wc -l` |
 | **test files that import a touched module** | **26** | `git grep -l -E "(simulation\|match\|ai\|commands\|commandlog\|army\|economy\|snapshot\|screen)\.mjs" -- tests \| wc -l` |
 | test files that import none of them, and must pass unchanged | 26 | the same list, taken off the 52 |
 | **existing criteria re-baselined** | **14**, of 42 in the 8 files that own them | `node agents/muse/evidence/t021-criteria.mjs` |
@@ -432,7 +443,7 @@ Risks, each with the thing that would show it early rather than late:
 
 1. **The clock breaks the replay.** A simulation that reads the wall clock diverges, and it shows up as a byte
    difference in a replay, not as a wrong number on a screen. Caught by the per-boundary replay test on every stage.
-2. **The drawing is the real cost, not the engine.** 42.9 ms for one redraw against 3.65 ms for a whole step of 44
+2. **The drawing is the real cost, not the engine.** About 19 ms for one redraw against 3.65 ms for a whole step of 44
    commands. Caught by measuring the redraw before any march is drawn, and by stage 6.
 3. **Balance drifts although no number moved.** Settlement timing and a decision cadence change who can afford what.
    Caught by the four-seed whole-match comparison in stages 1, 2 and 5, with differences printed rather than tuned.
@@ -441,7 +452,7 @@ Risks, each with the thing that would show it early rather than late:
 5. **The dials are guesses about taste.** `MARCH_TICKS_PER_HEX` and `TILE_SECONDS_PER_MAN` are one constant each, held
    at 300 and 300 as starting points, and the owner judges both after watching a march and a defence.
 
-The phone estimate: the simulation is not the risk (a fraction of a millisecond a tick), the drawing is (42.9 ms a
+The phone estimate: the simulation is not the risk (a fraction of a millisecond a tick), the drawing is (about 19 ms a
 redraw, so at most four a second), and the number that decides whether this works on his phone is a measurement on his
 phone, which is stage 6.
 

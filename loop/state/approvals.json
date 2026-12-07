@@ -997,6 +997,19 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:14 EET",
       "note": "Main at 22:14 EET on 2026-12-07, relaying the Reviewer's ruling on the corrected measurement round and its seven requirements for the record. The first round was withdrawn by the measuring agent (state reused, budget spent, commands refused), so sections 4a and 4b are rewritten from the corrected rows: end-tick command 1.60 / 9.31 / 16.07 / 17.00 / 67.70 with 904 and 8,392 cells read, a successful expansion linear in owned cells at ~1 microsecond (0.133 at 113 owned to 8.754 at 8,349), buildScene 4.09 / 7.82 / 9.52 / 16.29 / 48.39 with 150 to 10,044 visible cells and the sort under 1%. Applied as required: the 95.06 ms sum and the 10.5 fps are withdrawn permanently and cost per tick and per redraw are published separately; item 3 drops to last among the drawing items and item 4 moves ahead because what item 3 removes is under 1%; the ranking is split into the part independent of tick pacing and the part that is an input to T-021; every step number is stated as a floor for one nation with the state shape named as required beside it; the 16,000 row is declared anomalous and the 69.80 buildScene figure and 2.76 ratio derived from it are withdrawn; redraw cost is written as a function of visible cells; and the missing inputs are named. No code, no engine or demo edits.\n"
+    },
+    {
+      "id": "A-068",
+      "kind": "record",
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "docs/design/plan-2026-12-07-the-real-time-arc.md",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:03 EET",
+      "note": "Main at 22:03 EET on 2026-12-07, two items of the record correction in the real-time arc plan. (1) Its counts are now dated and recomputed rather than copied: 31 source modules and 5,519 lines in src, 62 test files in the tree, and 31 of those import a module the plan touches - against the plan's 29, 52 and 26 as written, with the sentence that every count is as of the day it was taken. (2) The redraw figures were mixing two different states: 42.9 ms and 216,174 bytes are the harness's played end-of-match board, while the state the page draws is 182 KB in about 19 ms, so the correction is stated where the wrong pair first appears, the three later passages read as the correction, and the derived '429 ms of work every second' becomes 190 ms. Also recorded, as Main asked: the 12.5 table in the owner's design document is a direction, not a plan, and the queue does not target it. The owner's design document itself is not edited. No src/, no tests/.\n"
     }
   ]
 }
