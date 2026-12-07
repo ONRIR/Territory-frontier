@@ -185,6 +185,11 @@ fixes and T-009's plan; `cd5b69e` to `agent/architect` and `7f617fa` to `main` a
 T-010's follow-up; `9eaf676` to `agent/architect` and `f2210db` to `main` at 10:43, T-011's plan; `9eb1d40` to
 `agent/architect` and `282d22a` to `main` at 10:54, T-011's plan revision 2; `4cd0943`, `57caa11` and
 the D-007 clarification to `main` at 10:55, the task-file citation correction and its approval record;
-`f97447a` to `agent/architect` and `2de395d` to `main` at 11:00, T-011's code round.
+`f97447a` to `agent/architect` and `2de395d` to `main` at 11:00, T-011's code round. That push of
+`agent/architect` was refused as a non-fast-forward: the code round began by resetting the worktree to
+`origin/main` (the orchestrator's own merge left it on another identity), so the branch no longer had its
+plan-revision tip `9eb1d40` as an ancestor even though that content is on main as `282d22a`. Rather than
+force the branch, `613b7a2` merges the old tip with the `ours` strategy - tree unchanged, nothing lost -
+and the push then fast-forwarded `9eb1d40..613b7a2`.
 The orchestrator's own push failed again on both refs, with `could not read Username for
 'https://github.com'` - the credentials gap Main owns is still open.
