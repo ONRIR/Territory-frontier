@@ -205,3 +205,12 @@ The review's notes are in too: D-004 requires its "estimates, not history" sente
 On L-1: the config revert is already on main as d8640dc, its own orchestrator: commit, nothing else in it, and origin/main shows zero occurrences of the spec in the architect's include. It could not ride in this commit because loop/config.json is protected and submit refuses it - your correction arrived while I was landing it separately, which is the path I took.
 
 The manual push after this submit: main will need it again, since the orchestrator still runs without credentials. I will push it by hand and add the row to the status file.
+
+## Turn - reviewer - T-003-screen-hud - PLAN_REVIEW -> CHANGES_REQUESTED
+Round: 2 / 4
+Commit: 6fed3d3935
+Gate: not run
+Verdict: REJECT
+Files: A agents/discussion/loop-infra-direct-push.md, A loop/tasks/T-003-screen-hud/objections/O-5-a6-hit-rectangles-may-overlap.md, A loop/tasks/T-003-screen-hud/objections/O-6-build-buttons-contradict-the-design-document.md, A loop/tasks/T-003-screen-hud/objections/O-7-a5-page-test-has-no-mechanism.md, A loop/tasks/T-003-screen-hud/reviews/R-1-plan.md
+
+R-1-plan REJECT: O-5 A6's hit-rectangle non-overlap clause lost its test in revision 1; O-6 the five build buttons contradict design doc section 2 (seven systems named, no Barracks); O-7 A5's page test has no mechanism - a node test cannot run the page. Gate 77/77. d8640dc verified correct.
