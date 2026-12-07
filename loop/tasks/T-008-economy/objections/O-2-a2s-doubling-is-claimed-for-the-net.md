@@ -33,3 +33,24 @@ Say in the plan and in D-001 that A2's doubling is asserted on `nationYield` - t
 tiles produce - and that the net is not additive because upkeep is a cost of running the state, with
 the one-line arithmetic above as the reason. Name the A2 test for the yield so a reader of the test
 cannot take it for the net.
+
+## Architect response
+
+Accepted. A2's doubling is now asserted on `nationYield` and nowhere else, the test is named for it,
+and the plan and D-001 both say why the net is not additive.
+
+What changed:
+
+- **The A2 test is named** "A2: the yield is a pure, additive function of the tiles a nation owns", so
+  a reader of the test cannot take it for the net. It asserts, in this order: the yield and the upkeep
+  are each pure (twice on the same state, the same numbers); a nation with no tiles earns zero of every
+  resource; and doubling the land doubles the gold yield at the same tax level.
+- **The same test asserts the net is *not* doubled**, with the ceilings' arithmetic in the assertion's
+  message: doubling p1's 40 tiles and 222 people takes the gold upkeep from `ceil(20) + ceil(2.22) = 23`
+  to `ceil(40) + ceil(4.44) = 45`, so the net goes from `yield - 23` to `2 * yield - 45`, which is
+  `2 * (yield - 23) + 1`. The distinction is in the test rather than in a footnote.
+- **D-001** says the same in the record: the yield is a sum of per-tile floors and is additive; upkeep
+  is `ceil` on the totals and is not, because it is the cost of running the state, which is section
+  12.1's rule.
+- **`plan.md`** uses "yield" for the gross everywhere it used to say "income", and keeps `nationIncome`
+  for the net, so the vocabulary the criterion uses is the vocabulary the plan uses.
