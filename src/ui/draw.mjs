@@ -357,12 +357,33 @@ export function drawScreen({ hud, snapshot, mapScene, overlay, result = null } =
   const { width, height } = hud.viewport;
   const mapLines = toSvg(mapScene).split('\n');
   const mapInner = mapLines.slice(1, -2).join('\n');
+  // D-006: the map band is a region with the panel surface, border and corner radius every other
+  // region has, drawn under the map so the band the fit leaves reads as a frame rather than a hole.
+  // The map keeps the fit and is centred inside the frame, so the scene and the overlay (which is
+  // built from the same camera) move by the layout's own offset, never by a number kept here.
+  const offset = hud.mapOffset || { x: 0, y: 0 };
+  const moved = offset.x !== 0 || offset.y !== 0;
+  // The scene paints its own full-screen background first. It is lifted out of the moving group so the frame
+  // can be drawn on it in screen coordinates: a frame drawn before the map would sit under that background,
+  // and a frame drawn inside the group would report the map's own coordinates to anything that measures it.
+  const sceneLines = mapInner.split('\n');
+  const isSceneBackground = (line) => /^<rect\b/.test(line) && /\sx="0(\.0+)?"/.test(line) && /\sy="0(\.0+)?"/.test(line);
+  const sceneBackground = isSceneBackground(sceneLines[0]) ? sceneLines.shift() : '';
+  const sceneRest = sceneLines.join('\n');
+  const frameLine = hud.mapFrame ? `<g data-panel="mapArea">\n${panel(hud.mapFrame, 'mapArea')}\n</g>` : '';
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${formatNumber(width)}" height="${formatNumber(height)}" viewBox="0 0 ${formatNumber(width)} ${formatNumber(height)}" data-screen="1" data-shapes="${mapScene.shapes.length}">`,
     rect({ x: 0, y: 0, w: width, h: height }, BACKGROUND),
     `<svg x="0" y="0" width="${formatNumber(width)}" height="${formatNumber(height)}" viewBox="0 0 ${formatNumber(width)} ${formatNumber(height)}" data-map="1">`,
-    mapInner,
+    // Where the map moves inside its band the frame is drawn on the scene's background, so it is visible
+    // behind the map. Where it does not move - landscape, and T-003's fallback - the map already fills its
+    // band, so the frame goes under the background and not one pixel of the map's own ground changes.
+    moved ? sceneBackground : frameLine,
+    moved ? frameLine : sceneBackground,
+    moved ? `<g transform="translate(${formatNumber(offset.x)},${formatNumber(offset.y)})" data-map-offset="1">` : '',
+    sceneRest,
     overlay === undefined ? '' : overlay,
+    moved ? '</g>' : '',
     '</svg>',
     '<g data-hud="1">',
     drawHud({ hud, snapshot, mapScene }),

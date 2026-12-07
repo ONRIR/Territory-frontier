@@ -1,6 +1,13 @@
-# D-003 - the bottom band stays open, and why
+# D-003 - the band that stays open, and why
 
-Bands named: bottom
+Bands named: top, bottom
+
+**Amended by T-017's D-006.** The bands the map leaves are now the bands of the rectangle the map is DRAWN at,
+because the map is centred inside its own band instead of sitting where the fit put it. Both bands are still open:
+the top band is 87.8% covered rather than 90%, and D-006 names the 51.5px the toast's own height leaves in the right
+column as the reason; the bottom band is unchanged and still holds the minimap and the action bar against a band
+that is wider than they are. The measurements below are the record of the bottom band when nothing covered it.
+
 
 **The decision.** Of the bands the map's contain-fit leaves at 390x844, the bottom band is not
 covered by chrome to the 90% A2 asks for, and it is left that way deliberately. It is the only band

@@ -5,9 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Territory Frontier - map</title>
 <style>
-  html, body { margin: 0; padding: 0; background: #0b1015; }
-  #map { display: block; width: 100%; }
-  #map svg { display: block; width: 100%; height: auto; }
+  /* T-017's O-2: a full-screen page never scrolls, so the fixed box and the drawn size cannot disagree by a
+     scrollbar. The drawing is sized from the space it is drawn into (documentElement.clientWidth), so this rule
+     is a guard rather than the fix. */
+  html, body { margin: 0; padding: 0; overflow: hidden; background: #0b1015; }
+  /* T-017's D-004: the svg carries the viewport's own width and height, so nothing here scales it. */
+  #map { position: fixed; inset: 0; }
+  #map svg { display: block; }
 </style>
 </head>
 <body>
@@ -3394,14 +3398,27 @@ function bandedPortraitPanels({ vw, vh, mapRect, rows }) {
   const miniH = Math.max(px(SHARES.minimap[1] * vh), MINIMUMS.minimap[1]);
   const actionBar = box(px((vw - actW) / 2), vh - actH, actW, actH);
   const minimap = box(vw - miniW, actionBar.y - GAP - miniH, miniW, miniH);
+  const strip = box(0, 0, vw, stripH);
+  const rail = box(0, innerY, railW, innerH);
+  const card = box(railW + GAP, innerY, Math.max(0, vw - railW - GAP * 2 - rightW), innerH);
+  const leaderboard = box(vw - rightW, innerY, rightW, leadH);
+  // D-006: the toast is transient, so it holds no band open. It sizes to the two lines it draws and
+  // sits on the band's bottom edge, next to the map frame, rather than stretching to fill the column.
+  const toastH = CONTENT_MINIMUMS.toast;
+  const toast = box(vw - rightW, innerY + innerH - toastH, rightW, toastH);
+  // D-006: the map band is a region of the screen with its own surface, like every other one. Its top
+  // edge is the lowest edge of the panels above it, so it starts where they stop rather than at the
+  // map's own top - the map is centred inside it, and the slack the fit leaves becomes its padding.
+  const panelsBottom = Math.max(rail.y + rail.h, card.y + card.h, leaderboard.y + leaderboard.h, toast.y + toast.h);
   return {
-    strip: box(0, 0, vw, stripH),
-    rail: box(0, innerY, railW, innerH),
-    card: box(railW + GAP, innerY, Math.max(0, vw - railW - GAP * 2 - rightW), innerH),
-    leaderboard: box(vw - rightW, innerY, rightW, leadH),
-    toast: box(vw - rightW, innerY + leadH + GAP, rightW, Math.max(0, innerH - leadH - GAP)),
+    strip,
+    rail,
+    card,
+    leaderboard,
+    toast,
     minimap,
     actionBar,
+    mapArea: box(0, panelsBottom + GAP, vw, Math.max(0, minimap.y - GAP - (panelsBottom + GAP))),
   };
 }
 
@@ -3413,25 +3430,30 @@ function layoutStrip({ panel, orientation }) {
   const title = textBox(box(panel.x + PAD, panel.y, TITLE_W, rowH), orientation === 'landscape' ? 9 : 10);
 
   const turnX = title.x + TITLE_W + GAP;
-  const turn = box(turnX, panel.y, TURN_W, rowH);
-  const labelW = TURN_W - CHEVRON_W * 2;
-  const chevronH = 18;
-  const chevronY = turn.y + px((rowH - chevronH) / 2);
-  const nextTurn = [
-    box(turn.x + labelW, chevronY, CHEVRON_W, chevronH),
-    box(turn.x + labelW + CHEVRON_W, chevronY, CHEVRON_W, chevronH),
-  ];
-
   const controlY = panel.y + 5;
   const controlH = rowH - 10;
   const controlsX = panel.x + panel.w - PAD - controlsW;
+  // A control drawn over a control is worse than a control that is not there: at 360 the turn box's own width
+  // runs under the RESEARCH button, so the box is clamped to the room the controls leave and the chevrons are
+  // dropped when they no longer fit. They leave with the turn counter at the visual stage, so nothing is lost.
+  const turnW = Math.max(0, Math.min(TURN_W, controlsX - GAP - turnX));
+  const turn = box(turnX, panel.y, turnW, rowH);
+  const chevronsFit = turnW === TURN_W;
+  const labelW = chevronsFit ? TURN_W - CHEVRON_W * 2 : turnW;
+  const chevronH = 18;
+  const chevronY = turn.y + px((rowH - chevronH) / 2);
+  const nextTurn = chevronsFit ? [
+    box(turn.x + labelW, chevronY, CHEVRON_W, chevronH),
+    box(turn.x + labelW + CHEVRON_W, chevronY, CHEVRON_W, chevronH),
+  ] : [];
+
   const controls = ['research', 'diplomacy', 'more'].map((id, index) => ({
     id,
     box: box(controlsX + index * (CONTROL_W + CONTROL_GAP), controlY, CONTROL_W, controlH),
   }));
 
   const chipsRowY = orientation === 'landscape' ? panel.y : panel.y + ROW_H;
-  const chipsX = orientation === 'landscape' ? turnX + TURN_W + GAP : panel.x + PAD;
+  const chipsX = orientation === 'landscape' ? turnX + turnW + GAP : panel.x + PAD;
   const chipsRight = orientation === 'landscape' ? controlsX - GAP : panel.x + panel.w - PAD;
   const chipW = Math.floor((chipsRight - chipsX - CHIP_GAP * 5) / 6);
   const chips = [];
@@ -3489,18 +3511,25 @@ function layoutCard({ panel, orientation }) {
 
   const swatch = box(inner.x, inner.y + 3, 10, 10);
   const title = textBox(box(inner.x + 14, inner.y, inner.w - 14, 14), 10);
+  const rowOne = Math.floor((inner.w - GAP * 2) / 3);
+  const rowTwo = Math.floor((inner.w - GAP) / 2);
+  // D-006: the two button rows anchor to the card's bottom edge and the four field rows spread into
+  // what is left, so a card given more room than its rows need has air between its rows instead of a
+  // hole under the last one. The step is derived from the space, never a fixed 24, and it never goes
+  // below the 24 the rows need: a short card keeps its rows legible and lets `contentsFit` decide.
+  const yTwo = inner.y + inner.h - 20;
+  const yOne = yTwo - GAP - 20;
+  const firstField = inner.y + 16;
+  const lastField = yOne - GAP - 14;
+  const fieldStep = Math.max(24, (lastField - firstField) / (ids.length - 1));
   ids.forEach((id, index) => {
-    const y = inner.y + 16 + index * 24;
+    const y = Math.round(firstField + fieldStep * index);
     fields.push({
       id,
       label: textBox(box(inner.x, y, 84, 14), 8),
       value: textBox(box(inner.x + 86, y, inner.w - 86, 14), 10),
     });
   });
-  const rowOne = Math.floor((inner.w - GAP * 2) / 3);
-  const rowTwo = Math.floor((inner.w - GAP) / 2);
-  const yOne = inner.y + 118;
-  const yTwo = inner.y + 142;
   for (let index = 0; index < 3; index += 1) {
     buttons.push({ slot: index, box: box(inner.x + index * (rowOne + GAP), yOne, rowOne, 20) });
   }
@@ -3577,7 +3606,9 @@ function layoutRail({ panel, orientation }) {
       slot: index,
       box: b,
       glyph: box(b.x + Math.floor((inner.w - glyph) / 2), b.y + (landscape ? 6 : 8), glyph, glyph),
-      label: textBox(box(b.x, b.y + (landscape ? 24 : 30), inner.w, landscape ? 9 : 10), 8),
+      // The label sits at 29 portrait / 24 landscape, and is pulled up when the button is shorter than that:
+      // at 30 it hung out of its own button at 390x844 and at 360x800, which nothing checked until now.
+    label: textBox(box(b.x, b.y + Math.min(landscape ? 24 : 29, h - (landscape ? 9 : 10)), inner.w, landscape ? 9 : 10), 8),
     });
   }
   return { ...panel, buttons };
@@ -3644,14 +3675,31 @@ function layoutHud({ viewport, rows, mapRect } = {}) {
   // short for five rail buttons or two toast lines falls back rather than drawing text over the map.
   let panels = orientation === 'landscape' ? landscapePanels(vw, vh) : portraitPanels(vw, vh);
   let laid = layoutPanels({ panels, orientation, rows: LEADERBOARD.maxRows });
+  let banded = false;
   if (orientation === 'portrait' && mapRect !== undefined && mapRect !== null) {
     const candidate = bandedPortraitPanels({ vw, vh, mapRect, rows: count });
     const candidateLaid = layoutPanels({ panels: candidate, orientation, rows: count });
     if (contentsFit(candidate, candidateLaid)) {
       panels = candidate;
       laid = candidateLaid;
+      banded = true;
     }
   }
+  // D-006: where the layout has no band for the map - the landscape arrangement, where the map already
+  // fills the screen under the chrome, and T-003's fallback - the map band is the map's own rectangle.
+  // The frame is then exactly the ground the map covers, so no panel and no pixel of the screen moves.
+  if (mapRect !== undefined && mapRect !== null && panels.mapArea === undefined && (orientation === 'landscape' || banded)) {
+    panels = { ...panels, mapArea: box(mapRect.x, mapRect.y, mapRect.w, mapRect.h) };
+  }
+  const mapFrame = panels.mapArea ?? null;
+  // The map stays at the whole-board fit and is centred inside the band, so the fit is not touched and
+  // the drawing moves the scene by this offset instead. Zero wherever the band is the map's own rect.
+  const mapOffset = mapFrame && mapRect !== undefined && mapRect !== null
+    ? {
+      x: Math.round((mapFrame.x + (mapFrame.w - mapRect.w) / 2 - mapRect.x) * 1000) / 1000,
+      y: Math.round((mapFrame.y + (mapFrame.h - mapRect.h) / 2 - mapRect.y) * 1000) / 1000,
+    }
+    : { x: 0, y: 0 };
   const { strip, card, leaderboard, actionBar, rail, minimap, toast } = laid;
 
   // T-014's O-11: every hit carries the panel it belongs to, so the drawing can say which panel a
@@ -3668,6 +3716,8 @@ function layoutHud({ viewport, rows, mapRect } = {}) {
     viewport: { width: vw, height: vh },
     orientation,
     mapArea: { x: 0, y: 0, width: vw, height: vh },
+    mapFrame,
+    mapOffset,
     panels,
     strip,
     card,
@@ -4040,12 +4090,33 @@ function drawScreen({ hud, snapshot, mapScene, overlay, result = null } = {}) {
   const { width, height } = hud.viewport;
   const mapLines = toSvg(mapScene).split('\n');
   const mapInner = mapLines.slice(1, -2).join('\n');
+  // D-006: the map band is a region with the panel surface, border and corner radius every other
+  // region has, drawn under the map so the band the fit leaves reads as a frame rather than a hole.
+  // The map keeps the fit and is centred inside the frame, so the scene and the overlay (which is
+  // built from the same camera) move by the layout's own offset, never by a number kept here.
+  const offset = hud.mapOffset || { x: 0, y: 0 };
+  const moved = offset.x !== 0 || offset.y !== 0;
+  // The scene paints its own full-screen background first. It is lifted out of the moving group so the frame
+  // can be drawn on it in screen coordinates: a frame drawn before the map would sit under that background,
+  // and a frame drawn inside the group would report the map's own coordinates to anything that measures it.
+  const sceneLines = mapInner.split('\n');
+  const isSceneBackground = (line) => /^<rect\b/.test(line) && /\sx="0(\.0+)?"/.test(line) && /\sy="0(\.0+)?"/.test(line);
+  const sceneBackground = isSceneBackground(sceneLines[0]) ? sceneLines.shift() : '';
+  const sceneRest = sceneLines.join('\n');
+  const frameLine = hud.mapFrame ? `<g data-panel="mapArea">\n${panel(hud.mapFrame, 'mapArea')}\n</g>` : '';
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${formatNumber(width)}" height="${formatNumber(height)}" viewBox="0 0 ${formatNumber(width)} ${formatNumber(height)}" data-screen="1" data-shapes="${mapScene.shapes.length}">`,
     rect({ x: 0, y: 0, w: width, h: height }, BACKGROUND),
     `<svg x="0" y="0" width="${formatNumber(width)}" height="${formatNumber(height)}" viewBox="0 0 ${formatNumber(width)} ${formatNumber(height)}" data-map="1">`,
-    mapInner,
+    // Where the map moves inside its band the frame is drawn on the scene's background, so it is visible
+    // behind the map. Where it does not move - landscape, and T-003's fallback - the map already fills its
+    // band, so the frame goes under the background and not one pixel of the map's own ground changes.
+    moved ? sceneBackground : frameLine,
+    moved ? frameLine : sceneBackground,
+    moved ? `<g transform="translate(${formatNumber(offset.x)},${formatNumber(offset.y)})" data-map-offset="1">` : '',
+    sceneRest,
     overlay === undefined ? '' : overlay,
+    moved ? '</g>' : '',
     '</svg>',
     '<g data-hud="1">',
     drawHud({ hud, snapshot, mapScene }),
@@ -4333,9 +4404,114 @@ function renderScreen({ map, ownership, turn, viewport = DEMO.viewport } = {}) {
   return demoScreen({ map, ownership, turn, viewport });
 }
 
+/* ---- src/ui/viewport.mjs ---- */
+/**
+ * The page's own size, and the screen mounted into it (T-017).
+ *
+ * The page is the one part of this project a browser owns, and until T-017 it drew at `DEMO.viewport` - 844x390 -
+ * whatever window it was opened in, with a CSS rule stretching that drawing to the window's width. This module is
+ * the missing half: it asks the window how big it is, draws at that size, and draws again when the size changes.
+ *
+ * D-001: the numbers are CSS pixels, and the device pixel ratio is not an input. Every share in `acceptance.md` is
+ * a share of the viewport, so the viewport has to be the only input a layout depends on.
+ * D-002: the behaviour lives here, in a module, rather than in the page's inline script, so a node test with a stub
+ * window can drive the same call the page makes.
+ * D-003: a redraw only when the viewport actually changed - one full redraw is 42.9 ms and a 216,174 byte string at
+ * 393x852, measured, and `resize` fires for reasons that do not change the size at all.
+ * D-004: the svg carries the viewport's own width and height, and the page's CSS does not scale it.
+ * D-005: both `resize` and `orientationchange` bind, and the dedupe is on the viewport value, so the pair of events
+ * a rotation fires costs one draw rather than two.
+ *
+ * T-017's O-2: the size is read from `document.documentElement.clientWidth` and `clientHeight`, not from
+ * `window.innerWidth` and `innerHeight`. `innerWidth` includes the space a classic scrollbar takes, while a fixed
+ * element is laid out with that space removed, so a drawing sized from `innerWidth` is a scrollbar wider than the box
+ * it is drawn into - invisible on a phone, where scrollbars overlay, and a clipped right edge on a desktop browser.
+ * `clientWidth` is the space the drawing is actually drawn into, so the two agree by construction.
+ * T-017's O-1: `mountScreen` draws once when it mounts, `redraw()` always draws, and the skip lives in the resize
+ * handler, so no caller has to know whether a draw has already happened.
+ */
+
+
+
+/**
+ * One side of the viewport, in CSS pixels, rounded to a whole pixel and never below 1.
+ *
+ * `client` is the element's own inner size, which is what a fixed box is laid out against. `inner` is the fallback
+ * for a window with no document element to ask (a stub, or a very old browser); it is never preferred, because it
+ * includes a classic scrollbar's width that the drawing does not get to use.
+ */
+function side(client, inner, name) {
+  const value = Number.isFinite(client) && client > 0 ? client : inner;
+  if (!Number.isFinite(value) || value <= 0) {
+    throw new Error(`viewportOf could not read a positive ${name}: client=${client} inner=${inner}`);
+  }
+  return Math.max(1, Math.round(value));
+}
+
+/**
+ * The viewport a window gives the page: `{ width, height }` in CSS pixels.
+ *
+ * Pure: it reads the window it is given and nothing else, so the stub a test passes is the same call the page makes.
+ */
+function viewportOf(window) {
+  if (!window) throw new Error('viewportOf needs a window');
+  const root = window.document && window.document.documentElement;
+  return {
+    width: side(root && root.clientWidth, window.innerWidth, 'width'),
+    height: side(root && root.clientHeight, window.innerHeight, 'height'),
+  };
+}
+
+/**
+ * Draw the screen into the page at the window's own size, and keep it drawn as the window changes.
+ *
+ * Returns `{ redraw, destroy, viewport }`. `redraw()` always draws and returns the viewport it drew at; `viewport`
+ * is a getter, so a caller never reads a size that a later resize has already replaced; `destroy()` removes both
+ * listeners, so a test leaves nothing behind.
+ */
+function mountScreen({ window, document, state, elementId = 'map' } = {}) {
+  if (!window) throw new Error('mountScreen needs a window');
+  const doc = document ?? window.document;
+  if (!doc || typeof doc.getElementById !== 'function') throw new Error('mountScreen needs a document');
+  if (!state) throw new Error('mountScreen needs a state to draw');
+  const element = doc.getElementById(elementId);
+  if (!element) throw new Error(`mountScreen found no #${elementId} element to draw into`);
+  if (typeof window.addEventListener !== 'function') throw new Error('mountScreen needs a window that takes listeners');
+
+  let last = null;
+
+  function redraw() {
+    last = viewportOf(window);
+    const { svg } = demoScreen({ state, viewport: last });
+    element.innerHTML = svg;
+    return last;
+  }
+
+  /** D-003, D-005: the skip is here, on the value, so both events and a no-op resize cost nothing. */
+  function onResize() {
+    const next = viewportOf(window);
+    if (last && next.width === last.width && next.height === last.height) return;
+    redraw();
+  }
+
+  window.addEventListener('resize', onResize);
+  window.addEventListener('orientationchange', onResize);
+  redraw();
+
+  return {
+    redraw,
+    destroy() {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('orientationchange', onResize);
+    },
+    get viewport() {
+      return last;
+    },
+  };
+}
+
 /* ---- the demo ---- */
-const { svg } = demoScreen({ state: demoState(DEMO) });
-document.getElementById('map').innerHTML = svg;
+mountScreen({ window, document, state: demoState(DEMO) });
 </script>
 </body>
 </html>

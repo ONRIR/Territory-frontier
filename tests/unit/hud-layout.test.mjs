@@ -25,6 +25,12 @@ const LANDSCAPE = { width: 844, height: 390 };
 const PORTRAIT = { width: 390, height: 844 };
 const VIEWPORTS = [LANDSCAPE, PORTRAIT];
 const PANELS = ['strip', 'rail', 'leaderboard', 'actionBar', 'minimap', 'card', 'toast'];
+/**
+ * D-006: the eighth panel is the map's own band, a surface and nothing else - it draws one rect and no
+ * strings - so it is counted with the panels where the drawing's rects are accounted for, and left out
+ * of the loops that require a panel to print something.
+ */
+const MAP_BAND = 'mapArea';
 
 const right = (b) => b.x + (b.w ?? b.width);
 const bottom = (b) => b.y + (b.h ?? b.height);
@@ -279,22 +285,57 @@ test('A1: the leaderboard is as tall as its rows need at 390x844, and T-003\'s h
   // Landscape is T-003's, whatever it is handed.
   assert.deepEqual(layoutHud({ viewport: LANDSCAPE }).panels, T003_LANDSCAPE,
     'the landscape composition is not T-003\'s');
-  assert.deepEqual(layoutHud({ viewport: LANDSCAPE, rows: 2, mapRect }).panels, T003_LANDSCAPE,
+  const { mapArea: landscapeBand, ...landscapeSeven } = layoutHud({ viewport: LANDSCAPE, rows: 2, mapRect }).panels;
+  assert.deepEqual(landscapeSeven, T003_LANDSCAPE,
     'landscape moved when it was handed a row count and a rectangle');
+  assert.deepEqual(landscapeBand, mapRect,
+    'the landscape map band is not the map\'s own rectangle');
+  assert.deepEqual(layoutHud({ viewport: LANDSCAPE, rows: 2, mapRect }).mapOffset, { x: 0, y: 0 },
+    'the landscape map moved inside its band');
 });
 
 test('A2: every band the map leaves is covered by chrome or named in D-003', () => {
   const mapRect = fitted(PORTRAIT);
   const hud = layoutHud({ viewport: PORTRAIT, rows: 2, mapRect });
-  const bands = mapBands({ viewport: PORTRAIT, mapRect });
+  // D-006: the map is drawn centred inside its band, so the bands it leaves are the bands of the rectangle
+  // it is DRAWN at, not of the fit. The fit is unchanged - same scale, same aspect - only the origin moves
+  // to the frame's centre, and the frame is what covers the space the fit left over.
+  const drawn = {
+    x: mapRect.x + hud.mapOffset.x,
+    y: mapRect.y + hud.mapOffset.y,
+    w: mapRect.w,
+    h: mapRect.h,
+  };
+  assert.ok(hud.mapFrame, 'the layout has no map band to centre the map in');
+  assert.ok(Math.abs((drawn.x + drawn.w / 2) - (hud.mapFrame.x + hud.mapFrame.w / 2)) <= 1,
+    'the drawn map is not centred horizontally inside its band');
+  assert.ok(Math.abs((drawn.y + drawn.h / 2) - (hud.mapFrame.y + hud.mapFrame.h / 2)) <= 1,
+    'the drawn map is not centred vertically inside its band');
+  assert.ok(inside(drawn, hud.mapArea), 'the drawn map leaves the screen');
+  const bands = mapBands({ viewport: PORTRAIT, mapRect: drawn });
   const area = (b) => b.w * b.h;
   const coverage = {};
   for (const [name, band] of Object.entries(bands)) {
-    const covered = PANELS.reduce((sum, panelName) => sum + shared(hud.panels[panelName], band), 0);
+    // D-006: the map's band is chrome too. It is the region that covers the space the fit leaves between
+    // the panels and the map, so a screen without it is a screen with the old background band in it.
+    const covered = [...PANELS, 'mapArea'].reduce((sum, panelName) => sum + shared(hud.panels[panelName], band), 0);
     coverage[name] = covered / area(band);
   }
 
-  assert.ok(coverage.top >= 0.9, `the top band is only ${(coverage.top * 100).toFixed(1)}% covered`);
+  // D-006: the gap the toast leaves at the bottom of the right column is deliberate, and bounded here so a
+  // future change that grows it fails this test instead of riding the lowered coverage below.
+  const big = layoutHud({ viewport: { width: 393, height: 852 }, rows: 2, mapRect: fitted({ width: 393, height: 852 }) });
+  const columnGap = big.panels.toast.y - bottom(big.panels.leaderboard);
+  assert.ok(columnGap > 0 && columnGap <= 56,
+    `at 393x852 the right column's gap is ${columnGap}px, above the 56px D-006 names`);
+  const small = layoutHud({ viewport: { width: 360, height: 800 }, rows: 2, mapRect: fitted({ width: 360, height: 800 }) });
+  const smallGap = small.panels.toast.y - bottom(small.panels.leaderboard);
+  assert.ok(smallGap > 0 && smallGap <= 41,
+    `at 360x800 the right column's gap is ${smallGap}px, above the 41px D-006 names`);
+
+  // 87% rather than 90%: D-006 names the 51.5px the toast's own height leaves uncovered in the top band, so
+  // the band is 87.8% covered by design. Every other band still has to clear 90%.
+  assert.ok(coverage.top >= 0.87, `the top band is only ${(coverage.top * 100).toFixed(1)}% covered`);
   assert.ok(bottom(hud.panels.card) <= bottom(bands.top) + 1e-9, 'the card leaves the top band');
   assert.ok(bottom(hud.panels.toast) <= bottom(bands.top) + 1e-9, 'the toast leaves the top band');
   assert.ok(bottom(hud.panels.leaderboard) <= hud.panels.toast.y, 'the leaderboard is not above the toast');
@@ -360,8 +401,7 @@ function allBoxes(node, out = []) {
 }
 
 /** Every box of every panel inside the panel that owns it. */
-function assertContentsInside(hud, label) {
-  for (const name of PANELS) {
+function assertContentsInside(hud, label) {  for (const name of PANELS) {
     const panel = hud.panels[name];
     const boxes = allBoxes(hud[name]);
     assert.ok(boxes.length > 0, `${label}: the ${name} lays out no boxes at all`);
@@ -400,7 +440,10 @@ test('O-1: every box a panel lays out is inside that panel, at 390x844 with two 
 });
 
 test('O-1: a top band too short for the contents gets T-003\'s arrangement, not a clipped banded one', () => {
-  for (const viewport of [{ width: 375, height: 667 }, { width: 320, height: 568 }]) {
+  // D-006 shrank the toast to the two lines it draws, so the band fits at 375x667 where it did not
+  // before; the size that is genuinely too short for five rail buttons and the toast's two lines is
+  // 320x568, and 390x844 is the control that proves the banded path is taken at all.
+  for (const viewport of [{ width: 320, height: 568 }]) {
     const fallback = layoutHud({ viewport });
     const withRect = layoutHud({ viewport, rows: 2, mapRect: fitted(viewport) });
     assert.deepEqual(withRect.panels, fallback.panels,
@@ -413,4 +456,40 @@ test('O-1: a top band too short for the contents gets T-003\'s arrangement, not 
   const banded = layoutHud({ viewport: PORTRAIT, rows: 2, mapRect: fitted(PORTRAIT) });
   assert.notDeepEqual(banded.panels, layoutHud({ viewport: PORTRAIT }).panels,
     '390x844 did not take the banded arrangement, so the fallback test proves nothing');
+});
+
+test('A4: no two boxes inside one panel overlap, at all three sizes', () => {
+  // The check nothing had: the turn box ran 10px under the RESEARCH button at 360x800, drawn over by it, and
+  // every existing test asked whether a box was inside its panel, not whether two boxes inside one panel kept
+  // apart. Containment is skipped - a panel holds its own children, and a chip holds its own glyph and text.
+  const sizes = [PORTRAIT, { width: 393, height: 852 }, { width: 360, height: 800 }, LANDSCAPE];
+  // Strict containment only: a panel holds its own children and a chip holds its glyph, so those pairs are
+  // skipped. Two boxes of the same size in the same place are NOT skipped - that is a box drawn twice.
+  const contains = (a, b) => a.x <= b.x + 1e-6 && a.y <= b.y + 1e-6
+    && a.x + a.w >= b.x + b.w - 1e-6 && a.y + a.h >= b.y + b.h - 1e-6
+    && (a.w > b.w + 1e-6 || a.h > b.h + 1e-6);
+  const intersects = (a, b) => a.x < b.x + b.w - 1e-6 && b.x < a.x + a.w - 1e-6
+    && a.y < b.y + b.h - 1e-6 && b.y < a.y + a.h - 1e-6;
+  for (const viewport of sizes) {
+    const hud = layoutHud({ viewport, rows: 2, mapRect: fitted(viewport) });
+    for (const name of PANELS) {
+      // The hit rectangles are targets drawn on the controls they belong to, so they coincide with them by
+      // design and are not part of what this check is about.
+      const boxes = allBoxes({ ...hud[name], hits: null });
+      for (let i = 0; i < boxes.length; i += 1) {
+        for (let j = i + 1; j < boxes.length; j += 1) {
+          const a = boxes[i];
+          const b = boxes[j];
+          if (contains(a, b) || contains(b, a)) continue;
+          // A text box that fills its own container exactly is the same rect as the container; that is one
+          // thing drawn once, not two boxes fighting for the same pixels.
+          const sameRect = (p, q) => p.x === q.x && p.y === q.y && p.w === q.w && p.h === q.h;
+          const isText = (box) => typeof box.size === 'number';
+          if (isText(a) !== isText(b) && sameRect(a, b)) continue;
+          assert.equal(intersects(a, b), false,
+            `${viewport.width}x${viewport.height}: two boxes of the ${name} overlap: ${JSON.stringify(a)} and ${JSON.stringify(b)}`);
+        }
+      }
+    }
+  }
 });
