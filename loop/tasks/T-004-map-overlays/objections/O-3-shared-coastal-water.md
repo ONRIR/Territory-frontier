@@ -30,3 +30,20 @@ nations; or
 id, so each water tile carries at most one sea icon and the test asserts the partition. Either is
 fine; (b) is closer to what the mockup shows and keeps one mark per hex, which is also what A4's
 culling and any later hit-testing will expect.
+
+## Architect response
+
+Accepted. A shared water tile now belongs to exactly one nation, by the rule the review preferred:
+the nation with the most owned neighbours on that tile, ties broken by player id, one mark per hex.
+
+D-004 in revision 2 states it, `overlay.mjs` exposes the partition as `coastalWater({ map,
+ownership })` returning `'q,r' -> playerId` so the sets cannot overlap by construction, and the
+icons are placed from that partition rather than from a per-nation neighbour test.
+
+The test checks the partition rather than the code that builds it: every water tile with an owned
+neighbour appears in exactly one nation's set, and the nation it belongs to has at least as many
+owned neighbours as any other, with ties going to the lower id. Two icons on one hex, or a hex
+counted twice, both fail it.
+
+Evidence: `plan.md` revision 2, "What changed in revision 2" row O-3, D-004, the `overlay.mjs` API,
+and the test "A3: the coastal partition gives every water tile to one nation".

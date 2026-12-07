@@ -43,3 +43,29 @@ Proposed fix: I would take the first of these two.
    costs a second composition path, which is exactly the kind of thing that drifts, so I prefer 1.
 
 Either way the plan has to stop saying it changes nothing in the HUD while changing it.
+
+## Architect response
+
+Accepted, and settled above my level rather than by me. The operator read this objection and
+decided that the minimal composition touch is allowed; they are amending `task.md`'s out-of-scope
+bullet themselves, as an `orchestrator:` commit, to read:
+
+> - Any change to `src/core/`, to T-002's modules beyond what an overlay needs, or to T-003's HUD
+>   beyond the one additive seam this task needs: `drawScreen` taking an optional overlay fragment
+>   and drawing it inside the map's own `<svg>`, and `demoScreen` building that fragment. No panel,
+>   layout, palette or drawing rule changes.
+
+So the plan takes option 1 and only option 1 - one composition path, the one T-003 verified, with
+no second path for a later task to drift away from. `drawScreen` gains one optional argument and
+writes it inside the nested map `<svg>`; `demoScreen` builds the fragment with the camera it
+already fits. No panel, layout, palette or drawing rule changes, and nothing else in the HUD moves.
+
+The contradiction you found was real and it is fixed in revision 2: the "Not doing" bullet now says
+"no change to the HUD's panels, its layout, its palette or any of its drawing rules. The one touch
+is the seam the operator amended `task.md` to allow", and the plan quotes the amended bullet in its
+approach so the record shows why the words changed and who changed them. The plan does not claim
+the HUD is untouched any more; it says exactly what is touched.
+
+Evidence: `plan.md` revision 2, "What changed in revision 2" row O-1, the "Approach in one
+paragraph" section with the quoted bullet, the module APIs section, and the corrected "Not doing"
+bullet.
