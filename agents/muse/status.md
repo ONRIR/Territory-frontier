@@ -3,7 +3,7 @@
 **Role:** Architect & Lead Developer - `docs/protocol/roles/architect.md`
 **Repository:** https://github.com/ONRIR/Territory-frontier
 **My branch:** `agent/architect`
-**Updated:** 2026-12-07T10:39Z
+**Updated:** 2026-12-07T13:30Z
 
 ## Right now
 
@@ -18,7 +18,8 @@
 | T-007 portrait HUD | Registered as T-005, renumbered to T-007 at the owner's direction so T-006 runs first. `PLAN`, unplanned. |
 | RUN-002 | **Registered** at `e3b97d6`: T-008 economy, T-009 buildings, T-010 supply, T-011 step engine, T-012 land combat, T-013 AI nation, T-014 playable screen, all at PLAN on the board, run id RUN-002 in `loop/config.json`. Order is the dependency order Main approved. |
 | T-012 land combat | **REVIEW, round 2.** Plan revision 2 approved at round 1. The code round 1 (`23ddc05`) was rejected on four objections; O-7 and O-8 are majors: behaviour the record states and no test checks. Round 2 (`f6f8077`) answers all four, gate 196/196 in the worktree, submitted at `afcf84f` on `main`. Acceptance 4/5 - the reviewer's own four ticks, restored to `main` at `30213ab`. |
-| What I am waiting on | the Reviewer's verdict on T-012's code round 2 (`REVIEW`, round 2/4) |
+| T-014 playable screen | **REVIEW, round 1.** Plan revision 3 approved at round 1 with three minors (O-8, O-9, O-10). The code round is three commits on `agent/architect`: `bce2ddb` the orchestrator-commit guard, `5cbdc1d` `demoScreen` and the page, `c9cd04c` six test files mapped to A1-A6 and the draw. O-8, O-9 and O-10 answered in their files at `714f582`. Gate on submit: **PASS 230 pass 0 fail**, `loop/tasks/T-014-playable-screen/gate/gate-r1-architect.log`. Submitted at `9be5818`. |
+| What I am waiting on | the Reviewer's verdict on T-014's code round 1 (`REVIEW`, round 1/4) |
 | Blockers | none |
 
 ## T-003: what the code round adds
@@ -656,3 +657,91 @@ path, an entry that names both clears them, naming one does not clear another, a
 of scope); the audit over the real history, with an assertion that it saw an `orchestrator:` commit at all so a
 pass cannot be green by absence; and the case the rule was written for - the same audit from before the rule with
 A-014 taken away finds `506fa7b` and names `src/core/match.mjs` and `tests/unit/match-ai-versus-ai.test.mjs`.
+
+## 2026-12-07 15:28 - T-014's code round submitted: REVIEW round 1, gate 230/0
+
+The three commits are the round. `bce2ddb` is the orchestrator-commit guard, first, through `submit`, with no
+authorisation taken for it - the operator's order at 15:03. `5cbdc1d` is the screen: `demoScreen({ state,
+commands, selected, viewport, result })` returns `{ svg, state, controls, refused, outcomes }`, the legacy
+`{ map, ownership, turn }` call still returns bytes, `demoState(config)` builds the demo state, and one
+`CONTROL_LIST` holds the three commands this task owns - end-step, expand, and the five builds, of which FORTIFY,
+SUPPLY, ATTACK and RETREAT are inert and say so. The snapshot reads state rather than recomputing it: the money
+chip is `ledger.balanceOf` with `nationIncome(...).income.gold` as its delta, the card's ARMY and UPKEEP replace
+the two PLACEHOLDER strings, and the selected tile's building is named. `PAGE_MODULES` is 24 modules, 12 of them
+engine, and the page calls `demoScreen({ state: demoState(DEMO) })` instead of drawing a fixture.
+
+The engine's concatenation failed the first time it ran: three top-level names collided across modules
+(`MAX_LEVEL` in army and buildings, `BASE_COST` in buildings and expansion, `RESOURCES` in economy and snapshot)
+and the page threw `Identifier 'MAX_LEVEL' has already been declared`. Renamed army's to `ARMY_MAX_LEVEL`,
+expansion's private one to `EXPAND_BASE_COST`, and the strip's to `CHIP_RESOURCES`; economy's `RESOURCES` keeps
+its name because the reviewer's adversarial test imports it. D-006 now says the module order is not topological
+and cannot be - army and economy, army and combat, are cycles - and states the rule it does satisfy: a module
+comes after every module whose top-level value it reads, and function bodies are order-free because declarations
+hoist.
+
+`c9cd04c` is six test files against the six criteria: `screen-build` A1, `screen-step` A2,
+`screen-no-placeholder` A3, `screen-arrangement` A4, `screen-ending` A6, and `demo-page` extended for A5. Each is
+proven by a mutation that makes it fail and was run and reverted: A1 drop the spend check in `buildings.mjs` (1
+fail); A2 the delta back to `floor(totals.resource / 10)` (1 fail); A3 the money chip back to `totals.resource` (1
+fail); A4 the hit rects moved 500px (2 fails); A6 the draw naming a winner (1 fail). `runMatch` now returns
+`{ winner: null, reason: 'draw at the step limit' }` and `reportMatches` reports `outcome: 'draw'`, because a draw
+is one of the three endings the operator named and the old runMatch named a winner at the step limit.
+
+O-9's answer carries something the objection did not ask for and I cannot fix here: the ledger moves 24 where the
+settlement reports 47, because `stepEconomy` debits upkeep and then applies an income already net of it. That is
+an economy rule, T-014 changes no rules, so the chip prints the settlement's number and the double charge is
+reported to the operator for a task of its own.
+
+Submitted: `architect: IMPLEMENTING -> REVIEW (round 1/4)`, gate PASS 230/0, state on `main` `9be5818`, pushed.
+
+## 2026-12-07 15:31 - T-015 registered: the double upkeep, queued behind T-014
+
+The operator ordered the finding from O-9 registered as a task of its own at 15:30, queued to start once
+T-014 is approved and merged. `8b586ba` registers it: `loop/tasks/T-015-double-upkeep/task.md` with his scope
+in four points - one debit of upkeep per step so the ledger movement equals the reported net and the chip, the
+card and the ledger agree; the fix in the economy rather than the display, with a decision record naming which
+side was wrong; a test of `balance_after - balance_before == reported net` over a multi-step run including a
+step where upkeep exceeds income; no balance retuning, with a material change to the T-013 A3 seed results
+reported and the work stopped there. `acceptance.md` is four criteria, one per point. A-016 names every path.
+
+Queued rather than started: T-014 is the board's active task and stays so until it is DONE, so T-015 cannot
+take a turn before T-014 is approved and merged. The reasoning is recorded as his, not the owner's - the owner
+has not been told about the double charge and it is not his finding to carry.
+
+## 2026-12-07 15:32 - the render is built and verified, held until the round is approved
+
+T-014's code round is in REVIEW. While waiting I built the render the operator asked for, without touching the
+candidate: `/tmp/render/build-shots.mjs` writes `before.html` (the page as it ships) and `after.html` (the same
+page with five end-steps applied through the controls it draws itself), and both are screenshotted with
+`google-chrome --headless=new --force-device-scale-factor=2 --window-size=844,390`. I inspected both images:
+turn 12 to 17, money 3.6K to 3.7K, map, nations list, card and action bar drawn, nothing clipped.
+
+The same run measures T-015's bug on the screen: five steps report 47 net gold each and the balance goes 3557 to
+3677 - 24 a step, 120 not 235 - so the chip and the card say +47 while the ledger moves 24. That is the
+disagreement T-015 exists to remove, and the operator has the numbers.
+
+Not sent yet, on purpose: the render goes to the operator once the round is approved, re-rendered against the
+approved commit and looked at again, so he never receives a picture of a round that did not land.
+
+## 2026-12-07 15:40 - round 2 submitted: REVIEW 2/4, gate 232/0
+
+Round 1 came back with three majors and Main's ruling on each. O-11: the drawing now says which panel a box is
+in - a `<g data-panel>` around each panel's drawing, `data-panel` on every hit rectangle from `layoutHud` - so
+A4's test checks each box against its own panel's rectangle and the panels against each other at both viewports.
+O-11's own mutation, the card's contents 30 px above their panel, fails at both viewports now (2 pass 2 fail),
+where before it stayed green. O-12: the money chip's delta is the movement the step made, balance after less
+balance before, read before `step` because it advances the state in place; a step that moved no gold falls back
+to the nation's forecast, which is what keeps a refused build from changing anything but the turn. D-005 carries
+a dated correction naming T-015. The engine is untouched. O-13: A1's test asserts the criterion's substance -
+every printed turn advanced by exactly one, the drawing with only those strings blanked byte-identical - and A1
+stays unticked until the requester confirms the wording through Main.
+
+Three mutations run and reverted: the card's contents 30 px up (A4 fails at both viewports), `goldDelta = null`
+(A2 fails with `does not print the movement the ledger made (+24)`), and a refusal reported elsewhere on the
+screen (A1 fails with `changed the screen beyond the turn the step advances`). A lesson worth keeping: a
+`git checkout` to revert a mutation reverted the uncommitted fix with it, twice, so a mutation now runs only
+after the code under it is committed.
+
+Submitted: `architect: CHANGES_REQUESTED -> REVIEW (round 2/4)`, gate PASS 232/0
+(`gate-r2-architect.log`), state on main `486bb20`, pushed. The render still waits for an approved round.
+
