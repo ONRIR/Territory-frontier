@@ -1284,6 +1284,48 @@
           "event": "task-registered"
         }
       ]
+    },
+    "T-021-the-feel-of-the-two-games": {
+      "id": "T-021-the-feel-of-the-two-games",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T16:30:40.476Z",
+          "event": "task-registered"
+        }
+      ]
+    },
+    "T-022-the-wider-layers": {
+      "id": "T-022-the-wider-layers",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T16:30:40.480Z",
+          "event": "task-registered"
+        }
+      ]
+    },
+    "T-023-drawing-on-the-map": {
+      "id": "T-023-drawing-on-the-map",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T16:30:40.480Z",
+          "event": "task-registered"
+        }
+      ]
     }
   }
 }
