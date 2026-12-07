@@ -271,6 +271,24 @@ Every task without a grant of its own has its `task.md` and `acceptance.md` outs
 write scopes, and the Reviewer's objection that no role may give itself a task stands as the
 reason this section exists.
 
+## 7c. Closing an objection outside a review round
+
+An objection's status belongs to the Reviewer, and inside a round it changes there and nowhere else. Between rounds
+there is one exception, fixed by the operator on 2026-12-07 after the sweep that closed five minor objections left on
+tasks already `DONE`: a minor objection may be closed on a `DONE` task, and the closure carries three conditions.
+
+1. **It names who closed it, and why it needs no round.** The closure is a proof - the line of the file, the test
+   that already runs, the measurement that already exists - not a promise that it will be looked at later. A closure
+   with no proof is a carry, and a carry names a task on the board.
+2. **The record carries a `verify` line listing every objection whose status changed outside a review round.** One
+   line, the whole set, at the moment it changed, so a reader of the board sees the difference between what a round
+   judged and what was closed between rounds without diffing the objection files.
+3. **No acceptance box is ticked by the closure.** A box records a round's verification; a closure is not a round.
+
+And the boundary: if closing the objection would need a change to `src/` or to a test, the closure is not available at
+all. The task reopens, the change travels through a `submit`, and the gate judges it like any other change. The
+exception exists to stop a DONE task carrying bookkeeping debt, not to let a code change arrive without a round.
+
 ## 8. What a human still has to do
 
 - Approve money, data deletion and repository-level changes. The loop is designed to stop

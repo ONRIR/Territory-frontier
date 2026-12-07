@@ -903,6 +903,20 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:01 EET",
       "note": "Main at 22:01 EET on 2026-12-07, relaying the owner's new question as a study: why reference games run huge maps and huge ownership changes at good performance, and what the architectural difference is between them and us, with no assumption that raising the cell count is the answer and no assumption that the engine cannot handle large numbers before the bottleneck is named. Required content: OpenFront from its published code with the files named; Territorial.io from observable behaviour only, with any inference labelled; our engine answered file by file on six questions (whole-map scan or affected cells, repeated neighbour and border work, per-cell objects against typed arrays, over-recomputation in expansion and occupation, separating simulation from rendering and running the engine in a worker, and which operations can become incremental); the solutions ordered by expected return and risk with where to start; and no number of my own, with every missing number named and left to the measuring task agent. This commit carries the study and this entry, no code, and no src/ or demo/index.html.\n"
+    },
+    {
+      "id": "A-060",
+      "kind": "record",
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "AGENTS.md",
+        "docs/protocol/implementation.md",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:07 EET",
+      "note": "Main at 22:07 EET on 2026-12-07, accepting the Reviewer's closure rule and ordering it written into the protocol rather than left in a discussion message: the Reviewer may close a minor objection on a DONE task provided the closure names who closed it and why it needs no round, the record carries a verify line listing every objection whose status changed outside a review round, and no acceptance box is ticked by the closure; a closure that would need a code or test change reopens the task instead. Recorded as AGENTS.md rule 4 and docs/protocol/implementation.md section 7c. The other two conditions Main named in the same order were already AGENTS.md rules 1 and 2 with their reasoning in implementation.md, so this commit only corrects that file's own heading, which counted three rules and then described them. This commit carries the two protocol files and this entry; no code, no src/, no tests/.\n"
     }
   ]
 }

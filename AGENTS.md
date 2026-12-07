@@ -28,9 +28,9 @@ you must never write, and the exact commands for your turn.
    history rewrites, no repository settings. The orchestrator blocks the ones it can see and
    you do not attempt the rest.
 
-## The operator's three rules of 2026-12-07
+## The operator's rules of 2026-12-07
 
-Both were set after a commit went to `main` that no round had judged. Both are enforced by the gate, not by
+They were set after a commit went to `main` that no round had judged. They are enforced by the gate, not by
 goodwill, and the full reasoning is in
 [`docs/protocol/implementation.md`](docs/protocol/implementation.md) §5 and
 [`agents/discussion/loop-infra-direct-push.md`](agents/discussion/loop-infra-direct-push.md).
@@ -47,6 +47,11 @@ goodwill, and the full reasoning is in
    no task on the board. `verify` fails a `DONE` task with an `OPEN` objection. The reason is in
    [`loop/objections-register.md`](loop/objections-register.md): seven minor objections were still open on tasks
    already `DONE`, and only the Reviewer can close them, in `PLAN_REVIEW` or `REVIEW`.
+4. **A minor objection may be closed outside a review round, under three conditions.** The closure names who
+   closed it and why it needs no round - a proof, not a promise; the record carries a `verify` line listing every
+   objection whose status changed outside a review round, so a reader sees the whole set at once; and no acceptance
+   box is ticked by the closure, because a box belongs to a round. If closing it would need a code or a test change,
+   the task reopens and the change travels through a `submit` instead.
 
 ## Turn loop, in four commands
 
