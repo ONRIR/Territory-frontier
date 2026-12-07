@@ -44,6 +44,21 @@ point of every tile inside the screen.
   D-005 and "Not doing" said "no build step" after `demo/build.mjs` became a step A11 depends on,
   and A11's test name understated what the test checks. Both corrected; no criterion touched.
 
+## The orchestrator's push fails every turn
+
+`submit` and `turn` both end with "WARNING: could not push to origin", because the orchestrator
+runs without credentials. So after each turn I push by hand - main and my branch - and record it
+here, so the pattern is visible rather than invisible:
+
+| When | Turn | Commits pushed by hand |
+|---|---|---|
+| 2026-12-07 06:43 | T-002 code submit | main `d696c54` |
+| 2026-12-07 06:52 | T-003 turn taken | main `810e07b` (with `745b5b1`) |
+| 2026-12-07 06:53 | T-003 plan submit | main `1120a6a` |
+
+That is the operator's to fix (a credential for the orchestrator); I do not work around it and I do
+not put credentials anywhere myself.
+
 ## The one sanctioned exception
 
 `ce2e149` on `main`, subject `orchestrator: every round re-reads the plan files and the starting
