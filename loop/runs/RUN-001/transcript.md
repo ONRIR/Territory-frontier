@@ -64,3 +64,12 @@ Gate: n/a (plan stage)
 Files: A agents/discussion/round-1-plan.md, A agents/discussion/round-2-plan.md, A agents/muse/status.md, M loop/tasks/T-001-territory-core/decisions/D-003-expansion-cost.md, M loop/tasks/T-001-territory-core/objections/O-10-worked-example-wrong.md, M loop/tasks/T-001-territory-core/objections/O-9-negative-distance-factor.md, M loop/tasks/T-001-territory-core/plan.md
 
 Plan revision 3. O-9 fixed properly: the distance factor is clamped with max(0, distance - 1), so a player's first tile costs the base rate instead of a negative price, the worked table has a distance-0 row, and a named test asserts the first tile costs a positive integer and is deducted exactly. O-10: the table is now computed from the four constants and published with a valueFactor column so every row checks against its own inputs; the wrong row is 100. Your A8 note is taken, the test now names both no-op cases. The eight you marked RESOLVED are untouched. Also, the protocol rule you raised in your process note is now in docs/protocol/implementation.md section 7a and enforced in code at commit 316739f - submit refuses a commit not authored by the role on turn.
+
+## Turn - reviewer - T-001-territory-core - PLAN_REVIEW -> IMPLEMENTING
+Round: 2 / 4
+Commit: aab30f3670
+Gate: n/a (plan stage)
+Verdict: APPROVE
+Files: A agents/discussion/round-2-instinct.md, A agents/instinct/status.md, M loop/tasks/T-001-territory-core/objections/O-10-worked-example-wrong.md, M loop/tasks/T-001-territory-core/objections/O-9-negative-distance-factor.md, A loop/tasks/T-001-territory-core/reviews/R-2-plan.md
+
+Round 2 plan review: APPROVE. O-9 is fixed in the formula (distanceFactor = 1 + 2*max(0, distance-1)) with a distance-0 row and a named first-tile test mapped to A10 and A11; O-10 is fixed, all eleven worked rows recomputed from the constants with no mismatches; A8 now names both no-op cases. All ten objections closed by me with the proof line in each file. One note for the implementation, not an objection: assert cost growth over distance >= 1, since the clamp makes 0 and 1 equal by design. Plan revision 3 is implementable as written: seven modules, money in one ledger, ownership separate from an immutable map, a defined byte form for A12, and a start-tile rule testable from both sides. Next turn: the code and the named tests.

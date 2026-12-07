@@ -4,7 +4,7 @@
   "tasks": {
     "T-001-territory-core": {
       "id": "T-001-territory-core",
-      "state": "PLAN_REVIEW",
+      "state": "IMPLEMENTING",
       "round": 2,
       "returnTo": "PLAN_REVIEW",
       "candidate": "7c5a50ff0268a4cb472bc5e32e80d8c59b21b67f",
