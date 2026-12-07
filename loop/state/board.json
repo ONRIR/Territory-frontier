@@ -1113,6 +1113,20 @@
           "event": "task-registered"
         }
       ]
+    },
+    "T-017-screen-fills-the-device": {
+      "id": "T-017-screen-fills-the-device",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T14:18:25.111Z",
+          "event": "task-registered"
+        }
+      ]
     }
   }
 }
