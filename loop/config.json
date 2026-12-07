@@ -27,7 +27,9 @@
         "tests/property/**",
         "loop/tasks/*/plan.md",
         "loop/tasks/*/decisions/**",
-        "loop/tasks/*/objections/**"
+        "loop/tasks/*/objections/**",
+        "agents/muse/**",
+        "agents/discussion/**"
       ],
       "exclude": [
         "tests/adversarial/**"
@@ -46,7 +48,9 @@
         "tests/adversarial/**",
         "loop/tasks/*/reviews/**",
         "loop/tasks/*/objections/**",
-        "loop/tasks/*/decisions/**"
+        "loop/tasks/*/decisions/**",
+        "agents/instinct/**",
+        "agents/discussion/**"
       ],
       "exclude": [
         "src/**",

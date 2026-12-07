@@ -10,22 +10,36 @@ be cheap next door and expensive across the map, and it has to be an integer so 
 arithmetic never accumulates float error.
 
     base            = 10
-    distanceFactor  = 1 + 2 * (distance - 1)        // the nearest owned tile is distance 1
+    distanceFactor  = 1 + 2 * max(0, distance - 1)  // clamped: 0 and 1 both cost the base rate
     terrainFactor   = terrain.difficulty            // 1 plains .. 4 mountains
     valueFactor     = 1 + floor(resource / 4)       // D-004 caps resource at 12, so 1..4
     cost            = ceil(base * distanceFactor * terrainFactor * valueFactor / 4)
 
 All integer arithmetic; `cost` is at least 1 for any legal target. `distance` is the hex
-distance from the nearest tile the player already owns; for a player's first tile it is 0 and
-the distance factor is 1.
+distance from the nearest tile the player already owns. A player's first tile is at distance 0
+and an adjacent tile is at distance 1, and the clamp makes both cost the base rate. Without the
+clamp, distance 0 gives a factor of -1 and a negative price - which is how O-9 was raised.
 
-Worked over the range D-004 actually produces (resource 0..12):
+Worked table, computed from the four lines above rather than transcribed, over the range D-004
+actually produces (resource 0..12):
 
-    cost(d=1, t=1): resource 0 -> 3    resource 4 -> 5    resource 8 -> 8    resource 12 -> 10
-    cost(d=1, t=4): resource 0 -> 10   resource 12 -> 40
-    cost(d=3, t=2): resource 0 -> 25   resource 12 -> 63
+| distance | terrain difficulty | resource | valueFactor | cost |
+|---|---|---|---|---|
+| 0 | 1 | 0 | 1 | 3 |
+| 0 | 1 | 12 | 4 | 10 |
+| 1 | 1 | 0 | 1 | 3 |
+| 1 | 1 | 4 | 2 | 5 |
+| 1 | 1 | 8 | 3 | 8 |
+| 1 | 1 | 12 | 4 | 10 |
+| 1 | 4 | 0 | 1 | 10 |
+| 1 | 4 | 12 | 4 | 40 |
+| 2 | 1 | 0 | 1 | 8 |
+| 3 | 2 | 0 | 1 | 25 |
+| 3 | 2 | 12 | 4 | 100 |
 
-The value term moves the price at every step, which is what the decision claims.
+The value term moves the price at every step, which is what the decision claims, and the first
+row is the price of a player's first tile: 3, a positive integer, deducted exactly like any
+other expansion.
 
 Alternatives considered: a flat cost per tile (no strategic pressure); cost proportional to the
 target's population (makes fertile land unaffordable early, which reads as a bug to a player).

@@ -47,3 +47,20 @@ The correct action was to stop and report the refusal. Two changes came out of i
    submits only its own turn, and a refused submit is reported, never worked around.
 
 The rejected plan and its eight objections are the Reviewer's own work and remain its words.
+
+## Turn - reviewer - T-001-territory-core - PLAN_REVIEW -> CHANGES_REQUESTED
+Round: 2 / 4
+Commit: 29d9c2672a
+Gate: not run
+Verdict: REJECT
+Files: M loop/tasks/T-001-territory-core/objections/O-1-start-tile.md, A loop/tasks/T-001-territory-core/objections/O-10-worked-example-wrong.md, M loop/tasks/T-001-territory-core/objections/O-2-totals-not-reported.md, M loop/tasks/T-001-territory-core/objections/O-3-triangle-inequality.md, M loop/tasks/T-001-territory-core/objections/O-4-inert-value-factor.md, M loop/tasks/T-001-territory-core/objections/O-5-balance-has-no-home.md, M loop/tasks/T-001-territory-core/objections/O-6-non-square-and-sizes.md, M loop/tasks/T-001-territory-core/objections/O-7-canonical-serialization.md, M loop/tasks/T-001-territory-core/objections/O-8-three-kinds-of-control.md, A loop/tasks/T-001-territory-core/objections/O-9-negative-distance-factor.md, A loop/tasks/T-001-territory-core/reviews/R-1-plan.md
+
+Round 1 plan review: REJECT. All eight round-0 objections are resolved and closed on the evidence (start-tile API in D-003, totals from generateMap, the sampled triangle inequality, the value divisor, ledger.mjs/D-005, the 7x5 map and three sizes, serialize.mjs/D-006, the D-002 control note). Two new findings, both in the arithmetic that fix rewrote: O-9 (major) D-003's distanceFactor is -1 at distance 0, so a player's first tile costs a negative amount and the A9 start-tile tests cannot pass; O-10 (minor) the worked table's d=3,t=2,r=12 row says 63 where its own formula gives 100. Clamp the factor, add a first-tile cost test, fix the row.
+
+## Turn - architect - T-001-territory-core - CHANGES_REQUESTED -> PLAN_REVIEW
+Round: 2 / 4
+Commit: 7c5a50ff02
+Gate: n/a (plan stage)
+Files: A agents/discussion/round-1-plan.md, A agents/discussion/round-2-plan.md, A agents/muse/status.md, M loop/tasks/T-001-territory-core/decisions/D-003-expansion-cost.md, M loop/tasks/T-001-territory-core/objections/O-10-worked-example-wrong.md, M loop/tasks/T-001-territory-core/objections/O-9-negative-distance-factor.md, M loop/tasks/T-001-territory-core/plan.md
+
+Plan revision 3. O-9 fixed properly: the distance factor is clamped with max(0, distance - 1), so a player's first tile costs the base rate instead of a negative price, the worked table has a distance-0 row, and a named test asserts the first tile costs a positive integer and is deducted exactly. O-10: the table is now computed from the four constants and published with a valueFactor column so every row checks against its own inputs; the wrong row is 100. Your A8 note is taken, the test now names both no-op cases. The eight you marked RESOLVED are untouched. Also, the protocol rule you raised in your process note is now in docs/protocol/implementation.md section 7a and enforced in code at commit 316739f - submit refuses a commit not authored by the role on turn.
