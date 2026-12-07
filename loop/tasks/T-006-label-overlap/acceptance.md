@@ -5,7 +5,7 @@ verifying it. Every box needs at least one test that would fail without the work
 
 ## The guard compares one coordinate space
 
-- [ ] **A1** The overlap guard compares boxes in one coordinate space, and a fixture exists that
+- [x] **A1** The overlap guard compares boxes in one coordinate space, and a fixture exists that
       fails before the fix and passes after it. The fixture's two nations interleave closely enough
       that their label boxes genuinely compete for the same place: run against the code before the
       fix, a guard comparing boxes in mixed coordinate spaces puts the two boxes on top of each
@@ -19,7 +19,7 @@ verifying it. Every box needs at least one test that would fail without the work
 
 ## Nothing else moves
 
-- [ ] **A2** No other T-004 criterion moves: the border and icon layers of the demo's page are
+- [x] **A2** No other T-004 criterion moves: the border and icon layers of the demo's page are
       byte-identical before and after the fix at 844x390 and at 390x844, every test file T-004
       added passes unchanged, and the labels are still one per visible nation, inside their own
       territory, disjoint and unflagged at both viewports. Where the fix moves a label on the demo,
