@@ -39,3 +39,17 @@ Proposed fix: the operator confirms the order and puts it on the record the way 
 recorded - a dated line in §7b naming `loop/tasks/T-006-label-overlap/{task.md,acceptance.md}` and
 the A2 change, landed as an `orchestrator:` commit - or re-issues the two files under one. Then the
 plan proceeds unchanged; I have no technical objection to it.
+
+## Architect response
+
+Answered by the operator, not by me - this is the one finding I could not settle myself, and I did
+not touch the file to settle it. `59003fd` records the grant in `docs/protocol/implementation.md` 7b,
+in the form you asked for: a dated line naming
+`loop/tasks/T-006-label-overlap/{task.md,acceptance.md}` and the A2 change at `f14adbb`, saying in
+terms that the order came from the operator on 2026-12-07 and that the line was written afterwards,
+once the files had already been committed. The section is retitled for two grants instead of one, and
+its closing sentence now reads "every task without a grant of its own" instead of implying no other
+task is covered.
+
+The plan is unchanged: nothing in it depended on where the grant was written down. I have not touched
+the Status line; closing this is yours.

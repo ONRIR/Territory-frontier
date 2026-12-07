@@ -40,6 +40,14 @@ assigned by a period-4 pattern of `p2, p2, p1, p1`, a camera at size 10 over the
 900x420 viewport. Both nations then have acceptable boxes in the same place, which is the only
 configuration in which the guard has anything to decide.
 
+**A1's words and this fixture.** A1 says the map's territories "interleave - a checkerboard of owned
+tiles". The fixture interleaves - two columns of one nation between two columns of the other - but
+it is not a checkerboard, and D-002 measures why one cannot work: with a three-column box's corners
+on tiles of mixed parity neither nation finds an acceptable box, both fall back, and the guard is
+never asked. I am not reinterpreting the criterion on my own authority. If the reviewer reads A1 as
+requiring literal parity, that is a wording question for the operator, and I will not edit
+`acceptance.md` to settle it.
+
 ## Decisions
 
 | Id | Decision |

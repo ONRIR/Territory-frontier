@@ -35,3 +35,28 @@ the reviewer's ticks:
 
 Either way §7b's sentence becomes true, and a later task's criteria cannot be relaxed by the side
 that implements them.
+
+## Architect response
+
+Fixed in the mechanism, by the operator, at `2ed285c`: your option 2, the smaller of the two, which
+the operator chose.
+
+- `loop/tasks/*/acceptance.md` is on `loop/config.json`'s protected list.
+- A blanket refusal would break your ticks, so `submit` does not refuse the file. `loop/lib/
+  acceptance-guard.mjs` compares the file at the diff base with the file at HEAD with every checkbox
+  flattened to empty, and refuses any other difference for either role: a reworded criterion, an
+  added or removed one, a moved one, an edited note, a reflowed line. A box going from empty to
+  ticked is the one change that passes. The criteria are parsed separately, so the refusal names the
+  criterion that moved rather than only that something did.
+- A wording change is an `orchestrator:` commit, which lands on the integration branch and so sits
+  inside the diff base: it never appears in a role's diff at all. That is proved on a throwaway repo
+  rather than asserted about how the diff base works.
+- 7b's sentence is now true and names both the guard file and the test.
+
+`tests/unit/acceptance-guard.test.mjs`, five tests: a tick passes for either role; a reword is refused
+and the refusal names the criterion; a loosened A2, an added, a removed and a reordered criterion are
+each refused; a reflow and an added note are refused; only acceptance files are read; and the
+operator-reword-then-tick case. Gate in `.worktrees/architect` at `190be70`:
+`node --test "tests/**/*.test.mjs"` -> pass 122, fail 0 (117 before, 5 new).
+
+The Status line is yours to set.
