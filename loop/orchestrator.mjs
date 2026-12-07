@@ -343,7 +343,7 @@ function briefFor(role, task, board) {
     L.push('  4. Commit, then: node loop/orchestrator.mjs submit architect --message "..."');
   } else if (t === 'REVIEW') {
     L.push(`  1. Run the gate yourself: ${GATE_CMD}. A failing gate is an automatic rejection.`);
-    L.push(`  2. Read the diff: git diff ${task.candidate ? task.candidate.slice(0, 10) : INTEGRATION}...HEAD -- src/ tests/`);
+    L.push(`  2. Read the diff: git diff ${(task.reviewBase || task.candidate || INTEGRATION).slice(0, 10)}...HEAD -- src/ tests/`);
     L.push('  3. Write adversarial tests in tests/adversarial/ that try to break it.');
     L.push('  4. Verify each acceptance criterion and tick the boxes in acceptance.md that you verified.');
     L.push(`  5. loop/tasks/${task.id}/reviews/R-${task.round}.md with a verdict line and evidence.`);
@@ -518,9 +518,20 @@ function cmdTurn(role) {
     console.log(`sync: ${INTEGRATION} merged into ${branch}; ${files.length} artifact conflict(s) resolved to ${INTEGRATION}'s copy: ${files.join(', ')}`);
   }
 
-  if (role === 'reviewer' && task.state === 'REVIEW' && task.candidate) {
-    const c = git(['merge', '--no-edit', '-m', `loop: sync candidate ${task.candidate.slice(0, 10)} into the review worktree`, task.candidate], wt, { allowFail: true });
-    if (c.failed) die(`Refused: could not bring the candidate into ${worktree}:\n${c.out}`);
+  if (role === 'reviewer') {
+    if (task.state === 'REVIEW' && task.candidate) {
+      const c = git(['merge', '--no-edit', '-m', `loop: sync candidate ${task.candidate.slice(0, 10)} into the review worktree`, task.candidate], wt, { allowFail: true });
+      if (c.failed) die(`Refused: could not bring the candidate into ${worktree}:\n${c.out}`);
+      // The review base is this commit, not the candidate: the candidate was merged onto a main
+      // that may already have moved, so everything after this HEAD is the reviewer's own work
+      // whatever main did meanwhile. It is the one base that stays right across rounds.
+      task.reviewBase = git(['rev-parse', 'HEAD'], wt).trim();
+      task.history.push({ at: nowIso(), event: 'review-base', base: task.reviewBase, candidate: task.candidate });
+    } else {
+      // A plan review has no candidate to merge: the plan is already on the integration branch,
+      // so the base is the integration branch itself.
+      task.reviewBase = null;
+    }
   }
 
   const expiresAt = new Date(Date.now() + LOCK_MINUTES * 60 * 1000).toISOString();
@@ -575,16 +586,14 @@ function cmdSubmit(role, opts) {
       `orchestrator's operator to fix and for that role to resubmit - not for this role to land on its behalf.`);
   }
 
-  // What the reviewer actually did is the diff against the integration branch, once the
-  // integration branch is already inside the reviewer's HEAD (the turn syncs main in, and a code
-  // review happens after main has moved past the candidate). Using the candidate as the base
-  // there blames the reviewer for everything main gained after the candidate, which is a refusal
-  // on every code-review round where main advanced. The candidate stays the base only in the
-  // case it was written for: an unmerged candidate that is not yet inside the reviewer's HEAD.
-  const integrationInHead = !git(['merge-base', '--is-ancestor', INTEGRATION, 'HEAD'], wt, { allowFail: true }).failed;
-  const candidateUnmerged = !!task.candidate
-    && git(['merge-base', '--is-ancestor', task.candidate, INTEGRATION], ROOT, { allowFail: true }).failed;
-  const diffBase = role === 'reviewer' && !integrationInHead && candidateUnmerged ? task.candidate : INTEGRATION;
+  // The diff base is the commit the reviewer's turn created when it synced the candidate into its
+  // worktree (task.reviewBase). Everything after it is the reviewer's own work, whatever the
+  // integration branch did meanwhile - which is why the candidate and the integration branch are
+  // both wrong as a base at a code review. A plan review, or a board written before reviewBase
+  // existed, falls back to the integration branch.
+  const reviewBaseUsable = role === 'reviewer' && !!task.reviewBase
+    && !git(['merge-base', '--is-ancestor', task.reviewBase, 'HEAD'], wt, { allowFail: true }).failed;
+  const diffBase = reviewBaseUsable ? task.reviewBase : INTEGRATION;
   const files = changedFiles(wt, diffBase);
   if (!files.length) die(`Refused: nothing changed since ${diffBase.slice(0, 10)}. An empty turn is not a turn.`);
   assertScope(role, files);

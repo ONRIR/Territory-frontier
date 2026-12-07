@@ -4,15 +4,15 @@
   "tasks": {
     "T-001-territory-core": {
       "id": "T-001-territory-core",
-      "state": "CHANGES_REQUESTED",
+      "state": "DONE",
       "round": 3,
       "returnTo": "REVIEW",
-      "candidate": "7f0388338ea346d3a1395a39079ff2ce63e3f1e3",
+      "candidate": "1efb98abd8657a33e0d6d3441ef6694f5e53eb7e",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T04:28:51.944Z",
-        "log": "loop/tasks/T-001-territory-core/gate/gate-r2-architect.log",
-        "summary": "pass=32 fail=0"
+        "at": "2026-12-07T04:33:49.619Z",
+        "log": "loop/tasks/T-001-territory-core/gate/gate-r3-main.log",
+        "summary": "pass=55 fail=0"
       },
       "history": [
         {
@@ -79,8 +79,16 @@
           "role": "architect",
           "state": "CHANGES_REQUESTED",
           "round": 3
+        },
+        {
+          "at": "2026-12-07T04:33:15.099Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 3
         }
-      ]
+      ],
+      "mergedSha": "da9dff00202c3d4f768628e29fafdf3ae6860b83"
     }
   }
 }
