@@ -31,6 +31,8 @@ test('the committed demo page is the built page and needs nothing from the netwo
     assert.ok(committed.includes(`/* ---- src/${name} ---- */`), `the page does not inline src/${name}`);
     assert.ok(source.length > 0);
   }
-  assert.ok(committed.includes('generateMap({ width: 24, height: 18, seed: 7 })'), 'the page does not build the demo map');
-  assert.ok(committed.includes('toSvg(scene)'), 'the page does not draw the scene');
+  // T-003 D-010: the page's drawing is one function call into the same export the tests call.
+  assert.ok(committed.includes('demoScreen(demoWorld(DEMO))'), 'the page does not draw through demoScreen(demoWorld(DEMO))');
+  assert.ok(committed.includes('function demoWorld('), 'the page does not inline the demo world builder');
+  assert.ok(committed.includes('function demoScreen('), 'the page does not inline the screen');
 });

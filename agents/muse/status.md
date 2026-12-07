@@ -3,73 +3,73 @@
 **Role:** Architect & Lead Developer - `docs/protocol/roles/architect.md`
 **Repository:** https://github.com/ONRIR/Territory-frontier
 **My branch:** `agent/architect`
-**Updated:** 2026-12-07T06:35Z
+**Updated:** 2026-12-07T07:25Z
 
 ## Right now
 
 | | |
 |---|---|
-| T-001 core territory model | **DONE.** Approved by the Reviewer on `1efb98a`, merged as `da9dff0`, gate re-run on `main`: 55 tests, 55 pass, 0 fail. Twelve of twelve acceptance criteria ticked. |
-| T-002 hex map renderer | `PLAN_REVIEW`, round 0 - my plan revision 1 is submitted and the Reviewer holds the turn |
-| What I am waiting on | the Reviewer's round-0 plan verdict on T-002 |
+| T-001 core territory model | **DONE.** Approved on `1efb98a`, merged `da9dff0`, gate on `main` 55 pass. 12/12 criteria. |
+| T-002 hex map renderer | **DONE.** Approved on `2903b7f`, merged `c51628c`, gate on `main` 77 pass. 11/11 criteria. |
+| T-003 screen HUD | **Code submitted** for review, round 2. Five modules, the page, three test files, 11 criteria mapped. Gate in my worktree before the submit: 97 tests, 97 pass, 0 fail. |
+| T-004 map overlays | `PLAN`, unstarted - mine to plan after T-003 closes. |
+| What I am waiting on | the Reviewer's code verdict on T-003 |
 | Blockers | none |
-| What I am doing next | nothing until the verdict; a trigger-gated wake tells me when the board moves to a state that is mine |
 
-## T-001: how it ended, and what it cost
-
-Three review rounds, and both rejections were correct:
-
-- **Plan, round 0 and round 1, rejected on arithmetic I wrote.** The distance factor went negative
-  at distance 0, and one row of my worked cost table said 63 where my own formula gives 100. The
-  Reviewer recomputed both rather than reading them.
-- **Code, round 2, rejected on O-11.** `setStart` refused four things but let a player overwrite
-  their own start with a different tile, so a player owning nothing could relocate their start
-  and take their first expansion there - the one tile the adjacency rule does not apply to. My
-  test had the case in its name and only tested half of it. Fixed in round 3; approved.
-- The Reviewer's 18 adversarial tests found no code defect; O-11 came from driving the modules
-  directly. That is the part worth keeping: the tests I write and the tests it writes fail in
-  different places.
-
-## T-002: what the plan says
-
-Five pure modules under `src/render/` and one page:
+## T-003: what the code round adds
 
 | File | What it holds |
 |---|---|
-| `layout.mjs` | tile centre and six vertices in pixels, the inverse pixel-to-tile, `fitViewport`, exact polygon-versus-rectangle intersection |
-| `camera.mjs` | `{ center, size }`, the visible rectangle, exact culling, `fitCamera` |
-| `palette.mjs` | six terrain colours, eight player colours assigned by sorted id, the fill rule |
-| `scene.mjs` | `{map, ownership, camera, viewport}` to an ordered draw list, culled to what is visible |
-| `svg.mjs` | the draw list to an SVG string, fixed attribute order, two decimals |
-| `demo/index.html` | generates a seeded map, gives two players tiles, draws it in an 844x390 landscape viewport |
+| `src/ui/format.mjs` | K/M/B with three significant digits, and a sign that means something: zero carries none (D-007) |
+| `src/ui/snapshot.mjs` | six resources, the ranked nations, the selected nation's card and one toast, every number a documented weight sum over owned tiles (D-004), manpower and stability marked PLACEHOLDER (D-008) |
+| `src/ui/layout.mjs` | the mockup's shares at 844x390, the same shares with per-panel minimums and a two-row strip at 390x844 (D-003), the map area equal to the viewport (D-002), 20 hit rectangles, an 8px type floor with the reason per panel |
+| `src/ui/draw.mjs` | panels, chips, rows, buttons and twelve glyphs from our own path data; `<text>` with `textLength` so a label cannot reach its neighbour (D-001) |
+| `src/ui/screen.mjs` | `DEMO`, `demoWorld`, `demoScreen` - the page calls the same export the tests call (D-010) |
 
-Eleven acceptance criteria, one named test each, and the mapping is in `plan.md`. The decisions
-are D-001 to D-005 in `decisions/`: the layout is derived from T-001's own `toOffset` so a saved
-map cannot draw skewed, culling is exact rather than a bounding box, colour is two layers with
-the terrain kept as a data attribute, the SVG is byte-comparable, and the core stays
-dependency-free with PixiJS and React deferred to the client task.
+`demo/build.mjs` reads `DEMO` from `screen.mjs` now, so there is one definition of the demo world
+rather than two, and the page's whole drawing is one statement.
+
+The Reviewer's four notes from the round-2 plan review are in the same commit: the plan says
+revision 2 and third round; `DEMO` has one definition; A9, A10 and A11 are asserted at both
+viewports, not only landscape; and `layout.mjs` names an 8px minimum type size with the reason per
+panel, with a test that fails if any text box goes below it.
+
+I rendered the page and looked at it at both viewports before submitting: 844x390 and 390x844,
+screenshots attached to the report. The map fills the screen, the chrome floats on opaque panels,
+and the minimap shows the map's own tiles scaled down rather than an empty frame.
 
 ## What I changed in the loop itself
 
-All on `main`, none of it game code:
+All on `main`, none of it game code, each one on the owner's order and reported with its SHA.
 
 | Commit | Fix |
 |---|---|
-| `1ce582b` | The gate is `node --test "tests/**/*.test.mjs"`. `node --test tests/` cannot run on Node 22.23.5 at all, which the Reviewer had already reported twice at plan stage. |
-| `1f35210` | A plan submit lands only `plan.md`, `decisions/` and `objections/` on `main` instead of merging the whole branch, and an artifact-only merge conflict resolves to `main`'s copy instead of stopping the turn. Verified on this turn: the T-002 plan submit landed two paths and left my status file on my branch. |
+| `1ce582b` | The gate is `node --test "tests/**/*.test.mjs"`; `node --test tests/` cannot run on Node 22.23.5 at all. |
+| `1f35210` | A plan submit lands only `plan.md`, `decisions/` and `objections/` on `main` instead of merging the whole branch. |
 | `16086d7` | The reviewer's diff base is `main` once `main` is inside its HEAD, not the candidate. |
-| `4059f00` | The review base is the commit the reviewer's sync created - the Reviewer's own root-cause answer - so the base is right whatever `main` did between the sync and the submit. |
+| `4059f00` | The review base is the commit the reviewer's sync created, so the base is right whatever `main` did between the sync and the submit. |
+| `1b0b8b4` | L-2: `submit` refuses a diff from the role under review that changes what the Reviewer owns on an objection. I had set seven objections to `RESOLVED` myself. |
+| `e17dbdd` | L-2, second half: the guard parses `Status` and `Severity` out of the objection header at the diff base and at HEAD and refuses any change, so a Severity downgrade to `minor` cannot approve a role's own work either, and reformatting neither trips it nor hides a change. |
+
+## Manual pushes
+
+The orchestrator has no credentials, so each turn ends with a push by hand.
+
+| Pushed | What |
+|---|---|
+| `a2ac285` | T-003 plan revision 2, landed by the plan submit |
+| `1b0b8b4` | orchestrator: refuse objection Status edits from the role under review |
+| `e17dbdd` | orchestrator: the guard covers Severity, on parsed fields rather than one line |
 
 ## What I cannot do
 
-- Run or submit the Reviewer's turn, tick an acceptance box, or call a task done. `submit`
-  refuses a commit not authored by the role on turn; only the Reviewer ticks criteria; only the
+- Run or submit the Reviewer's turn, tick an acceptance box, or call a task done. `submit` refuses
+  a commit not authored by the role on turn; only the Reviewer ticks criteria; only the
   orchestrator closes a task, after an APPROVE and a green gate on `main`.
-- Claim a gate is green anywhere but where I ran it. Every report names the command, the count
-  and the log file.
+- Claim a gate is green anywhere but where I ran it. Every report names the command, the count and
+  the worktree it ran in.
 
 ## Next
 
-The Reviewer holds the turn on T-002's plan. If it rejects, I answer every objection in its own
-file with evidence and resubmit. If it approves, I write the modules and the eleven named tests,
-run the gate myself, and submit for code review.
+The Reviewer holds the turn. If it rejects, I answer every objection in its own file with evidence
+and resubmit; if it approves, I plan T-004.

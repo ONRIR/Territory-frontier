@@ -1,0 +1,396 @@
+/**
+ * The screen's geometry (A1, A2, A3, A9, A10, A11).
+ *
+ * One function, one viewport in, every rectangle out: the seven panels, the map area, the boxes
+ * inside each panel, and a hit rectangle for every interactive element. Nothing here reads a
+ * snapshot, so the layout is the same whatever the numbers say, and nothing here draws.
+ *
+ * Two rules, not one table scaled (D-003):
+ *
+ * - **Landscape (844x390)** uses the mockup's shares directly, rounded to whole pixels.
+ * - **Portrait (390x844)** applies the same shares with a per-panel minimum from `MINIMUMS` and a
+ *   strip that wraps into two rows, because 11.8% of 390 is 46 pixels and an eight-row
+ *   leaderboard with a swatch, a name and a value does not live in 46 pixels.
+ *
+ * The map area is the viewport, by definition (D-002): the map is fitted to the whole screen and
+ * the panels float over it on opaque fills.
+ *
+ * ## Type sizes
+ *
+ * Every text box carries its `size`, and no box is smaller than `MIN_TYPE`. The strip is 7.7% of
+ * 390 pixels - 30 pixels - and has to hold a title, a turn indicator, six chips and three
+ * labelled controls, so 8 is the floor that fits rather than a comfortable size: below it a label
+ * stops being readable on a phone, and a layout can satisfy every rectangle test and still be
+ * unreadable. `tests/unit/hud-layout.test.mjs` asserts the floor over every box this function
+ * returns, and the page is rendered and looked at before the code round is submitted.
+ */
+
+import { ACTION_ENTRIES, BUILD_BUTTONS, RAIL_BUTTONS } from './snapshot.mjs';
+
+export const PAD = 6;
+export const GAP = 6;
+export const MIN_TYPE = 8;
+
+/** The mockup's shares, measured from the 1440x810 source (task.md). */
+export const SHARES = Object.freeze({
+  strip: 0.077,
+  rail: 0.042,
+  leaderboard: Object.freeze([0.118, 0.30]),
+  actionBar: Object.freeze([0.35, 0.086]),
+  minimap: Object.freeze([0.125, 0.136]),
+  card: Object.freeze([0.22, 0.25]),
+  toast: Object.freeze([0.20, 0.06]),
+});
+
+/**
+ * The portrait floors, one per panel, with the reason each number is what it is. Landscape does
+ * not use these: its shares already fit.
+ */
+export const MINIMUMS = Object.freeze({
+  /** A rail button needs a 16-pixel glyph and a label, so the rail cannot be narrower than 28. */
+  rail: 28,
+  /** Eight rows of swatch, name and value: 8 pixels of swatch plus ~50 of name needs 128 wide. */
+  leaderboard: Object.freeze([128, 142]),
+  /** Five entries with a glyph and a label, in one row across 390 pixels: 320 leaves 55 each. */
+  actionBar: Object.freeze([320, 44]),
+  /** A readable minimap frame: 140 by 80 is the smallest that is not a smudge. */
+  minimap: Object.freeze([140, 80]),
+  /** Five fields and five build buttons need 160 by 170; less and the buttons lose their labels. */
+  card: Object.freeze([160, 170]),
+  /** A title and a detail line, side by side: 180 by 26 is two lines of 8-pixel type. */
+  toast: Object.freeze([180, 26]),
+});
+
+/** One strip row: 30 pixels is 7.7% of 390, and two rows are what portrait gives the strip. */
+const ROW_H = 30;
+
+const TITLE_W = 104;
+const TURN_W = 62;
+const CHEVRON_W = 12;
+const CONTROL_W = 58;
+const CONTROL_GAP = 6;
+const CHIP_GAP = 5;
+const CHIP_GLYPH = 12;
+
+const px = Math.round;
+const box = (x, y, w, h) => ({ x, y, w, h });
+
+/** A text box: a rectangle plus the type size it is drawn at. */
+function textBox(b, size) {
+  return { ...b, size };
+}
+
+/** A box inside a chip: the glyph, the label, the value and the delta, in that order. */
+function chipBoxes(chip) {
+  const glyph = box(chip.x + 3, chip.y + 5, CHIP_GLYPH, CHIP_GLYPH);
+  const textX = chip.x + 3 + CHIP_GLYPH + 3;
+  const labelW = chip.x + chip.w - 3 - textX;
+  const valueW = Math.max(12, Math.round(labelW * 0.55));
+  const valueY = chip.y + 11;
+  return {
+    glyph,
+    label: textBox(box(textX, chip.y + 2, labelW, 8), 8),
+    value: textBox(box(textX, valueY, valueW, 9), 9),
+    delta: textBox(box(textX + valueW + 2, valueY, labelW - valueW - 2, 9), 8),
+  };
+}
+
+function landscapePanels(vw, vh) {
+  const stripH = px(SHARES.strip * vh);
+  const railW = px(SHARES.rail * vw);
+  const leadW = px(SHARES.leaderboard[0] * vw);
+  const leadH = px(SHARES.leaderboard[1] * vh);
+  const actW = px(SHARES.actionBar[0] * vw);
+  const actH = px(SHARES.actionBar[1] * vh);
+  const miniW = px(SHARES.minimap[0] * vw);
+  const miniH = px(SHARES.minimap[1] * vh);
+  const cardW = px(SHARES.card[0] * vw);
+  const cardH = px(SHARES.card[1] * vh);
+  const toastW = px(SHARES.toast[0] * vw);
+  const toastH = px(SHARES.toast[1] * vh);
+
+  const strip = box(0, 0, vw, stripH);
+  const card = box(0, vh - cardH, cardW, cardH);
+  const minimap = box(vw - miniW, vh - miniH, miniW, miniH);
+  const actionBar = box(px((vw - actW) / 2), vh - actH, actW, actH);
+  return {
+    strip,
+    rail: box(0, stripH + GAP, railW, card.y - GAP - (stripH + GAP)),
+    leaderboard: box(vw - leadW, stripH + GAP, leadW, leadH),
+    actionBar,
+    minimap,
+    card,
+    toast: box(vw - toastW, minimap.y - GAP - toastH, toastW, toastH),
+  };
+}
+
+function portraitPanels(vw, vh) {
+  const stripH = ROW_H * 2;
+  const leadW = Math.max(px(SHARES.leaderboard[0] * vw), MINIMUMS.leaderboard[0]);
+  const leadH = Math.max(px(SHARES.leaderboard[1] * vh), MINIMUMS.leaderboard[1]);
+  const actW = Math.min(Math.max(px(SHARES.actionBar[0] * vw), MINIMUMS.actionBar[0]), vw - GAP * 2);
+  const actH = Math.max(px(SHARES.actionBar[1] * vh), MINIMUMS.actionBar[1]);
+  const miniW = Math.max(px(SHARES.minimap[0] * vw), MINIMUMS.minimap[0]);
+  const miniH = Math.max(px(SHARES.minimap[1] * vh), MINIMUMS.minimap[1]);
+  const cardW = Math.max(px(SHARES.card[0] * vw), MINIMUMS.card[0]);
+  const cardH = Math.max(px(SHARES.card[1] * vh), MINIMUMS.card[1]);
+  const toastW = Math.max(px(SHARES.toast[0] * vw), MINIMUMS.toast[0]);
+  const toastH = Math.max(px(SHARES.toast[1] * vh), MINIMUMS.toast[1]);
+
+  const actionBar = box(px((vw - actW) / 2), vh - actH, actW, actH);
+  const minimap = box(vw - miniW, actionBar.y - GAP - miniH, miniW, miniH);
+  const card = box(0, actionBar.y - GAP - cardH, cardW, cardH);
+  return {
+    strip: box(0, 0, vw, stripH),
+    rail: box(0, stripH + GAP, Math.max(px(SHARES.rail * vw), MINIMUMS.rail), card.y - GAP - (stripH + GAP)),
+    leaderboard: box(vw - leadW, stripH + GAP, leadW, leadH),
+    actionBar,
+    minimap,
+    card,
+    toast: box(vw - toastW, minimap.y - GAP - toastH, toastW, toastH),
+  };
+}
+
+/** The strip: title, turn indicator, six chips, three controls, in that order (D-005). */
+function layoutStrip({ panel, orientation }) {
+  const rows = orientation === 'landscape' ? 1 : 2;
+  const rowH = panel.h / rows;
+  const controlsW = CONTROL_W * 3 + CONTROL_GAP * 2;
+  const title = textBox(box(panel.x + PAD, panel.y, TITLE_W, rowH), orientation === 'landscape' ? 9 : 10);
+
+  const turnX = title.x + TITLE_W + GAP;
+  const turn = box(turnX, panel.y, TURN_W, rowH);
+  const labelW = TURN_W - CHEVRON_W * 2;
+  const chevronH = 18;
+  const chevronY = turn.y + px((rowH - chevronH) / 2);
+  const nextTurn = [
+    box(turn.x + labelW, chevronY, CHEVRON_W, chevronH),
+    box(turn.x + labelW + CHEVRON_W, chevronY, CHEVRON_W, chevronH),
+  ];
+
+  const controlY = panel.y + 5;
+  const controlH = rowH - 10;
+  const controlsX = panel.x + panel.w - PAD - controlsW;
+  const controls = ['research', 'diplomacy', 'more'].map((id, index) => ({
+    id,
+    box: box(controlsX + index * (CONTROL_W + CONTROL_GAP), controlY, CONTROL_W, controlH),
+  }));
+
+  const chipsRowY = orientation === 'landscape' ? panel.y : panel.y + ROW_H;
+  const chipsX = orientation === 'landscape' ? turnX + TURN_W + GAP : panel.x + PAD;
+  const chipsRight = orientation === 'landscape' ? controlsX - GAP : panel.x + panel.w - PAD;
+  const chipW = Math.floor((chipsRight - chipsX - CHIP_GAP * 5) / 6);
+  const chips = [];
+  for (let index = 0; index < 6; index += 1) {
+    const chip = box(chipsX + index * (chipW + CHIP_GAP), chipsRowY + 4, chipW, rowH - 8);
+    chips.push({ ...chip, ...chipBoxes(chip) });
+  }
+
+  return {
+    ...panel,
+    rows,
+    title,
+    turn: { ...turn, label: textBox(box(turn.x, turn.y, labelW, rowH), 8), nextTurn },
+    chips,
+    controls,
+    hits: [
+      ...nextTurn.map((b, index) => ({ id: index === 0 ? 'turn-prev' : 'turn-next', ...b })),
+      ...controls.map((control) => ({ id: `control-${control.id}`, ...control.box })),
+    ],
+  };
+}
+
+/** The nation card: a swatch and a name, four fields, five build buttons (A6, D-008). */
+function layoutCard({ panel, orientation }) {
+  const inner = box(panel.x + PAD, panel.y + PAD, panel.w - PAD * 2, panel.h - PAD * 2);
+  const ids = ['population', 'incomePerTurn', 'manpower', 'stability'];
+  const fields = [];
+  const buttons = [];
+
+  if (orientation === 'landscape') {
+    const swatch = box(inner.x, inner.y + 2, 8, 8);
+    const title = textBox(box(inner.x + 12, inner.y, inner.w - 12, 12), 9);
+    const cellW = Math.floor((inner.w - GAP) / 2);
+    ids.forEach((id, index) => {
+      const cx = inner.x + (index % 2) * (cellW + GAP);
+      const cy = inner.y + 14 + Math.floor(index / 2) * 16;
+      fields.push({
+        id,
+        label: textBox(box(cx, cy, 52, 14), 8),
+        value: textBox(box(cx + 54, cy, cellW - 54, 14), 9),
+      });
+    });
+    const rowOne = Math.floor((inner.w - GAP * 2) / 3);
+    const rowTwo = Math.floor((inner.w - GAP) / 2);
+    const yOne = inner.y + 46;
+    const yTwo = inner.y + 68;
+    for (let index = 0; index < 3; index += 1) {
+      buttons.push({ slot: index, box: box(inner.x + index * (rowOne + GAP), yOne, rowOne, 18) });
+    }
+    for (let index = 0; index < 2; index += 1) {
+      buttons.push({ slot: index + 3, box: box(inner.x + index * (rowTwo + GAP), yTwo, rowTwo, 18) });
+    }
+    return { ...panel, swatch, title, fields, buttons, hits: [] };
+  }
+
+  const swatch = box(inner.x, inner.y + 3, 10, 10);
+  const title = textBox(box(inner.x + 14, inner.y, inner.w - 14, 14), 10);
+  ids.forEach((id, index) => {
+    const y = inner.y + 16 + index * 24;
+    fields.push({
+      id,
+      label: textBox(box(inner.x, y, 84, 14), 8),
+      value: textBox(box(inner.x + 86, y, inner.w - 86, 14), 10),
+    });
+  });
+  const rowOne = Math.floor((inner.w - GAP * 2) / 3);
+  const rowTwo = Math.floor((inner.w - GAP) / 2);
+  const yOne = inner.y + 118;
+  const yTwo = inner.y + 142;
+  for (let index = 0; index < 3; index += 1) {
+    buttons.push({ slot: index, box: box(inner.x + index * (rowOne + GAP), yOne, rowOne, 20) });
+  }
+  for (let index = 0; index < 2; index += 1) {
+    buttons.push({ slot: index + 3, box: box(inner.x + index * (rowTwo + GAP), yTwo, rowTwo, 20) });
+  }
+  return { ...panel, swatch, title, fields, buttons, hits: [] };
+}
+
+/** The leaderboard: a title and eight row boxes, drawn for as many nations as there are (A5). */
+function layoutLeaderboard({ panel, orientation }) {
+  const pad = 4;
+  const inner = box(panel.x + pad, panel.y + pad, panel.w - pad * 2, panel.h - pad * 2);
+  const landscape = orientation === 'landscape';
+  const titleH = landscape ? 10 : 12;
+  const title = textBox(box(inner.x, inner.y, inner.w, titleH), landscape ? 8 : 9);
+  const top = inner.y + titleH + 2;
+  const gap = landscape ? 1 : 2;
+  const rowH = Math.floor((inner.y + inner.h - top - gap * 7) / 8);
+  const rows = [];
+  for (let index = 0; index < 8; index += 1) {
+    const y = top + index * (rowH + gap);
+    const rankW = landscape ? 8 : 10;
+    const swatch = landscape ? 7 : 10;
+    const valueW = landscape ? 26 : 36;
+    const nameX = inner.x + rankW + swatch + 3;
+    const nameW = inner.x + inner.w - valueW - 4 - nameX;
+    rows.push({
+      rank: index + 1,
+      box: box(inner.x, y, inner.w, rowH),
+      rankBox: textBox(box(inner.x, y, rankW, rowH), landscape ? 8 : 9),
+      swatch: box(inner.x + rankW + 1, y + Math.floor((rowH - swatch) / 2), swatch, swatch),
+      name: textBox(box(nameX, y, nameW, rowH), landscape ? 8 : 9),
+      value: textBox(box(inner.x + inner.w - valueW, y, valueW, rowH), landscape ? 8 : 9),
+    });
+  }
+  return { ...panel, title, rows };
+}
+
+function layoutActionBar({ panel, orientation }) {
+  const pad = orientation === 'landscape' ? 4 : 6;
+  const inner = box(panel.x + pad, panel.y + pad, panel.w - pad * 2, panel.h - pad * 2);
+  const gap = orientation === 'landscape' ? 6 : 8;
+  const w = Math.floor((inner.w - gap * 4) / 5);
+  const landscape = orientation === 'landscape';
+  const entries = [];
+  for (let index = 0; index < 5; index += 1) {
+    const b = box(inner.x + index * (w + gap), inner.y, w, inner.h);
+    const glyph = landscape ? 16 : 18;
+    entries.push({
+      slot: index,
+      box: b,
+      glyph: box(b.x + Math.floor((w - glyph) / 2), b.y + (landscape ? 2 : 2), glyph, glyph),
+      label: textBox(box(b.x, b.y + (landscape ? 18 : 22), w, landscape ? 8 : 10), landscape ? 8 : 9),
+    });
+  }
+  return { ...panel, entries };
+}
+
+function layoutRail({ panel, orientation }) {
+  const pad = 3;
+  const inner = box(panel.x + pad, panel.y + pad, panel.w - pad * 2, panel.h - pad * 2);
+  const landscape = orientation === 'landscape';
+  const gap = landscape ? 6 : 8;
+  const h = Math.floor((inner.h - gap * 4) / 5);
+  const glyph = landscape ? 15 : 16;
+  const buttons = [];
+  for (let index = 0; index < 5; index += 1) {
+    const b = box(inner.x, inner.y + index * (h + gap), inner.w, h);
+    buttons.push({
+      slot: index,
+      box: b,
+      glyph: box(b.x + Math.floor((inner.w - glyph) / 2), b.y + (landscape ? 6 : 8), glyph, glyph),
+      label: textBox(box(b.x, b.y + (landscape ? 24 : 30), inner.w, landscape ? 9 : 10), 8),
+    });
+  }
+  return { ...panel, buttons };
+}
+
+function layoutMinimap({ panel, orientation }) {
+  const pad = orientation === 'landscape' ? 4 : 6;
+  const inner = box(panel.x + pad, panel.y + pad, panel.w - pad * 2, panel.h - pad * 2);
+  const titleH = orientation === 'landscape' ? 9 : 12;
+  return {
+    ...panel,
+    title: textBox(box(inner.x, inner.y, inner.w, titleH), 8),
+    frame: box(inner.x, inner.y + titleH + 3, inner.w, inner.h - titleH - 3),
+  };
+}
+
+function layoutToast({ panel, orientation }) {
+  const pad = orientation === 'landscape' ? 4 : 6;
+  const inner = box(panel.x + pad, panel.y + pad, panel.w - pad * 2, panel.h - pad * 2);
+  const landscape = orientation === 'landscape';
+  return {
+    ...panel,
+    title: textBox(box(inner.x, inner.y, inner.w, landscape ? 10 : 12), 8),
+    detail: textBox(box(inner.x, inner.y + (landscape ? 10 : 14), inner.w, landscape ? 9 : 14), 8),
+  };
+}
+
+/**
+ * `{ viewport }` to every rectangle the screen uses.
+ *
+ * `panels` holds the seven rectangles and nothing else; the detailed layout of each panel (its
+ * boxes, its hit rectangles) is the panel's own entry at the top level, so a caller can read
+ * `hud.strip.chips[2].value` without walking through `panels`.
+ */
+export function layoutHud({ viewport } = {}) {
+  if (!viewport || !(viewport.width > 0) || !(viewport.height > 0)) {
+    throw new Error(`a layout needs a viewport with positive width and height, got ${JSON.stringify(viewport)}`);
+  }
+  const vw = px(viewport.width);
+  const vh = px(viewport.height);
+  const orientation = vw >= vh ? 'landscape' : 'portrait';
+  const panels = orientation === 'landscape' ? landscapePanels(vw, vh) : portraitPanels(vw, vh);
+
+  const strip = layoutStrip({ panel: panels.strip, orientation });
+  const card = layoutCard({ panel: panels.card, orientation });
+  const leaderboard = layoutLeaderboard({ panel: panels.leaderboard, orientation });
+  const actionBar = layoutActionBar({ panel: panels.actionBar, orientation });
+  const rail = layoutRail({ panel: panels.rail, orientation });
+  const minimap = layoutMinimap({ panel: panels.minimap, orientation });
+  const toast = layoutToast({ panel: panels.toast, orientation });
+
+  const hits = [
+    ...strip.hits,
+    ...card.buttons.map((button) => ({ id: `build-${BUILD_BUTTONS[button.slot].id}`, ...button.box })),
+    ...actionBar.entries.map((entry) => ({ id: `action-${ACTION_ENTRIES[entry.slot].id}`, ...entry.box })),
+    ...rail.buttons.map((button) => ({ id: `rail-${RAIL_BUTTONS[button.slot].id}`, ...button.box })),
+  ];
+
+  return {
+    viewport: { width: vw, height: vh },
+    orientation,
+    mapArea: { x: 0, y: 0, width: vw, height: vh },
+    panels,
+    strip,
+    card,
+    leaderboard,
+    actionBar,
+    rail,
+    minimap,
+    toast,
+    hits,
+  };
+}

@@ -1,4 +1,4 @@
-# D-005 - No dependency, no build step, no TypeScript in this task
+# D-005 - No dependency, no TypeScript, and one build step in this task
 
 Status: PROPOSED
 Decided by: architect
@@ -10,8 +10,10 @@ The loop's gate is `node --test "tests/**/*.test.mjs"` with no install step and 
 gate time (`docs/protocol/implementation.md`, runtime row). A dependency would mean either
 vendoring it into the repository or adding an install to the gate, and both make the gate
 something other than "run the tests". T-001 already established the rule - ES modules, no
-dependencies, no build step, runs under `node --test` and in a browser - and a renderer that
-follows it can be tested in full without a browser.
+dependencies, runs under `node --test` - and this task adds exactly one build step:
+`demo/build.mjs`, a plain node script with no dependencies that inlines the same modules into
+the page (D-006). The gate still has nothing to install, and the page still needs no server;
+the renderer itself can be tested in full without a browser.
 
 What that costs: no TypeScript, so types are checked by tests and by discipline rather than by a
 compiler; no PixiJS, so this renderer draws SVG polygons and will not handle tens of thousands
