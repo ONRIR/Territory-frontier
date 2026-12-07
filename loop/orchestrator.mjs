@@ -1180,10 +1180,20 @@ function cmdResolve(taskId, opts) {
 function cmdGate(role) {
   const board = loadBoard();
   const task = activeTask(board);
-  // The gate a code round is judged on runs on that role's own worktree, under the same label `submit`
-  // will look for, so the heavy run happens once and in a command of its own (see `runGate`'s reuse).
-  const lock = loadLocks();
-  const who = role || (lockHeld(lock) && CFG.roles[lock.holder] ? lock.holder : 'architect');
+  // No role: the manual gate on the integration branch, which re-checks the tree a reader is looking at. It
+  // writes a timestamped log of its own and is not the log a submit looks for.
+  if (!role) {
+    const g = runGate(ROOT, task.id, `gate-manual-${nowIso().replace(/[:.]/g, '-')}`);
+    task.gate = { status: g.ok ? 'PASS' : 'FAIL', at: nowIso(), log: g.logRel, summary: g.summary };
+    saveBoard(board);
+    commitState(`loop(${task.id}): manual gate ${g.ok ? 'PASS' : 'FAIL'}`);
+    console.log(`${g.ok ? 'PASS' : 'FAIL'} ${g.summary} -> ${g.logRel}${g.reused ? ' (reused: the same tree already gated)' : ''}`);
+    if (!g.ok) { console.log(g.out.split('\n').slice(-40).join('\n')); process.exitCode = 1; }
+    return;
+  }
+  // With a role: the gate that role's round is judged on, run on that role's own worktree under the same label
+  // `submit` will look for, so the heavy run happens once and in a command of its own (see `runGate`'s reuse).
+  const who = role;
   const cfg = CFG.roles[who];
   if (!cfg) die(`No such role: ${who}. One of: ${Object.keys(CFG.roles).join(', ')}.`);
   const wt = path.join(ROOT, cfg.worktree);
