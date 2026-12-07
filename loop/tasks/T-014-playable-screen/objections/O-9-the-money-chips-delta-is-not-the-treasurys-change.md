@@ -1,6 +1,6 @@
 # O-9 - The money chip's delta is not the treasury's change, so the chip shows a treasury with the wrong rate beside it
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: plan
@@ -39,3 +39,8 @@ it, so the upkeep is charged twice. That is an economy rule, not a screen, and T
 here; it is reported to the operator with the numbers and belongs to a task of its own. Until it is fixed the
 chip prints the settlement's net gold, which is the number the settlement reports, and the drawn pair is
 consistent with the record even though the balance trails it by the upkeep.
+
+## Resolution
+
+Resolved by: `loop/tasks/T-014-playable-screen/decisions/D-005-the-strips-money-chip-is-the-treasury.md`, its round-2 correction, and `tests/unit/screen-step.test.mjs`.
+D-005 took the delta from the economy's reported net, which was the closest available reading of "the treasury's change" at the time; the round-2 correction replaces it with the movement the ledger actually made, and A2 asserts the drawn delta against the two balances the test holds. My measurement: one end-step moves p1 from 3557 to 3581 (24), and the chip prints `+24` beside the new balance. The settlement still reports 47 until T-015 lands, and the test asserts the two differ so the day T-015 lands the assertion is the alarm that D-005 needs re-reading.

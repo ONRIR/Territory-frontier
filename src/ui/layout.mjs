@@ -343,7 +343,7 @@ function layoutStrip({ panel, orientation }) {
 /** The nation card: a swatch and a name, four fields, five build buttons (A6, D-008). */
 function layoutCard({ panel, orientation }) {
   const inner = box(panel.x + PAD, panel.y + PAD, panel.w - PAD * 2, panel.h - PAD * 2);
-  const ids = ['population', 'incomePerTurn', 'manpower', 'stability'];
+  const ids = ['population', 'incomePerTurn', 'army', 'upkeep'];
   const fields = [];
   const buttons = [];
 
@@ -540,11 +540,14 @@ export function layoutHud({ viewport, rows, mapRect } = {}) {
   }
   const { strip, card, leaderboard, actionBar, rail, minimap, toast } = laid;
 
+  // T-014's O-11: every hit carries the panel it belongs to, so the drawing can say which panel a
+  // box is in and A4's test can check the box against that panel's own rectangle instead of the
+  // viewport's edges.
   const hits = [
-    ...strip.hits,
-    ...card.buttons.map((button) => ({ id: `build-${BUILD_BUTTONS[button.slot].id}`, ...button.box })),
-    ...actionBar.entries.map((entry) => ({ id: `action-${ACTION_ENTRIES[entry.slot].id}`, ...entry.box })),
-    ...rail.buttons.map((button) => ({ id: `rail-${RAIL_BUTTONS[button.slot].id}`, ...button.box })),
+    ...strip.hits.map((hit) => ({ ...hit, panel: 'strip' })),
+    ...card.buttons.map((button) => ({ id: `build-${BUILD_BUTTONS[button.slot].id}`, ...button.box, panel: 'card' })),
+    ...actionBar.entries.map((entry) => ({ id: `action-${ACTION_ENTRIES[entry.slot].id}`, ...entry.box, panel: 'actionBar' })),
+    ...rail.buttons.map((button) => ({ id: `rail-${RAIL_BUTTONS[button.slot].id}`, ...button.box, panel: 'rail' })),
   ];
 
   return {

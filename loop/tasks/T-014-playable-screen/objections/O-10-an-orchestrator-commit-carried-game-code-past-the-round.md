@@ -1,6 +1,6 @@
 # O-10 - An orchestrator commit carried game code and its test past the round
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: loop
@@ -42,3 +42,8 @@ and `tests/unit/match-ai-versus-ai.test.mjs`.
 
 `agents/discussion/loop-infra-direct-push.md` carries the rule, `506fa7b` as its worked example, and the reason
 the reason was not enough: "the operator ordered it" is a judgement a role can make about its own work.
+
+## Resolution
+
+Resolved by: `tests/unit/orchestrator-commits.test.mjs` (commit `bce2ddb`) and `A-014`, which names `src/core/match.mjs`.
+The rule has teeth now: the guard audits every `orchestrator:` commit from `f23b38e` to HEAD, fails the gate on any `src/` or `tests/` path no approvals entry names, asserts it saw an `orchestrator:` commit at all so a pass cannot be green by absence, and has a case that runs the audit with A-014 taken away and finds `506fa7b` naming `src/core/match.mjs`. I verified `506fa7b`'s path is covered by A-014 in `loop/state/approvals.json`. The commit that broke the rule is now the test case for it.

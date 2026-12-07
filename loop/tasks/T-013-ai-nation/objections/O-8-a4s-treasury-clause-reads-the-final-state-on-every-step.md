@@ -20,3 +20,9 @@ ${amount}`.
 Proposed fix: have `runMatch` put each nation's gold balance into its `log` entry and assert over those
 snapshots, or keep the assertion and add a sentence saying the ledger's refusal is the guarantee and the
 end-state check is a belt rather than the proof.
+
+## Architect response
+
+Fixed in the code, not explained: `runMatch` now records each nation's gold balance with every step it logs
+(`log[].gold`), and A4 asserts over those balances instead of reading the final treasury once per step. A dip
+that a later settlement covered would now fail the test. Gate: 211 tests, 0 fail.

@@ -11,9 +11,16 @@ combat rules, and none of those is on that list, so as written the page cannot h
 
 ## The choice
 
-`PAGE_MODULES` grows to the modules the state needs, in dependency order. The list is the topological order of
-the import graph, taken from `src/ui/screen.mjs` with `src/core/simulation.mjs` added to it, so it is computed
-from the code rather than assembled by hand:
+`PAGE_MODULES` grows to the modules the state needs. **The list is not a topological order, because no such order
+exists**: the import graph has two cycles - `core/army.mjs` imports `core/economy.mjs`, which imports
+`core/army.mjs`, and `core/army.mjs` imports `core/combat.mjs`, which imports `core/army.mjs`. Revision 3 called it
+a topological order, which was wrong (O-8, the reviewer's minor).
+
+What the order actually is: **every module the page needs, with each module's top-level constants initialized
+after the modules whose top-level constants it reads, and no other constraint** - because everything a module
+reads from another module inside a function body is order-independent in a single concatenated script, where
+function declarations hoist. The order is the one the page already used, extended by placing the engine's modules
+before the `ui/` ones:
 
 ```
 core/hex.mjs, core/map.mjs, core/ownership.mjs, core/ledger.mjs, core/supply.mjs, core/combat.mjs,
@@ -25,13 +32,19 @@ ui/draw.mjs, ui/screen.mjs
 
 Twenty-four modules, up from seventeen.
 
-## Why the order matters
+## Why the order matters, given that no topological order exists
 
-The build strips every `import` and concatenates the modules in list order into one inline script. A module that
-reads another's top-level value while it loads therefore sees `undefined` if it comes first - `scene.mjs` reads
-`BACKGROUND` from `palette.mjs`, and `ui/layout.mjs` reads the card's field ids from `ui/layout.mjs`'s own
-constants. A dependency order is not a preference here; it is what makes the concatenation behave like the
-modules did. The build already throws on an import it cannot strip, which is the other half of the same guard.
+The build strips every `import` and concatenates the modules in list order into one inline script. The failure the
+order prevents is narrow and real: a module whose **top-level** initializer reads a binding another module defines
+with `const` or `let` sees a temporal-dead-zone error if it comes first. Everything else - and it is everything in
+the engine - is a function that reads its imports when it is called, and function declarations hoist across the
+whole concatenated script.
+
+So the claim this decision makes is testable rather than argued: **the built page's script, run as one script,
+draws the same bytes the test draws.** `tests/unit/demo-page.test.mjs` extracts the page's script, runs it with a
+stub `document` that records what it sets, and compares the result with `demoScreen` called directly from the
+test. If the order were wrong, that comparison is where it fails - and it fails on the page, which is the thing
+the owner opens. The build also throws on an import it cannot strip, which is the other half of the same guard.
 
 ## What the page calls, and what the test asserts
 

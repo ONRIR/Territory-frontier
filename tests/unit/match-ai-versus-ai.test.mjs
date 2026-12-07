@@ -68,7 +68,7 @@ test('A4 the AI nation grows and never runs a negative treasury', () => {
   const opening = createState({ ...MATCH_SETUP, seed });
   const startedWith = { p1: opening.ownership.ownedTiles('p1').length, p2: opening.ownership.ownedTiles('p2').length };
   const endsWith = { p1: state.ownership.ownedTiles('p1').length, p2: state.ownership.ownedTiles('p2').length };
-  const winner = match.result ? match.result.winner : (endsWith.p1 >= endsWith.p2 ? 'p1' : 'p2');
+  const winner = match.result && match.result.winner ? match.result.winner : (endsWith.p1 >= endsWith.p2 ? 'p1' : 'p2');
   assert.ok(endsWith[winner] > startedWith[winner], `${winner} did not grow (${startedWith[winner]} -> ${endsWith[winner]})`);
 
   // The treasury is never negative at any step: the ledger balance recorded with each step, not the final
@@ -99,7 +99,7 @@ test('A3 at least three of the four measured seeds decide inside the step limit,
   for (const row of rows) {
     assert.equal(row.refusals, 0, `seed ${row.seed} had refusals`);
     assert.ok(row.step <= STEP_LIMIT, `seed ${row.seed} reported step ${row.step} past the limit`);
-    assert.ok(['decided', 'not decided'].includes(row.outcome));
+    assert.ok(['decided', 'draw'].includes(row.outcome), `seed ${row.seed} reported ${row.outcome}`);
   }
 
   const decided = rows.filter((row) => row.outcome === 'decided');
@@ -108,10 +108,13 @@ test('A3 at least three of the four measured seeds decide inside the step limit,
     assert.ok(['map control', 'surrender'].includes(row.reason), `seed ${row.seed} decided for ${row.reason}`);
   }
 
-  // The one that does not decide is the demo seed, and it is the churn case the record names. If a future
-  // change makes it decide, this assertion is what tells the next reader the record is out of date.
-  const undecided = rows.filter((row) => row.outcome === 'not decided').map((row) => row.seed);
-  assert.deepEqual(undecided, [7], `the seeds that did not decide were ${JSON.stringify(undecided)}`);
+  // The one that does not decide is the demo seed, and it is the churn case the record names. Since T-014's
+  // D-004 it ends as a draw rather than as a null result, so the row says 'draw' and carries the reason. If a
+  // future change makes it decide, this assertion is what tells the next reader the record is out of date.
+  const drawn = rows.filter((row) => row.outcome === 'draw');
+  assert.deepEqual(drawn.map((row) => row.seed), [7], `the seeds that ended drawn were ${JSON.stringify(drawn.map((r) => r.seed))}`);
+  assert.equal(drawn[0].reason, 'draw at the step limit', 'the draw does not carry its reason');
+  assert.equal(drawn[0].winner, null, 'a draw names a winner');
 });
 
 /** A3's second half: the same seed twice gives a byte-identical final state, a different seed a different match. */

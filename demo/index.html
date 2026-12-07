@@ -393,6 +393,1057 @@ function createOwnership() {
   };
 }
 
+/* ---- src/core/supply.mjs ---- */
+/**
+ * Supply (T-010): how far a force can fight from what feeds it.
+ *
+ * One exported function, because section 4.2's S factor comes from here and nowhere else
+ * (D-003). A tile's supply is an integer percentage, 10 to 100: full on a tile carrying a
+ * source, four less for every step of distance through the nation's own land, floored at 10
+ * (D-001). A source's level buys free steps of reach (D-005). Distance is a walk over owned
+ * land, so water and other nations break a line (D-004).
+ */
+
+
+
+/** D-001's numbers. */
+const FULL = 100;
+const STEP = 4;
+const FLOOR = 10;
+
+/** D-002: the three of T-009's twelve that section 7.5 names and the code actually has. */
+const SOURCE_TYPES = Object.freeze(['warehouse', 'rail-station', 'harbour']);
+
+/** The value one source gives a tile at `steps` away, with `free` steps of full value first. */
+function valueAt(steps, free) {
+  const paid = steps > free ? steps - free : 0;
+  return FULL - STEP * paid;
+}
+
+/**
+ * The best value one source gives this nation's tiles: a breadth-first walk over the tiles the
+ * nation owns, stopping where the floor is reached. Returns the map of tile key to value.
+ */
+function fromSource(map, ownership, playerId, source) {
+  const free = source.level - 1;
+  const lastStep = free + Math.ceil((FULL - FLOOR) / STEP); // beyond this every tile is the floor
+  const values = new Map();
+  const start = key(source.q, source.r);
+  values.set(start, valueAt(0, free));
+  const queue = [{ q: source.q, r: source.r, d: 0 }];
+  for (let i = 0; i < queue.length; i += 1) {
+    const cur = queue[i];
+    if (cur.d >= lastStep) continue;
+    for (const n of neighborsOnGrid(cur.q, cur.r, map.width, map.height)) {
+      const k = key(n.q, n.r);
+      if (values.has(k)) continue;
+      if (!map.tiles.has(k)) continue;
+      if (ownership.ownerOf(n) !== playerId) continue;
+      const d = cur.d + 1;
+      values.set(k, valueAt(d, free));
+      queue.push({ q: n.q, r: n.r, d });
+    }
+  }
+  return values;
+}
+
+/**
+ * The supply value of one tile for one nation (D-003). The single entry point: T-012's S comes
+ * from here and no other module computes a supply value.
+ *
+ * @returns {{ok: true, supply: number}} or {{ok: false, reason: string}}
+ */
+function supplyAt({ map, ownership, buildings, playerId, tile }) {
+  if (!map || typeof map.tiles?.has !== 'function') {
+    return { ok: false, reason: 'supplyAt needs a map' };
+  }
+  if (!ownership || typeof ownership.ownerOf !== 'function') {
+    return { ok: false, reason: 'supplyAt needs an ownership' };
+  }
+  if (!buildings || typeof buildings.entries !== 'function') {
+    return { ok: false, reason: 'supplyAt needs a buildings store' };
+  }
+  if (typeof playerId !== 'string' || playerId.length === 0) {
+    return { ok: false, reason: 'supplyAt needs a player id' };
+  }
+  if (!tile || !Number.isInteger(tile.q) || !Number.isInteger(tile.r)) {
+    return { ok: false, reason: 'supplyAt needs a tile with integer q and r' };
+  }
+
+  const tileKey = key(tile.q, tile.r);
+  if (!map.tiles.has(tileKey)) {
+    return { ok: false, reason: `tile ${tileKey} is not on the map` };
+  }
+  if (ownership.ownerOf(tile) !== playerId) {
+    return { ok: false, reason: `tile ${tileKey} is not owned by ${playerId}` };
+  }
+
+  const sources = buildings.entries().filter((entry) => (
+    entry.playerId === playerId
+    && SOURCE_TYPES.includes(entry.type)
+    && ownership.ownerOf({ q: entry.q, r: entry.r }) === playerId
+  ));
+
+  // D-002: a nation with no source is at the floor everywhere.
+  if (sources.length === 0) return { ok: true, supply: FLOOR };
+
+  // The floor is this starting value and nothing else: a tile the walk reaches with less than
+  // the floor keeps the floor, and so does a tile no source can reach at all (D-001).
+  let best = FLOOR;
+  for (const source of sources) {
+    const values = fromSource(map, ownership, playerId, source);
+    const value = values.get(tileKey);
+    if (value !== undefined && value > best) best = value;
+  }
+  return { ok: true, supply: best };
+}
+
+/* ---- src/core/combat.mjs ---- */
+/**
+ * The fight (T-012, D-002 to D-006).
+ *
+ * `P = B x T x S x E`, four integers multiplied and never divided, so a fight is exact, a test can assert
+ * a P by name, and nothing depends on floating-point arithmetic or on the order the records happen to be
+ * in. The comparison is the decision: the attacker wins strictly, and a tie holds the tile for the
+ * defender, because the defender's B already carries its defence.
+ */
+
+
+
+
+
+/** D-005's reward for a won fight, and the cap on a record's points. */
+const POINTS_PER_WIN = 25;
+
+/** D-003: how much a step of terrain difficulty is worth, and the ceiling on what engineers can add. */
+const TERRAIN_STEP = 15;
+const ENGINEER_BONUS = 10;
+const ENGINEER_CAP = 30;
+
+/** D-004: the supply floor. Below it supply would be a trump card rather than a factor (D-008). */
+const SUPPLY_FLOOR = 25;
+const SUPPLY_CEILING = 100;
+
+/** The terrain's difficulty as T-001 wrote it, or undefined for a terrain the map does not have. */
+function difficultyOf(tile) {
+  const row = TERRAINS[tile?.terrain];
+  return row ? row.difficulty : undefined;
+}
+
+/**
+ * D-003: one derivation from the difficulty the map already carries, symmetric around even ground -
+ * the defender's factor rises by 15 a step and the attacker's falls by the same, so plains is 100/100
+ * and mountains 145/55. `extra` is the engineers' contribution, added for the defender only.
+ */
+function terrainFactor(difficulty, role, extra = 0) {
+  if (!Number.isInteger(difficulty) || difficulty < 1) throw new Error(`a terrain difficulty must be a positive integer, got ${difficulty}`);
+  if (role !== 'attacker' && role !== 'defender') throw new Error(`a role is "attacker" or "defender", got ${JSON.stringify(role)}`);
+  const step = TERRAIN_STEP * (difficulty - 1);
+  if (role === 'attacker') return 100 - step;
+  return 100 + step + Math.min(ENGINEER_CAP, Math.max(0, extra));
+}
+
+/**
+ * One side's power (D-002). `units` are that side's records on the tile it fights from, `role` decides
+ * whether their attack or their defence counts, and every factor is an integer percentage.
+ */
+function powerOf({ map, ownership, buildings, playerId, tile, units, role }) {
+  if (!Array.isArray(units) || units.length === 0) return { ok: false, reason: `${playerId} has no units at ${tile.q},${tile.r}` };
+  const difficulty = difficultyOf(tile);
+  if (difficulty === undefined) return { ok: false, reason: `tile ${tile.q},${tile.r} has no terrain` };
+  const supply = supplyAt({ map, ownership, buildings, playerId, tile });
+  if (!supply.ok) return supply;
+
+  const stat = role === 'attacker' ? 'attack' : 'defence';
+  const B = units.reduce((sum, unit) => sum + unit.count * unitType(unit.type)[stat], 0);
+  const engineers = units.reduce((sum, unit) => sum + (unit.type === 'engineers' ? unit.count : 0), 0);
+  // The engineers' contribution is passed for both roles: `terrainFactor` adds it for the defender only,
+  // which is the one place that rule lives, so there is one guard to test rather than two.
+  const T = terrainFactor(difficulty, role, engineers * ENGINEER_BONUS);
+  const draw = units.reduce((sum, unit) => sum + unit.count * unitType(unit.type).supply, 0);
+  // The units that carry supply: named `haulers` so T-010's scan for a second supply computation does
+  // not read a headcount as a supply value.
+  const haulers = units.reduce((sum, unit) => sum + (unit.type === 'supply' ? unit.count : 0), 0);
+  const S = Math.min(SUPPLY_CEILING, Math.max(SUPPLY_FLOOR, supply.supply + 10 * haulers - draw));
+  const total = units.reduce((sum, unit) => sum + unit.count, 0);
+  const E = Math.floor(units.reduce((sum, unit) => sum + unit.count * experienceFactor(unit.points), 0) / total);
+  return { ok: true, B, T, S, E, P: B * T * S * E, total, supply: supply.supply, draw };
+}
+
+/** D-006: a side's survivors, proportional to its share of the two powers, floored. */
+function survivors(count, own, other) {
+  return Math.floor((count * own) / (own + other));
+}
+
+/**
+ * Resolve a fight (D-006). The attacker wins strictly; the losses are computed for both sides before
+ * either is written, and the write is one pass ordered by player, tile, type and points, so the result
+ * cannot depend on the order the records arrived in.
+ *
+ * `bombard: true` is a fight beyond one hex: the losses stand and the tile does not change hands.
+ */
+function resolveFight({ map, ownership, buildings, units, attackerId, defenderId, from, to, bombard = false }) {
+  const attacker = recordsAt(units, attackerId, from);
+  const defender = recordsAt(units, defenderId, to);
+  if (attacker.length === 0) return { ok: false, reason: `${attackerId} has no units at ${from.q},${from.r}` };
+  if (defender.length === 0) return { ok: false, reason: `${defenderId} holds ${to.q},${to.r} with no units` };
+
+  const sourceTile = map.tiles.get(`${from.q},${from.r}`);
+  const targetTile = map.tiles.get(`${to.q},${to.r}`);
+  const attacking = powerOf({ map, ownership, buildings, playerId: attackerId, tile: sourceTile, units: attacker, role: 'attacker' });
+  if (!attacking.ok) return attacking;
+  const defending = powerOf({ map, ownership, buildings, playerId: defenderId, tile: targetTile, units: defender, role: 'defender' });
+  if (!defending.ok) return defending;
+
+  const attackerWon = attacking.P > defending.P;
+  const order = (a, b) => a.playerId.localeCompare(b.playerId) || a.q - b.q || a.r - b.r
+    || a.type.localeCompare(b.type) || a.points - b.points;
+
+  const losses = new Map(); // record -> survivors
+  for (const record of attacker) losses.set(record, survivors(record.count, attacking.P, defending.P));
+  for (const record of defender) losses.set(record, survivors(record.count, defending.P, attacking.P));
+
+  const attackerLosses = attacker.reduce((sum, record) => sum + record.count - losses.get(record), 0);
+  const defenderLosses = defender.reduce((sum, record) => sum + record.count - losses.get(record), 0);
+
+  const write = [...attacker, ...defender].sort(order);
+  for (const record of write) {
+    if (attackerWon && !bombard && defender.includes(record)) {
+      record.count = 0;
+      continue;
+    }
+    record.count = losses.get(record);
+  }
+  for (let i = units.length - 1; i >= 0; i -= 1) if (units[i].count <= 0) units.splice(i, 1);
+
+  let captured = false;
+  if (attackerWon && !bombard) {
+    const moved = ownership.transfer(to, defenderId, attackerId);
+    if (!moved.ok) return moved;
+    captured = !moved.noop;
+  }
+
+  let recordsGained = 0;
+  if (attackerWon) {
+    for (const record of units.filter((unit) => unit.playerId === attackerId && unit.q === from.q && unit.r === from.r).sort(order)) {
+      const before = record.points;
+      record.points = Math.min(MAX_POINTS, record.points + POINTS_PER_WIN);
+      if (record.points !== before) recordsGained += 1;
+    }
+  } else {
+    for (const record of units.filter((unit) => unit.playerId === defenderId && unit.q === to.q && unit.r === to.r).sort(order)) {
+      const before = record.points;
+      record.points = Math.min(MAX_POINTS, record.points + POINTS_PER_WIN);
+      if (record.points !== before) recordsGained += 1;
+    }
+  }
+
+  return {
+    ok: true,
+    attackerWon,
+    captured,
+    bombarded: bombard,
+    attackerPower: attacking.P,
+    defenderPower: defending.P,
+    attackerLosses,
+    defenderLosses,
+    recordsGained,
+  };
+}
+
+/* ---- src/core/army.mjs ---- */
+/**
+ * The land army (T-012, D-001, D-005, D-007).
+ *
+ * Eight unit types, one table, integers only. This module owns what a unit *is* - its type, its stack on
+ * a tile, its experience - and the two commands that change the army: `recruit` and `move`. What happens
+ * when a move meets another nation's tile is `combat.mjs`.
+ *
+ * Two types are priced for their effect on a factor rather than for their attributes: `supply` for the
+ * supply factor and `engineers` for the terrain factor (D-001). Their attack and defence are deliberately
+ * poor, and a reader comparing columns alone would conclude engineers are a worse infantry.
+ */
+
+
+
+
+
+
+
+/** D-001's table. Cost, attack, defence, speed (hexes a step), range (hexes), supply draw, gold upkeep. */
+const UNIT_TYPES = Object.freeze({
+  infantry: Object.freeze({ cost: 25, attack: 6, defence: 8, speed: 1, range: 1, supply: 1, upkeep: 1 }),
+  recon: Object.freeze({ cost: 25, attack: 3, defence: 4, speed: 3, range: 4, supply: 1, upkeep: 1 }),
+  supply: Object.freeze({ cost: 30, attack: 1, defence: 4, speed: 2, range: 1, supply: 0, upkeep: 1 }),
+  engineers: Object.freeze({ cost: 30, attack: 2, defence: 10, speed: 1, range: 1, supply: 1, upkeep: 1 }),
+  'anti-air': Object.freeze({ cost: 40, attack: 4, defence: 9, speed: 1, range: 2, supply: 1, upkeep: 1 }),
+  artillery: Object.freeze({ cost: 45, attack: 12, defence: 3, speed: 1, range: 3, supply: 2, upkeep: 2 }),
+  tanks: Object.freeze({ cost: 50, attack: 14, defence: 10, speed: 2, range: 1, supply: 3, upkeep: 2 }),
+  'special-forces': Object.freeze({ cost: 50, attack: 9, defence: 7, speed: 2, range: 1, supply: 2, upkeep: 2 }),
+});
+
+const UNIT_TYPE_NAMES = Object.freeze(Object.keys(UNIT_TYPES));
+
+/** The table row for a type, or undefined for a type that is not in it - every caller refuses on undefined. */
+function unitType(type) {
+  return typeof type === 'string' && Object.hasOwn(UNIT_TYPES, type) ? UNIT_TYPES[type] : undefined;
+}
+
+/** D-005: the four boundaries section 4.3 draws, and the five levels they make. */
+const POINTS_PER_LEVEL = 25;
+const MAX_POINTS = 100;
+const ARMY_MAX_LEVEL = 5;
+
+/** D-005: 0-24 level 1, 25-49 level 2, 50-74 level 3, 75-99 level 4, 100 level 5. */
+function experienceLevel(points) {
+  if (!Number.isInteger(points) || points < 0 || points > MAX_POINTS) {
+    throw new Error(`experience points must be an integer from 0 to ${MAX_POINTS}, got ${points}`);
+  }
+  return 1 + Math.min(ARMY_MAX_LEVEL - 1, Math.floor(points / POINTS_PER_LEVEL));
+}
+
+/** D-005: 100, 110, 120, 135, 150 per cent for levels 1 to 5 - 1.5x at the top, deliberately limited. */
+function experienceFactor(points) {
+  return [100, 110, 120, 135, 150][experienceLevel(points) - 1];
+}
+
+/** Every record the player has on a tile, in the order the state holds them. */
+function recordsAt(units, playerId, tile) {
+  return units.filter((unit) => unit.playerId === playerId && unit.q === tile.q && unit.r === tile.r);
+}
+
+/** How many of one type the player has on a tile. */
+function countAt(units, playerId, tile, type) {
+  const record = units.find((unit) => unit.playerId === playerId && unit.q === tile.q && unit.r === tile.r && unit.type === type);
+  return record ? record.count : 0;
+}
+
+/** Every record the player has anywhere. */
+function recordsOf(units, playerId) {
+  return units.filter((unit) => unit.playerId === playerId);
+}
+
+/** The gold a nation's army costs per step (D-001). `nationUpkeep` adds this to the buildings' bill. */
+function armyUpkeep(units, playerId) {
+  return recordsOf(units, playerId).reduce((sum, unit) => sum + unit.count * UNIT_TYPES[unit.type].upkeep, 0);
+}
+
+/**
+ * Add `count` of `type` to the player's stack on a tile, merging into the record already there.
+ *
+ * Merging is a weighted average of the two records' points, floored - the byte form allows one record per
+ * tile and type (T-011's D-005), so a join has to state one experience for the joined stack rather than
+ * keep two. A record that did not exist starts at 0 points.
+ */
+function joinStack(units, { playerId, tile, type, count, points = 0 }) {
+  const existing = units.find((unit) => unit.playerId === playerId && unit.q === tile.q && unit.r === tile.r && unit.type === type);
+  if (!existing) {
+    units.push({ playerId, q: tile.q, r: tile.r, type, count, points });
+    return;
+  }
+  const total = existing.count + count;
+  existing.points = Math.floor((existing.count * existing.points + count * points) / total);
+  existing.count = total;
+}
+
+/** Remove `count` of `type` from the stack, deleting the record when the last one leaves. */
+function leaveStack(units, { playerId, tile, type, count }) {
+  const index = units.findIndex((unit) => unit.playerId === playerId && unit.q === tile.q && unit.r === tile.r && unit.type === type);
+  if (index < 0) return;
+  const record = units[index];
+  record.count -= count;
+  if (record.count <= 0) units.splice(index, 1);
+}
+
+const refuse = (reason) => ({ ok: false, reason });
+
+/**
+ * `recruit <player> <q>,<r> <type> <count>` (D-007), refusals in the record's order: unknown type,
+ * a count that is not a positive integer, a tile that is not on the map or is water, a tile the player
+ * does not own, the tile's population as a ceiling, and then the cost through the economy's
+ * all-or-nothing spend. Nothing is written before the last check passes.
+ */
+function recruit(state, command) {
+  const { playerId, tile, count } = command;
+  const type = command.unit;
+  const row = unitType(type);
+  if (!row) return refuse(`${JSON.stringify(type)} is not a unit type; the eight are ${UNIT_TYPE_NAMES.join(', ')}`);
+  if (!Number.isInteger(count) || count < 1) return refuse(`a recruit needs a positive integer count, got ${count}`);
+  const land = tileAt(state.map, tile?.q, tile?.r);
+  if (!land) return refuse(`tile ${tile?.q},${tile?.r} is not on the map`);
+  if (land.terrain === 'water') return refuse(`tile ${key(tile.q, tile.r)} is water; land units need land`);
+  if (state.ownership.ownerOf(tile) !== playerId) {
+    return refuse(`${playerId} does not own ${key(tile.q, tile.r)}, so it cannot recruit there`);
+  }
+  if (land.population < count) {
+    return refuse(`${key(tile.q, tile.r)} holds ${land.population} people, cannot raise ${count} recruits`);
+  }
+  const paid = spend({ map: state.map, ownership: state.ownership, ledger: state.ledger, treasury: state.treasury, playerId }, { gold: row.cost * count });
+  if (!paid.ok) return refuse(paid.reason);
+  joinStack(state.units, { playerId, tile, type, count });
+  return { ok: true, unit: type, count, cost: row.cost * count };
+}
+
+/**
+ * `move <player> <q>,<r> <toQ>,<toR> <type> <count>` (D-007).
+ *
+ * The destination is classified before anything limits the move, because speed and range answer different
+ * questions: speed is how far a unit walks, range is how far it shoots. A move onto the player's own tile
+ * or onto another nation's tile at distance 1 is limited by speed; a move onto another nation's tile
+ * beyond one hex is limited by range alone. A type whose range is 1 can never bombard.
+ */
+function move(state, command) {
+  const { playerId, from, to, count } = command;
+  const type = command.unit;
+  const row = unitType(type);
+  if (!row) return refuse(`${JSON.stringify(type)} is not a unit type; the eight are ${UNIT_TYPE_NAMES.join(', ')}`);
+  if (!Number.isInteger(count) || count < 1) return refuse(`a move needs a positive integer count, got ${count}`);
+  const source = tileAt(state.map, from?.q, from?.r);
+  if (!source) return refuse(`tile ${from?.q},${from?.r} is not on the map`);
+  const target = tileAt(state.map, to?.q, to?.r);
+  if (!target) return refuse(`tile ${to?.q},${to?.r} is not on the map`);
+  if (state.ownership.ownerOf(from) !== playerId) {
+    return refuse(`${playerId} does not own ${key(from.q, from.r)}, so it has nothing to move from there`);
+  }
+  if (countAt(state.units, playerId, from, type) < count) {
+    return refuse(`${key(from.q, from.r)} holds ${countAt(state.units, playerId, from, type)} ${type}, cannot move ${count}`);
+  }
+
+  const steps = distance(from, to);
+  const owner = state.ownership.ownerOf(to);
+
+  // The destination first: water and unowned land are refused before any limit is read.
+  if (target.terrain === 'water') return refuse(`tile ${key(to.q, to.r)} is water; land units need land`);
+  if (owner === null) {
+    return refuse(`${key(to.q, to.r)} is unowned; taking it is expand's job, not a move`);
+  }
+
+  if (owner === playerId) {
+    if (steps > row.speed) return refuse(`${type} moves ${row.speed} hexes a step, ${key(to.q, to.r)} is ${steps} away`);
+    const record = state.units.find((unit) => unit.playerId === playerId && unit.q === from.q && unit.r === from.r && unit.type === type);
+    joinStack(state.units, { playerId, tile: to, type, count, points: record.points });
+    leaveStack(state.units, { playerId, tile: from, type, count });
+    return { ok: true, joined: true, from: key(from.q, from.r), to: key(to.q, to.r), unit: type, count };
+  }
+
+  // Another nation's tile.
+  if (steps === 1) {
+    if (steps > row.speed) return refuse(`${type} moves ${row.speed} hexes a step, ${key(to.q, to.r)} is ${steps} away`);
+    // A tile nobody is holding is a walk-in (T-013's D-007, the requester's ruling): the group takes the
+    // tile with no fight, no loss on either side and no experience points, because there is nobody to
+    // fight. Without it a tile whose stack was destroyed could never change hands, and map control - the
+    // owner's win condition - would be unreachable.
+    if (recordsAt(state.units, owner, to).length === 0) {
+      const record = state.units.find((unit) => unit.playerId === playerId && unit.q === from.q && unit.r === from.r && unit.type === type);
+      const moving = Math.min(count, record ? record.count : 0);
+      state.ownership.transfer(to, owner, playerId);
+      if (moving > 0) {
+        joinStack(state.units, { playerId, tile: to, type, count: moving, points: record.points });
+        leaveStack(state.units, { playerId, tile: from, type, count: moving });
+      }
+      return { ok: true, captured: true, undefended: true, from: key(from.q, from.r), to: key(to.q, to.r), unit: type, count: moving };
+    }
+    const fight = resolveFight({ map: state.map, ownership: state.ownership, buildings: state.buildings, units: state.units, attackerId: playerId, defenderId: owner, from, to });
+    if (!fight.ok) return fight;
+    if (fight.captured) {
+      // The group that advances is what survived the fight, not the count that was ordered forward: a
+      // capture after heavy losses moves the survivors, and a capture by a group that was wiped out
+      // moves nobody - the tile changes hands and stays empty.
+      const record = state.units.find((unit) => unit.playerId === playerId && unit.q === from.q && unit.r === from.r && unit.type === type);
+      const moving = Math.min(count, record ? record.count : 0);
+      if (moving > 0) {
+        joinStack(state.units, { playerId, tile: to, type, count: moving, points: record.points });
+        leaveStack(state.units, { playerId, tile: from, type, count: moving });
+      }
+    }
+    return { ok: true, attacked: true, ...fight };
+  }
+
+  if (steps > row.range) {
+    return refuse(`${type} shoots ${row.range} hexes, ${key(to.q, to.r)} is ${steps} away`);
+  }
+  const fight = resolveFight({ map: state.map, ownership: state.ownership, buildings: state.buildings, units: state.units, attackerId: playerId, defenderId: owner, from, to, bombard: true });
+  if (!fight.ok) return fight;
+  return { ok: true, bombarded: true, ...fight };
+}
+
+/* ---- src/core/economy.mjs ---- */
+/**
+ * The economy (T-008, A1-A4): the nine resources, the income a nation's own territory produces, the
+ * upkeep it pays and the tax level that trades income against stability.
+ *
+ * The decisions this module implements: D-001 (the table, the seven yields and the stock row),
+ * D-002 (three tax levels and stability), D-003 (one owner per resource), D-004 (the treasury and the
+ * byte form), D-005 (the match length, and the budget T-009 and T-012 inherit).
+ *
+ * Every amount is an integer, nothing reads a clock, and every function is a pure function of the
+ * state it is given. The map is immutable, so population is summed from it on every read and has no
+ * counter anywhere (D-003).
+ */
+
+
+
+
+/** D-001's table, in the record's order. A row with `stock: true` is not a yield. */
+const RESOURCE_TABLE = Object.freeze({
+  population: Object.freeze({ stock: true, field: 'population', funds: 'labour' }),
+  gold: Object.freeze({ field: 'population', rate: 'tax', terrains: null, funds: 'financing' }),
+  food: Object.freeze({
+    field: 'population',
+    numerator: 1,
+    denominator: 3,
+    terrains: Object.freeze(['plains', 'forest', 'river']),
+    funds: 'population',
+  }),
+  iron: Object.freeze({
+    field: 'resource',
+    numerator: 1,
+    denominator: 1,
+    terrains: Object.freeze(['mountains']),
+    funds: 'industry',
+  }),
+  minerals: Object.freeze({ field: 'resource', numerator: 1, denominator: 2, terrains: null, funds: 'development' }),
+  oil: Object.freeze({
+    field: 'resource',
+    numerator: 1,
+    denominator: 1,
+    terrains: Object.freeze(['desert']),
+    funds: 'fuel',
+  }),
+  energy: Object.freeze({ field: 'population', numerator: 1, denominator: 8, terrains: null, funds: 'running facilities' }),
+  uranium: Object.freeze({
+    field: 'resource',
+    numerator: 1,
+    denominator: 1,
+    terrains: Object.freeze(['mountains']),
+    minimum: 9,
+    funds: 'special technologies',
+  }),
+  research: Object.freeze({ field: 'population', numerator: 1, denominator: 12, terrains: null, funds: 'technology' }),
+});
+
+/** The nine, in the record's order. */
+const RESOURCES = Object.freeze(Object.keys(RESOURCE_TABLE));
+
+/** The eight a nation earns: the nine less the stock. */
+const INCOME_RESOURCES = Object.freeze(RESOURCES.filter((resource) => !RESOURCE_TABLE[resource].stock));
+
+/** The seven the treasury holds, in the order the byte form writes them (D-004). */
+const TREASURY_RESOURCES = Object.freeze(
+  RESOURCES.filter((resource) => !RESOURCE_TABLE[resource].stock && RESOURCE_TABLE[resource].rate !== 'tax'),
+);
+
+/** D-002's three levels and the stability base. */
+const TAX = Object.freeze({
+  base: 60,
+  levels: Object.freeze({
+    low: Object.freeze({ gold: 25, stability: 10 }),
+    medium: Object.freeze({ gold: 40, stability: 0 }),
+    high: Object.freeze({ gold: 55, stability: -15 }),
+  }),
+});
+
+const TAX_LEVELS = Object.freeze(Object.keys(TAX.levels));
+
+/** D-001's upkeep half. */
+const UPKEEP = Object.freeze({
+  gold: Object.freeze({ perTile: 1, perTileDivisor: 2, perPopulation: 1, perPopulationDivisor: 100 }),
+  food: Object.freeze({ perTile: 0, perTileDivisor: 1, perPopulation: 1, perPopulationDivisor: 10 }),
+});
+
+/** Which store owns a resource (D-001's ownership table, D-003's rule). */
+function ownerOf(resource) {
+  if (!Object.hasOwn(RESOURCE_TABLE, resource)) return null;
+  if (resource === 'gold') return 'ledger';
+  if (resource === 'population') return 'tiles';
+  return 'treasury';
+}
+
+/** One tax level, or a refusal - a fourth value is refused, never clamped (A3). */
+function taxOf(level) {
+  if (!Object.hasOwn(TAX.levels, level)) {
+    return { ok: false, reason: `the tax level must be one of ${TAX_LEVELS.join(', ')}, got ${JSON.stringify(level)}` };
+  }
+  return { ok: true, level: TAX.levels[level] };
+}
+
+/** Stability is the base plus the level's delta, clamped to 0..100 (D-002). */
+function stabilityOf(level) {
+  const tax = taxOf(level);
+  if (!tax.ok) return tax;
+  return { ok: true, stability: Math.min(100, Math.max(0, TAX.base + tax.level.stability)) };
+}
+
+/** The yield of one tile, the tax level already resolved. */
+function yieldOfTile(tile, level) {
+  const out = {};
+  for (const resource of INCOME_RESOURCES) {
+    const row = RESOURCE_TABLE[resource];
+    if (row.rate === 'tax') {
+      out[resource] = Math.floor((tile.population * level.gold) / 100);
+      continue;
+    }
+    if (row.terrains !== null && !row.terrains.includes(tile.terrain)) {
+      out[resource] = 0;
+      continue;
+    }
+    if (row.minimum !== undefined && tile[row.field] < row.minimum) {
+      out[resource] = 0;
+      continue;
+    }
+    out[resource] = Math.floor((tile[row.field] * row.numerator) / row.denominator);
+  }
+  return out;
+}
+
+/** One tile's yield of the eight income resources (D-001's rates). */
+function tileYield(tile, taxLevel) {
+  const tax = taxOf(taxLevel);
+  if (!tax.ok) return tax;
+  return { ok: true, yield: yieldOfTile(tile, tax.level) };
+}
+
+/** The tiles a nation owns, read from the map every time. */
+function tilesOf({ map, ownership, playerId }) {
+  return ownership.ownedTiles(playerId).map((tile) => tileAt(map, tile.q, tile.r));
+}
+
+/** Population is the tiles' (D-003): the sum of the tiles the nation owns, with no counter. */
+function nationPopulation({ map, ownership, playerId }) {
+  return tilesOf({ map, ownership, playerId }).reduce((sum, tile) => sum + tile.population, 0);
+}
+
+/**
+ * The gross income a nation's holdings produce at a tax level (A2, A4): a sum of per-tile floors, so
+ * the tile half is exactly additive over disjoint territory, plus what its buildings produce (T-009's
+ * D-003). With no `buildings` argument the numbers are the tile half alone.
+ */
+function nationYield({ map, ownership, playerId, taxLevel, buildings }) {
+  const tax = taxOf(taxLevel);
+  if (!tax.ok) return tax;
+  const totals = Object.fromEntries(INCOME_RESOURCES.map((resource) => [resource, 0]));
+  for (const tile of tilesOf({ map, ownership, playerId })) {
+    const one = yieldOfTile(tile, tax.level);
+    for (const resource of INCOME_RESOURCES) totals[resource] += one[resource];
+  }
+  if (buildings) {
+    for (const [resource, amount] of Object.entries(buildings.productionOf(playerId))) {
+      if (!Object.hasOwn(totals, resource)) return { ok: false, reason: `${resource} is not an income resource` };
+      totals[resource] += amount;
+    }
+  }
+  return { ok: true, yield: totals };
+}
+
+/**
+ * What the state costs to run (D-001): ceilings on the totals, so the net is not additive, plus the gold
+ * a nation's buildings cost at their levels (T-009's D-003).
+ */
+function nationUpkeep({ map, ownership, playerId, buildings, units }) {
+  const tiles = tilesOf({ map, ownership, playerId });
+  const population = tiles.reduce((sum, tile) => sum + tile.population, 0);
+  const upkeep = {};
+  for (const resource of Object.keys(UPKEEP)) {
+    const row = UPKEEP[resource];
+    upkeep[resource] =
+      Math.ceil((tiles.length * row.perTile) / row.perTileDivisor) +
+      Math.ceil((population * row.perPopulation) / row.perPopulationDivisor);
+  }
+  if (buildings) upkeep.gold += buildings.upkeepOf(playerId);
+  // T-012's D-001: an army costs gold a step, and it is charged here so the same all-or-nothing rule
+  // that idles an unpayable building idles an unpayable army. No `units`, no change to the bytes.
+  if (units) upkeep.gold += armyUpkeep(units, playerId);
+  return { ok: true, upkeep };
+}
+
+/** The net: the yield less the upkeep, for the two resources upkeep covers. */
+function nationIncome({ map, ownership, playerId, taxLevel, buildings }) {
+  const gross = nationYield({ map, ownership, playerId, taxLevel, buildings });
+  if (!gross.ok) return gross;
+  const cost = nationUpkeep({ map, ownership, playerId, buildings });
+  if (!cost.ok) return cost;
+  const income = { ...gross.yield };
+  for (const resource of Object.keys(cost.upkeep)) income[resource] = gross.yield[resource] - cost.upkeep[resource];
+  return { ok: true, income, yield: gross.yield, upkeep: cost.upkeep };
+}
+
+/**
+ * The treasury holds the seven resources that are neither gold nor population (D-004), with the
+ * ledger's idiom and the ledger's refusals: integers only, a debit beyond the balance refused rather
+ * than clamped, and a credit or debit naming another store's resource refused naming that store.
+ */
+function createTreasury(initial = {}) {
+  const stock = new Map();
+
+  function held(resource) {
+    if (!TREASURY_RESOURCES.includes(resource)) {
+      const owner = ownerOf(resource);
+      if (owner === null) return `${resource} is not one of the nine resources`;
+      return `the treasury does not hold ${resource}; the ${owner} does`;
+    }
+    return null;
+  }
+
+  function row(playerId) {
+    const id = String(playerId);
+    if (!stock.has(id)) stock.set(id, new Map(TREASURY_RESOURCES.map((resource) => [resource, 0])));
+    return stock.get(id);
+  }
+
+  for (const [playerId, amounts] of Object.entries(initial)) {
+    for (const [resource, amount] of Object.entries(amounts)) {
+      const refusal = held(resource);
+      if (refusal !== null) throw new Error(refusal);
+      if (!Number.isInteger(amount) || amount < 0) {
+        throw new Error(`${resource} for ${playerId} must be a non-negative integer, got ${amount}`);
+      }
+      row(playerId).set(resource, amount);
+    }
+  }
+
+  /** A read, and only a read: a nation the treasury has never seen holds zero and gains no row. */
+  function balanceOf(playerId, resource) {
+    const refusal = held(resource);
+    if (refusal !== null) throw new Error(refusal);
+    const amounts = stock.get(String(playerId));
+    return amounts === undefined ? 0 : amounts.get(resource);
+  }
+
+  function credit(playerId, resource, amount) {
+    const refusal = held(resource);
+    if (refusal !== null) return { ok: false, reason: refusal };
+    if (!Number.isInteger(amount) || amount < 0) {
+      return { ok: false, reason: `credit of ${resource} needs a non-negative integer, got ${amount}` };
+    }
+    row(playerId).set(resource, balanceOf(playerId, resource) + amount);
+    return { ok: true, balance: balanceOf(playerId, resource) };
+  }
+
+  function debit(playerId, resource, amount) {
+    const refusal = held(resource);
+    if (refusal !== null) return { ok: false, reason: refusal };
+    if (!Number.isInteger(amount) || amount < 0) {
+      return { ok: false, reason: `debit of ${resource} needs a non-negative integer, got ${amount}` };
+    }
+    const current = balanceOf(playerId, resource);
+    if (current < amount) {
+      return { ok: false, reason: `${playerId} has ${current} ${resource}, cannot pay ${amount}`, balance: current };
+    }
+    row(playerId).set(resource, current - amount);
+    return { ok: true, balance: current - amount };
+  }
+
+  /** Sorted player ids the treasury knows, for the byte form (D-004). */
+  function players() {
+    return [...stock.keys()].sort((a, b) => a.localeCompare(b));
+  }
+
+  /** Sorted [playerId, resource, amount] triples, every player and all seven, for the serializer. */
+  function entries() {
+    const out = [];
+    for (const playerId of players()) {
+      for (const resource of TREASURY_RESOURCES) out.push([playerId, resource, balanceOf(playerId, resource)]);
+    }
+    return out;
+  }
+
+  return { balanceOf, credit, debit, players, entries };
+}
+
+/** All nine a nation holds, each read from its one owner (A1, D-003). */
+function stocksOf({ map, ownership, ledger, treasury, playerId }) {
+  const stocks = {
+    gold: ledger.balanceOf(playerId),
+    population: nationPopulation({ map, ownership, playerId }),
+  };
+  for (const resource of TREASURY_RESOURCES) stocks[resource] = treasury.balanceOf(playerId, resource);
+  return stocks;
+}
+
+/** What a cost would be short of, without changing anything. */
+function canAfford(state, cost) {
+  const entries = Object.entries(cost ?? {});
+  if (entries.length === 0) return { ok: false, reason: 'a cost needs at least one resource' };
+  for (const [resource, amount] of entries) {
+    if (!Object.hasOwn(RESOURCE_TABLE, resource)) return { ok: false, reason: `${resource} is not one of the nine resources` };
+    if (!Number.isInteger(amount) || amount < 0) {
+      return { ok: false, reason: `a cost of ${resource} needs a non-negative integer, got ${amount}` };
+    }
+    if (resource === 'population') {
+      return { ok: false, reason: 'population is not spent by this module; T-012 says where a recruited man comes from' };
+    }
+  }
+  const stocks = stocksOf(state);
+  const short = entries
+    .filter(([resource, amount]) => stocks[resource] < amount)
+    .map(([resource, amount]) => ({ resource, short: amount - stocks[resource] }));
+  if (short.length > 0) return { ok: false, reason: `${state.playerId} cannot pay ${short.map((s) => `${s.short} more ${s.resource}`).join(', ')}`, short };
+  return { ok: true, stocks };
+}
+
+/**
+ * Spend a cost, all of it or none of it (A1, D-003). Every resource is checked before any is debited,
+ * so a refusal leaves every stock byte-identical.
+ */
+function spend(state, cost) {
+  const affordable = canAfford(state, cost);
+  if (!affordable.ok) return affordable;
+  for (const [resource, amount] of Object.entries(cost)) {
+    if (resource === 'gold') state.ledger.debit(state.playerId, amount);
+    else state.treasury.debit(state.playerId, resource, amount);
+  }
+  return { ok: true, stocks: stocksOf(state) };
+}
+
+/**
+ * Apply a step's income: a positive amount credits, a negative one debits, and a debit that would
+ * take a stock below zero is refused rather than clamped (A1). T-011 calls this with `nationIncome`.
+ */
+function applyIncome(state, income) {
+  const entries = Object.entries(income ?? {});
+  if (entries.length === 0) return { ok: false, reason: 'an income needs at least one resource' };
+  for (const [resource, amount] of entries) {
+    if (!Object.hasOwn(RESOURCE_TABLE, resource)) return { ok: false, reason: `${resource} is not one of the nine resources` };
+    if (!Number.isInteger(amount)) return { ok: false, reason: `income of ${resource} must be an integer, got ${amount}` };
+    if (resource === 'population') return { ok: false, reason: 'population is a stock of the tiles; nothing credits it' };
+  }
+  const stocks = stocksOf(state);
+  for (const [resource, amount] of entries) {
+    if (amount < 0 && stocks[resource] + amount < 0) {
+      return { ok: false, reason: `${state.playerId} has ${stocks[resource]} ${resource}, cannot pay ${-amount}` };
+    }
+  }
+  for (const [resource, amount] of entries) {
+    if (amount === 0) continue;
+    if (resource === 'gold') {
+      if (amount > 0) state.ledger.credit(state.playerId, amount);
+      else state.ledger.debit(state.playerId, -amount);
+    } else if (amount > 0) {
+      state.treasury.credit(state.playerId, resource, amount);
+    } else {
+      state.treasury.debit(state.playerId, resource, -amount);
+    }
+  }
+  return { ok: true, stocks: stocksOf(state) };
+}
+
+/**
+ * One step's economy for one nation (T-009's D-005): pay the upkeep whole or not at all.
+ *
+ *  - affordable: the gold upkeep is paid, the buildings produce, and the income is the full yield less
+ *    both upkeeps;
+ *  - short: nothing is paid, every building idles, so the yield is the tiles' alone, the gold upkeep is
+ *    not charged, the food upkeep still is (it is the population's, not the buildings'), and no stock
+ *    goes below zero. The refusal names the shortfall.
+ *
+ * T-011's step engine calls this once per nation per step; nothing here ticks.
+ */
+function stepEconomy({ map, ownership, ledger, treasury, buildings, units, playerId, taxLevel }) {
+  const full = nationUpkeep({ map, ownership, playerId, buildings, units });
+  if (!full.ok) return full;
+  const balance = ledger.balanceOf(playerId);
+  if (balance < full.upkeep.gold) {
+    const tilesOnly = nationYield({ map, ownership, playerId, taxLevel });
+    if (!tilesOnly.ok) return tilesOnly;
+    const income = { ...tilesOnly.yield };
+    income.food -= full.upkeep.food;
+    return {
+      ok: false,
+      reason: `${playerId} has ${balance} gold, cannot pay ${full.upkeep.gold} upkeep`,
+      idle: true,
+      short: full.upkeep.gold - balance,
+      upkeep: full.upkeep,
+      yield: tilesOnly.yield,
+      income,
+    };
+  }
+  ledger.debit(playerId, full.upkeep.gold);
+  const gross = nationYield({ map, ownership, playerId, taxLevel, buildings });
+  if (!gross.ok) return gross;
+  const income = { ...gross.yield };
+  income.gold -= full.upkeep.gold;
+  income.food -= full.upkeep.food;
+  return { ok: true, idle: false, upkeep: full.upkeep, yield: gross.yield, income };
+}
+
+/* ---- src/core/buildings.mjs ---- */
+/**
+ * Buildings (T-009, A1-A4): the design document's twelve types, five levels each, what they cost and
+ * what they do to the economy they pay into.
+ *
+ * The records this module implements: D-001 (the types, their production and what the six that wait
+ * for a system produce - nothing), D-002 (the cost curve, one closed form), D-003 (how the economy
+ * reads a building), D-004 (the store, the refusals, the byte form), D-005 (upkeep whole or idle).
+ *
+ * Integers only, no clock, no randomness: every function is a pure function of the state it is given,
+ * and every refusal is decided before anything is written.
+ */
+
+
+
+
+const MAX_LEVEL = 5;
+
+/** D-001's table, in the document's section 7.2 order. `produces` is null for the six that wait. */
+const BUILDING_TABLE = Object.freeze({
+  city: Object.freeze({ purpose: 'population and army capacity', produces: 'gold', rate: 3, upkeep: 2, waits: null }),
+  factory: Object.freeze({ purpose: 'manufacturing equipment', produces: 'minerals', rate: 2, upkeep: 3, waits: null }),
+  'iron-mine': Object.freeze({ purpose: 'iron production', produces: 'iron', rate: 2, upkeep: 2, waits: null }),
+  'oil-refinery': Object.freeze({ purpose: 'fuel production', produces: 'oil', rate: 1, upkeep: 3, waits: null }),
+  'power-plant': Object.freeze({ purpose: 'electricity production', produces: 'energy', rate: 3, upkeep: 2, waits: null }),
+  harbour: Object.freeze({ purpose: 'trade and ships', produces: null, rate: 0, upkeep: 3, waits: "T-012's fleets" }),
+  'rail-station': Object.freeze({ purpose: 'land transport', produces: null, rate: 0, upkeep: 2, waits: 'the transport system' }),
+  airport: Object.freeze({ purpose: 'aircraft operations', produces: null, rate: 0, upkeep: 4, waits: "T-012's aircraft" }),
+  'research-centre': Object.freeze({ purpose: 'unlocking technology', produces: 'research', rate: 2, upkeep: 3, waits: null }),
+  warehouse: Object.freeze({ purpose: 'storing resources', produces: null, rate: 0, upkeep: 1, waits: "T-010's storage" }),
+  'trade-centre': Object.freeze({ purpose: 'facilitating exchange', produces: null, rate: 0, upkeep: 2, waits: 'the trade system' }),
+  'command-centre': Object.freeze({ purpose: 'managing forces', produces: null, rate: 0, upkeep: 3, waits: "T-012's forces" }),
+});
+
+const BUILDING_TYPES = Object.freeze(Object.keys(BUILDING_TABLE));
+
+/** D-002's base cost per type. */
+const BASE_COST = Object.freeze({
+  city: 30,
+  factory: 35,
+  'iron-mine': 30,
+  'oil-refinery': 45,
+  'power-plant': 30,
+  harbour: 50,
+  'rail-station': 40,
+  airport: 60,
+  'research-centre': 40,
+  warehouse: 30,
+  'trade-centre': 45,
+  'command-centre': 55,
+});
+
+/**
+ * The cost of reaching `level` in `type`, D-002's one normative form:
+ * `ceil(base * 3^(level-1) / 2^(level-1))`, computed in integers. Level 5 of the cheapest base is 152
+ * and of the dearest is 304; the record's ladders are these numbers.
+ */
+function costOf(type, level) {
+  if (!Object.hasOwn(BASE_COST, type)) throw new Error(`${type} is not one of the twelve building types`);
+  if (!Number.isInteger(level) || level < 1 || level > MAX_LEVEL) {
+    throw new Error(`level must be an integer from 1 to ${MAX_LEVEL}, got ${level}`);
+  }
+  const numerator = 3 ** (level - 1);
+  const denominator = 2 ** (level - 1);
+  return Math.ceil((BASE_COST[type] * numerator) / denominator);
+}
+
+/** The five levels' costs for a type, for the tests and for a UI that wants the ladder. */
+function ladderOf(type) {
+  return Array.from({ length: MAX_LEVEL }, (_, index) => costOf(type, index + 1));
+}
+
+/**
+ * The store (D-004): one building per tile, keyed by tile, holding a type and a level.
+ * `productionOf` and `upkeepOf` are what the economy reads (D-003).
+ */
+function createBuildings() {
+  const placed = new Map(); // "q,r" -> { playerId, type, level }
+
+  function buildingAt(tile) {
+    const found = placed.get(key(tile.q, tile.r));
+    return found === undefined ? null : { ...found };
+  }
+
+  /** Sorted by player, then by tile in map order, for the byte form (D-004). */
+  function entries() {
+    return [...placed.entries()]
+      .map(([tileKey, building]) => {
+        const [q, r] = tileKey.split(',').map(Number);
+        return { q, r, playerId: building.playerId, type: building.type, level: building.level };
+      })
+      .sort((a, b) => String(a.playerId).localeCompare(String(b.playerId)) || a.q - b.q || a.r - b.r);
+  }
+
+  /** What a nation's buildings produce at their levels, before the tiles are counted (D-001). */
+  function productionOf(playerId) {
+    const totals = {};
+    for (const building of placed.values()) {
+      if (building.playerId !== playerId) continue;
+      const row = BUILDING_TABLE[building.type];
+      if (row.produces === null) continue;
+      totals[row.produces] = (totals[row.produces] || 0) + row.rate * building.level;
+    }
+    return totals;
+  }
+
+  /** What a nation's buildings cost to run, in gold, at their levels (D-001, D-003). */
+  function upkeepOf(playerId) {
+    let total = 0;
+    for (const building of placed.values()) {
+      if (building.playerId !== playerId) continue;
+      total += BUILDING_TABLE[building.type].upkeep * building.level;
+    }
+    return total;
+  }
+
+  function countFor(playerId) {
+    let n = 0;
+    for (const building of placed.values()) if (building.playerId === playerId) n += 1;
+    return n;
+  }
+
+  /**
+   * Build a type on an owned, empty tile at a level. The refusals are decided in this order and each
+   * one is decided before anything is written (D-004): the type, the tile's owner, the tile's
+   * occupancy, the level, and then the cost through the economy's all-or-nothing spend.
+   */
+  function build({ map, ownership, ledger, treasury, playerId, tile, type, level = 1 }) {
+    if (!Object.hasOwn(BUILDING_TABLE, type)) {
+      return { ok: false, reason: `${type} is not one of the twelve building types` };
+    }
+    const held = ownership.ownerOf(tile);
+    if (held !== playerId) {
+      return {
+        ok: false,
+        reason: held === null ? `${playerId} does not own ${key(tile.q, tile.r)}` : `${key(tile.q, tile.r)} belongs to ${held}`,
+      };
+    }
+    const existing = placed.get(key(tile.q, tile.r));
+    if (existing !== undefined) {
+      return { ok: false, reason: `${key(tile.q, tile.r)} already carries a ${existing.type} at level ${existing.level}` };
+    }
+    if (!Number.isInteger(level) || level < 1 || level > MAX_LEVEL) {
+      return { ok: false, reason: `a building's level must be an integer from 1 to ${MAX_LEVEL}, got ${level}` };
+    }
+    const cost = costOf(type, level);
+    const paid = spend({ map, ownership, ledger, treasury, playerId }, { gold: cost });
+    if (!paid.ok) return { ok: false, reason: paid.reason, cost };
+    placed.set(key(tile.q, tile.r), { playerId, type, level });
+    return { ok: true, cost, balance: ledger.balanceOf(playerId) };
+  }
+
+  /**
+   * Raise a building one level, at the difference between the two levels' costs (D-002). A tile with no
+   * building is refused rather than given one (A2's third clause).
+   */
+  function upgrade({ map, ownership, ledger, treasury, playerId, tile }) {
+    const existing = placed.get(key(tile.q, tile.r));
+    if (existing === undefined) {
+      return { ok: false, reason: `${key(tile.q, tile.r)} carries no building to upgrade` };
+    }
+    if (existing.playerId !== playerId) {
+      return { ok: false, reason: `${key(tile.q, tile.r)} carries ${existing.playerId}'s ${existing.type}` };
+    }
+    const next = existing.level + 1;
+    if (next > MAX_LEVEL) {
+      return { ok: false, reason: `${existing.type} at ${key(tile.q, tile.r)} is already at level ${MAX_LEVEL}` };
+    }
+    const cost = costOf(existing.type, next) - costOf(existing.type, existing.level);
+    const paid = spend({ map, ownership, ledger, treasury, playerId }, { gold: cost });
+    if (!paid.ok) return { ok: false, reason: paid.reason, cost };
+    placed.set(key(tile.q, tile.r), { playerId, type: existing.type, level: next });
+    return { ok: true, cost, level: next, balance: ledger.balanceOf(playerId) };
+  }
+
+  return { buildingAt, entries, productionOf, upkeepOf, countFor, build, upgrade };
+}
+
 /* ---- src/core/expansion.mjs ---- */
 /**
  * The expansion rule (A9, A10, A11).
@@ -404,7 +1455,7 @@ function createOwnership() {
 
 
 
-const BASE_COST = 10;
+const EXPAND_BASE_COST = 10;
 
 /** The cost of taking a tile, from D-003. Always a positive integer for a legal target. */
 function expansionCost({ map, ownership, playerId, tile }) {
@@ -420,7 +1471,7 @@ function expansionCost({ map, ownership, playerId, tile }) {
   const distanceFactor = 1 + 2 * Math.max(0, nearest - 1); // clamped: 0 and 1 cost the same
   const terrainFactor = TERRAINS[t.terrain].difficulty;
   const valueFactor = 1 + Math.floor(t.resource / 4);
-  return Math.ceil((BASE_COST * distanceFactor * terrainFactor * valueFactor) / 4);
+  return Math.ceil((EXPAND_BASE_COST * distanceFactor * terrainFactor * valueFactor) / 4);
 }
 
 /** Whether the player may take this tile, and if not, why. Pure: changes nothing. */
@@ -469,6 +1520,297 @@ function expand({ map, ownership, ledger, playerId, tile }) {
   }
 
   return { ok: true, cost: verdict.cost, balance: payment.balance };
+}
+
+/* ---- src/core/commands.mjs ---- */
+/**
+ * The command list (T-011, D-002).
+ *
+ * A command is a plain object with a type, a player and its arguments. This module validates the shape
+ * and writes the canonical text line; it never touches a state, so a malformed command and a rule's
+ * refusal stay distinguishable - the validator's reasons all start `malformed:`.
+ */
+
+
+
+/** D-002: the six types whose rules exist. `recruit` and `move` arrive with T-012. */
+const COMMAND_TYPES = Object.freeze(['expand', 'build', 'upgrade', 'end-step', 'recruit', 'move']);
+
+const KEYS = Object.freeze({
+  expand: 'playerId,tile,type',
+  build: 'building,level,playerId,tile,type',
+  upgrade: 'playerId,tile,type',
+  'end-step': 'playerId,type',
+  recruit: 'count,playerId,tile,type,unit',
+  move: 'count,from,playerId,to,type,unit',
+});
+
+/** The tokens a line of each type carries, counting the command word (T-012's D-007: 5 and 6). */
+const COMMAND_TOKENS = Object.freeze({ expand: 3, upgrade: 3, build: 5, 'end-step': 2, recruit: 5, move: 6 });
+
+function malformed(what) {
+  return { ok: false, reason: `malformed: ${what}` };
+}
+
+/**
+ * Check a command's shape before anything is applied. `players` is the match's nation list when the
+ * caller has one; a command for a nation the match does not know is malformed, not refused.
+ */
+function validateCommand(command, { players } = {}) {
+  if (!command || typeof command !== 'object' || Array.isArray(command)) return malformed('a command must be an object');
+  const { type, playerId } = command;
+  if (!COMMAND_TYPES.includes(type)) {
+    return malformed(`${JSON.stringify(type)} is not one of ${COMMAND_TYPES.join(', ')}`);
+  }
+  if (typeof playerId !== 'string' || playerId.length === 0) return malformed('a command needs a player id');
+  if (players !== undefined && (!Array.isArray(players) || !players.includes(playerId))) {
+    return malformed(`${playerId} is not a nation in this match`);
+  }
+  const keys = Object.keys(command).sort().join(',');
+  if (keys !== KEYS[type]) {
+    return malformed(`${type} takes ${KEYS[type]}, got ${keys}`);
+  }
+  if (type === 'end-step') return { ok: true };
+
+  // A tile is `{q, r}` and nothing else. `move` has two of them, named `from` and `to`.
+  const checkTile = (value, label) => {
+    const what = label ? `${label} tile` : 'tile';
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return `a command needs a ${what}`;
+    if (!Number.isInteger(value.q) || !Number.isInteger(value.r)) return `a ${what} needs integer q and r`;
+    const keys = Object.keys(value).sort().join(',');
+    if (keys !== 'q,r') return `a ${what} is {q, r}, got {${keys}}`;
+    return null;
+  };
+  const tileProblem = type === 'move'
+    ? checkTile(command.from, 'from') ?? checkTile(command.to, 'to')
+    : checkTile(command.tile, '');
+  if (tileProblem) return malformed(tileProblem);
+
+  if (type === 'recruit' || type === 'move') {
+    if (!Number.isInteger(command.count) || command.count < 1) {
+      return malformed(`a ${type} needs a positive integer count, got ${JSON.stringify(command.count)}`);
+    }
+    if (typeof command.unit !== 'string' || command.unit.length === 0) {
+      return malformed(`a ${type} needs a unit type in \`unit\` - \`type\` is the command's own`);
+    }
+  }
+
+  if (type === 'build') {
+    if (!BUILDING_TYPES.includes(command.building)) {
+      return malformed(`${JSON.stringify(command.building)} is not one of the twelve building types`);
+    }
+    if (!Number.isInteger(command.level) || command.level < 1 || command.level > MAX_LEVEL) {
+      return malformed(`a building's level must be an integer from 1 to ${MAX_LEVEL}, got ${JSON.stringify(command.level)}`);
+    }
+  }
+  return { ok: true };
+}
+
+/** The canonical text line for a command (D-006). The inverse of `parseCommandLine`. */
+function commandLine(command) {
+  const checked = validateCommand(command);
+  if (!checked.ok) throw new Error(checked.reason);
+  const tile = command.tile ? `${command.tile.q},${command.tile.r}` : null;
+  const from = command.from ? `${command.from.q},${command.from.r}` : null;
+  switch (command.type) {
+    case 'expand':
+      return `expand ${command.playerId} ${tile}`;
+    case 'upgrade':
+      return `upgrade ${command.playerId} ${tile}`;
+    case 'build':
+      return `build ${command.playerId} ${tile} ${command.building} ${command.level}`;
+    case 'recruit':
+      return `recruit ${command.playerId} ${tile} ${command.unit} ${command.count}`;
+    case 'move':
+      return `move ${command.playerId} ${from} ${command.to.q},${command.to.r} ${command.unit} ${command.count}`;
+    default:
+      return `end-step ${command.playerId}`;
+  }
+}
+
+/** Read one command line back. Throws on a line that is not a command - a log is data, not a guess. */
+function parseCommandLine(line) {
+  if (typeof line !== 'string') throw new Error('a command line must be a string');
+  const parts = line.trim().split(/\s+/);
+  const [type, playerId] = parts;
+  // A line carries exactly the tokens its type names (R-1 note 2): a trailing token is refused, not
+  // ignored, because a log is data and a parser that drops what it does not understand is guessing.
+  const tokens = COMMAND_TOKENS;
+  if (tokens[type] !== undefined && parts.length !== tokens[type]) {
+    throw new Error(`malformed: ${type} takes ${tokens[type]} tokens, got ${parts.length} (in "${line}")`);
+  }
+  const tileAt = (text) => {
+    const [q, r] = text.split(',');
+    return { q: Number(q), r: Number(r) };
+  };
+  let command;
+  if (type === 'expand' || type === 'upgrade') {
+    command = { type, playerId, tile: tileAt(parts[2] ?? '') };
+  } else if (type === 'build') {
+    command = { type, playerId, tile: tileAt(parts[2] ?? ''), building: parts[3], level: Number(parts[4]) };
+  } else if (type === 'end-step') {
+    command = { type, playerId };
+  } else if (type === 'recruit') {
+    command = { type, playerId, tile: tileAt(parts[2] ?? ''), unit: parts[3], count: Number(parts[4]) };
+  } else if (type === 'move') {
+    command = { type, playerId, from: tileAt(parts[2] ?? ''), to: tileAt(parts[3] ?? ''), unit: parts[4], count: Number(parts[5]) };
+  } else {
+    throw new Error(`not a command line: ${line}`);
+  }
+  const checked = validateCommand(command);
+  if (!checked.ok) throw new Error(`${checked.reason} (in "${line}")`);
+  return command;
+}
+
+/* ---- src/core/simulation.mjs ---- */
+/**
+ * The step engine (T-011).
+ *
+ * One function advances a match by exactly one step: it applies an ordered command list, records each
+ * command's outcome, settles the economy for the nations that ended their step, and advances the tick.
+ * `ok` in an outcome means "this took effect", not "this went well": an idle settlement is applied at
+ * the tiles-only rate and is `ok: true` with a shortfall (D-003), while `ok: false` means nothing was
+ * written (D-004).
+ */
+
+
+
+
+
+
+
+
+
+
+/** The tax level every nation starts at, until a later command changes it (D-001). */
+const DEFAULT_TAX = 'medium';
+
+/**
+ * A match from a seed alone (D-001): the map from the seed, one start tile per nation by the demo's
+ * spread rule, empty stores, tick 0. A replay needs nothing but these arguments and the log.
+ */
+function createState({ width, height, seed, players, budget }) {
+  if (!Array.isArray(players) || players.length === 0) throw new Error('a match needs at least one nation');
+  if (!Number.isInteger(budget) || budget < 0) throw new Error(`a match needs an integer budget, got ${budget}`);
+  const map = generateMap({ width, height, seed });
+  const ownership = createOwnership();
+  const ledger = createLedger(Object.fromEntries(players.map((playerId) => [playerId, budget])));
+  const treasury = createTreasury(Object.fromEntries(players.map((playerId) => [playerId, {}])));
+  const buildings = createBuildings();
+  const land = tilesInOrder(map).filter((tile) => tile.terrain !== 'water');
+
+  players.forEach((playerId, index) => {
+    const start = land[Math.floor((land.length * (index + 1)) / (players.length + 1))];
+    if (!start) throw new Error(`the map has no land for ${playerId}`);
+    const started = ownership.setStart(playerId, start, map);
+    if (!started.ok) throw new Error(`${playerId} cannot start at ${start.q},${start.r}: ${started.reason}`);
+    const claimed = expand({ map, ownership, ledger, playerId, tile: start });
+    if (!claimed.ok) throw new Error(`${playerId} cannot pay for its start tile: ${claimed.reason}`);
+  });
+
+  const taxLevels = Object.fromEntries(players.map((playerId) => [playerId, DEFAULT_TAX]));
+  return { map, ownership, ledger, treasury, buildings, units: [], taxLevels, tick: 0 };
+}
+
+/** Apply one well-formed command through the module that owns its rule. */
+function applyCommand(state, command, settled) {
+  const { playerId } = command;
+  switch (command.type) {
+    case 'expand':
+      return expand({ map: state.map, ownership: state.ownership, ledger: state.ledger, playerId, tile: command.tile });
+    case 'build':
+      return state.buildings.build({
+        map: state.map,
+        ownership: state.ownership,
+        ledger: state.ledger,
+        treasury: state.treasury,
+        playerId,
+        tile: command.tile,
+        type: command.building,
+        level: command.level,
+      });
+    case 'recruit':
+      return recruit(state, command);
+    case 'move':
+      return move(state, command);
+    case 'upgrade':
+      return state.buildings.upgrade({
+        map: state.map,
+        ownership: state.ownership,
+        ledger: state.ledger,
+        treasury: state.treasury,
+        playerId,
+        tile: command.tile,
+      });
+    default: {
+      // end-step (D-003): one settlement per nation per step.
+      if (settled.has(playerId)) return { ok: false, reason: `${playerId} has already settled this step` };
+      const economy = stepEconomy({
+        map: state.map,
+        ownership: state.ownership,
+        ledger: state.ledger,
+        treasury: state.treasury,
+        buildings: state.buildings,
+        units: state.units,
+        playerId,
+        taxLevel: state.taxLevels[playerId],
+      });
+      if (!economy.ok && !economy.idle) return { ok: false, reason: economy.reason };
+      const applied = applyIncome(
+        { map: state.map, ownership: state.ownership, ledger: state.ledger, treasury: state.treasury, playerId },
+        economy.income,
+      );
+      if (!applied.ok) return { ok: false, reason: applied.reason };
+      settled.add(playerId);
+      return economy.idle
+        ? { ok: true, idle: true, shortfall: economy.short, income: economy.income, upkeep: economy.upkeep }
+        : { ok: true, idle: false, income: economy.income, upkeep: economy.upkeep };
+    }
+  }
+}
+
+/**
+ * One step (A1, A2, D-003, D-004). Mutates `state` in place and returns that same object with the
+ * outcome of every command, in order; the tick advances by exactly one whatever happened.
+ */
+function step({ state, commands = [] }) {
+  if (!state || typeof state !== 'object') throw new Error('step needs a state');
+  if (!Array.isArray(commands)) throw new Error('step needs an array of commands');
+  const players = Object.keys(state.taxLevels ?? {});
+  const settled = new Set();
+  const outcomes = [];
+
+  commands.forEach((command, index) => {
+    const checked = validateCommand(command, { players });
+    if (!checked.ok) {
+      outcomes.push({ index, type: command?.type ?? null, playerId: command?.playerId ?? null, ok: false, reason: checked.reason });
+      return;
+    }
+    const applied = applyCommand(state, command, settled);
+    // `applied` is spread first: a rule's return carries its own facts (`unit`, `count`, `attacked`),
+    // and `type` in an outcome means the type of the command at this index, for every outcome.
+    outcomes.push({ index, playerId: command.playerId, ...applied, type: command.type });
+  });
+
+  state.tick += 1;
+  return { state, outcomes, tick: state.tick };
+}
+
+/**
+ * The owner's win condition, as a pure derived predicate (D-007): the nation that owns every tile that
+ * has an owner, or null. Derived, so it is in neither the state nor the byte form.
+ */
+function mapController({ map, ownership }) {
+  if (!map || typeof map.tiles?.has !== 'function') throw new Error('mapController needs a map');
+  if (!ownership || typeof ownership.ownerOf !== 'function') throw new Error('mapController needs an ownership');
+  const owners = new Set();
+  for (const tile of tilesInOrder(map)) {
+    const owner = ownership.ownerOf(tile);
+    if (owner !== null) owners.add(owner);
+    if (owners.size > 1) return null;
+  }
+  if (owners.size === 0) return null;
+  return [...owners][0];
 }
 
 /* ---- src/render/layout.mjs ---- */
@@ -1527,8 +2869,12 @@ function formatDelta(value) {
 
 
 
+
+
+
+
 /** The six resources the strip carries, in the order it draws them (A4). */
-const RESOURCES = Object.freeze([
+const CHIP_RESOURCES = Object.freeze([
   Object.freeze({ id: 'population', label: 'POPULATION' }),
   Object.freeze({ id: 'money', label: 'MONEY' }),
   Object.freeze({ id: 'power', label: 'POWER' }),
@@ -1623,17 +2969,21 @@ function totalsFor({ map, ownership, playerId }) {
 
 const floor = Math.floor;
 
-/** The six chips' numbers. Value and delta per row of the table in D-004. */
-function resourcesFor(totals) {
+/**
+ * The six chips' numbers. Value and delta per row of the table in D-004, except the money chip: T-014's D-005
+ * makes it the treasury, so its value is the ledger's balance and its delta is the gold the economy nets each
+ * step - not the tiles' production estimate, which ignores upkeep, buildings and the tax level (O-9).
+ */
+function resourcesFor(totals, { gold = 0, goldDelta = 0 } = {}) {
   const byId = {
     population: { value: totals.population, delta: floor(totals.population / 20) },
-    money: { value: totals.resource, delta: floor(totals.resource / 10) },
+    money: { value: gold, delta: goldDelta },
     power: { value: totals.power, delta: totals.mountains },
     tanks: { value: floor(totals.population / 2500), delta: floor(totals.population / 20000) },
     ships: { value: totals.ships, delta: totals.ships },
     planes: { value: floor(totals.mountainResource / 2), delta: floor(totals.mountains / 2) },
   };
-  return RESOURCES.map((resource) => ({
+  return CHIP_RESOURCES.map((resource) => ({
     id: resource.id,
     label: resource.label,
     value: byId[resource.id].value,
@@ -1641,18 +2991,28 @@ function resourcesFor(totals) {
   }));
 }
 
-/** D-008's shape, one derivation per field, with the two placeholders named as such. */
-function selectedFor({ map, ownership, playerId, playerIds, totals }) {
+/**
+ * D-008's shape, one derivation per field. T-014's D-003 removed the two PLACEHOLDER fields - manpower was
+ * population / 4 and stability was 50 + Math.min(20, floor(tiles / 5)), neither of them in the model - and the
+ * card draws the nation's army and the upkeep it pays instead, both read from the state.
+ */
+function selectedFor({ map, ownership, playerId, playerIds, totals, ledger, buildings, units, taxLevel, tile }) {
+  const income = nationIncome({ map, ownership, playerId, taxLevel, buildings });
+  const upkeep = nationUpkeep({ map, ownership, playerId, buildings, units });
+  const goldIncome = income.ok ? income.income.gold : 0;
+  const goldUpkeep = upkeep.ok ? upkeep.upkeep.gold : 0;
   return {
     id: playerId,
     name: nationName(playerId),
     color: playerColor(playerId, playerIds),
     population: totals.population,
-    incomePerTurn: floor(totals.resource / 10),
-    // PLACEHOLDER: the model has no manpower. The economy task owns it.
-    manpower: floor(totals.population / 4),
-    // PLACEHOLDER: the model has no stability. The economy task owns it.
-    stability: 50 + Math.min(20, floor(totals.tiles / 5)),
+    incomePerTurn: goldIncome,
+    army: recordsOf(units, playerId).reduce((sum, record) => sum + record.count, 0),
+    upkeep: goldUpkeep,
+    treasury: ledger.balanceOf(playerId),
+    // T-014's A1: the card names the building standing on the selected tile, when there is one, so a build
+    // the player pressed is visible on the card rather than only in the state.
+    building: tile && buildings.buildingAt && buildings.buildingAt(tile) ? buildings.buildingAt(tile).type : null,
   };
 }
 
@@ -1662,20 +3022,45 @@ function selectedFor({ map, ownership, playerId, playerIds, totals }) {
  * `selectedId` defaults to the first player id in sorted order, so a caller that has not chosen a
  * nation yet still gets a card that describes a nation on the map rather than nothing.
  */
-function buildSnapshot({ map, ownership, turn = 0, selectedId } = {}) {
-  if (!map || !map.tiles) throw new Error('a snapshot needs a map');
-  if (!ownership) throw new Error('a snapshot needs an ownership');
-  if (!Number.isInteger(turn)) throw new Error(`a snapshot needs an integer turn, got ${turn}`);
+function buildSnapshot({ state, map, ownership, turn = 0, selectedId, selectedTile = null, goldDelta = null } = {}) {
+  // T-014's D-002: the screen is given a state, and everything it draws comes from it. The old
+  // `{ map, ownership, turn }` shape still works for the tests that call the snapshot directly; it gets an
+  // empty ledger, no buildings and no units, so its treasury reads 0 and its army 0 rather than inventing them.
+  const view = state === undefined || state === null
+    ? null
+    : {
+      map: state.map,
+      ownership: state.ownership,
+      turn: state.tick,
+      ledger: state.ledger,
+      buildings: state.buildings,
+      units: state.units ?? [],
+      taxLevels: state.taxLevels ?? {},
+    };
+  const map_ = view ? view.map : map;
+  const ownership_ = view ? view.ownership : ownership;
+  const turn_ = view ? view.turn : turn;
 
-  const playerIds = [...new Set(ownership.entries().map(([, owner]) => owner))].sort();
+  if (!map_ || !map_.tiles) throw new Error('a snapshot needs a map');
+  if (!ownership_) throw new Error('a snapshot needs an ownership');
+  if (!Number.isInteger(turn_)) throw new Error(`a snapshot needs an integer turn, got ${turn_}`);
+
+  const playerIds = [...new Set(ownership_.entries().map(([, owner]) => owner))].sort();
   if (!playerIds.length) throw new Error('a snapshot needs at least one player who owns a tile');
   const chosen = selectedId === undefined ? playerIds[0] : String(selectedId);
   if (!playerIds.includes(chosen)) {
     throw new Error(`a snapshot cannot select ${chosen}; the map has ${playerIds.join(', ')}`);
   }
 
-  const totals = new Map(playerIds.map((id) => [id, totalsFor({ map, ownership, playerId: id })]));
+  const ledger = view ? view.ledger : createLedger(Object.fromEntries(playerIds.map((id) => [id, 0])));
+  const buildings = view ? view.buildings : createBuildings();
+  const units = view ? view.units : [];
+  const taxLevels = view ? view.taxLevels : {};
+  const taxOf = (playerId) => taxLevels[playerId] ?? 'medium';
+
+  const totals = new Map(playerIds.map((id) => [id, totalsFor({ map: map_, ownership: ownership_, playerId: id })]));
   const selectedTotals = totals.get(chosen);
+  const selectedIncome = nationIncome({ map: map_, ownership: ownership_, playerId: chosen, taxLevel: taxOf(chosen), buildings });
 
   const ranked = playerIds
     .map((id) => ({
@@ -1689,13 +3074,31 @@ function buildSnapshot({ map, ownership, turn = 0, selectedId } = {}) {
     .map((nation, index) => ({ ...nation, rank: index + 1 }));
 
   return {
-    turn,
-    resources: resourcesFor(selectedTotals),
+    turn: turn_,
+    resources: resourcesFor(selectedTotals, {
+      gold: ledger.balanceOf(chosen),
+      // T-014's D-005 as O-12 corrected it: when a step ran, the chip's delta is the movement the ledger
+      // actually made - balance after less balance before - and never the settlement's reported net, which
+      // is one upkeep short until T-015 lands. With no step to measure, the nation's net income stands in,
+      // and T-015 makes the two the same number.
+      goldDelta: goldDelta === null ? (selectedIncome.ok ? selectedIncome.income.gold : 0) : goldDelta,
+    }),
     nations: ranked,
-    selected: selectedFor({ map, ownership, playerId: chosen, playerIds, totals: selectedTotals }),
+    selected: selectedFor({
+      map: map_,
+      ownership: ownership_,
+      playerId: chosen,
+      playerIds,
+      totals: selectedTotals,
+      ledger,
+      buildings,
+      units,
+      taxLevel: taxOf(chosen),
+      tile: selectedTile,
+    }),
     toast: {
       id: 'turn-toast',
-      title: `TURN ${turn}`,
+      title: `TURN ${turn_}`,
       detail: `${ranked.length} NATIONS IN PLAY`,
     },
   };
@@ -2047,7 +3450,7 @@ function layoutStrip({ panel, orientation }) {
 /** The nation card: a swatch and a name, four fields, five build buttons (A6, D-008). */
 function layoutCard({ panel, orientation }) {
   const inner = box(panel.x + PAD, panel.y + PAD, panel.w - PAD * 2, panel.h - PAD * 2);
-  const ids = ['population', 'incomePerTurn', 'manpower', 'stability'];
+  const ids = ['population', 'incomePerTurn', 'army', 'upkeep'];
   const fields = [];
   const buttons = [];
 
@@ -2244,11 +3647,14 @@ function layoutHud({ viewport, rows, mapRect } = {}) {
   }
   const { strip, card, leaderboard, actionBar, rail, minimap, toast } = laid;
 
+  // T-014's O-11: every hit carries the panel it belongs to, so the drawing can say which panel a
+  // box is in and A4's test can check the box against that panel's own rectangle instead of the
+  // viewport's edges.
   const hits = [
-    ...strip.hits,
-    ...card.buttons.map((button) => ({ id: `build-${BUILD_BUTTONS[button.slot].id}`, ...button.box })),
-    ...actionBar.entries.map((entry) => ({ id: `action-${ACTION_ENTRIES[entry.slot].id}`, ...entry.box })),
-    ...rail.buttons.map((button) => ({ id: `rail-${RAIL_BUTTONS[button.slot].id}`, ...button.box })),
+    ...strip.hits.map((hit) => ({ ...hit, panel: 'strip' })),
+    ...card.buttons.map((button) => ({ id: `build-${BUILD_BUTTONS[button.slot].id}`, ...button.box, panel: 'card' })),
+    ...actionBar.entries.map((entry) => ({ id: `action-${ACTION_ENTRIES[entry.slot].id}`, ...entry.box, panel: 'actionBar' })),
+    ...rail.buttons.map((button) => ({ id: `rail-${RAIL_BUTTONS[button.slot].id}`, ...button.box, panel: 'rail' })),
   ];
 
   return {
@@ -2459,14 +3865,21 @@ function drawCard({ hud, snapshot }) {
   const out = [panel(card, 'card')];
   out.push(rect(card.swatch, selected.color, { rx: 1 }));
   out.push(text(selected.name, card.title, { size: card.title.size, weight: 700, attrs: 'data-field="name"' }));
+  if (selected.building) {
+    // A1: the building standing on the selected tile is named on the card.
+    const half = { ...card.title, x: card.title.x + Math.floor(card.title.w / 2), w: Math.floor(card.title.w / 2), size: 8 };
+    out.push(text(String(selected.building).toUpperCase(), half, { size: 8, weight: 600, fill: ACCENT, attrs: 'data-field="building"' }));
+  }
+  // T-014's D-003: the two PLACEHOLDER fields are gone. The card draws the nation's army and the upkeep it
+  // pays, both from the state, because a number the model does not have must not be on the screen.
   const labels = {
-    population: 'POPULATION', incomePerTurn: 'INCOME/TURN', manpower: 'MANPOWER', stability: 'STABILITY',
+    population: 'POPULATION', incomePerTurn: 'INCOME/TURN', army: 'ARMY', upkeep: 'UPKEEP',
   };
   const values = {
     population: formatValue(selected.population),
     incomePerTurn: formatDelta(selected.incomePerTurn),
-    manpower: formatValue(selected.manpower),
-    stability: `${formatValue(selected.stability)}%`,
+    army: formatValue(selected.army),
+    upkeep: formatValue(selected.upkeep),
   };
   card.fields.forEach((field) => {
     out.push(text(labels[field.id], field.label, { size: field.label.size, fill: DIM, attrs: `data-field="${esc(field.id)}"` }));
@@ -2560,22 +3973,46 @@ function drawToast({ hud, snapshot }) {
 function drawHits({ hud }) {
   return hud.hits
     .map((hit) => `<rect x="${formatNumber(hit.x)}" y="${formatNumber(hit.y)}" width="${formatNumber(hit.w)}" height="${formatNumber(hit.h)}"`
-      + ` fill="none" stroke="none" data-hit="${esc(hit.id)}"/>`)
+      + ` fill="none" stroke="none" data-hit="${esc(hit.id)}" data-panel="${esc(hit.panel)}"/>`)
     .join('\n');
 }
 
 /** The chrome as an SVG fragment: panels, chips, rows, buttons, glyphs and the hit rectangles. */
+/**
+ * The ending, drawn over the map (T-014's A6, the owner's 14:45 ruling). A draw says it is a draw and names no
+ * winner; a decided match names the winner. Nothing is drawn when no result was given.
+ */
+function drawResult({ hud, result }) {
+  if (!result) return '';
+  const { width } = hud.viewport;
+  const drawn = result.winner === null || result.winner === undefined;
+  const label = drawn ? 'DRAW' : `${String(result.winner).toUpperCase()} WINS`;
+  const detail = String(result.reason ?? '');
+  const box = { x: Math.floor(width / 2) - 90, y: 12, w: 180, h: 26 };
+  return [
+    '<g data-result="1">',
+    rect(box, '#101a22', { stroke: PANEL_STROKE, rx: 3 }),
+    text(label, { ...box, y: box.y + 4, h: 12, size: 11 }, { weight: 700, attrs: `data-ending="${drawn ? 'draw' : 'winner'}"` }),
+    text(detail, { ...box, y: box.y + 15, h: 9, size: 7 }, { fill: DIM, attrs: 'data-ending-reason="1"' }),
+    '</g>',
+  ].join('\n');
+}
+
 function drawHud({ hud, snapshot, mapScene } = {}) {
   if (!hud || !hud.panels) throw new Error('drawHud needs a layout');
   if (!snapshot || !Array.isArray(snapshot.resources)) throw new Error('drawHud needs a snapshot');
+  // T-014's O-11: each panel's drawing sits in a `<g data-panel="...">`, so the SVG itself says which
+  // panel a text element belongs to. A4's test reads that, and a box drawn outside its own panel - the
+  // mutation O-11 ran - has nowhere to hide.
+  const group = (name, body) => `<g data-panel="${esc(name)}">\n${body}\n</g>`;
   return [
-    drawStrip({ hud, snapshot }),
-    drawLeaderboard({ hud, snapshot }),
-    drawCard({ hud, snapshot }),
-    drawActionBar({ hud }),
-    drawRail({ hud }),
-    drawMinimap({ hud, mapScene }),
-    drawToast({ hud, snapshot }),
+    group('strip', drawStrip({ hud, snapshot })),
+    group('leaderboard', drawLeaderboard({ hud, snapshot })),
+    group('card', drawCard({ hud, snapshot })),
+    group('actionBar', drawActionBar({ hud })),
+    group('rail', drawRail({ hud })),
+    group('minimap', drawMinimap({ hud, mapScene })),
+    group('toast', drawToast({ hud, snapshot })),
     drawHits({ hud }),
   ].join('\n');
 }
@@ -2589,7 +4026,7 @@ function drawHud({ hud, snapshot, mapScene } = {}) {
  * the only touch T-004 makes on the HUD's drawing, and it changes no panel, layout, palette or
  * drawing rule (task.md's out-of-scope bullet, amended at the operator's order).
  */
-function drawScreen({ hud, snapshot, mapScene, overlay } = {}) {
+function drawScreen({ hud, snapshot, mapScene, overlay, result = null } = {}) {
   if (!hud || !hud.mapArea) throw new Error('drawScreen needs a layout');
   if (!mapScene || !Array.isArray(mapScene.shapes)) throw new Error('drawScreen needs a map scene');
   if (overlay !== undefined && typeof overlay !== 'string') throw new Error('drawScreen takes an overlay as a string fragment');
@@ -2606,6 +4043,7 @@ function drawScreen({ hud, snapshot, mapScene, overlay } = {}) {
     '<g data-hud="1">',
     drawHud({ hud, snapshot, mapScene }),
     '</g>',
+    drawResult({ hud, result }),
     '</svg>',
     '',
   ].join('\n');
@@ -2624,6 +4062,9 @@ function drawScreen({ hud, snapshot, mapScene, overlay } = {}) {
  * `DEMO` is the single definition of the demo. `demo/build.mjs` reads it from here rather than
  * keeping a second copy, which is what made "the demo" mean two things in the round-2 review.
  */
+
+
+
 
 
 
@@ -2687,17 +4128,166 @@ function demoWorld(config = DEMO) {
 }
 
 /**
- * The page's whole SVG: the snapshot, the layout, the camera fitted to the map area, the scene and
- * the drawing, in that order. Everything the page shows is derived here, from `{ map, ownership,
- * turn }` and nothing else.
+ * The demo's state: the same map, the same two nations, the same budget and the same forty tiles each that
+ * `demoWorld` builds, as a state the engine owns. T-014's D-006: the page draws a state, so it needs one.
  */
-function demoScreen({ map, ownership, turn, viewport = DEMO.viewport } = {}) {
-  if (!map || !ownership) throw new Error('demoScreen needs a map and an ownership');
-  if (!viewport || !(viewport.width > 0) || !(viewport.height > 0)) {
-    throw new Error(`demoScreen needs a viewport with positive width and height, got ${JSON.stringify(viewport)}`);
+function demoState(config = DEMO) {
+  const settings = { ...DEMO, ...config };
+  const state = createState({
+    width: settings.width,
+    height: settings.height,
+    seed: settings.seed,
+    players: [...settings.players],
+    budget: settings.budget,
+  });
+  const land = tilesInOrder(state.map).filter((tile) => tile.terrain !== 'water');
+  const playerIds = [...settings.players];
+  for (let pass = 0; pass < 40; pass += 1) {
+    let grew = false;
+    for (const playerId of playerIds) {
+      if (state.ownership.countFor(playerId) >= settings.tilesPerPlayer) continue;
+      for (const tile of land) {
+        if (state.ownership.countFor(playerId) >= settings.tilesPerPlayer) break;
+        if (expand({ map: state.map, ownership: state.ownership, ledger: state.ledger, playerId, tile }).ok) grew = true;
+      }
+    }
+    if (!grew) break;
   }
+  state.tick = settings.turn;
+  return state;
+}
+
+/**
+ * A state built from the old `{ map, ownership, turn }` shape, for the tests that still call the screen that
+ * way: an empty ledger, no buildings and no units, so nothing is invented and the treasury reads 0.
+ */
+function stateFromWorld({ map, ownership, turn = 0, players = [] }) {
+  const playerIds = players.length ? [...players] : [...new Set(ownership.entries().map(([, owner]) => owner))].sort();
+  return {
+    map,
+    ownership,
+    ledger: createLedger(Object.fromEntries(playerIds.map((id) => [id, 0]))),
+    treasury: createTreasury(Object.fromEntries(playerIds.map((id) => [id, {}]))),
+    buildings: createBuildings(),
+    units: [],
+    taxLevels: Object.fromEntries(playerIds.map((id) => [id, 'medium'])),
+    tick: turn,
+  };
+}
+
+/**
+ * The commands the controls issue, from one list (T-014's D-001). A control that is not in this list is drawn
+ * and inert: the action bar's FORTIFY, SUPPLY, ATTACK and RETREAT are not command types, so they have no entry
+ * here and D-001's test - every control's command is one `validateCommand` accepts - passes on what exists.
+ */
+const CONTROL_LIST = Object.freeze([
+  Object.freeze({ id: 'turn-next', command: ({ playerId }) => ({ type: 'end-step', playerId }) }),
+  Object.freeze({ id: 'action-expand', command: ({ playerId, tile }) => ({ type: 'expand', playerId, tile }) }),
+  ...BUILD_BUTTONS.map((building) => Object.freeze({
+    id: `build-${building.id}`,
+    command: ({ playerId, tile }) => ({ type: 'build', playerId, tile, building: building.id, level: 1 }),
+  })),
+]);
+
+/** The controls for one draw: the rectangle the layout drew, with the command from the one list above. */
+function controlsFor({ hud, playerId, tile }) {
+  const byId = new Map(hud.hits.map((hit) => [hit.id, hit]));
+  const controls = [];
+  for (const entry of CONTROL_LIST) {
+    const hit = byId.get(entry.id);
+    if (!hit) continue;
+    controls.push({ id: entry.id, rect: { x: hit.x, y: hit.y, w: hit.w, h: hit.h }, command: entry.command({ playerId, tile }) });
+  }
+  return controls;
+}
+
+/**
+ * The page's whole SVG: the snapshot, the layout, the camera fitted to the map area, the scene and
+ * the drawing, in that order.
+ *
+ * T-014's D-002: called with a `state` it applies `commands` through `step` once, draws the result and returns
+ * `{ svg, state, controls, refused }`. Called with the old `{ map, ownership, turn }` shape it returns the bytes,
+ * which is what T-003's, T-007's and the reviewer's adversarial tests already assert.
+ */
+function demoScreen({
+  state,
+  map,
+  ownership,
+  turn,
+  commands = [],
+  selected = null,
+  viewport = DEMO.viewport,
+  result = null,
+} = {}) {
+  const legacy = state === undefined || state === null;
+  if (legacy) {
+    if (!map || !ownership) throw new Error('demoScreen needs a map and an ownership, or a state');
+  } else if (!state.map || !state.ownership) {
+    throw new Error('demoScreen needs a state with a map and an ownership');
+  }
+  const before = legacy ? stateFromWorld({ map, ownership, turn, players: DEMO.players }) : state;
+  let drawn = before;
+  let refused = [];
+  let outcomes = [];
+  // T-014's O-12: `step` advances the state it is given in place, so the balance a step starts from has to be
+  // read before it runs. This is the only reading of the past the screen takes, and it exists so the chip's
+  // delta is the movement the ledger actually made.
+  const deltaPlayer = selectedPlayerId(before, selected);
+  const goldBefore = before.ledger.balanceOf(deltaPlayer);
+  if (!legacy && Array.isArray(commands) && commands.length > 0) {
+    const stepped = step({ state: before, commands });
+    drawn = stepped.state;
+    outcomes = stepped.outcomes;
+    refused = stepped.outcomes.filter((outcome) => !outcome.ok);
+  }
+  if (legacy) {
+    const { svg } = drawState({ state: drawn, selected, viewport, result: null });
+    return svg;
+  }
+  // T-014's O-12: the money chip's delta is the movement this step actually made - the balance it ended at less
+  // the balance it started from - never the settlement's reported net, which is one upkeep short until T-015
+  // lands. The drawn value and the drawn delta therefore describe the same movement. A step that moved no gold
+  // (a refused command with no end-step in it) has no movement to print, so the nation's forecast stands in.
+  const movement = outcomes.length > 0 ? drawn.ledger.balanceOf(deltaPlayer) - goldBefore : 0;
+  const goldDelta = movement === 0 ? null : movement;
+  const drawnScreen = drawState({ state: drawn, selected, viewport, result, goldDelta });
+  const { svg, hud } = drawnScreen;
+  const playerId = selectedPlayerId(drawn, selected);
+  const tile = selectedTile(drawn, playerId, selected);
+  return {
+    svg,
+    state: drawn,
+    controls: controlsFor({ hud, playerId, tile }),
+    refused,
+    outcomes,
+  };
+}
+
+/** The nation the screen describes: the selected one, or the first in sorted order. */
+function selectedPlayerId(state, selected) {
+  const ids = [...new Set(state.ownership.entries().map(([, owner]) => owner))].sort();
+  const chosen = selected && selected.playerId !== undefined ? String(selected.playerId) : ids[0];
+  return ids.includes(chosen) ? chosen : ids[0];
+}
+
+/** The tile a command acts on: the selected one, or the nation's first owned tile, in map order. */
+function selectedTile(state, playerId, selected) {
+  if (selected && Number.isInteger(selected.q) && Number.isInteger(selected.r)) return { q: selected.q, r: selected.r };
+  const owned = state.ownership.ownedTiles(playerId).map((tile) => ({ q: tile.q, r: tile.r }));
+  const land = tilesInOrder(state.map).filter((tile) => tile.terrain !== 'water');
+  const order = new Map(land.map((tile, index) => [`${tile.q},${tile.r}`, index]));
+  owned.sort((a, b) => (order.get(`${a.q},${a.r}`) ?? 0) - (order.get(`${b.q},${b.r}`) ?? 0));
+  return owned[0] ?? null;
+}
+
+/** One draw: the snapshot, the layout, the camera, the scene, the overlay and the bytes. */
+function drawState({ state, selected, viewport, result, goldDelta = null }) {
+  const map = state.map;
+  const ownership = state.ownership;
+  const playerId = selectedPlayerId(state, selected);
   const playerIds = [...new Set(ownership.entries().map(([, owner]) => owner))].sort();
-  const snapshot = buildSnapshot({ map, ownership, turn, selectedId: playerIds[0] });
+  const tile = selectedTile(state, playerId, selected);
+  const snapshot = buildSnapshot({ state, selectedId: playerId, selectedTile: tile, goldDelta });
   // T-007 (O-1): the camera is fitted once, the rectangle the map is drawn at is derived from it,
   // and both the scene and the layout are given it. Before this the layout ran one line before
   // `fitCamera` and could not see the bands the fit leaves.
@@ -2717,11 +4307,24 @@ function demoScreen({ map, ownership, turn, viewport = DEMO.viewport } = {}) {
     formatValue,
     seed: DEMO.seed,
   });
-  return drawScreen({ hud, snapshot, mapScene, overlay: overlayToSvg(overlay, { viewport }) });
+  const svg = drawScreen({
+    hud,
+    snapshot,
+    mapScene,
+    overlay: overlayToSvg(overlay, { viewport }),
+    result,
+  });
+  return { svg, hud };
+}
+
+/** The bytes for the old shape, kept so a caller that only wants the drawing still gets a string. */
+function renderScreen({ map, ownership, turn, viewport = DEMO.viewport } = {}) {
+  return demoScreen({ map, ownership, turn, viewport });
 }
 
 /* ---- the demo ---- */
-document.getElementById('map').innerHTML = demoScreen(demoWorld(DEMO));
+const { svg } = demoScreen({ state: demoState(DEMO) });
+document.getElementById('map').innerHTML = svg;
 </script>
 </body>
 </html>

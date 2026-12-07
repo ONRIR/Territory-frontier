@@ -189,14 +189,21 @@ function drawCard({ hud, snapshot }) {
   const out = [panel(card, 'card')];
   out.push(rect(card.swatch, selected.color, { rx: 1 }));
   out.push(text(selected.name, card.title, { size: card.title.size, weight: 700, attrs: 'data-field="name"' }));
+  if (selected.building) {
+    // A1: the building standing on the selected tile is named on the card.
+    const half = { ...card.title, x: card.title.x + Math.floor(card.title.w / 2), w: Math.floor(card.title.w / 2), size: 8 };
+    out.push(text(String(selected.building).toUpperCase(), half, { size: 8, weight: 600, fill: ACCENT, attrs: 'data-field="building"' }));
+  }
+  // T-014's D-003: the two PLACEHOLDER fields are gone. The card draws the nation's army and the upkeep it
+  // pays, both from the state, because a number the model does not have must not be on the screen.
   const labels = {
-    population: 'POPULATION', incomePerTurn: 'INCOME/TURN', manpower: 'MANPOWER', stability: 'STABILITY',
+    population: 'POPULATION', incomePerTurn: 'INCOME/TURN', army: 'ARMY', upkeep: 'UPKEEP',
   };
   const values = {
     population: formatValue(selected.population),
     incomePerTurn: formatDelta(selected.incomePerTurn),
-    manpower: formatValue(selected.manpower),
-    stability: `${formatValue(selected.stability)}%`,
+    army: formatValue(selected.army),
+    upkeep: formatValue(selected.upkeep),
   };
   card.fields.forEach((field) => {
     out.push(text(labels[field.id], field.label, { size: field.label.size, fill: DIM, attrs: `data-field="${esc(field.id)}"` }));
@@ -290,22 +297,46 @@ function drawToast({ hud, snapshot }) {
 function drawHits({ hud }) {
   return hud.hits
     .map((hit) => `<rect x="${formatNumber(hit.x)}" y="${formatNumber(hit.y)}" width="${formatNumber(hit.w)}" height="${formatNumber(hit.h)}"`
-      + ` fill="none" stroke="none" data-hit="${esc(hit.id)}"/>`)
+      + ` fill="none" stroke="none" data-hit="${esc(hit.id)}" data-panel="${esc(hit.panel)}"/>`)
     .join('\n');
 }
 
 /** The chrome as an SVG fragment: panels, chips, rows, buttons, glyphs and the hit rectangles. */
+/**
+ * The ending, drawn over the map (T-014's A6, the owner's 14:45 ruling). A draw says it is a draw and names no
+ * winner; a decided match names the winner. Nothing is drawn when no result was given.
+ */
+function drawResult({ hud, result }) {
+  if (!result) return '';
+  const { width } = hud.viewport;
+  const drawn = result.winner === null || result.winner === undefined;
+  const label = drawn ? 'DRAW' : `${String(result.winner).toUpperCase()} WINS`;
+  const detail = String(result.reason ?? '');
+  const box = { x: Math.floor(width / 2) - 90, y: 12, w: 180, h: 26 };
+  return [
+    '<g data-result="1">',
+    rect(box, '#101a22', { stroke: PANEL_STROKE, rx: 3 }),
+    text(label, { ...box, y: box.y + 4, h: 12, size: 11 }, { weight: 700, attrs: `data-ending="${drawn ? 'draw' : 'winner'}"` }),
+    text(detail, { ...box, y: box.y + 15, h: 9, size: 7 }, { fill: DIM, attrs: 'data-ending-reason="1"' }),
+    '</g>',
+  ].join('\n');
+}
+
 export function drawHud({ hud, snapshot, mapScene } = {}) {
   if (!hud || !hud.panels) throw new Error('drawHud needs a layout');
   if (!snapshot || !Array.isArray(snapshot.resources)) throw new Error('drawHud needs a snapshot');
+  // T-014's O-11: each panel's drawing sits in a `<g data-panel="...">`, so the SVG itself says which
+  // panel a text element belongs to. A4's test reads that, and a box drawn outside its own panel - the
+  // mutation O-11 ran - has nowhere to hide.
+  const group = (name, body) => `<g data-panel="${esc(name)}">\n${body}\n</g>`;
   return [
-    drawStrip({ hud, snapshot }),
-    drawLeaderboard({ hud, snapshot }),
-    drawCard({ hud, snapshot }),
-    drawActionBar({ hud }),
-    drawRail({ hud }),
-    drawMinimap({ hud, mapScene }),
-    drawToast({ hud, snapshot }),
+    group('strip', drawStrip({ hud, snapshot })),
+    group('leaderboard', drawLeaderboard({ hud, snapshot })),
+    group('card', drawCard({ hud, snapshot })),
+    group('actionBar', drawActionBar({ hud })),
+    group('rail', drawRail({ hud })),
+    group('minimap', drawMinimap({ hud, mapScene })),
+    group('toast', drawToast({ hud, snapshot })),
     drawHits({ hud }),
   ].join('\n');
 }
@@ -319,7 +350,7 @@ export function drawHud({ hud, snapshot, mapScene } = {}) {
  * the only touch T-004 makes on the HUD's drawing, and it changes no panel, layout, palette or
  * drawing rule (task.md's out-of-scope bullet, amended at the operator's order).
  */
-export function drawScreen({ hud, snapshot, mapScene, overlay } = {}) {
+export function drawScreen({ hud, snapshot, mapScene, overlay, result = null } = {}) {
   if (!hud || !hud.mapArea) throw new Error('drawScreen needs a layout');
   if (!mapScene || !Array.isArray(mapScene.shapes)) throw new Error('drawScreen needs a map scene');
   if (overlay !== undefined && typeof overlay !== 'string') throw new Error('drawScreen takes an overlay as a string fragment');
@@ -336,6 +367,7 @@ export function drawScreen({ hud, snapshot, mapScene, overlay } = {}) {
     '<g data-hud="1">',
     drawHud({ hud, snapshot, mapScene }),
     '</g>',
+    drawResult({ hud, result }),
     '</svg>',
     '',
   ].join('\n');

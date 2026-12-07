@@ -12,6 +12,9 @@
  */
 
 import { createLedger } from '../core/ledger.mjs';
+import { createTreasury } from '../core/economy.mjs';
+import { createBuildings } from '../core/buildings.mjs';
+import { createState, step } from '../core/simulation.mjs';
 import { generateMap, tilesInOrder } from '../core/map.mjs';
 import { createOwnership } from '../core/ownership.mjs';
 import { expand } from '../core/expansion.mjs';
@@ -22,7 +25,7 @@ import { overlayToSvg } from '../render/overlay-svg.mjs';
 import { fittedMapRect, layoutHud } from './layout.mjs';
 import { drawScreen } from './draw.mjs';
 import { formatValue } from './format.mjs';
-import { buildSnapshot, nationName } from './snapshot.mjs';
+import { buildSnapshot, nationName, BUILD_BUTTONS } from './snapshot.mjs';
 
 /** The demo's map, its two players, its turn and the screen it is fitted to. Fixed, so it is stable. */
 export const DEMO = Object.freeze({
@@ -73,17 +76,166 @@ export function demoWorld(config = DEMO) {
 }
 
 /**
- * The page's whole SVG: the snapshot, the layout, the camera fitted to the map area, the scene and
- * the drawing, in that order. Everything the page shows is derived here, from `{ map, ownership,
- * turn }` and nothing else.
+ * The demo's state: the same map, the same two nations, the same budget and the same forty tiles each that
+ * `demoWorld` builds, as a state the engine owns. T-014's D-006: the page draws a state, so it needs one.
  */
-export function demoScreen({ map, ownership, turn, viewport = DEMO.viewport } = {}) {
-  if (!map || !ownership) throw new Error('demoScreen needs a map and an ownership');
-  if (!viewport || !(viewport.width > 0) || !(viewport.height > 0)) {
-    throw new Error(`demoScreen needs a viewport with positive width and height, got ${JSON.stringify(viewport)}`);
+export function demoState(config = DEMO) {
+  const settings = { ...DEMO, ...config };
+  const state = createState({
+    width: settings.width,
+    height: settings.height,
+    seed: settings.seed,
+    players: [...settings.players],
+    budget: settings.budget,
+  });
+  const land = tilesInOrder(state.map).filter((tile) => tile.terrain !== 'water');
+  const playerIds = [...settings.players];
+  for (let pass = 0; pass < 40; pass += 1) {
+    let grew = false;
+    for (const playerId of playerIds) {
+      if (state.ownership.countFor(playerId) >= settings.tilesPerPlayer) continue;
+      for (const tile of land) {
+        if (state.ownership.countFor(playerId) >= settings.tilesPerPlayer) break;
+        if (expand({ map: state.map, ownership: state.ownership, ledger: state.ledger, playerId, tile }).ok) grew = true;
+      }
+    }
+    if (!grew) break;
   }
+  state.tick = settings.turn;
+  return state;
+}
+
+/**
+ * A state built from the old `{ map, ownership, turn }` shape, for the tests that still call the screen that
+ * way: an empty ledger, no buildings and no units, so nothing is invented and the treasury reads 0.
+ */
+function stateFromWorld({ map, ownership, turn = 0, players = [] }) {
+  const playerIds = players.length ? [...players] : [...new Set(ownership.entries().map(([, owner]) => owner))].sort();
+  return {
+    map,
+    ownership,
+    ledger: createLedger(Object.fromEntries(playerIds.map((id) => [id, 0]))),
+    treasury: createTreasury(Object.fromEntries(playerIds.map((id) => [id, {}]))),
+    buildings: createBuildings(),
+    units: [],
+    taxLevels: Object.fromEntries(playerIds.map((id) => [id, 'medium'])),
+    tick: turn,
+  };
+}
+
+/**
+ * The commands the controls issue, from one list (T-014's D-001). A control that is not in this list is drawn
+ * and inert: the action bar's FORTIFY, SUPPLY, ATTACK and RETREAT are not command types, so they have no entry
+ * here and D-001's test - every control's command is one `validateCommand` accepts - passes on what exists.
+ */
+const CONTROL_LIST = Object.freeze([
+  Object.freeze({ id: 'turn-next', command: ({ playerId }) => ({ type: 'end-step', playerId }) }),
+  Object.freeze({ id: 'action-expand', command: ({ playerId, tile }) => ({ type: 'expand', playerId, tile }) }),
+  ...BUILD_BUTTONS.map((building) => Object.freeze({
+    id: `build-${building.id}`,
+    command: ({ playerId, tile }) => ({ type: 'build', playerId, tile, building: building.id, level: 1 }),
+  })),
+]);
+
+/** The controls for one draw: the rectangle the layout drew, with the command from the one list above. */
+function controlsFor({ hud, playerId, tile }) {
+  const byId = new Map(hud.hits.map((hit) => [hit.id, hit]));
+  const controls = [];
+  for (const entry of CONTROL_LIST) {
+    const hit = byId.get(entry.id);
+    if (!hit) continue;
+    controls.push({ id: entry.id, rect: { x: hit.x, y: hit.y, w: hit.w, h: hit.h }, command: entry.command({ playerId, tile }) });
+  }
+  return controls;
+}
+
+/**
+ * The page's whole SVG: the snapshot, the layout, the camera fitted to the map area, the scene and
+ * the drawing, in that order.
+ *
+ * T-014's D-002: called with a `state` it applies `commands` through `step` once, draws the result and returns
+ * `{ svg, state, controls, refused }`. Called with the old `{ map, ownership, turn }` shape it returns the bytes,
+ * which is what T-003's, T-007's and the reviewer's adversarial tests already assert.
+ */
+export function demoScreen({
+  state,
+  map,
+  ownership,
+  turn,
+  commands = [],
+  selected = null,
+  viewport = DEMO.viewport,
+  result = null,
+} = {}) {
+  const legacy = state === undefined || state === null;
+  if (legacy) {
+    if (!map || !ownership) throw new Error('demoScreen needs a map and an ownership, or a state');
+  } else if (!state.map || !state.ownership) {
+    throw new Error('demoScreen needs a state with a map and an ownership');
+  }
+  const before = legacy ? stateFromWorld({ map, ownership, turn, players: DEMO.players }) : state;
+  let drawn = before;
+  let refused = [];
+  let outcomes = [];
+  // T-014's O-12: `step` advances the state it is given in place, so the balance a step starts from has to be
+  // read before it runs. This is the only reading of the past the screen takes, and it exists so the chip's
+  // delta is the movement the ledger actually made.
+  const deltaPlayer = selectedPlayerId(before, selected);
+  const goldBefore = before.ledger.balanceOf(deltaPlayer);
+  if (!legacy && Array.isArray(commands) && commands.length > 0) {
+    const stepped = step({ state: before, commands });
+    drawn = stepped.state;
+    outcomes = stepped.outcomes;
+    refused = stepped.outcomes.filter((outcome) => !outcome.ok);
+  }
+  if (legacy) {
+    const { svg } = drawState({ state: drawn, selected, viewport, result: null });
+    return svg;
+  }
+  // T-014's O-12: the money chip's delta is the movement this step actually made - the balance it ended at less
+  // the balance it started from - never the settlement's reported net, which is one upkeep short until T-015
+  // lands. The drawn value and the drawn delta therefore describe the same movement. A step that moved no gold
+  // (a refused command with no end-step in it) has no movement to print, so the nation's forecast stands in.
+  const movement = outcomes.length > 0 ? drawn.ledger.balanceOf(deltaPlayer) - goldBefore : 0;
+  const goldDelta = movement === 0 ? null : movement;
+  const drawnScreen = drawState({ state: drawn, selected, viewport, result, goldDelta });
+  const { svg, hud } = drawnScreen;
+  const playerId = selectedPlayerId(drawn, selected);
+  const tile = selectedTile(drawn, playerId, selected);
+  return {
+    svg,
+    state: drawn,
+    controls: controlsFor({ hud, playerId, tile }),
+    refused,
+    outcomes,
+  };
+}
+
+/** The nation the screen describes: the selected one, or the first in sorted order. */
+function selectedPlayerId(state, selected) {
+  const ids = [...new Set(state.ownership.entries().map(([, owner]) => owner))].sort();
+  const chosen = selected && selected.playerId !== undefined ? String(selected.playerId) : ids[0];
+  return ids.includes(chosen) ? chosen : ids[0];
+}
+
+/** The tile a command acts on: the selected one, or the nation's first owned tile, in map order. */
+function selectedTile(state, playerId, selected) {
+  if (selected && Number.isInteger(selected.q) && Number.isInteger(selected.r)) return { q: selected.q, r: selected.r };
+  const owned = state.ownership.ownedTiles(playerId).map((tile) => ({ q: tile.q, r: tile.r }));
+  const land = tilesInOrder(state.map).filter((tile) => tile.terrain !== 'water');
+  const order = new Map(land.map((tile, index) => [`${tile.q},${tile.r}`, index]));
+  owned.sort((a, b) => (order.get(`${a.q},${a.r}`) ?? 0) - (order.get(`${b.q},${b.r}`) ?? 0));
+  return owned[0] ?? null;
+}
+
+/** One draw: the snapshot, the layout, the camera, the scene, the overlay and the bytes. */
+function drawState({ state, selected, viewport, result, goldDelta = null }) {
+  const map = state.map;
+  const ownership = state.ownership;
+  const playerId = selectedPlayerId(state, selected);
   const playerIds = [...new Set(ownership.entries().map(([, owner]) => owner))].sort();
-  const snapshot = buildSnapshot({ map, ownership, turn, selectedId: playerIds[0] });
+  const tile = selectedTile(state, playerId, selected);
+  const snapshot = buildSnapshot({ state, selectedId: playerId, selectedTile: tile, goldDelta });
   // T-007 (O-1): the camera is fitted once, the rectangle the map is drawn at is derived from it,
   // and both the scene and the layout are given it. Before this the layout ran one line before
   // `fitCamera` and could not see the bands the fit leaves.
@@ -103,5 +255,17 @@ export function demoScreen({ map, ownership, turn, viewport = DEMO.viewport } = 
     formatValue,
     seed: DEMO.seed,
   });
-  return drawScreen({ hud, snapshot, mapScene, overlay: overlayToSvg(overlay, { viewport }) });
+  const svg = drawScreen({
+    hud,
+    snapshot,
+    mapScene,
+    overlay: overlayToSvg(overlay, { viewport }),
+    result,
+  });
+  return { svg, hud };
+}
+
+/** The bytes for the old shape, kept so a caller that only wants the drawing still gets a string. */
+export function renderScreen({ map, ownership, turn, viewport = DEMO.viewport } = {}) {
+  return demoScreen({ map, ownership, turn, viewport });
 }

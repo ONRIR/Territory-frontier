@@ -16,11 +16,23 @@ import { BACKGROUND } from '../src/render/scene.mjs';
 
 /** The modules the page needs, in dependency order. Everything each one reads is above it. */
 export const PAGE_MODULES = Object.freeze([
+  // T-014's D-006: the page draws a state, so it carries the engine. The list is not a topological order -
+  // army, economy and combat form a cycle, so none exists - it is the order in which each module's top-level
+  // constants are initialized after the ones they read, and nothing in the engine reads another module's
+  // binding while it loads. The page test runs the built script and compares what it draws with the test's own
+  // call, which is what makes the claim checkable rather than argued.
   'core/hex.mjs',
   'core/map.mjs',
   'core/ledger.mjs',
   'core/ownership.mjs',
+  'core/supply.mjs',
+  'core/combat.mjs',
+  'core/army.mjs',
+  'core/economy.mjs',
+  'core/buildings.mjs',
   'core/expansion.mjs',
+  'core/commands.mjs',
+  'core/simulation.mjs',
   'render/layout.mjs',
   'render/camera.mjs',
   'render/palette.mjs',
@@ -74,7 +86,8 @@ function pageScript(root) {
   // describe a world the other does not have.
   const demo = `
 /* ---- the demo ---- */
-document.getElementById('map').innerHTML = demoScreen(demoWorld(DEMO));
+const { svg } = demoScreen({ state: demoState(DEMO) });
+document.getElementById('map').innerHTML = svg;
 `;
   return bodies.join('\n') + demo;
 }
