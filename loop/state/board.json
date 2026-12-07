@@ -769,9 +769,9 @@
       "candidate": "23ddc054b2aa21ad941c6053c60b88c4e6e97126",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T10:12:10.214Z",
-        "log": "loop/tasks/T-012-land-combat/gate/gate-r1-architect.log",
-        "summary": "pass=184 fail=0"
+        "at": "2026-12-07T10:26:46.062Z",
+        "log": "loop/tasks/T-012-land-combat/gate/gate-manual-2026-12-07T10-26-42-424Z.log",
+        "summary": "pass=179 fail=0"
       },
       "history": [
         {
