@@ -530,3 +530,20 @@ O-8, O-9 and O-10 are answered in their files and in D-008: `runMatch` records e
 A4 asserts over those balances, D-008's A3 table gains a board column and the sentence that each seed builds
 its own map, and D-008 carries A3's replacement criterion as a dated decision quoting the owner. On
 `agent/architect` at `807a212`.
+
+## 2026-12-07 14:43 - A-012 landed: the gate skip is a whitelist of two path classes
+
+Main authorised the path-based rule at 14:40 and it is on main at `6c99964`. `loop/lib/gate-skip.mjs` now
+exports `GATE_SKIP_WHITELIST` (two patterns: `loop/state/` and `loop/tasks/<id>/gate/`) and
+`maySkipSecondGate`, which returns a decision with its reason and refuses to skip when either hash is not an
+object id, when the path list is null (the diff could not be computed), or when the hashes differ and no path
+is reported. The log prints both tree hashes and the full differing path list.
+
+Tests both ways, end to end: a merge that differs only by `loop/state` skips the second gate; a merge bringing
+one file under `src/` runs both. The pure decision is pinned against `src/`, `tests/`, a decision record, a
+config and `README.md`. Gate on main: 214 tests, 0 fail. A-011's strict equality is superseded and its honest
+limit is in its own commit message.
+
+One defect found by the new end-to-end test and fixed in the same commit: the skip log read a variable
+declared inside the reviewer branch, so it threw a ReferenceError the first time the skip actually fired. The
+first version of the tests missed it because their fixture never reached the skip path.
