@@ -310,10 +310,13 @@ wikis. No rule is built on any of them without checking the source first.
 
 ## Reference: how the two games separate the world, the ownership and the picture
 
-Recorded 7 December 2026, from the owner's own write-up, sent at 21:08 and filed here by the operator's order. This
-section is **reference**: it records what he wrote, one correction that has to travel with it, and the constraint his
-document does not name. It authorises no change of architecture. T-017a still comes first, and the cell density is
-being tested separately before anything is decided.
+Recorded 7 December 2026 from the owner's own write-up: one WhatsApp message, wamid
+`HBgMMjAxMTU0MTg5MTQyFQIAEhggQUMxRDVGNDIwRjJFMzBCNkI5NzU3MUYyMUQzOTVDMTAA`, sent 21:08 EET, 14,259 characters,
+read in full from the message itself rather than from a summary. Filed at the operator's instruction (approvals A-054,
+Main at 21:08). This section is **reference**: it records what the owner wrote, one correction that has to travel with
+it, and the constraint his document does not name. The correction and the constraint are the operator's, not the
+owner's, and the record keeps the two apart. It authorises no change of architecture. T-017a still comes first, and the
+cell density is being tested separately before anything is decided.
 
 ### The split he describes
 
@@ -338,7 +341,8 @@ individual land units: both advance an ownership front (the observation A-049 al
 
 ### The correction that goes with it
 
-**Option three is coherent only if the visible raster is derived from the hex grid.** The moment that layer can change
+**Option three is coherent only if the visible raster is derived from the hex grid.** The owner's document does not
+say this; it is the operator's correction to it, and it is the condition the option needs to be an option at all. The moment that layer can change
 ownership on its own it is no longer a picture of the simulation - it is a second simulation, and the two will
 disagree, quietly, on the first frame where they do. The owner's condition is satisfied by deriving the raster from
 the hex ownership with a sub-hex edge - the cell owns the ground, the raster draws where that ownership ends - and not
