@@ -79,7 +79,9 @@ token counts, and their serialisation; `simulation.mjs` routes them.
 ## Clarification, 2026-12-07 (T-013 plan round, R-1's note 1)
 
 R-1's review left one thing open that the destination table above does not say, and it is worth stating
-in this record rather than in a later one: **a move onto an enemy tile that holds no units is refused.**
+in this record rather than in a later one: **a move onto an enemy tile that holds no units was refused** -
+corrected on 2026-12-07, see the Correction at the end of this record, which supersedes the rest of this
+section.
 
 The table says an enemy tile at distance 1 is "an attack (D-006)", and D-006's `resolveFight` refuses a
 fight with no defender. So the refusal comes from the fight, not from the move, and the tile cannot be
@@ -96,3 +98,21 @@ What fills the hole is T-013's decision record
 enemy tile, with no fight. That changes this engine's behaviour, so it needs the requester's yes; until
 then the behaviour is the refusal described here, and this record says so instead of leaving a reader to
 discover it from the code.
+
+## Correction, 2026-12-07 (same day, after the T-013 plan round)
+
+The Clarification above states the refusal as the rule. It is not the rule any more: the requester ruled
+that **a move onto an undefended enemy tile takes it, with no fight and no casualties.**
+
+His reason, and it is the one that decides it: his win condition is one nation owning every owned tile, so
+if an undefended tile can never be taken, map control is unreachable and the match cannot be decided by
+the rule he set. A tile with nobody on it is a walk-in, not a battle. This record's destination table
+already calls the move an attack, and an attack on nothing resolves as a capture.
+
+So the table above was incomplete rather than wrong, and the hole it left is filled by the decision in
+`loop/tasks/T-013-ai-nation/decisions/D-007-an-undefended-enemy-tile.md`, which is the record that
+authorised the change and states what the code does: the enemy-at-distance-one branch splits on whether
+the tile holds a unit record for its owner, a fight where it does, a capture where it does not.
+
+T-012 is DONE and this record is not being reopened: the engine change lands in T-013's code round, which
+is the task that found the hole, and this correction exists so the two records say the same thing.

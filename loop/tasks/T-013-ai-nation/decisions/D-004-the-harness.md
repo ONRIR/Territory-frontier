@@ -28,10 +28,10 @@ runMatch({ seed, steps = 40 })
   nations from one tile, and the land rush alone runs to about step 15 (measured: the map is full by
   step 6 at budget 400 with an expansion-only nation). Forty steps is twenty minutes of game time,
   inside the owner's reading of a long match, and it is the number the criterion is measured against.
-- **Decided** means `mapController(state) !== null` or a nation with no units and no income. The second
-  clause is the task's own words and it is what catches a frozen nation, which is a real state this
-  build produces: measured, p2 sat on four tiles with one gold from step 3 to step 30 because the
-  economy refused a settlement it could not pay.
+- **Decided** means `mapController(state) !== null` or a nation with no units and no income, the task's
+  own two clauses. Revision 1 added a frozen-nation fallback because a tile with no units on it could not
+  be taken; the requester's ruling of 2026-12-07 (D-007) makes such a tile a walk-in, so the fallback is
+  gone and map control alone can end the match.
 
 ## Consequences
 

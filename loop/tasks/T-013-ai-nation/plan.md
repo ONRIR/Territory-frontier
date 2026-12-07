@@ -1,7 +1,12 @@
 # T-013 plan - one AI nation that can play a whole match
 
-Revision 1, 2026-12-07. Sixth task of RUN-002, and the first consumer of every rule before it.
+Revision 2, 2026-12-07. Sixth task of RUN-002, and the first consumer of every rule before it.
 Candidate worktree `.worktrees/architect`.
+
+Revision 2 folds in the requester's ruling of this afternoon: a move onto an undefended enemy tile takes
+it, with no fight and no casualties (D-007). The ruling closes the one hole that could have made A3
+unreachable, so the harness's decision predicate no longer needs the frozen-nation fallback revision 1
+carried for it, and the policy attacks an undefended tile like any other target.
 
 ## What the task asks for
 
@@ -87,7 +92,9 @@ Three findings, and each one is a rung of the ladder:
 
 The crude policy does not decide a match, and the plan says so rather than claiming otherwise. It never
 fought, because a nation that spends everything on land has no army to fight with, and the last three
-enemy tiles could not be attacked at all: they held no units, and a fight needs a defender (D-007).
+enemy tiles could not be attacked at all: they held no units, and a fight needs a defender. That is the
+hole the requester's ruling closes (D-007): a tile with nobody on it is a walk-in, so the implemented
+policy takes those tiles and the match can be decided.
 
 ## The policy
 
@@ -104,7 +111,9 @@ producing, and a step with no spending is a step the nation survives.
 **2. Fight, where the odds are mine.** For every stack adjacent to an enemy tile, compute the engine's
 own power for the attack and for the defence - `B x T x S x E`, read from the real units, the real
 terrain and the real supply, never an assumed strength - and attack where `P_attack >= 1.5 x P_defend`
-(D-005 fixes the margin and why). Order the attacks by what the tile is worth: a tile that is the
+(D-005 fixes the margin and why), and a tile with no units on it is not a fight at all: the group walks
+in and takes it (D-007), so the margin only applies where there is a defender to beat. Order the attacks
+by what the tile is worth: a tile that is the
 enemy's last connection to his other tiles first, then the cheapest defender, then the one nearest my
 own territory. A captured tile is the only way to gain land that costs no gold, and it denies the enemy
 production at the same time.
@@ -179,8 +188,10 @@ the step limit is reached.
   from one tile each and the land rush alone runs to about step 15. Forty is twenty minutes of game
   time, which is inside the owner's "eight to ten typical, fifteen for a balanced game" reading of a
   long match, and it is the number the criterion is measured against.
-- **Decided** means `mapController(state) !== null`, or a nation with no units and no income. The
-  second clause is the task's own words and it is what catches a frozen nation.
+- **Decided** means `mapController(state) !== null`, or a nation with no units and no income: the task's
+  own two clauses. Revision 1 carried a third, frozen-nation fallback for the case where the last enemy
+  tiles could not be taken at all; the requester's ruling (D-007) removes the need for it, because an
+  undefended tile is now a walk-in.
 
 ## Decisions
 
@@ -192,7 +203,7 @@ the step limit is reached.
 | D-004 | The harness: setup, budget 150, step limit 40, the decision predicate |
 | D-005 | The attack margin, the terrain the losing side holds, and why it does not surrender |
 | D-006 | Never bankrupt: the settlement invariant and the army cap |
-| D-007 | An undefended enemy tile, and the two notes R-1 left open |
+| D-007 | An undefended enemy tile is taken (the requester's ruling), and the two notes R-1 left open |
 
 ## Test plan, against the four criteria
 
@@ -223,13 +234,11 @@ new work):
 
 ## Risks, and what would change the design
 
-- **The undefended tile.** If an enemy tile with no units cannot be taken, a nation that runs out of
-  money leaves tiles that can never change hands and the match cannot be decided by map control. The
-  plan's position is D-007: the move takes an undefended tile, filling a hole between D-007's
-  destination table and D-006's fight. That is a rule change by T-013's own out-of-scope list, so it
-  needs the requester's yes; if it is refused, the harness's decision predicate carries the frozen-nation
-  clause and the criterion is measured against it, and the plan says so here rather than quietly
-  stretching "decided".
+- **The undefended tile, closed.** Revision 1 flagged that a tile with nobody on it could never change
+  hands, which makes map control unreachable for a nation that can no longer raise men. The requester
+  ruled on 2026-12-07 that the move takes such a tile with no fight (D-007), on the ground that his win
+  condition is one nation owning every owned tile, so a tile nobody holds is a walk-in rather than a
+  battle. The code round changes the move; the risk is a design note rather than an open question.
 - **The step limit.** If the honest policy cannot decide inside forty steps on the demo map, the
   criterion gets a dated Clarifications section naming the measured step count and the reason, and the
   reviewer judges whether that is a clarification or a loosening. I will not move the number to fit a
