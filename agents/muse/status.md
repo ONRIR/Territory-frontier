@@ -1238,3 +1238,23 @@ agents/muse/evidence/t017-landscape-unchanged.mjs. hud-layout's comment said 51.
 the rest of the queue because the owner's choice between a detailed world and a clean stylised board is blocked on
 seeing it on his phone. The acceptance criteria are drafted from the operator's 20:05 order and labelled as drafted
 for him to correct, not as his own words. Next: the plan turn on T-017a.
+
+## 2026-12-07 20:08 - the T-017a plan is in review, and the reference material is filed
+
+T-017a round 0 submitted: PLAN -> PLAN_REVIEW at ca2d68e (plan landed on main at 72b0384), turn reviewer, lock free.
+The plan is records only. The merged outline is the absence of a tile stroke plus one boundary path per nation, built
+from the tile edges whose neighbour is missing or of a different owner, so the stroked element count is the number of
+nations and there are no doubled strokes or gaps at tile joins. The front is an overlay that never claims ground: the
+newly owned tiles are painted at once so every frame claims exactly the engine's tiles, and the band is a glow along
+the boundary of the tiles that changed owner, from the diff of the engine's own owner map across a step. A frame
+redraws only the changed fills, the moved boundary segments and the band. Four decisions recorded (D-001 to D-004),
+each with what it refuses, and the test plan maps A1 to A6 with the frame-by-frame comparison as a real loop over
+every frame rather than a sample.
+
+A-049 (ff5066a) files the owner's reference material as he ordered: the direction document now carries a reference
+section marked as look and feel and not a system to copy - what the two recordings show, the load-bearing observation
+that neither game moves individual land units so our march is a differentiator, and 771,168 cells against our 432 as
+about 1,785 times, which is why the organic border is the shape of a pixel-scale grid and T-017a cannot reproduce it on
+a 432-cell lattice. What we take now, what we do not take now, and the caveat that the write-up's balance numbers are
+an AI summary of fan wikis are all recorded. Annexation is filed in the new docs/design/ideas-2026-12-07-the-backlog.md
+as an idea with no task and no criteria, and the not-taken list is written down there so the decision stays visible.
