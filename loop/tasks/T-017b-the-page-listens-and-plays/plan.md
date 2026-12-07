@@ -71,11 +71,16 @@ unreadable. Then `CONTROL_LIST` gains `{ id: 'action-send', command }` and D-001
 unit string and an exact count, and the screen draws one summed army number. The design defines the model - a **share of
 your force** (`direction-2026-12-07-the-feel-of-the-two-games.md:19`), "the ratio send, already decided" (`:294`), the
 reference's percentage control at 30/20/9.4/0% (`:277`) - and does not define the unit type, the source tile, the
-destination or the rounding. D-002 proposes the smallest contract the screen can honour (the force on the selected tile,
-the type with the most units there with ties broken by `UNIT_TYPE_NAMES` order, `max(1, floor(share * count))` and no
-command at 0%, the selected target as destination) and names the literal line the test asserts and the engine reads:
+destination or the rounding. D-002 proposes the smallest contract the screen can honour (the force on the selected tile
+read through the engine's own `recordsAt`/`countAt`, the type with the most units there with ties broken by
+`UNIT_TYPE_NAMES` order, `max(1, floor(share * count))` and no command at 0%) and it says out loud the one thing the screen
+cannot supply: **a destination**. The screen carries one selected tile, so the send control supplies the second one
+itself - armed, a press on a tile makes it the destination of the selected tile's force - and D-002 records that as the
+addition it is rather than hiding it inside "no layout change". D-002 names the literal line the test asserts and the
+engine reads:
 **`move <count> <from.q>,<from.r> <to.q>,<to.r> <unit> <playerId>`**, for example `move 12 3,4 5,6 infantry P1`. The
-proposal is put to the owner, because the unit type, source and rounding are questions about what the game does.
+proposal is put to the owner, because the unit type, source, rounding and the target selection are questions about what
+the game does; the record carries the alternative it rules out so the answer can move it without moving the plan's shape.
 
 ## The tests, and what each one would fail on
 
