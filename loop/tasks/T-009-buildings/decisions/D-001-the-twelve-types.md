@@ -35,11 +35,28 @@ number, zero - and each row carries the task or system it waits for. The A3 test
 production is exactly zero rather than skipping them, so a later task that gives one an effect breaks
 that test and has to say so in its own record.
 
+**No type produces food or uranium.** The document's twelve purposes give no building either resource:
+food comes from the land (T-008's D-001: the fertile terrains feed it) and uranium from mountains at
+resource 9 or above. A building that produced them would be a second source for a resource the map
+already decides, so none does, and this record says it rather than leaving a reader to notice the two
+gaps.
+
+**Why the factory produces minerals.** Section 7.2 gives the factory "manufacturing equipment" and gives
+the iron mine "iron production", so iron is the mine's. What a factory turns out is equipment, and the
+resource for built goods in T-008's table is minerals - the development resource. A factory producing
+iron would be a second home for the mine's row, which is the failure this codebase has already paid for
+twice.
+
 **Why the city produces gold.** Section 7.2 gives it "population and army capacity". Population is the
 tiles' stock (T-008's D-003: summed from the map, no counter), so a city cannot add to it without
 reopening that decision, and army capacity is T-012's. What a city can honestly do today is widen the
 tax base it administers, so it produces gold at three a level - the only type whose production is gold -
 and this record says plainly that its two documented effects arrive with T-012.
+
+**The city's gold is flat and independent of the tax level.** It is three gold a level whatever the tax
+level is: the tax rate multiplies the *population* a nation's tiles carry (T-008's D-002), and a city is
+not population, it is administration. So a player on the low tax level still gets the city's full three,
+which is what makes a city worth building when the tax rate is low and the land is poor.
 
 **Upkeep per level, per type.** Every building costs gold to run (section 12.1: every facility has a
 build cost and a maintenance cost), `upkeep(t) * L` a step at level `L`. The six that produce nothing

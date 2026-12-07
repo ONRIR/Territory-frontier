@@ -15,7 +15,9 @@ again - so a player who overbuilds has a bad step rather than a dead nation. Des
 a rule for which building dies and a rule for the rubble, and neither is in the document.
 
 **What the numbers do.** On a refusal, the yield for that step is the tiles' yield alone - every
-building's production is zero - and the upkeep is not charged, so the nation's gold is unchanged. That is
+building's production is zero - and the **gold** upkeep is not charged, so the nation's gold is
+unchanged. The **food** upkeep is still charged, because it is the population's and not the buildings':
+people eat whether or not the harbour has a crew. That is
 what A4's test compares: the same state, short of gold, produces the tiles' numbers, keeps every stock at
 or above zero, and gets a refusal naming the shortfall.
 
