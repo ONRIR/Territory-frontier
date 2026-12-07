@@ -50,10 +50,13 @@ taken while every build fails is not a baseline.
       together on accept**: `gross` and `upkeep` are hoisted today (`ai.mjs:183-184`) and never refreshed, so the accept
       path recomputes `balance`, `gross` and `upkeep` in one step and `landBudget()`/`spare()` read the refreshed pair -
       a fresh settlement beside a stale pair is refused as evidence. **And the call count is a number, not a claim**: the
-      counting wrapper counts `canAfford` calls as well as settlement calls and asserts **no more than one `canAfford` call
-      per accepted order, plus one** - the expand rung makes 44 to 50 expand attempts per decision
-      (`scripts/bench/NEXT.md:14`) - so the O(1) pre-check with `canAfford` only for the candidate about to be accepted is
-      asserted, not described. The `ownedTiles` work that costs 1,555 ms at 4,096 is nested inside
+      counting wrapper counts `canAfford` calls as well as settlement calls and asserts **at most one `canAfford` call per accepted order, plus one per rung that ends without accepting, at most three**
+      - the expand rung makes 44 to 50 expand attempts per decision (`scripts/bench/NEXT.md:14`) - and **prints that count
+      beside the number of candidate tiles the rung considered**, so the test shows the per-tile walk is gone instead of
+      asserting a constant. The "plus three" is the design rather than slack: a probe can answer no, a no leaves no accept
+      behind it, and the expand, build and recruit rungs can each end without accepting once. A bound of "accepted orders
+      plus one" would fail a correct implementation and would push it to let `accepted()` discover refusals through the
+      engine, which is the shape this task removes. The `ownedTiles` work that costs 1,555 ms at 4,096 is nested inside
       `nationYield`/`nationUpkeep` (`NEXT.md:30`), so it follows from this lift; `ai.mjs`'s own helper is not that cost and
       is not what this criterion is about. A test that only compares two identical steps passes both a cache that is never
       invalidated and one invalidated every step, and is not accepted as evidence here.

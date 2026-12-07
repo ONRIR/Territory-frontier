@@ -128,8 +128,13 @@ apply the same order list, and assert the AI's verdict at each candidate matches
 (`economy.mjs:142-144`, `287-295`), so it is called once per **accepted order** - plus the build and recruit sites, which
 test one candidate each - and not once per candidate tile, which is what the O(1) pre-check in "What the fix is" buys. The
 bound is not a sentence to be taken on trust: the expand rung makes **44 to 50 expand attempts per decision**
-(`scripts/bench/NEXT.md:14`), and the counting wrapper asserts **no more than one `canAfford` call per accepted order, plus
-one**, so the number in the test is the bound and not a guess about a sentence. Every cost the AI tests today is gold (`expansionCost` and `BASE_COST` return
+(`scripts/bench/NEXT.md:14`), and the counting wrapper asserts **at most one `canAfford` call per accepted order, plus one per rung that ends without accepting, at most three**.
+**The "plus three" is not slack, it is the design**: the fix calls `canAfford` for the candidate about to be accepted, and
+that answer can be no - a no is a call with no accept behind it - so the expand, build and recruit rungs can each end
+without accepting, once. A bound of "accepted orders plus one" could not be met by a correct implementation, and the
+cheapest way to meet it would be to stop probing before the accept and let `accepted()` discover the refusal through the
+engine, which is the shape this task exists to remove. The wrapper also prints **the number of candidate tiles each rung
+considered** beside that count, so the test shows the per-tile walk is gone rather than asserting a constant. Every cost the AI tests today is gold (`expansionCost` and `BASE_COST` return
 numbers), so `{ gold: cost }` is the shape, and `canAfford` refusing a population cost (`economy.mjs:307-309`) is correct
 and is not to be "fixed" later.
 
@@ -174,8 +179,8 @@ would notice; **the clone-state equivalence test** in Q2, because the AI's clone
 or its verdicts are about a different world. **Determinism and the golden are two claims, and neither substitutes for the other**: the determinism test compares two
 runs of the new code and proves the new code is stable; the settlement golden compares the new numbers against the ones
 the AI budgeted with before the refactor. Both are required. **The `canAfford` call count is a test, not a hope**: A4's counting wrapper
-counts `canAfford` calls beside settlement calls, so "once per accepted order, plus one, and not once per candidate tile"
-is a number in the suite rather than a sentence in this document.
+counts `canAfford` calls beside settlement calls and prints the candidate tiles each rung considered, so **at most one `canAfford` call per accepted order, plus one per rung that ends without accepting, at most three**
+is a number in the suite beside the per-tile count, rather than a sentence in this document.
 
 ## What each size buys, stated plainly
 
