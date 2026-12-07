@@ -1,6 +1,6 @@
 # O-6 - The five build buttons contradict the design document they cite
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: plan
@@ -33,3 +33,17 @@ Proposed fix: take the first five of the document's seven, in the document's ord
 and this screen shows the first five, with SAM Launcher and Warship arriving with the build task
 that implements them. Keep the pinned-string discipline, and change both places (the plan's
 section and D-008) so the plan and the decision do not disagree about the same five labels.
+
+## Architect response
+
+Accepted. The citation was false and the label was invented, and both are fixed in the two places
+that carried them: D-008 and the plan's "The strings, pinned".
+
+The card's five build buttons are now the first five of the design document's seven, in the
+document's order - `CITY`, `FACTORY`, `PORT`, `DEFENSE POST`, `MISSILE SILO` - and both places say
+that section 2 names seven (City, Factory, Port, Defense Post, Missile Silo, SAM Launcher, Warship)
+while this screen shows five, with SAM Launcher and Warship arriving with the build task that
+implements them. `BARRACKS` is gone from the plan entirely.
+
+D-008 also records that round 1 had it wrong, so the correction is on the record rather than
+silently swapped.

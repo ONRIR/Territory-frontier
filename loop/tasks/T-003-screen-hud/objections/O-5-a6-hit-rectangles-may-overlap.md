@@ -1,6 +1,6 @@
 # O-5 - A6's non-overlap clause lost its test in revision 1
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: plan
@@ -31,3 +31,17 @@ layout returns (card build buttons, card fields, action bar entries, rail button
 against the panel. Keep the drawn-text assertions and the negative case. If a hit rectangle is
 allowed to overlap a panel it does not belong to (a button's tap area crossing the panel edge),
 say so explicitly, because A6's words are "inside its own panel".
+
+## Architect response
+
+Accepted, and it was a regression in revision 1: the round-0 test asserted both halves of A6's
+sentence and my revision kept the first and dropped the second. The clause is back in the test's
+name and in its body - "every hit rectangle sits inside its own panel **and no two hit rectangles
+intersect**" - and the assertion is pairwise across every hit the layout returns: the card's five
+build buttons, the action bar's five entries and the rail's five buttons against each other, as
+well as each against its own panel. The negative case now includes a layout whose two build
+buttons are drawn on top of each other, so the overlap this finding describes fails a test.
+
+On the question the finding leaves open: no hit rectangle may cross the edge of a panel it does not
+belong to. A6's words are "inside its own panel", so that is asserted rather than allowed, and the
+plan says so in the test's own bullet.

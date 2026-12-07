@@ -69,9 +69,10 @@ show the same numbers from the same derivation. Manpower (`floor(population / 4)
 as D-004's honesty about the deltas.
 
 Every string is pinned in `plan.md` under "The strings, pinned": the card's five field labels, its
-five build buttons (`CITY`, `FACTORY`, `PORT`, `DEFENSE POST`, `BARRACKS` - the design document's
-section 2 build systems), the action bar's five entries, the rail's five buttons, the six chip
-labels and the title.
+five build buttons, the action bar's five entries, the rail's five buttons, the six chip labels and
+the title. (The build buttons are the first five of the design document's seven systems, in its
+order - `CITY`, `FACTORY`, `PORT`, `DEFENSE POST`, `MISSILE SILO` - corrected in revision 2 under
+O-6; revision 1 of this response named `BARRACKS`, which the design does not have.)
 
 The A6 test is no longer a geometry test. "the card shows its five fields and its five build
 buttons as drawn text, and every hit rectangle sits inside its own panel" asserts each field as a
