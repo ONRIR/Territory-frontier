@@ -891,15 +891,15 @@
     },
     "T-013-ai-nation": {
       "id": "T-013-ai-nation",
-      "state": "REVIEW",
+      "state": "DONE",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
       "candidate": "3be5b0dfaf67b9c4e3ed3c137f2fbf705cda677d",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T12:16:01.319Z",
-        "log": "loop/tasks/T-013-ai-nation/gate/gate-r1-architect.log",
-        "summary": "pass=208 fail=0"
+        "at": "2026-12-07T12:36:17.894Z",
+        "log": "loop/tasks/T-013-ai-nation/gate/gate-r1-main.log",
+        "summary": "pass=211 fail=0"
       },
       "history": [
         {
@@ -969,7 +969,8 @@
           "round": 1
         }
       ],
-      "reviewBase": "5f1cb388c943baced1f5f71f4c5930c6827a4140"
+      "reviewBase": "5f1cb388c943baced1f5f71f4c5930c6827a4140",
+      "mergedSha": "85f17268e5ddaa0ac068c9ae5cf9397c337f91a9"
     },
     "T-014-playable-screen": {
       "id": "T-014-playable-screen",
