@@ -32,10 +32,22 @@ Three things, all of them the screen's business and none of them a rule change:
 1. **The selected tile's panel draws the numbers that explain a failing attack**: the attacker's and the
    defender's power from `powerOf`, and whether the force is larger than the supply that feeds it. A player
    whose attack keeps failing sees the comparison instead of a silent refusal.
-2. **FORTIFY and SUPPLY issue the commands they draw.** Both are in `COMMAND_TYPES` already and both draw
-   today with nothing behind them; after this task they hold ground and raise a resolvable force.
-3. **A cornered AI surrenders** under T-013's `cannotRecover`, so a player is never left pressing next-turn
+2. **A cornered AI surrenders** under T-013's `cannotRecover`, so a player is never left pressing next-turn
    against an opponent that cannot come back. That ending already exists; this task draws it.
+3. **A match that cannot be decided ends as a draw** - the ruling above - and the screen draws it without a
+   winner.
+
+## Correction, revision 3 (O-1): FORTIFY and SUPPLY stay inert and out of scope
+
+Revision 2 said those two controls "issue the commands they draw. Both are in `COMMAND_TYPES` already". That was
+wrong, and the reviewer measured it: `src/core/commands.mjs:12` is `['expand', 'build', 'upgrade', 'end-step',
+'recruit', 'move']` - six types - and `KEYS` and `COMMAND_TOKENS` carry the same six. Neither FORTIFY nor SUPPLY
+is among them, so the two controls draw today and do nothing, and after this task they still draw and still do
+nothing. **They stay inert and out of scope.** Giving them commands means two new command types in T-011's set,
+with their own decision, their own refusals and their own tests, and it needs the owner's word; it cannot ride
+inside a task whose own scope says no rule changes here. D-001's test - every control's command is one
+`validateCommand` accepts - is satisfied by building `controls` from the three commands this task owns, so an
+inert control has no command to fail the test with.
 
 ## What would change this decision
 
