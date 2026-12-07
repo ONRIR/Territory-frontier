@@ -66,10 +66,11 @@ test('a bombardment reaches exactly its range and no further, and takes no groun
   assert.match(out.reason, /shoots 3 hexes/);
 });
 
-test('an enemy tile with no units on it is taken, and nothing fights for it', () => {
+test('an enemy tile with no units on it is taken, and a defended one is still a fight', () => {
   // The owner's ruling of 2026-12-07 12:50: a move onto an undefended enemy tile takes it - no fight, no
   // loss, no points - because his win condition is total control and a tile nobody holds could otherwise
-  // never be taken. This assertion pinned the opposite rule until the ruling moved it under the test.
+  // never be taken. This test pinned the opposite rule until the ruling moved it under it; both directions
+  // are pinned now, because the branch that takes a free tile must not swallow the fight next to it.
   const state = arena();
   state.units.push(stack('p1', 0, 0, 'infantry', 4));
   const result = move(state, { playerId: 'p1', from: { q: 0, r: 0 }, to: { q: 1, r: 0 }, unit: 'infantry', count: 4 });
@@ -77,9 +78,19 @@ test('an enemy tile with no units on it is taken, and nothing fights for it', ()
   assert.equal(result.captured, true);
   assert.equal(result.undefended, true);
   assert.equal(result.attackerLosses, undefined, 'nothing fought, so nothing was lost');
-  assert.equal(state.ownership.ownerOf({ q: 1, r: 0 }), 'p1', 'ownership did not move');
-  assert.equal(countAt(state.units, 'p1', { q: 0, r: 0 }, 'infantry'), 0, 'the group walked in');
-  assert.equal(countAt(state.units, 'p1', { q: 1, r: 0 }, 'infantry'), 4, 'the group holds the tile it took');
+  assert.equal(state.ownership.ownerOf({ q: 1, r: 0 }), 'p1', 'the tile changed hands');
+  assert.equal(countAt(state.units, 'p1', { q: 0, r: 0 }, 'infantry'), 0, 'the group left the tile it came from');
+  assert.equal(countAt(state.units, 'p1', { q: 1, r: 0 }, 'infantry'), 4, 'and holds the tile it took');
+  assert.deepEqual(state.units.filter((unit) => unit.playerId === 'p1').map((unit) => unit.points), [0], 'a walk-in earns no experience');
+
+  // A defended enemy tile at the same distance is an attack, resolved by D-006, not a walk-in.
+  const defended = arena();
+  defended.units.push(stack('p1', 0, 0, 'infantry', 40));
+  defended.units.push(stack('p2', 1, 0, 'infantry', 4));
+  const fought = move(defended, { playerId: 'p1', from: { q: 0, r: 0 }, to: { q: 1, r: 0 }, unit: 'infantry', count: 40 });
+  assert.equal(fought.ok, true);
+  assert.equal(fought.attacked, true, 'a defended enemy tile is still an attack');
+  assert.equal(fought.undefended, undefined, 'and is not reported as a walk-in');
 });
 
 test('every level boundary is written in the byte form as the level its points earn', () => {

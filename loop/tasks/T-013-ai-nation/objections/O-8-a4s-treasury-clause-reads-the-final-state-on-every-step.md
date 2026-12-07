@@ -1,0 +1,22 @@
+# O-8 - A4's treasury clause is asserted against the final state, once per step
+
+Status: OPEN
+Raised by: reviewer
+Round: 1
+Target: code
+Severity: minor
+
+Reason: A4's second clause is "its treasury is never negative at any step", and the test loops over
+`match.log` but reads `state.treasury` - the final state - on every iteration. So the assertion checks the
+end balance as many times as there were steps and can never see a dip that the settlement later covered.
+The criterion happens to hold, because the ledger refuses a debit a nation cannot pay, so gold cannot go
+negative today; the test does not prove it and would not fail if that changed.
+
+Evidence: `tests/unit/match-ai-versus-ai.test.mjs`, the loop `for (const entry of match.log) { for (const
+[playerId, resource, amount] of state.treasury.entries()) ... }`, where `entry` is used only in the message;
+and `src/core/ledger.mjs:28`, which refuses an unpayable debit with `${playerId} has ${current}, cannot pay
+${amount}`.
+
+Proposed fix: have `runMatch` put each nation's gold balance into its `log` entry and assert over those
+snapshots, or keep the assertion and add a sentence saying the ledger's refusal is the guarantee and the
+end-state check is a belt rather than the proof.
