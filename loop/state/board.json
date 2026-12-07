@@ -244,14 +244,14 @@
     },
     "T-004-map-overlays": {
       "id": "T-004-map-overlays",
-      "state": "REVIEW",
+      "state": "DONE",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
       "candidate": "fc8ebc1324322231e7e9b77e8fa33aa51fe23f50",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T05:36:56.158Z",
-        "log": "loop/tasks/T-004-map-overlays/gate/gate-r1-architect.log",
+        "at": "2026-12-07T05:43:47.068Z",
+        "log": "loop/tasks/T-004-map-overlays/gate/gate-r1-main.log",
         "summary": "pass=117 fail=0"
       },
       "history": [
@@ -315,7 +315,8 @@
           "round": 1
         }
       ],
-      "reviewBase": "41f2f1a8fcfd94d92ca70d0898e16b8aeff0ae6b"
+      "reviewBase": "41f2f1a8fcfd94d92ca70d0898e16b8aeff0ae6b",
+      "mergedSha": "8057a2ee1c433e8d66062f38ef9a2abb02315dff"
     },
     "T-005-portrait-hud": {
       "id": "T-005-portrait-hud",
