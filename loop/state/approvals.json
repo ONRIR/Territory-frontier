@@ -1076,6 +1076,19 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:17 EET",
       "note": "Main at 22:17 EET on 2026-12-07, after the Reviewer verified A-068 to A-071 as records only. Applied: 4c now presents the two accounts of the decide cost as the two sides of one loop (range 3 is a for(;;) at ai.mjs:242 stopping at :262 on rejected candidates, so its iterations are the accepted expansions; per candidate expansionCost through ownedTiles, canPay through settlement, nationUpkeep and nationYield with a string key per cell, gapTo spreading every enemy cell; after the choice accepted leads to tryOn and a real step() which repeats ownedTiles and expansionCost), with the arithmetic of accepted expansions x candidates x (owned x 2 + enemy) giving about 6.4 million operations at 432 and 750 million at 4,000 for the measured 0.371 s and 6.169 s. The candidate first item is now memoizing inside decide - lifting settlement() and ownedTiles() out of the candidate loop because they change only when an order is accepted, and computing the enemy distance field once per iteration - a few lines in ai.mjs with no engine API change and no test change, with the condition stated plainly: if it brings 6.169 s to tens of milliseconds the structural items are not needed for the AI, and the order becomes memoize, then measure, then decide whether the maintained sets are worth their price; nothing implemented, the measurement agent's counters decide. The frontier and maintained-sets items stay, renumbered and re-priced as the structural route if memoization falls short. Also corrected: the draw column is 9.5 / 1.96 / 1.19 microseconds per visible cell at 432 / 4,000 / 8,000, and the withdrawn 16,000 row at 69.80 ms was 4.4 microseconds per cell, more anomalous than previously stated; the 2.76 ratio stays withdrawn. Study only.\n"
+    },
+    {
+      "id": "A-074",
+      "kind": "record",
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "docs/design/study-2026-12-07-where-the-cost-goes.md",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:18 EET",
+      "note": "Main at 22:18 EET on 2026-12-07, relaying the counters, which replace every earlier account of the decide cost. Applied: 4b is now the measured split of one decide call at 4,096 cells (1,076 owned per nation, 44 orders, 6,118 ms) - 1,164 real single-command step() calls at about 3.9 ms each for 4,557 ms or 74.5%, and 14,952 ownedTiles calls returning 16,523,495 tile objects for 1,561 ms or 25.5%, with 50 tilesInOrder calls - and both earlier estimates are shown wrong in opposite directions (42,300 ownedTiles calls was 2.8x the measured 14,952; 44 attempts was 26x below the measured 1,164), with the cloneState-plus-44-ticks account refuted (about 130 ms against 6.169 s, and accepted reached from six places at ai.mjs:229, :262, :277, :307, :357, :380 so attempts are not orders). Consequences recorded: the first item is now estimating an order's outcome without a full engine step per attempt, named as the architectural difference from the reference games with the mechanism left as an open design question; memoizing ownedTiles stays but is demoted to item 2 with its ceiling stated as a quarter of the call and less in practice, since the steps call it too; the frontier and maintained sets stay as the structural route; range 5 stays recorded. The measured 16,000 row is added (63,664 ms for one nation, 4,193 owned, 45 orders, about 127 s per tick for two nations against the design's 30 s) and stated as the measured answer to why the 16,000 and 32,000 rows could not be run. The missing list now leads with the split of the 74.5%. Study only.\n"
     }
   ]
 }
