@@ -1240,13 +1240,13 @@
     },
     "T-017-screen-fills-the-device": {
       "id": "T-017-screen-fills-the-device",
-      "state": "IMPLEMENTING",
+      "state": "REVIEW",
       "round": 0,
       "returnTo": null,
-      "candidate": "e49fd206c69214004c2f7a564d79a26066f0ac28",
+      "candidate": "2bcf053b89cb201798e7479fcade94ceaef5bb62",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T17:56:05.493Z",
+        "at": "2026-12-07T17:57:55.283Z",
         "log": "loop/tasks/T-017-screen-fills-the-device/gate/gate-r0-architect.log",
         "summary": "pass=273 fail=0"
       },
