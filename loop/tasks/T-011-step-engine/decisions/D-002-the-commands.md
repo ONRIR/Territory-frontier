@@ -27,3 +27,23 @@ to guess.
 
 **Why `end-step` carries a player.** Settlement is per nation (D-003), so the command says whose economy
 settles. It has no other arguments: everything it needs is in the state.
+
+## What the code does (code round)
+
+`validateCommand(command, { players })` is the only gate, and it refuses every key it did not expect: a
+command whose key set is not exactly the one its type names is `malformed`, so a typo in a log's field name
+fails loudly instead of being ignored. `players` is optional; when a caller has the match's nation list, a
+command for a nation the match does not know is malformed rather than refused.
+
+The canonical lines are:
+
+```
+expand p1 3,4
+build p1 3,4 warehouse 1
+upgrade p1 3,4
+end-step p1
+```
+
+`commandLine` validates before it writes, so a broken command can never reach a log; `parseCommandLine`
+validates what it read, so a broken line throws instead of producing a command that would be refused later
+with the wrong reason. Both directions round-trip for all four types, including negative coordinates.

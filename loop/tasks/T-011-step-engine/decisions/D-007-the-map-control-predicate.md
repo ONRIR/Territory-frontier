@@ -42,11 +42,9 @@ nation taking the map from another, not about a match that never had one. The en
 surrender, a peace vote - land with T-014's screen and are not modelled here; this predicate is the check
 they will call, and it is the only place a "does one nation hold everything" question is answered.
 
-**The consequence, stated rather than hidden.** A one-nation match answers with that nation from tick 0,
-because it owns every owned tile the moment it owns one. That is the predicate the owner asked for, not a
-bug, and it means a caller deciding "the match is over" must also know how many nations the match has.
-What *ends* a match - the command, the screen, the surrender and the peace vote - is not this task's; the
-owner's decision says those commands land with the screen that offers them.
+**How it is computed.** It walks the map's tiles in the canonical order and collects the distinct owners it
+finds, stopping as soon as a second one appears: the answer is a property of the tiles, so it is read from
+them rather than from a counter. The cost is O(tiles) - 432 on the default map - and it writes nothing.
 
 **What it is not.** Not a score, not a percentage of the map, not a leaderboard. A caller that wants "how
 much of the map does each nation hold" computes that from the ownership, which already answers it.
