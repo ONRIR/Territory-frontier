@@ -41,5 +41,20 @@ found.
 
 One extra pass over `outcomes` (already in hand) and no change to `step`, the settlement or the ledger. A refused
 command keeps today's behaviour exactly: no accepted `end-step`, so the forecast is drawn, and A1's alarm stays
-green. The only behaviour that changes is the zero-net step, which prints `0` - which is why the test for it is
-built on a state that nets zero rather than on the demo, where every step moves 24.
+green. The only behaviour that changes is a settlement that nets zero, which prints `0`.
+
+## The number that made this record wrong once
+
+The first version of this record ended "on the demo state every step moves 24". That was the double-charge
+arithmetic T-015 removed: after T-015 an `end-step` moves p1 by **47** and p2 by **62** on the demo state, and the
+card in the same drawing still reads `UPKEEP 23`. The conclusion it supported - that no existing step reaches the
+zero path - holds; the figure was stale, and the reviewer's O-2 caught it. The same stale 24 is in `task.md`,
+which is the requester's text; Main authorised its correction as A-024.
+
+## Which state proves the rule, and which only looks like it does
+
+Since T-015 the forecast and the settlement's net are the same arithmetic, so a settlement that nets zero has a
+forecast of zero: the chip draws `0` under the old line and under the new rule, and such a state cannot tell them
+apart. The state that can is the other-nation case above - p2's `end-step` with p1 selected, p1's forecast 47 and
+its balance unmoved - and that is the state A4's test is built on, with the state asserted to discriminate before
+the drawing is asserted at all (O-1).

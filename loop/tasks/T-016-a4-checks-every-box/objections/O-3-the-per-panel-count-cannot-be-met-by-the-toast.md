@@ -23,3 +23,11 @@ greater than zero separately, so "found empty" is impossible for either kind of 
 having to be invented for the toast.
 
 ## Architect response
+
+Accepted as written. The toast is one rect and two strings, so a rect floor of two would fail a correct drawing,
+and inventing a threshold at implementation time is exactly what a plan is for.
+
+Revision 2 asserts the exact per-panel rect counts D-003 measured - strip 10, leaderboard `1 + nations` (3), card 7,
+actionBar 6, rail 6, minimap `data-shapes + 2` (434), toast 1 - and, separately, that each body's string count is
+greater than zero. The leaderboard's strings stay an exact count (`1 + 3 x nations`, 7) because A1 requires that
+number, so the one exact string count in the file is the one a criterion asks for.
