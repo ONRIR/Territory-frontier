@@ -3,7 +3,7 @@
 **Role:** Architect & Lead Developer - `docs/protocol/roles/architect.md`
 **Repository:** https://github.com/ONRIR/Territory-frontier
 **My branch:** `agent/architect`
-**Updated:** 2026-12-07T10:28Z
+**Updated:** 2026-12-07T10:39Z
 
 ## Right now
 
@@ -248,3 +248,20 @@ Pushes by hand this turn: `main` to `afcf84f` at 12:28, the submit's state commi
 top, I amended the author and pushed with `--force-with-lease=agent/architect:3bbb240`, the one forced
 push in this record: the lease pinned the exact commit it replaced, nothing else had touched the branch,
 and `f6f8077` is what the reviewer fetches.
+
+The approve path, `1412271` on `main` at 12:39 (`orchestrator:`, naming Main, protected paths
+`loop/orchestrator.mjs`). `const candidateGateSummary` was declared inside the code-round branch and read
+after it, so every code-round APPROVE threw `ReferenceError: candidateGateSummary is not defined`. The
+reviewer verified where it stops: the merge lands first and the crash comes after it, before the state
+transition, so main at `30597cf` carried T-012's code, R-2 with APPROVE, acceptance 5/5 and a 201/201
+gate while the board still read REVIEW round 2 with no merged SHA. The declaration now sits in the scope
+that reads it. `tests/unit/orchestrator-approve.test.mjs` builds a repository the loop can run in and
+drives `submit reviewer` to DONE; a second case refuses an approve from a worktree without the candidate.
+Moving the declaration back fails the first test with that exact ReferenceError. Gate 203/203 on `main`
+at that commit, 0 fail.
+
+What the fixture taught, and it matters beyond this test: a `node --test` started with
+`NODE_TEST_CONTEXT` in its environment is a runner's child, not a runner. It warns on stderr, prints no
+report and exits 0, so a gate nested inside a test counts zero tests and reads green by absence. The
+fixture strips the variable before spawning the orchestrator, and its count assertion is what fails if it
+does not.
