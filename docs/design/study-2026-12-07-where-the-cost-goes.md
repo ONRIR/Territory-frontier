@@ -151,13 +151,69 @@ visible set rebuilt), and the front band (already incremental).
 
 The order to start: 1, then 2, then 3, with the measurement running alongside and deciding 4 to 6. None of these
 changes the ownership unit, and none of them is the smoothing question: they make the same ownership cheaper to read.
+**The measured numbers arrived after this ordering was written and change it: see section 4a.**
+
+## 4a. What the measured stages say, and what they change here
+
+The measuring task agent's numbers, on the real engine at main `9934ccc` with no engine change, relayed by Main. They
+are his, not mine, and they are quoted as given. Medians, worst in brackets.
+
+| stage | 432 | 4,000 | 8,000 | 16,000 | 32,000 |
+| --- | --- | --- | --- | --- | --- |
+| full step (ms) | 0.54 | 3.01 | 6.21 | 25.26 (32.02) | 33.31 (63.91) |
+| end-tick command, each, twice a tick (ms) | 0.143 | 2.79 | - | ~12.6 | ~16.7 |
+| expansion command (ms) | 0.001 | - | - | - | 0.001 |
+| movement command (ms) | 0.006 | - | - | - | 0.006 |
+| empty step (ms) | 0.001-0.003 at every size | | | | |
+| change matrix: no change / one cell / ten cells / several fronts (ms) | 0.000-0.014 at every size | | | | |
+| `counts()` alone (ms) | 0.016 | 0.099 | 0.248 | 0.408 | 0.658 |
+| `buildScene` (ms) | 2.04 | 11.79 | 18.90 | 69.80 | 57.86 |
+
+**What they confirm.** Item 1 is the step. At 16,000 the two end-tick commands are 2 x ~12.6 = 25.2 ms against a 25.26
+ms step, and at 32,000 2 x ~16.7 = 33.4 against 33.31: the settlement, which walks the nation's tiles through the same
+full scan this study named, is effectively the whole of a step, and nothing else in the step is measurable. `counts()`
+climbing 0.016 to 0.658 ms is the same structure in a smaller place. Item 3 is the largest single number at the top
+count: `buildScene` 57.86 ms against a 33.31 ms step.
+
+**What they change.** Item 2, the frontier set, drops. The expansion command is 0.001 ms flat at 432 and at 32,000: the
+double scan and the `Math.min` spread are real in the code and are not where the time goes. It stays on the list as a
+safety and memory item - a spread that stops being safe at large counts is a defect waiting for a bigger map - not as a
+performance win. Items 1 and 3 move ahead of everything else, item 1 first because it is the smaller change carrying
+the larger confirmed share of a step.
+
+**What they contradict, stated rather than smoothed.**
+
+- The study said the repeated recomputation in the rules - expansion, the AI's sorts - is where a step goes. The
+  numbers say the rules' command handlers are flat and the cost is in the settlement, a different rule, and in
+  preparing the scene, which is not a rule at all. The code reading was right about what the code does and wrong as a
+  claim about cost.
+- The change matrix flat at 0.000-0.014 ms says per-event work is already negligible, so "incremental" in the sense
+  this study used it - a dirty set per event - buys nothing. What is expensive is anything that walks all of the
+  ownership, once per settlement or once per frame. The word survives, the mechanism it named does not.
+- The end-tick figures and the step do not reconcile at 4,000: 2 x 2.79 = 5.58 against a 3.01 ms step. Either the two
+  rows were measured on different states or the end-tick figure is not the per-command median at that size. I cannot
+  tell which from the numbers and I am not going to average the difference away; it needs one line from the measuring
+  agent.
+- `buildScene` is not monotonic: 69.80 ms at 16,000 and 57.86 ms at 32,000. Viewport culling would explain it, but
+  "would explain" is not a measurement, so no ordering here rests on the 32,000 figure being lower than the 16,000 one.
+
+**The one number that now decides the next step.** `buildScene` is the largest item at the top count, and these figures
+do not say how much of it is deriving the draw list - the `entries()` sort and the per-nation `ownedTiles`, which items
+1 and 3 remove - and how much is building a polygon per visible tile, which only a different renderer removes. That
+split decides whether item 3 or the renderer comes next, and it is the single number I would ask for.
+
+**The revised order.** 1, then the `buildScene` split, then either 3 or the renderer on that split, then typed arrays,
+then the worker. The worker stays last and the numbers strengthen the reason: it would move 33 ms of settlement off the
+main thread without removing any of it, and item 1 removes it.
 
 ## 5. Numbers I do not have
 
 Stated so nobody reads a guess as a measurement:
 
-- The split of a full redraw between deriving the draw list, serialising the string, and the browser's parse, layout
-  and paint. It decides whether 1 to 3 or 4 comes first.
+- The split of `buildScene` between deriving the draw list and building a polygon per visible tile, and the split of a
+  full redraw between that and serialising the string plus the browser's parse, layout and paint. Section 4a says why
+  the first of these now decides the order. **Partly supplied:** the step's own split is measured (section 4a) - the
+  settlement is the step.
 - The split of a step between command validation, the rules a command calls, the AI, and settlement.
 - Allocation volume and GC pauses per frame and per step, at 432, 4,000 and 16,000 land units.
 - Bytes per tile for our state as it stands, measured rather than estimated from field counts.

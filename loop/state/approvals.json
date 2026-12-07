@@ -917,6 +917,19 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:07 EET",
       "note": "Main at 22:07 EET on 2026-12-07, accepting the Reviewer's closure rule and ordering it written into the protocol rather than left in a discussion message: the Reviewer may close a minor objection on a DONE task provided the closure names who closed it and why it needs no round, the record carries a verify line listing every objection whose status changed outside a review round, and no acceptance box is ticked by the closure; a closure that would need a code or test change reopens the task instead. Recorded as AGENTS.md rule 4 and docs/protocol/implementation.md section 7c. The other two conditions Main named in the same order were already AGENTS.md rules 1 and 2 with their reasoning in implementation.md, so this commit only corrects that file's own heading, which counted three rules and then described them. This commit carries the two protocol files and this entry; no code, no src/, no tests/.\n"
+    },
+    {
+      "id": "A-061",
+      "kind": "record",
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "docs/design/study-2026-12-07-where-the-cost-goes.md",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:10 EET",
+      "note": "Main at 22:10 EET on 2026-12-07, delivering the measuring task agent's stage numbers (real engine, main at 9934ccc, no engine change) and requiring the study to state what they confirm, what they change in its ordering, and which item it weakens, with any conflict between the study and the measurement stated rather than reconciled by wording. Done as section 4a: item 1 is confirmed as the whole of a step (two settlements of ~12.6 ms at 16,000 against a 25.26 ms step, ~16.7 against 33.31 at 32,000), item 3 is confirmed as the largest single number (buildScene 57.86 ms), item 2 drops to a safety and memory item because the expansion command is 0.001 ms flat, the per-event incremental framing is withdrawn because the change matrix is flat, and the two things the figures do not support are named as conflicts: the end-tick row and the step do not reconcile at 4,000, and buildScene is not monotonic. The one missing number is now the buildScene split. No numbers of mine, no code.\n"
     }
   ]
 }
