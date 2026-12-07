@@ -175,6 +175,34 @@ Two consequences for the record, neither of them acted on here:
 - **Nothing visual is built now.** T-017 is the task in flight, and every task before the visual stage keeps drawing
   in the palette that exists.
 
+### Three separate things, three different answers
+
+Recorded 7 December 2026, correcting a claim the operator made to the owner and corrected the same day: that the
+smoothness of the borders is a rendering job, so the cell count does not need to grow. That was true of the motion
+and of the edge quality. It was not true of the shape, and the owner has understood it correctly.
+
+The drawing stage carries three things that look like one, and they have three different answers:
+
+- **Motion smoothness** is a rendering job at any cell count. The gliding growth front above is this, and it works
+  on the lattice we have.
+- **Border shape** is limited by the lattice. With 432 cells (24 by 18) the drawn border can be a smooth curve, but
+  its shape is quantised to the hex lattice: the border follows hex edges, so its wobble is one cell wide. No
+  high-resolution raster fixes that while every cell is painted whole.
+- **World detail** - coastlines, islands, the small shapes that make a map read as a place - is limited by the
+  lattice in the same way, and cannot be faked.
+
+So the merged-outline work, the one continuous surface and no visible grid, delivers clean borders on a coarse
+lattice. It does not deliver territorial.io's look, and this document is not to be read as promising that it does.
+
+What that changes, and what it does not:
+
+- The merged-outline rendering is needed at any cell count, so it still comes first.
+- The decision on a finer grid waits until he has seen it on his phone. It is his decision, made on the picture.
+- Nothing here starts a cell-count increase, re-scales the board, or lets a plan claim the coarse lattice is
+  invisible.
+- If a later task proposes more cells, it comes with a measured cost for the engine step and for the drawing, in
+  the counted terms used for T-021, not with an estimate.
+
 ### Known item for the drawing stage: in landscape the panels sit over the board
 
 Measured on the round that closed the portrait void (T-017, 7 December 2026), at 844x390, where the map is drawn
