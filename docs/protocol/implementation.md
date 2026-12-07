@@ -137,13 +137,49 @@ issue a brief to the role that is not on turn, so the two agents can never work 
    `origin/main`, checks the fetched board names this role, takes the write lock, commits and
    pushes it, syncs the role's worktree, and prints the brief: task, state, round, what to
    read, what it may write, what this turn must produce.
-3. The agent does the work and commits it in its own worktree.
-4. `node loop/orchestrator.mjs submit <role> --message "..."` runs the checks for that role
+3. **Before anything else in the turn, the agent re-reads the sources** (§6a): the task's
+   `task.md`, `acceptance.md`, `plan.md`, `decisions/**` and, for the Reviewer, `reviews/**` and
+   `objections/**`, plus the two starting documents, `docs/design/game-design.md` and
+   `docs/protocol/ai-to-ai-loop-spec.md` - from the files at their current commits, not from
+   memory, the brief or a summary. Every round, of every kind.
+4. The agent does the work and commits it in its own worktree.
+5. `node loop/orchestrator.mjs submit <role> --message "..."` runs the checks for that role
    and state, runs the gate where the role is the Architect, merges into `main` where the
    turn produced something the other side must see, advances the state and appends the turn
    to `loop/runs/<run>/transcript.md`.
-5. If `submit` refuses, nothing advances and the agent keeps the lock until it either fixes
+6. If `submit` refuses, nothing advances and the agent keeps the lock until it either fixes
    the problem or runs `orchestrator release <role>` to hand the turn back.
+
+## 6a. Read the sources again, before every round
+
+The owner's instruction, given on 2026-12-07: *"put an order to go back to the plans and the
+starting .md files after every round."* It is a standing order of the loop, not advice, and it
+applies to both roles and to every kind of round - a plan round, a code round, a review round.
+
+What it means, operationally:
+
+- **The turn starts with reading.** The agent on turn reads before it produces anything: no plan,
+  no code, no verdict is written before the files have been read in that turn.
+- **The plan files of the task on the board**: `loop/tasks/<id>/task.md` (what was asked),
+  `acceptance.md` (what is checked), `plan.md` and `decisions/**` (what was decided), and for the
+  Reviewer also `reviews/**` and `objections/**`.
+- **The two starting documents**: `docs/design/game-design.md`, the design the owner sent, and
+  `docs/protocol/ai-to-ai-loop-spec.md`, the loop spec. A task read only through its own plan can
+  drift from the documents it exists to serve, and nobody would notice until the build is wrong.
+- **From the files at their current commits.** `git show origin/main:<path>` from the main
+  checkout, or the file in the worktree after `turn` has synced it. A remembered rule, criterion
+  or decision is a version nobody can point at; the loop's claim is that every step is checkable
+  against a file at a commit.
+- **A turn that relies on something says where it read it**: the path and the commit. A claim
+  that cannot be traced to a file at a commit is not a claim the other side has to accept.
+- **The turn says what changed.** Before it reports anything else, the turn states what changed in
+  those files since the previous round - a criterion added, a decision superseded, a rule
+  rewritten, or "nothing changed". That line is how the other side knows the reading happened and
+  what it is now working from.
+
+The reason it is written down rather than left to discipline: the two roles share no memory, only
+a repository. What each of them knows is what the files say at the commit it read, and that is
+exactly what the other side can check.
 
 ## 7. The final stage
 
