@@ -61,15 +61,21 @@ labels the provisional palette.
 `controlsFor` (`src/ui/screen.mjs:141-149`) builds a control only for an id that already appears in `hud.hits`, and skips
 the rest. So this task makes **one layout change**, and it is the only one A5 permits: the action strip's row list
 (`src/ui/layout.mjs:354`, aggregated into hits at `:590-611`) gains a `send` row, so the strip emits a hit rectangle with
-the id `action-send`. Its place is the last row of the strip at every size, so the strip's internal row split changes while
-**the strip's own share of the screen does not** - which is what keeps `hud-layout.test.mjs`'s A1/A2 share assertions
-meaning what they mean today; the row-count assertions are the ones that change, and each is updated to say it now counts
-one more row rather than being deleted. Then `CONTROL_LIST` gains `{ id: 'action-send', command }` and D-001's test covers
-it automatically. Its command is built by the same function that produces the army panel's numbers, so the count it sends
-is the count the panel shows - one source for the number, which is the rule the study's section 4-0 states for the engine
-and applies here to the page. `recruit` for the selected unit type; `move` to the selected tile when the selection is a
-target. Which of the two a press means is decided by the selection the screen already draws, not by a second state in the
-page.
+the id `action-send`. **Decision D-001** fixes where it goes and what it costs, and the plan follows the record rather than a description:
+in landscape it is **one more item in the single row**, so the row's items are narrower by one item's share; in portrait
+it is the **third row**, and the strip keeps its height by setting `rowH` to 20 so three rows fit inside the same 60.
+The strip's share of the screen therefore does not change at any size, which is what keeps `hud-layout.test.mjs`'s A1/A2
+share assertions meaning what they mean; the portrait row-height and row-count assertions are re-baselined to say they now
+count three rows at `rowH` 20, and the portrait renders are re-taken because 20 px rows are the one thing this could make
+unreadable. Then `CONTROL_LIST` gains `{ id: 'action-send', command }` and D-001's test covers it automatically. **Decision D-002** settles what it dispatches, and the gap the reviewer found is real: both `recruit` and `move` need a
+unit string and an exact count, and the screen draws one summed army number. The design defines the model - a **share of
+your force** (`direction-2026-12-07-the-feel-of-the-two-games.md:19`), "the ratio send, already decided" (`:294`), the
+reference's percentage control at 30/20/9.4/0% (`:277`) - and does not define the unit type, the source tile, the
+destination or the rounding. D-002 proposes the smallest contract the screen can honour (the force on the selected tile,
+the type with the most units there with ties broken by `UNIT_TYPE_NAMES` order, `max(1, floor(share * count))` and no
+command at 0%, the selected target as destination) and names the literal line the test asserts and the engine reads:
+**`move <count> <from.q>,<from.r> <to.q>,<to.r> <unit> <playerId>`**, for example `move 12 3,4 5,6 infantry P1`. The
+proposal is put to the owner, because the unit type, source and rounding are questions about what the game does.
 
 ## The tests, and what each one would fail on
 
