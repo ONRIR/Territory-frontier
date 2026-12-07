@@ -1,6 +1,6 @@
 {
-  "holder": null,
-  "task": null,
-  "acquiredAt": null,
-  "expiresAt": null
+  "holder": "architect",
+  "task": "T-007-portrait-hud",
+  "acquiredAt": "2026-12-07T06:23:23.659Z",
+  "expiresAt": "2026-12-07T08:23:23.656Z"
 }
