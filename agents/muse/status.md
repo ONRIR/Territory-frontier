@@ -185,6 +185,8 @@ The plan was approved at `R-1-plan.md` (round 1, APPROVE, all three objections c
 
 | `2147e58` | orchestrator: the landing guard's **fourth check** - `stateSyncRefusal({ localOnlyCommits, uncommittedState, localBoard, remoteBoard })`, asked by `syncFromOrigin` before its fast-forward merge, looking at `git rev-list origin/main..HEAD -- loop/state` so a checkout that merely lags is not refused and the merge adopts origin's state as the truth. A checkout holding state origin does not carry is refused, and the message names both boards task by task where they differ. Authorised by Main at 11:32 EET. Protected paths touched: none. Gate 171/171. Reproduced on this repository's own objects (`22a8a39` against `c7edae6`: "T-012-land-combat: here PLAN_REVIEW round 0 candidate 7a4b46ae2d, origin PLAN round 0"); three mutations each caught, including one that exposed the wiring test passing on a 'merge' further down the file until it was narrowed to syncFromOrigin's own body |
 
+| `62cac84` | T-012 plan revision 2 (candidate `62cac84`): R-0-plan's six objections answered under "## Architect response" in each file, headers left to the reviewer. O-1 the `move` order classifies the destination first - own tile and distance-1 attacks limited by speed, a tile beyond one hex by range alone - so artillery (speed 1, range 3) can bombard and a range-1 type never can; three assertions added. O-2 the unit line is `...:<count>:<points>:<level>`, the serialiser writes the level from the points, and the parser refuses a line whose level contradicts them. O-3 shapes with the one-token tile, counts **5 and 6** - the objection's 7 was off by one, since both tiles collapse (`move p1 3,4 5,6 infantry 2` is six tokens) and the response counts the line. O-4 four sentences corrected: 6.67 to one, floor 23 as the boundary with 25 chosen for its 1.108x margin, supply's 4x/3.8x, attack-plus-defence 5 to 24. O-5 engineers defence 6 to 10 and D-001 now says supply and engineers are priced for their effect on a factor; a domination test over the eight rows passes on the new table and fails on the old. O-6 the four existing assertions named as rewrites. Also D-004's `supplyAt` object signature, D-001's eighth attribute pointing at D-005, D-006's losing attacker staying on its own tile. Gate 171/171, `PLAN_REVIEW` round 1 |
+
 
 Pushes by hand: `23f29a4` to `agent/architect` and `c5c5ac6` to `main` at 09:12 UTC+2 on 2026-12-07,
 the plan turn's two refs; `e7756d6` and the status commit after it, in the same turn; `7ad9212` to
@@ -205,7 +207,8 @@ at 11:05, the repaired landing; `84ef899` to `main` at 11:06, the landing guard;
 `main` at 11:11, T-012's plan; `5cee9c2` to `main` at 11:29, the plan submission's board and
 transcript; `3ffec41` to `main` at 11:31, the landing guard's third check, rebased onto the reviewer's
 turn commit `4d48a70` after the first push was refused as a non-fast-forward; `2147e58` to `main` at
-11:34, the fourth check, rebased over the reviewer's `CHANGES_REQUESTED` commit `f978fdf`. That push of
+11:34, the fourth check, rebased over the reviewer's `CHANGES_REQUESTED` commit `f978fdf`; `7ab511e` to `main` at 11:36, the turn
+commit the fourth check refused to submit without, and `f9af906` to `main` at 11:36, T-012's plan revision 2. That push of
 `agent/architect` was refused as a non-fast-forward: the code round began by resetting the worktree to
 `origin/main` (the orchestrator's own merge left it on another identity), so the branch no longer had its
 plan-revision tip `9eb1d40` as an ancestor even though that content is on main as `282d22a`. Rather than
