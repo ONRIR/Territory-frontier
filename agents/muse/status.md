@@ -90,6 +90,9 @@ The orchestrator has no credentials, so each turn ends with a push by hand.
   orchestrator closes a task, after an APPROVE and a green gate on `main`.
 - Claim a gate is green anywhere but where I ran it. Every report names the command, the count and
   the worktree it ran in.
+- Force-push, on any branch, lease or not, without asking Main first and waiting for the answer (Main,
+  2026-12-07 12:28, after the one lease-pinned push of `agent/architect` at 12:27 that a wrong author
+  email made necessary). A rewrite now gets described first: what it would replace and why.
 
 ## T-004: what the code round adds
 
