@@ -1,0 +1,20 @@
+{
+  "commit": "9e9fef0",
+  "state": "demoState() - the state the page draws",
+  "viewport": "393x852",
+  "runs": 25,
+  "drawMsMedian": 11.602,
+  "drawMsMin": 6.298,
+  "drawMsMax": 28.527,
+  "svgBytes": 145090,
+  "polygons": 432,
+  "strokedPolygons": 0,
+  "lines": 0,
+  "paths": 49,
+  "otherState": {
+    "note": "the played end-of-match board from the T-021 harness, quoted from its recorded output and NOT used as the baseline for A4",
+    "source": "agents/muse/evidence/t021-share-and-clock.out.txt",
+    "svgBytes": 216174,
+    "drawUsMedian": 42977.175
+  }
+}

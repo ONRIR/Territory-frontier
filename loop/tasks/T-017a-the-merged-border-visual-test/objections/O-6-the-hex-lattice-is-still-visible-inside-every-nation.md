@@ -39,3 +39,31 @@ Either way, add the two missing A2 assertions the plan named - no tile polygon c
 stroked `<path>` elements equals the number of nations - and add one that pins the property that kills the seam: every
 tile polygon's stroke, where present, equals its fill. Then re-render at the three sizes and look at the picture before
 submitting: the criterion is about the render, and the render is the only place this can be checked.
+
+## Architect response
+
+Accepted, and the reading is right: removing the stroke removed the drawn line and left the seam, so the picture
+still answered "432 cells with the lines taken off" instead of the question the task exists to ask.
+
+Fixed as proposed, by the first of your two routes. `src/render/scene.mjs` gives every tile polygon `stroke: <its own
+fill>` at `SEAM_WIDTH = 0.75` screen pixels with `stroke-linejoin: round` (`src/render/svg.mjs` writes the width and the
+join), so a tile's own colour reaches its boundary pixel and two tiles of one nation meet with nothing between them.
+No polygon draws a line of another colour, and the merged nation path is still drawn above the tiles, so a nation's
+edge is unchanged. The second route - one merged fill per nation - is the larger change and is not taken here; it is
+recorded in D-008 with the seam fix.
+
+The three assertions you named are in `tests/unit/tile-seam.test.mjs`, at all three viewports:
+
+- no tile polygon strokes a colour that is not its fill (the property that kills a drawn grid line), and no tile
+  polygon is left without a stroke (the property that kills the seam) - the first is asserted as "the stroke equals
+  the fill" rather than "there is no stroke", because a stroke in the tile's own colour is exactly what covers the
+  boundary pixel; a literal no-stroke assertion would forbid the fix you proposed;
+- the page carries zero `<line>` elements and exactly one stroked `<path>` per nation (the map's own outline is a path
+  with an empty `data-owner` and is not counted);
+- the stroke width is a hairline: greater than 0 and at most 1.
+
+The render is the evidence, and I looked at it magnified before submitting, not only at the three sizes:
+`agents/muse/evidence/t017a-after-393x852.png` and `t017a-after-844x390.png`, cropped 200x160 and 260x200 and
+magnified 4x with `magick -crop ... -filter point -resize 400%`. The portrait crop is inside Aurora's territory: a
+solid field of red with no hexagon seam anywhere. The landscape crop is across three terrain colours and a national
+border: clean edges between terrain, a continuous dark border, no lattice. Both crops are attached to the report.

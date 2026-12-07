@@ -248,11 +248,17 @@ test('A1: two nations whose territories interleave get boxes that do not overlap
  */
 const GOLDEN = {
   '844x390': {
-    borders: '6ec986588695929d801c1f42d8acb92565ff35a7ad0078de499c6d3d81e38ce1',
+    // T-017a's D-001 changed the border layer on purpose: the per-segment <line> border is replaced by one
+    // merged <path> per owner, its subpaths the closed rings of that owner's boundary. The hash moved with it,
+    // and the assertions below the loop say what the new layer has to be, so this is a described change rather
+    // than a golden number quietly re-pinned. D-007 moved it once more: a ring is a property of a region, so an
+    // edge between two nations is traced in both paths and each nation's boundary closes; the points per path
+    // grew by the shared border and nothing else about the layer changed.
+    borders: 'eb38388307cd52b1b264eb66d845c94c1b83b4c44ba01f647ede60043b6c53ac',
     icons: 'ac14c2ef07c32d25bdae412680afe7e4ef1ef2c7aba5384a788d4fc5f9abe723',
   },
   '390x844': {
-    borders: 'f4f88ca3b84f5fd850ce2d2ca1406325a79eb825fe3a5004a4248c5fa6a2f46f',
+    borders: 'b3fa035301175f8d66610e67b2eb0bf801c987782763bb9b308395e71a8d7257',
     icons: '02e8fdd8050bae7cd394de294319063be597cf7a1275bc93f75e9369bab4fdd3',
   },
 };
@@ -275,6 +281,14 @@ test('A2: the border and icon layers of the demo are byte-identical at both view
     const overlay = overlayFor(fitCamera(map, viewport, DEMO.padding), viewport);
     const fragment = overlayToSvg(overlay, { viewport });
     assert.equal(sha256(layerOf(fragment, 'borders')), GOLDEN[key_].borders, `${key_}: the border layer changed`);
+    // T-017a's A2, the two assertions the old layer could not carry: no per-segment <line> survives, and the
+    // layer is one <path> per owner rather than one element per edge.
+    const borders = layerOf(fragment, 'borders');
+    assert.equal((borders.match(/<line/g) || []).length, 0, `${key_}: a per-segment <line> border survives`);
+    const owners = new Set([...borders.matchAll(/<path[^>]*data-owner="([^"]*)"[^>]*data-rings=/g)].map((m) => m[1]));
+    const borderPaths = (borders.match(/<path[^>]*data-rings=/g) || []).length;
+    assert.ok(owners.size >= 2, `${key_}: the demo draws at least two nations`);
+    assert.equal(borderPaths, owners.size, `${key_}: the border is not one path per owner`);
     assert.equal(sha256(layerOf(fragment, 'icons')), GOLDEN[key_].icons, `${key_}: the icon layer changed`);
   }
 

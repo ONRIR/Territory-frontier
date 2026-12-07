@@ -102,6 +102,118 @@ function nationValue(tiles) {
 
 /* ------------------------------------------------------------------ borders
  */
+/* ------------------------------------------------------------------ merged borders
+ */
+
+const pointKey = (p) => `${p.x.toFixed(3)},${p.y.toFixed(3)}`;
+
+/**
+ * One group's segments walked into rings (T-017a's D-001).
+ *
+ * The walk chains **directed half-edges**: each segment is indexed by its start point only, never by both
+ * ends. `boundaries()` emits every segment in its own tile's corner order, so within a group the emitting
+ * tile - the group's own ground - lies on one fixed side of a -> b, and the direction of a segment is
+ * therefore the direction the boundary is walked. An undirected index (both ends, as the first draft had)
+ * lets a walk enter a segment backwards; on a nation with a hole in it the walk then steps off its ring at
+ * the first vertex and the group comes out as a handful of open chains instead of two closed rings.
+ *
+ * A vertex where more than one unused half-edge starts can only be a float-level meeting, not a grid
+ * feature - in a hex grid two tiles share an edge or nothing - but the turn rule stays: of the ways out,
+ * take the sharpest turn in one fixed direction, so the choice cannot depend on insertion order.
+ */
+function walkRings(list) {
+  const outgoing = new Map();
+  const halfEdges = [];
+  for (const segment of list) {
+    const half = { from: segment.a, to: segment.b };
+    halfEdges.push(half);
+    const k = pointKey(half.from);
+    if (!outgoing.has(k)) outgoing.set(k, []);
+    outgoing.get(k).push(half);
+  }
+  const used = new Set();
+  const rings = [];
+  for (const start of halfEdges) {
+    if (used.has(start)) continue;
+    used.add(start);
+    const points = [start.from];
+    let prev = start.from;
+    let at = start.to;
+    for (let guard = 0; guard <= list.length + 1; guard += 1) {
+      if (pointKey(at) === pointKey(points[0])) break;
+      points.push(at);
+      const cands = (outgoing.get(pointKey(at)) || []).filter((h) => !used.has(h));
+      if (!cands.length) break;
+      let next = cands[0];
+      if (cands.length > 1) {
+        const incoming = Math.atan2(at.y - prev.y, at.x - prev.x);
+        let bestTurn = -Infinity;
+        for (const c of cands) {
+          let turn = Math.atan2(c.to.y - at.y, c.to.x - at.x) - incoming;
+          while (turn <= -Math.PI) turn += 2 * Math.PI;
+          while (turn > Math.PI) turn -= 2 * Math.PI;
+          if (turn > bestTurn) { bestTurn = turn; next = c; }
+        }
+      }
+      used.add(next);
+      prev = at;
+      at = next.to;
+    }
+    // A walk that came back to where it started is a closed ring and gets the Z; one that dead-ended -
+    // the rim of unowned ground is an open network, not a set of rings - is emitted open rather than
+    // closed with a chord across the map.
+    const closed = points.length > 2 && pointKey(at) === pointKey(points[0]);
+    if (points.length > 1) rings.push({ points, closed });
+  }
+  return rings;
+}
+
+/**
+ * The boundary segments chained into closed rings, one path per owner (T-017a's D-001).
+ *
+ * A `<path>`'s subpaths do not join each other: a per-edge emission would put a cap-to-cap meeting at every
+ * vertex, which is a hairline gap with butt caps and an overlap with round caps. So the segment list is walked
+ * into rings and each ring becomes one subpath.
+ *
+ * A ring belongs to a **region**, not to an edge: an edge between two nations bounds both of them, so it is
+ * traced in both paths, once in each direction, coincident and in the same stroke (D-007). Assigning each
+ * shared edge to one nation instead leaves the other nation's ring open, and an open ring is a butt cap at a
+ * vertex where three nations meet, which is the gap A2 forbids.
+ *
+ * `ownersOf(segment)` gives the two owners of the ground on either side of the segment, as `{ from, to }`:
+ * `from` is the owner of the tile that emitted it - the ground on the right of a -> b - and `to` the owner of
+ * the other side, `null` for the rim of the map. An unowned side is not traced against an owned one: the owned
+ * side's own ring already draws that edge, so only the map's own rim, where neither side has an owner, is drawn
+ * as the rim's path.
+ */
+export function mergeBorders(segments, ownersOf = () => ({ from: null, to: null })) {
+  const groups = new Map();
+  const add = (owner, from, to) => {
+    const k = owner === null || owner === undefined ? '' : String(owner);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push({ a: from, b: to });
+  };
+  for (const segment of segments) {
+    const { from, to } = ownersOf(segment) || {};
+    const hasFrom = from !== null && from !== undefined;
+    const hasTo = to !== null && to !== undefined;
+    // Each side is traced with its own ground on the right of a -> b, so the direction of the half-edge is
+    // the direction its region is walked.
+    if (hasFrom) add(from, segment.a, segment.b);
+    if (hasTo) add(to, segment.b, segment.a);
+    if (!hasFrom && !hasTo) add(null, segment.a, segment.b);
+  }
+  const out = [];
+  for (const [owner, list] of [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+    const rings = walkRings(list);
+    const d = rings
+      .map((ring) => `M ${ring.points.map((p) => `${Number(p.x.toFixed(3))} ${Number(p.y.toFixed(3))}`).join(' L ')}${ring.closed ? ' Z' : ''}`)
+      .join(' ');
+    out.push({ owner, d, rings: rings.length, closedRings: rings.filter((r) => r.closed).length, points: rings.reduce((n, r) => n + r.points.length, 0) });
+  }
+  return out;
+}
+
 
 /**
  * Every boundary segment of the map (A1, D-001).
@@ -387,6 +499,37 @@ export function unitIcons({ map, ownership, camera, viewport, seed = 0 } = {}) {
   return { icons };
 }
 
+/* ------------------------------------------------------------------ the front's line
+ */
+
+/**
+ * The line the growth front is drawn on (A7, D-005): the outline of the tiles whose owner just changed.
+ *
+ * The band is a picture of a step, not a claim about ownership: it traces the changed tiles' own outline - an
+ * edge is on the front when exactly one of its two sides changed owner - and carries no fill. It is built from
+ * the same `boundaries()` segment list and the same merged walk as the nation borders, so the band and the
+ * settled edge cannot disagree about where an edge is.
+ */
+export function frontLine({ map, ownership, camera, viewport, diff } = {}) {
+  checkMapAndOwnership(map, ownership, 'frontLine');
+  checkCameraAndViewport(camera, viewport, 'frontLine');
+  if (!Array.isArray(diff)) throw new Error('frontLine needs the step diff');
+  const changed = new Set(diff.map((entry) => entry.tile));
+  const dx = viewport.width / 2 - camera.center.x;
+  const dy = viewport.height / 2 - camera.center.y;
+  const { segments } = boundaries({ map, ownership, size: camera.size });
+  const onFront = segments
+    .filter((segment) => changed.has(segment.from) !== (segment.to !== null && changed.has(segment.to)))
+    .map((segment) => ({
+      ...segment,
+      a: { x: segment.a.x + dx, y: segment.a.y + dy },
+      b: { x: segment.b.x + dx, y: segment.b.y + dy },
+    }));
+  // One group: the front is one line whatever nations it runs between, and each edge is drawn once.
+  const [line] = mergeBorders(onFront, () => ({ from: 'front', to: null }));
+  return { d: line ? line.d : '', tiles: onFront.length };
+}
+
 /* ------------------------------------------------------------------ together
  */
 
@@ -408,9 +551,18 @@ export function buildOverlay({ map, ownership, camera, viewport, nameOf, formatV
   }));
   const { labels, flagged } = nationLabels({ map, ownership, camera, viewport, nameOf });
   const { icons } = unitIcons({ map, ownership, camera, viewport, seed });
+  // T-017a's D-001: one merged path per owner, built from boundaries()'s own segments. boundaries() and
+  // its test are untouched; the owner of a segment is the owner of the tile that emitted it, and the rim of
+  // unowned ground is its own path rather than a separate line.
+  const ownerAt = (k) => {
+    const tile = k ? map.tiles.get(k) : null;
+    return tile ? ownership.ownerOf(tile) : null;
+  };
+  const borders = mergeBorders(shifted, (segment) => ({ from: ownerAt(segment.from), to: ownerAt(segment.to) }));
 
   return {
     segments: shifted,
+    borders,
     labels: labels.map((label) => ({
       ...label,
       text: formatValue ? formatValue(label.value) : String(label.value),
@@ -418,6 +570,8 @@ export function buildOverlay({ map, ownership, camera, viewport, nameOf, formatV
     icons,
     stats: {
       segments: shifted.length,
+      borderPaths: borders.length,
+      rings: borders.reduce((n, b) => n + b.rings, 0),
       labels: labels.length,
       flaggedLabels: flagged,
       icons: icons.length,

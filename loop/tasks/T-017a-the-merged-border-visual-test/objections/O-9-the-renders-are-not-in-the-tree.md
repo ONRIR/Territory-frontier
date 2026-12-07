@@ -23,3 +23,14 @@ Proposed fix: commit the three PNGs the script produces, under `agents/muse/evid
 size, and point the script's default output there so the record and the render cannot drift apart. If the repository
 should not carry binaries, say so in the plan and name the one place they will be delivered from, and attach them to
 the report to Main instead, since the owner has to receive them either way.
+
+## Architect response
+
+Accepted: a criterion about renders that a reader of the record cannot open is a claim, not evidence.
+
+The three PNGs are committed under `agents/muse/evidence/`, named for the task and the size:
+`t017a-after-393x852.png`, `t017a-after-360x800.png`, `t017a-after-844x390.png`. `agents/muse/evidence/t017a-renders.sh`
+now writes there by default instead of into a downloads folder, so the record and the render cannot drift apart, and
+the label argument only chooses the file's middle word for a before/after pair. The repository carries these three
+binaries on purpose: they are the picture the owner is being asked to judge, which is the deliverable of a visual test,
+not an incidental artifact.

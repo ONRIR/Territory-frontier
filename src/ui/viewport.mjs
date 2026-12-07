@@ -25,6 +25,7 @@
  */
 
 import { demoScreen } from './screen.mjs';
+import { bandAt, nextFrame } from '../render/front.mjs';
 
 /**
  * One side of the viewport, in CSS pixels, rounded to a whole pixel and never below 1.
@@ -58,11 +59,18 @@ export function viewportOf(window) {
 /**
  * Draw the screen into the page at the window's own size, and keep it drawn as the window changes.
  *
- * Returns `{ redraw, destroy, viewport }`. `redraw()` always draws and returns the viewport it drew at; `viewport`
- * is a getter, so a caller never reads a size that a later resize has already replaced; `destroy()` removes both
- * listeners, so a test leaves nothing behind.
+ * Returns `{ redraw, advance, capture, destroy, viewport }`. `redraw()` always draws and returns the viewport it
+ * drew at; `viewport` is a getter, so a caller never reads a size that a later resize has already replaced;
+ * `destroy()` removes the listeners and stops the loop, so a test leaves nothing behind.
+ *
+ * T-017a's A7: the front is drawn here, one frame at a time. `advance(n)` steps the frame counter n times and
+ * rewrites the band element's own attributes - never the whole picture - and `capture()` returns the band state
+ * the page is showing, so a test can hold a frame without a browser. When the window has an animation frame, the
+ * loop runs itself and calls `advance(1)` each frame; the counter and the step's diff stay the only inputs.
  */
-export function mountScreen({ window, document, state, elementId = 'map' } = {}) {
+export function mountScreen({
+  window, document, state, elementId = 'map', front = null, framesPerStep = 12,
+} = {}) {
   if (!window) throw new Error('mountScreen needs a window');
   const doc = document ?? window.document;
   if (!doc || typeof doc.getElementById !== 'function') throw new Error('mountScreen needs a document');
@@ -72,12 +80,71 @@ export function mountScreen({ window, document, state, elementId = 'map' } = {})
   if (typeof window.addEventListener !== 'function') throw new Error('mountScreen needs a window that takes listeners');
 
   let last = null;
+  let band = null;
+  let frame = 0;
+  let diff = front && Array.isArray(front.diff) ? front.diff : [];
+  let line = front && typeof front.path === 'string' ? front.path : '';
+
+  function bandState() {
+    return bandAt({ diff, frame, framesPerStep });
+  }
+
+  /** The one element a frame rewrites (D-004, D-005): its geometry comes from the step, its decay from the frame. */
+  function applyBand() {
+    const state_ = bandState();
+    if (band) {
+      band.setAttribute('d', line);
+      band.setAttribute('stroke-width', String(state_.width));
+      band.setAttribute('opacity', String(state_.opacity));
+    }
+    return { ...state_, d: line };
+  }
 
   function redraw() {
     last = viewportOf(window);
     const { svg } = demoScreen({ state, viewport: last });
     element.innerHTML = svg;
+    band = typeof element.querySelector === 'function' ? element.querySelector('[data-band="1"]') : null;
+    frame = 0;
+    applyBand();
     return last;
+  }
+
+  /**
+   * A7's loop step: n frames, each one the pure function of the counter and the diff.
+   *
+   * A settled band holds the settled frame - zero width, invisible - until the next step's diff arrives, so the
+   * loop cannot flash back to a full band at rest. The counter restarting at 0 is `nextFrame`'s business, and the
+   * page's next step is what restarts it here.
+   */
+  function advance(frames = 1) {
+    if (!Number.isInteger(frames) || frames < 0) throw new Error(`advance needs a whole number of frames, got ${frames}`);
+    for (let i = 0; i < frames; i += 1) {
+      const step = nextFrame({ diff, frame, framesPerStep });
+      if (step.band.settled) { frame = framesPerStep; break; }
+      frame = step.frame;
+    }
+    return applyBand();
+  }
+
+  /** The band the page is showing, with the counter that produced it. */
+  function capture() {
+    return { ...bandState(), d: line };
+  }
+
+  /** A step's own diff: the front changes, the picture does not, so the band is rewritten in place. */
+  function setFront({ diff: nextDiff, path } = {}) {
+    if (Array.isArray(nextDiff)) diff = nextDiff;
+    if (typeof path === 'string') line = path;
+    frame = 0;
+    return applyBand();
+  }
+
+  let handle = null;
+  const raf = window.requestAnimationFrame;
+  function tick() {
+    advance(1);
+    handle = typeof raf === 'function' ? raf.call(window, tick) : null;
   }
 
   /** D-003, D-005: the skip is here, on the value, so both events and a no-op resize cost nothing. */
@@ -90,12 +157,18 @@ export function mountScreen({ window, document, state, elementId = 'map' } = {})
   window.addEventListener('resize', onResize);
   window.addEventListener('orientationchange', onResize);
   redraw();
+  if (typeof raf === 'function') handle = raf.call(window, tick);
 
   return {
     redraw,
+    advance,
+    capture,
+    setFront,
     destroy() {
       window.removeEventListener('resize', onResize);
       window.removeEventListener('orientationchange', onResize);
+      if (handle !== null && typeof window.cancelAnimationFrame === 'function') window.cancelAnimationFrame(handle);
+      handle = null;
     },
     get viewport() {
       return last;

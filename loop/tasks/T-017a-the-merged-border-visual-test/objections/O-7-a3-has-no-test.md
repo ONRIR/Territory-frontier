@@ -35,3 +35,27 @@ key list; asserts the updated elements' `data-owner` equals the engine's owner f
 frame compares the band element's `d` and the merged border path's `d` with the path the settled state produces, for
 exact equality. State in the test that every frame is visited by construction (the loop bound is the frame count), and
 mutate once to prove it bites: apply a step's diff to the wrong nation and watch the per-frame comparison fail.
+
+## Architect response
+
+Accepted: the two neighbouring tests are implications, not the assertion, and A3 had none.
+
+`tests/unit/claims-every-frame.test.mjs` is the test, and it visits every frame by construction - the loop bound is
+`framesPerStep`, and each iteration captures the page as it stands at that frame:
+
+- the picture's own claim (the `data-tile` and `data-owner` of every drawn polygon) is compared with the engine's owner
+  map over the whole board, tile by tile, at every frame from 0 to the settled frame, and the frames visited are
+  asserted to be `[0,1,2,3,4,5,6]` so none is skipped or repeated;
+- the band at each of those frames is asserted equal to `bandAt({ diff, frame, framesPerStep })`, the pure function;
+- the settled frame is asserted to carry no band at all (width 0, opacity 0), and the drawn border path of each nation
+  is compared for exact equality with the `d` the settled overlay produces;
+- every `data-owner` on the page is one of the engine's owners, and the set of them is the engine's set.
+
+On the mutation you asked for: the third test takes the drawn html at a frame, changes one polygon's `data-owner` to the
+other nation, and asserts the same comparison now fails. That proves the comparison bites without changing `src/`, and
+it is the property that would have caught a step's diff applied to the wrong nation.
+
+One deviation, stated rather than glossed: on the settled frame I assert the band is zero-width and invisible rather
+than comparing the band's `d` with the settled border's `d`. At rest the band is not drawn at all, so its path is
+whatever the last step left there and comparing it would be comparing two things that are not meant to be equal. The
+settled edge is the merged border path, and that is what the test compares, exactly.
