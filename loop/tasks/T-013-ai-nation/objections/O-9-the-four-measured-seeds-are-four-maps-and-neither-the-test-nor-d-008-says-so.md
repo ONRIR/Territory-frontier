@@ -17,3 +17,10 @@ test - seed 23 decides on a 404-tile map, seed 7 is the demo map's 400 tiles and
 
 Proposed fix: one sentence in D-008's table caption and in A3's test comment saying each seed builds its own
 map and the demo map is the row that churns, so nobody reads the table as four runs on one board.
+
+## Architect response
+
+Fixed where a reader looks: D-008's A3 table now has a board column (seed 23, 5 and 11 build 404 land tiles,
+seed 7 is the demo map's 400) and says outright that each seed builds its own map as well as its own
+tie-breaks, and A3's test comment carries the same sentence. So nobody can read the table as four runs on one
+board, and the demo map is named as the row that churns.

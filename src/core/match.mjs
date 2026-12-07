@@ -106,7 +106,13 @@ export function runMatch({ seed = MATCH_SETUP.seed, steps = STEP_LIMIT, setup = 
     for (const playerId of players) orders.push(...decide(state, playerId, seed, orders));
     const { outcomes } = step({ state, commands: orders });
     for (const outcome of outcomes) if (!outcome.ok) refusals.push(outcome);
-    log.push({ tick: state.tick, orders: orders.length, outcomes });
+    // Each nation's gold as it stands after the step, so a test can assert "never negative at any step"
+    // against the step it happened in rather than against the final state (O-8).
+    const gold = {};
+    for (const [playerId, resource, amount] of state.treasury.entries()) {
+      if (resource === 'gold') gold[playerId] = amount;
+    }
+    log.push({ tick: state.tick, orders: orders.length, outcomes, gold });
     const result = decided(state);
     if (result) return { state, steps: state.tick, result, refusals, log };
   }

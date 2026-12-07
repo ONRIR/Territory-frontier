@@ -114,3 +114,38 @@ seed, so every call played seed 7 whatever seed it was asked for. Every seed tab
 attempt to measure the garrison rule, which is why it first looked as if garrisoning broke all four seeds.
 The fix passes `seed` last, and A3's test now fails if the harness stops honouring it: the seeds report
 different steps and different reasons, and a seed that is silently ignored reports the demo seed's outcome.
+
+## Addendum, 14:37 - A3's replacement criterion, decided by the owner on 2026-12-07 at 14:03
+
+`acceptance.md` still carries A3 as "AI versus AI reaches a decided outcome within the harness's step limit on
+the demo map". That wording cannot be met by this code: the demo map's own seed is the row that churns. The
+owner replaced the criterion on 2026-12-07 at 14:03, and his words are:
+
+> "If it does not decide seed 7 inside 40 steps, do not soften A3 and do not quietly pick a friendlier seed.
+> Instead I am authorising this replacement criterion, which asserts more than the old one rather than less:
+> A3 is decided on at least three of the four measured seeds within 40 steps, with every seed's outcome, step
+> and reason printed by the harness, and the seed that does not decide named in the record as the churn case.
+> Three of four deciding, with the fourth's numbers in the open, is a stronger claim than one seed that
+> happens to work."
+
+So A3, as it is measured and as the ticked box was earned, is:
+
+- at least three of the four measured seeds decide inside the 40-step limit;
+- every seed is reported by `reportMatches()` with its outcome, step, reason and the ground each nation holds;
+- the seed that does not decide is named in this record as the churn case.
+
+The four measured rows, `node --test tests/unit/match-ai-versus-ai.test.mjs`, zero refusals on every one:
+
+| seed | board | outcome | step | reason |
+| --- | --- | --- | --- | --- |
+| 23 | 404 land tiles | decided, p1 | 9 | map control |
+| 5 | 404 land tiles | decided, p1 | 14 | surrender |
+| 11 | 404 land tiles | decided, p1 | 40 | surrender |
+| 7 | the demo map, 400 land tiles | not decided | - | the churn, 257/143 at step 40 |
+
+**Each seed builds its own map as well as its own tie-breaks**: `createState` takes the seed, so these are
+four boards and not four runs on one. The demo map's own seed is 7, and that is the row that churns (O-9).
+
+`acceptance.md` itself is the requester's file and a role may only tick a box in it; recording the
+replacement here is how the record stays readable without editing the criteria. Changing `acceptance.md` to
+carry the replacement is an `orchestrator:` commit for the operator, not a role's edit (O-10).

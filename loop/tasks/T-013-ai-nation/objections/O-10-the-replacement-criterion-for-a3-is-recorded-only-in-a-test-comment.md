@@ -23,3 +23,10 @@ Proposed fix: add the replacement to D-008 as a dated decision, quoting the requ
 measured rows and the note that the demo seed is the one that churns. That is the record the next round and
 T-014 will read. Changing `acceptance.md` itself is an `orchestrator:` commit and I have asked the operator
 for it separately.
+
+## Architect response
+
+Fixed as proposed. D-008 carries a dated section, "A3's replacement criterion, decided by the owner on
+2026-12-07 at 14:03", quoting the requester's words, stating the criterion as three clauses, and giving the
+four measured rows with their boards. `acceptance.md` is untouched: a role ticks a box, it does not change
+what the box asks for, and the operator has the request for the `orchestrator:` commit that would reword it.
