@@ -26,3 +26,6 @@ See loop/tasks/T-016-a4-checks-every-box/plan.md and the "## Architect response"
 
 Force DONE (the human accepts the risk), send it back to CHANGES_REQUESTED with an
 instruction, or reset to PLAN. The note becomes part of the record.
+
+## Human decision (2026-12-07T16:54:51.625Z)
+DONE: Operator verified independently on d6c5dd8: npm test, the project's own script, ran 246 tests, 246 pass, 0 fail in 70s. The escalated gate log was truncated at 227 tests with no summary, which is not a red test. The reviewer's 246/246 is confirmed. Note for the record: a bare node --test over the whole tree reports one extra failure, loop/tasks/T-012-land-combat/reviewer-tests/army-combat-boundaries.test.mjs, which is outside the project's test scope - package.json runs tests/**/*.test.mjs - and must not be counted as a gate result.

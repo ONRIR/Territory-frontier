@@ -81,4 +81,70 @@ the movement, combat and expansion feel first; then the extra layers; drawing on
 is **a plan and a cost, and nothing else**, until Main has read the plan and the owner has seen what it costs. No
 engine rewrite begins before that.
 
-Palette and colour stay out of scope throughout: colour is the owner's decision and it is still open.
+Palette and colour stay out of scope throughout, and nothing visual is built before the visual stage. The owner
+has now given his direction for that stage, and it is recorded in the section below: his own words are the
+decision, and only the stage itself is still open.
+
+## The owner's visual direction, and the two layers it splits into
+
+Recorded 7 December 2026. He resolved the apparent clash himself at 18:56 EET: the two descriptions are not in
+competition, because they describe different layers of the same screen.
+
+- **The world is muted.** The terrain, the nation colours and the borders on the map stay pale and muted, which is
+  what `game-design.md` already carries (plains light green, snow pale white and blue, nation colours kept
+  distinguishable). The earlier note that the map keeps pale colours is about this layer, and it stands.
+- **The chrome is dark.** The interface around the map is near-black with dark gold: hex-edged buttons, one unified
+  set of military icons, a resources bar, command buttons, an army-share selector.
+- **No time buttons at all.** No turn counter, no end-turn control, and no play, pause or fast-forward control on the
+  play screen. The game runs on its own, and the income on the resource bar reads per second rather than per turn.
+
+When the visual stage comes, which stays the last stage, the player palette and the terrain palette are
+**re-baselined together** to a muted set, with borders slightly darker than the fills they surround, and the
+interface stays dark. One re-baseline, not two: a border can only be slightly darker than its fill if both are set
+in the same change.
+
+### What the map looks like: one continuous surface, and no visible grid
+
+Recorded 7 December 2026, from his own message.
+
+- **The territory reads as one continuous surface.** The hex grid is invisible to the player. Hex stays in the
+  engine, for the maths; it disappears from the picture.
+- **A border is not drawn per tile.** It is the outer edge of what a nation owns, following the shape of the land it
+  holds, so an enclave shows as a spur and a separate holding shows as a pocket.
+- **A contested front is a dashed line in a faint gold**, distinct from a national border.
+- **Capture is visible in stages**: the attack path, then the fight on the tile while ownership stays legible, then
+  the winner's colour spreading, then the flag or garrison at important sites only. No flag on every tile.
+- **Terrain stays visible under the nation colour**, as a translucent layer, so a forest does not vanish when it is
+  conquered.
+- **Match start**: a capital with a few connected hexes and a balanced start for everyone, the rest neutral and
+  contested. **His choice, over a full-nation start**: the expansion start.
+
+### The terrain is a calm surface, not drawings
+
+He asked whether the terrain should be detailed art or a simple calm surface, and the answer given was simple and calm
+with a light texture, for three reasons he already owns. His own goal is that a player knows at a glance who owns what,
+and detailed terrain competes with the nation colours for that glance. A tile is about ten pixels wide on his phone, so
+detail becomes noise. And a full redraw is already 42.9 ms and 216,174 bytes at 393x852 before any texture is added.
+Terrain stays legible as gradients and soft edges: water unmistakable, a darker ridge for mountains, a light green tilt
+for forest. Not drawings.
+
+### The consequence: a renderer rewrite, and it belongs to T-023
+
+Merged per-nation outlines instead of a frame per tile means the drawing layer stops drawing hexes and starts drawing
+boundaries. That is T-023's job, and it must be its own task with its own tests and its own rollback, not folded into
+the visual stage as "the colours". Its plan states the cost in the counted terms used for the real-time arc.
+
+What exists today, so that plan starts from a fact rather than an impression: `src/render/scene.mjs` gives every tile
+a `stroke: tileStroke(tile)`, which is the visible grid, and `src/render/overlay.mjs`'s `boundaries()` emits one
+segment per edge where ownership differs. No test pins the per-tile stroke (`git grep -c 'stroke' -- tests` matches
+nothing), so removing the frame is not blocked by a criterion; but `tests/unit/overlay-borders.test.mjs` pins the
+per-edge segment set in 3 tests, and the merged outline replaces exactly that.
+
+Two consequences for the record, neither of them acted on here:
+
+- **The plan was amended to match this direction, at Main's ruling on 7 December 2026.** Revision 2 of
+  `plan-2026-12-07-the-real-time-arc.md` had pause and a speed control in the page loop, and listed "pausing to think"
+  as an exploit it closed. Revision 3 removes both, closes the pause exploit by construction, and keeps the fourteen
+  re-baselined criteria and the measured numbers as they were.
+- **Nothing visual is built now.** T-017 is the task in flight, and every task before the visual stage keeps drawing
+  in the palette that exists.

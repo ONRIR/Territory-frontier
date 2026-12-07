@@ -1,8 +1,13 @@
 # T-021 - the real-time arc: the plan, and what it costs
 
-**Revision 2, 2026-12-07, 19:05 EET.** Revision 1 was read by the owner, who approved the direction and set five
+**Revision 2, 2026-12-07, 18:43 EET.** Revision 1 was read by the owner, who approved the direction and set five
 conditions before any engine file moves. Revision 2 answers all five, and the answers are in the document rather than
-in a message.
+in a message. (The header read 19:05 when it was written; 18:43 is when it was delivered, and revision 3 corrects it.)
+
+**Revision 3, 2026-12-07, 18:56 EET.** One change, at the requester's ruling and in the owner's words: the play screen
+has **no time buttons at all**. The page's loop has no pause control, no speed control, no turn counter and no end-turn,
+and the game runs on its own (2.1, 2.6, the module table and stage 5). The fourteen re-baselined criteria, the measured
+shares and the clock numbers are unchanged.
 **Author:** Muse, Architect. **Requester:** Main, on the owner's direction in
 [`direction-2026-12-07-the-feel-of-the-two-games.md`](direction-2026-12-07-the-feel-of-the-two-games.md).
 **Status:** a plan and a cost, and nothing else. No file under `src/` or `tests/` moves with it. The owner approves
@@ -21,6 +26,10 @@ the direction and it is still not permission to start.
 Also settled in revision 2: the two dials stay at the proposed 300 and 300 as starting points, and he judges them only
 after watching a force march at several distances while another force defends (2.4 and 6, stage 4). His server
 position is recorded in his own terms (8).
+
+Settled in revision 3, at the requester's ruling: the play screen has no time buttons at all. Pause and the speed
+control leave the page's loop, the stage 5 checks that assumed them are re-worded, and the pause exploit is closed by
+construction rather than by a rule (2.1, 2.6, stage 5). The reason is the owner's own: the game runs on its own.
 
 ## 0.1 How to check this document
 
@@ -88,8 +97,10 @@ What changes is where time comes from.
   `validateCommand`, so nothing arrives in the past. Within a tick the order is the list order.
 - **`end-step` leaves the player's command set.** The clock settles. It stays a valid command in the engine for the
   harness, so the existing scenario tests keep working.
-- **The page drives the clock.** `demo/build.mjs` writes a loop that calls `advance` and draws, with pause and a speed
-  control. The loop is the page's, so the page still opens from a file manager with no server (D-006).
+- **The page drives the clock, and nothing on it controls the clock.** `demo/build.mjs` writes a loop that calls
+  `advance` and draws. There is no pause, no speed control, no turn counter and no end-turn on the play screen: the game
+  runs on its own, and the resource bar reads its income per second rather than per turn. The loop is the page's, so the
+  page still opens from a file manager with no server (D-006).
 
 **Stage 1 settles nothing new.** In stage 1 the clock runs and the settlement still happens once per step, at the step
 boundary, exactly as today. That is deliberate: it makes stage 1 provably behaviour-identical, which is what the
@@ -226,8 +237,11 @@ The exploits real time could create, and the answers:
    state, once per settlement, so the second attempt finds nothing to do.
 4. **Redirecting a march to dodge a defence.** A march cannot be redirected; it can only be cancelled, and its men then
    stand where they stopped (2.4).
-5. **Pausing to think.** Pause stops the clock for the AI as well, so it buys no advantage; it is a UI control, and it
-   is recorded in the log so a replay reproduces the match it was part of.
+5. **Pausing to think.** Closed by construction: there is no pause to press. The play screen has no time control of any
+   kind, so the clock cannot be stopped to buy thinking time, and there is no such state for a log line to carry. When
+   the page is not visible the clock simply does not advance, because the loop is driven by the page's own frames: that
+   is not a player-facing pause and it is not a cheat surface, it is what happens when a phone takes a call, and no
+   pause button is needed to solve a problem that does not exist.
 
 ### 2.7 (Q7) How the game stays performant on a phone
 
@@ -241,7 +255,8 @@ The measurements in 1 answer this, and in an unexpected direction: the simulatio
   march changes (a dirty flag the simulation sets), the HUD once a second, and the drawn state built once per change
   rather than once per frame.
 - **The budget the plan sets**: 10 ticks a second of simulation, at most 4 map redraws a second (172 ms of work a
-  second), and one HUD redraw a second.
+  second), and one HUD redraw a second. None of these is a control the player gets: the tick rate and the redraw budget
+  are constants in the page, not settings, so nothing here reintroduces a speed control by the back door.
 - **The fallback if that is still too slow on his phone**: draw the ownership layer as one path per nation instead of
   432 hexes, which is where the 216 KB comes from (roughly 500 bytes a tile). It changes `render/scene.mjs` and is not
   in this plan's count.
@@ -276,7 +291,7 @@ The eleven source modules:
 | `src/core/commandlog.mjs` | the log line round-trips with a tick stamp and a share | 3 |
 | `src/core/match.mjs` | the harness's loop and its limit become the clock | 5 |
 | `src/core/ai.mjs` | the decision cadence and the muster point | 2, 5 |
-| `src/ui/screen.mjs` | the page's loop, pause and speed | 5 |
+| `src/ui/screen.mjs` | the page's loop, and no time control on the play screen | 5 |
 | `src/ui/snapshot.mjs` | the card's forecast per second, the stack and the march on the map | 2, 4 |
 
 Revision 1 counted 10. Revision 2 counts 11 because the owner's second condition (the path, the halt, the cancel) is
@@ -390,10 +405,14 @@ fight at the destination gives the same result `resolveFight` gives today for th
 the phone's viewport and carries its count. Rollback: marches are additive state, and the teleporting `move` path is
 still in the module, so a stage-4 revert is a flag rather than a rewrite.
 
-**Stage 5, the page and the AI's cadence.** The loop, pause, speed, the HUD once a second, the map on a dirty flag, and
-the AI deciding every 30 ticks. **Tests**: 60 seconds of page time advance 600 ticks; pause freezes the tick; the drawn
-state at a tick equals the simulation's state at that tick; a redraw happens only when the dirty flag is set; and the
-four seeds again, whole matches, with any change from the step-per-decision cadence printed rather than absorbed.
+**Stage 5, the page and the AI's cadence.** The loop, the HUD once a second, the map on a dirty flag, and the AI
+deciding every 30 ticks. There is no time control on the play screen: no pause, no speed, no turn counter, no end-turn.
+**Tests**: 60 seconds of page time advance 600 ticks; the drawn page carries no turn counter, no end-turn and no play,
+pause, fast-forward or speed control, so the tick can only advance from the loop's own frames; the drawn state at a
+tick equals the simulation's state at that tick; a redraw happens only when the dirty flag is set; and the four seeds
+again, whole matches, with any change from the step-per-decision cadence printed rather than absorbed. When the page is
+not visible the clock does not advance, because the loop is driven by the page's own frames; that is not a pause and it
+is not a cheat surface, it is what happens when a phone takes a call.
 Rollback: the page's previous tail draws one state and stops, restored by not calling the loop.
 
 **Stage 6, the device.** Not a preference: the stage where the drawing is measured on the owner's phone. **Tests**:

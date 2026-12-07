@@ -1162,7 +1162,7 @@
     },
     "T-016-a4-checks-every-box": {
       "id": "T-016-a4-checks-every-box",
-      "state": "ESCALATED",
+      "state": "DONE",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
       "candidate": "214424d98d2e668f38b56e495c6365d3f8bbb8fa",
@@ -1224,6 +1224,12 @@
           "role": "reviewer",
           "state": "REVIEW",
           "round": 1
+        },
+        {
+          "at": "2026-12-07T16:54:51.623Z",
+          "event": "human-resolve",
+          "decision": "DONE",
+          "note": "Operator verified independently on d6c5dd8: npm test, the project's own script, ran 246 tests, 246 pass, 0 fail in 70s. The escalated gate log was truncated at 227 tests with no summary, which is not a red test. The reviewer's 246/246 is confirmed. Note for the record: a bare node --test over the whole tree reports one extra failure, loop/tasks/T-012-land-combat/reviewer-tests/army-combat-boundaries.test.mjs, which is outside the project's test scope - package.json runs tests/**/*.test.mjs - and must not be counted as a gate result."
         }
       ],
       "reviewBase": "e5dcd7d7ae30f8a3a0fbf84fe4b83966a5d50df2",
@@ -1234,17 +1240,32 @@
     },
     "T-017-screen-fills-the-device": {
       "id": "T-017-screen-fills-the-device",
-      "state": "PLAN",
+      "state": "IMPLEMENTING",
       "round": 0,
       "returnTo": null,
-      "candidate": null,
+      "candidate": "e49fd206c69214004c2f7a564d79a26066f0ac28",
       "gate": null,
       "history": [
         {
           "at": "2026-12-07T14:18:25.111Z",
           "event": "task-registered"
+        },
+        {
+          "at": "2026-12-07T16:52:27.567Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "PLAN",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T16:54:29.086Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 0
         }
-      ]
+      ],
+      "reviewBase": null
     },
     "T-018-churn-and-stalemate": {
       "id": "T-018-churn-and-stalemate",
@@ -1340,6 +1361,20 @@
       "history": [
         {
           "at": "2026-12-07T16:30:40.480Z",
+          "event": "task-registered"
+        }
+      ]
+    },
+    "T-020b-the-mutation-recipe-names-its-failure": {
+      "id": "T-020b-the-mutation-recipe-names-its-failure",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T16:55:50.000Z",
           "event": "task-registered"
         }
       ]

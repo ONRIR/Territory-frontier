@@ -1046,3 +1046,81 @@ kept for replay and verification.
 
 The count moved with his conditions: revision 1 touched 10 source modules, revision 2 touches 11, because the path, the
 halt and the cancel get their own `src/core/march.mjs` rather than another hundred lines inside `army.mjs`.
+
+## 18:53 EET - T-017's plan submitted, and a stale lock cleared to let the loop move
+
+`node loop/orchestrator.mjs turn architect` refused at first: the reviewer held the write lock on T-016 until
+18:44:22Z, which is 20:44 EET, so no architect turn could start for another two hours. The reviewer's turn had already
+ended in an escalation, so the lease was a leftover, not a turn in flight. I cleared it with the orchestrator's own
+verb, `node loop/orchestrator.mjs release reviewer` (state commit `00ae6ff`), which touches no verdict, no review file
+and no acceptance box. The escalation itself still needs Main's `resolve`; the lock is separate from the decision.
+
+Then T-017's plan turn: `e49fd20` on `agent/architect`, submitted, `PLAN -> PLAN_REVIEW`, state on main `e34ff6f`. The
+plan is at `loop/tasks/T-017-screen-fills-the-device/plan.md` with five decisions in `decisions/`. Its shape:
+
+- a new `src/ui/viewport.mjs` (`viewportOf(window)`, `mountScreen({window, document, state})`) so A1 and A5 are provable
+  in node against a stub window, because the page is a string and the page test never executes it;
+- the page's CSS stops scaling the svg (`width: 100%` and `height: auto` are the letterbox), and the svg carries the
+  viewport's own size;
+- a redraw only when the viewport actually changed, because one redraw is 42.9 ms and 216 KB, measured;
+- the layout is expected to stay as it is: 65.6% map share in landscape, 27.5% and 26.6% in portrait, all above the
+  criteria's floors, with the 360x800 margin (26.6% against 25%) named as the thin one.
+
+The render estimate, given to Main twice over: T-014's measured plan-submission to DONE was 54 minutes and its renders
+took 11 minutes after that, so T-017 is estimated at 55 to 70 minutes from plan approval to DONE and the three renders
+in his hands about 70 to 80 minutes after approval, with each extra round adding its own time and the estimate
+re-stated then.
+
+## 18:56 EET - Main's three follow-ups after T-016, and the owner's visual direction
+
+All three landed as `orchestrator:` commits naming Main as authoriser, none of them touching `src/` or `tests/`.
+
+**1. The gate no longer fails on a truncated log (`A-032`, `6326b8b`).** `gateOutcome` now returns three states, not
+two: a run with no `# pass`/`# fail` summary is `incomplete`, not `fail`. `runGate` streams the run straight into its
+log so a killed run leaves a partial log naming its tree, retries an incomplete run once, and refuses the submit with
+the log path if the second attempt is unreadable. The heavy run is split out of the submit: `gate [role]` runs it on
+that role's own worktree under the label the submit looks for, and `runGate` reuses a readable log whose header names
+the same sha. The new read-only verb `gate-read` proves all three cases against the real logs: the truncated
+`gate-r1-main.log` reads `INCOMPLETE`, the reviewer's `gate-r1-reviewer.log` reads `PASS pass=246 fail=0`, and a
+synthetic failing log reads `FAIL pass=1 fail=1`.
+
+**2. O-4 is its own task (`A-033`, `3529d2f`).** `T-020b-the-mutation-recipe-names-its-failure`, written from the
+reviewer's measurement: one dropped `</g>` does not reach the unclosed-panel branch, it fails the exact count at 455
+rects against 434, and the branch needs the minimap's `</g>` and the `data-hud` group's `</g>` dropped together. It
+sorts after T-020 and before T-021, so it does not disturb `next`. Its single criterion changes docstring prose only.
+
+**3. The owner's visual direction is recorded (`A-033`).** He resolved the clash himself at 18:56: the two
+descriptions are two layers of one screen, not a contradiction. The world is muted (terrain, nation colours, borders,
+as `game-design.md` already has them) and that line stands; the chrome is near-black with dark gold. At the visual
+stage, which stays last, the player and terrain palettes are re-baselined together to a muted set with borders
+slightly darker than their fills. Also recorded: no time buttons at all, no turn counter, no end-turn, no play, pause
+or fast-forward, the game runs on its own, and the resource bar's income is per second.
+
+**Open, for Main:** the plan's page loop still has pause and a speed control, and lists "pausing to think" as an
+exploit it closes. The owner's direction removes the controls, so that part of the plan needs amending and I have not
+touched the plan. The amendment I would make: drop the pause and speed controls from the page loop, re-word the stage
+5 checks that assume them, and note that the pause exploit is closed by construction rather than by a rule.
+
+## 18:57 EET - The plan amended to revision 3: no time buttons, at Main's ruling
+
+Main ruled at 18:56 that the amendment I proposed is the one to make, on the owner's words rather than on preference:
+the game runs on its own. `docs/design/plan-2026-12-07-the-real-time-arc.md` is now revision 3 (`A-034`, `1b182f6`).
+
+- 2.1: the page drives the clock and **nothing on it controls the clock**. No pause, no speed, no turn counter, no
+  end-turn, and the resource bar reads income per second.
+- 2.6: the pause exploit is closed by construction. With the sentence Main asked for, so nobody reintroduces a pause
+  later to solve a problem that does not exist: when the page is not visible the clock simply does not advance, because
+  the loop is driven by the page's own frames. That is not a player-facing pause and not a cheat surface; it is what
+  happens when a phone takes a call.
+- Stage 5: the "pause freezes the tick" check is replaced by one that asserts the drawn page carries no turn counter, no
+  end-turn and no play, pause, fast-forward or speed control, so the tick can only advance from the loop's own frames.
+- The module table row for `src/ui/screen.mjs` and 2.7 are corrected the same way; 2.7 now says the tick rate and the
+  redraw budget are constants in the page, not settings, so the performance budget cannot let a speed control back in.
+- Unchanged, as Main required: the fourteen re-baselined criteria, the measured shares, the clock numbers, the eleven
+  modules and the 52/26 test split.
+
+One timestamp corrected in the same revision, because a reviewer recomputes it: the revision 2 header read 19:05 EET,
+later than the commit that delivered it (`a5edf7a`, 18:43 EET). It reads 18:43 and says so.
+
+The direction document's note that "the plan needs amending, the amendment is with Main" is now false, so it was
+brought into line in a second small commit (`A-035`, `87d8cbf`). Nothing under `src/` or `tests/` is in either commit.

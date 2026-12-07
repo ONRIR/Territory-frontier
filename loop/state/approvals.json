@@ -450,6 +450,74 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 18:48 EET, confirmed by the owner at 18:49 EET",
       "note": "Main's order after the owner's outside review, on the owner's own second instruction. (1) The plan is made findable: it moves to docs/design/plan-2026-12-07-the-real-time-arc.md as its one canonical home, docs/design/README.md indexes it and names it canonical, and the Architect's copy becomes a pointer rather than a second copy. (2) Every reference to a map editor as something this project would build is stripped from the design document: its section 16 now states that the development side makes the maps and the player chooses, and the roadmap phase and product table no longer list an editor. The three mentions left describe OpenFront's own Scenario Editor inside the comparison of the two other games. D-005 stays as the decision that cancelled it, amended to record that the document was amended rather than annotated. (3) The root README describes the real state of the project: what is built and measured, what is not built, that the real-time arc is a plan the owner has not authorised, and where the plan lives. No src/ or tests/ file is in this commit."
+    },
+    {
+      "id": "A-032",
+      "kind": "record",
+      "paths": [
+        "loop/orchestrator.mjs",
+        "loop/state/approvals.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 18:54 EET, after resolving T-016 to DONE",
+      "note": "Main's order after the false T-016 escalation, and his authorisation for this change only. (1) A gate run that ends without its summary is not a failing test: it is not a run. `gateOutcome` reads the summary block, a run with no summary is retried once, and if the second attempt is unreadable the submit refuses with the log path instead of recording FAIL and escalating. Proved with the new read-only verb `gate-read` against the three real cases: the truncated gate-r1-main.log now reads INCOMPLETE, the reviewer's gate-r1-reviewer.log reads PASS pass=246 fail=0, and a synthetic failing log reads FAIL. (2) The gate streams into its log as it runs, so a killed run leaves a partial log that names its tree rather than no log at all. (3) The heavy run is split out of the submit: `gate [role]` runs the gate on that role's own worktree under the same label submit looks for, and `runGate` reuses a readable log whose header names the same tree, so no single command has to hold a 95-145 second run inside a 120 second limit. No other behaviour of the orchestrator changes: the same commands, the same states, the same gate command from loop/config.json."
+    },
+    {
+      "id": "A-033",
+      "kind": "record",
+      "paths": [
+        "docs/design/direction-2026-12-07-the-feel-of-the-two-games.md",
+        "loop/state/board.json",
+        "loop/tasks/T-020b-the-mutation-recipe-names-its-failure/task.md",
+        "loop/tasks/T-020b-the-mutation-recipe-names-its-failure/acceptance.md",
+        "loop/state/approvals.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 18:54 and 18:56 EET",
+      "note": "Main's two orders at 18:54 and 18:56 EET on 2026-12-07, after resolving T-016 to DONE. (1) O-4 becomes its own task rather than a fold into the closed T-016, the way O-7 became T-020. It is registered as T-020b-the-mutation-recipe-names-its-failure, which sorts after T-020 and before T-021, with task.md and acceptance.md written from O-4's measured finding: one dropped `</g>` does not reach the unclosed-panel branch, it fails the exact count at 455 rects against 434, and the unclosed branch needs the minimap's `</g>` and the data-hud group's `</g>` dropped together. Its one criterion changes docstring prose only; no assertion, threshold or test body moves. (2) The owner's visual direction is recorded in the direction document as his direction for the visual stage, which stays last. He resolved the apparent clash himself at 18:56: the pale colours are the world (terrain, nation colours, borders) and stand, the near-black with dark gold is the chrome around it, and the visual stage re-baselines the player and terrain palettes together to a muted set with borders slightly darker than their fills. Also recorded there: no time buttons at all, no turn counter, no end-turn and no play, pause or fast-forward on the play screen, with the resource bar's income per second. The note also records, without acting on it, that the plan's page loop has pause and a speed control and needs amending; that amendment is Main's call and no part of the plan is edited here. Nothing visual is built, and no src/ or tests/ file is in this commit.\n"
+    },
+    {
+      "id": "A-034",
+      "kind": "record",
+      "paths": [
+        "docs/design/plan-2026-12-07-the-real-time-arc.md",
+        "loop/state/approvals.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 18:56 EET",
+      "note": "Main's ruling at 18:56 EET on 2026-12-07, on my proposal and on the owner's words: the play screen has no time buttons at all. The plan is amended to revision 3 and nothing else changes. (1) 2.1's page loop loses pause and the speed control and says instead that nothing on the page controls the clock: no pause, no speed, no turn counter, no end-turn, and the resource bar reads income per second. (2) 2.6's exploit 5 is now closed by construction, with the sentence Main asked for so nobody later reintroduces a pause to solve a problem that does not exist: when the page is not visible the clock simply does not advance, because the loop is driven by the page's own frames; that is not a player-facing pause and not a cheat surface, it is what happens when a phone takes a call. (3) Stage 5's pause check is replaced by one that asserts the drawn page carries no turn counter, no end-turn and no play, pause, fast-forward or speed control, so the tick can only advance from the loop's own frames. (4) The module table row for src/ui/screen.mjs says \"the page's loop, and no time control on the play screen\". (5) 2.7 states that the tick rate and the redraw budget are constants in the page, not settings, so the performance budget cannot reintroduce a speed control. Unchanged, as Main required: the fourteen re-baselined criteria, the measured shares, the clock numbers and the module and test counts. Also corrected in this revision, and recorded here because it is a timestamp a reviewer recomputes: the revision 2 header read 19:05 EET, which is later than the commit that delivered it (a5edf7a, 18:43 EET); it now reads 18:43 and says so.\n"
+    },
+    {
+      "id": "A-035",
+      "kind": "record",
+      "paths": [
+        "docs/design/direction-2026-12-07-the-feel-of-the-two-games.md",
+        "loop/state/approvals.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 18:56 EET",
+      "note": "The direction document is brought back into line with the amended plan, on Main's 18:56 EET ruling. The note that said the plan's page loop \"needs amending\" and that the amendment was with Main is now false, since A-034 landed revision 3 of the plan; it now records that the plan was amended, what revision 3 removed, and that the fourteen criteria and the measured numbers stand. One bullet of prose in docs/design/direction-2026-12-07-the-feel-of-the-two-games.md, and nothing else.\n"
+    },
+    {
+      "id": "A-036",
+      "kind": "record",
+      "paths": [
+        "docs/design/direction-2026-12-07-the-feel-of-the-two-games.md",
+        "loop/state/approvals.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 18:58 EET",
+      "note": "Main's order at 18:58 EET on 2026-12-07: record the owner's new direction for what the map looks like under the visual stage, which stays last. Recorded in three subsections of docs/design/direction-2026-12-07-the-feel-of-the-two-games.md: (1) the map is one continuous surface with the hex grid invisible to the player, hex staying in the engine for the maths; borders are the merged outer edge of what a nation owns rather than a frame per tile, so an enclave shows as a spur and a separate holding as a pocket; a contested front is a dashed line in faint gold; capture is visible in stages with flags or garrisons at important sites only; terrain stays visible under the nation colour as a translucent layer; the match starts from a capital with a few connected hexes, balanced, the rest neutral, which is the owner's choice over a full-nation start. (2) The terrain is a calm surface with light texture rather than drawings, for the three reasons given to him: at-a-glance ownership, a tile about ten pixels wide on his phone, and the 42.9 ms full redraw already measured. (3) The consequence, which is the important part: this is a renderer rewrite, not a colour change, so it belongs to T-023 with its own tests, cost and rollback and is not folded into the visual stage. The note also records what exists today so T-023's plan starts from a fact: src/render/scene.mjs strokes every tile (the visible grid), src/render/overlay.mjs's boundaries() emits one segment per differing-owner edge, no test pins the stroke, and tests/unit/overlay-borders.test.mjs pins the per-edge segment set in 3 tests. Nothing visual is built, and no src/ or tests/ file is in this commit.\n"
     }
   ]
 }

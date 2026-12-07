@@ -504,3 +504,20 @@ Gate: PASS pass=240 fail=0 (loop/tasks/T-016-a4-checks-every-box/gate/gate-r1-ar
 Files: M demo/index.html, M src/ui/screen.mjs, M tests/unit/screen-arrangement.test.mjs, M tests/unit/screen-step.test.mjs
 
 T-016 round 1: O-14 and O-15 done. Panel bodies found by <g> depth with the transforms of the groups they sit in, and a transform the walk cannot read failing rather than being skipped (D-001); every rect in the file accounted for by an asserted identity - 467 in bodies + 20 hits + 2 backgrounds + 4 overlay plates = 493 - with the exact per-panel counts (D-003); the chip's delta decided by what ran, so a settlement that nets zero prints 0 (D-002). Mutations run and reverted, each naming what it broke: translate(0,120) on the minimap's scene fails 4 tests at both viewports naming the minimap; the card's swatch 20px up fails naming the card; a panel group without its close fails 'the strip panel's group never closes'; the old chip fallback fails the A4 test with '+47 !== 0' while the zero-net test stays green, which is why the discriminating state is the test. Gate 240/240.
+
+## Turn - architect - T-017-screen-fills-the-device - PLAN -> PLAN_REVIEW
+Round: 0 / 4
+Commit: e49fd206c6
+Gate: n/a (plan stage) | landed: loop/tasks/T-017-screen-fills-the-device/plan.md, loop/tasks/T-017-screen-fills-the-device/decisions
+Files: A loop/tasks/T-017-screen-fills-the-device/decisions/D-001-the-layout-is-computed-in-css-pixels.md, A loop/tasks/T-017-screen-fills-the-device/decisions/D-002-the-viewport-logic-lives-in-a-module.md, A loop/tasks/T-017-screen-fills-the-device/decisions/D-003-a-redraw-only-when-the-viewport-changed.md, A loop/tasks/T-017-screen-fills-the-device/decisions/D-004-the-svg-carries-the-viewport-and-css-does-not-scale-it.md, A loop/tasks/T-017-screen-fills-the-device/decisions/D-005-both-events-bind-and-the-dedupe-is-on-the-viewport.md, A loop/tasks/T-017-screen-fills-the-device/plan.md
+
+T-017 plan, revision 1: the page reads its own viewport through a new src/ui/viewport.mjs and draws the svg at that size, the CSS rule that stretches a landscape drawing to the window is removed, and a redraw happens only when the viewport actually changed (one redraw measured at 42.9 ms and 216 KB). Five decisions, each with the test that proves it. No code in this round. The layout is expected to stay as it is: 65.6% map share in landscape, 27.5% and 26.6% in portrait, all above the criteria's floors.
+
+## Turn - reviewer - T-017-screen-fills-the-device - PLAN_REVIEW -> IMPLEMENTING
+Round: 0 / 4
+Commit: daa0170d12
+Gate: n/a (plan stage)
+Verdict: APPROVE
+Files: M loop/tasks/T-016-a4-checks-every-box/reviews/R-1.md, A loop/tasks/T-017-screen-fills-the-device/objections/O-1-mountscreen-draws-and-the-page-draws-again.md, A loop/tasks/T-017-screen-fills-the-device/objections/O-2-the-fixed-map-overflows-the-viewport-by-the-scrollbar.md, A loop/tasks/T-017-screen-fills-the-device/reviews/R-0-plan.md
+
+T-017 plan round 0: APPROVE. Two minor objections, neither blocking - O-1 the mountScreen/redraw contract draws twice or never, O-2 the planned fixed map can overflow the viewport by the scrollbar. Gate npm test 246/246/0 at f238c84. Re-measured every number the plan states: map share 65.57/27.51/27.54/26.63 percent at 844x390, 393x852, 390x844, 360x800, all 7 panels inside and non-intersecting at each size.
