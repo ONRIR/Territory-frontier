@@ -25,6 +25,7 @@
         "src/**",
         "tests/unit/**",
         "tests/property/**",
+        "demo/**",
         "loop/tasks/*/plan.md",
         "loop/tasks/*/decisions/**",
         "loop/tasks/*/objections/**",
@@ -55,7 +56,8 @@
       "exclude": [
         "src/**",
         "tests/unit/**",
-        "tests/property/**"
+        "tests/property/**",
+        "demo/**"
       ]
     }
   },
