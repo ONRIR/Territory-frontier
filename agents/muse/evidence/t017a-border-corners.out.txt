@@ -1,0 +1,28 @@
+{
+  "state": "demoState(), the state the page draws",
+  "nations": [
+    {
+      "nation": "p1",
+      "cells": 40,
+      "borderEdges": 54,
+      "convexCorners": 24,
+      "notches": 21,
+      "mapEdgeVertices": 166,
+      "cornerTriangleInCells": 0.1083,
+      "cellsPaintedIfEveryConvexCornerIsCut": 1,
+      "fractionOfNationPainted": 0.025
+    },
+    {
+      "nation": "p2",
+      "cells": 40,
+      "borderEdges": 54,
+      "convexCorners": 23,
+      "notches": 20,
+      "mapEdgeVertices": 166,
+      "cornerTriangleInCells": 0.1083,
+      "cellsPaintedIfEveryConvexCornerIsCut": 0.96,
+      "fractionOfNationPainted": 0.024
+    }
+  ],
+  "note": "convexCorners is the number of places an inward cut can act, notches the number where it can never help, and cellsPaintedIfEveryConvexCornerIsCut the ground it would paint as not its own if it acted everywhere it may."
+}

@@ -873,6 +873,23 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:00 EET",
       "note": "Main at 22:00 EET on 2026-12-07, relaying the Reviewer's ruling on the A-056 statement: the conclusion is sound but the evidence carries four faults, and the statement stays in the repository as a record, so it may not stay wrong. The faults, all corrected here: (1) the contact-point case is impossible on a hexagonal grid, since three cells meet at every vertex and any two of them share an edge, so the fixture drew a second corridor rather than a contact; (2) the bridge claim named the wrong mechanism, because an inward cut separates rather than joins, and the case that breaks connectivity is a one-cell gap that only a notch-filling smoothing closes; (3) the corridor fixture had no land at its ends, so it could not show a connection disappearing; (4) \"54 corners per nation\" is 54 border edges, not corners, and not all of them can be cut. Also required, and done: the document now says once, plainly, that the rejection rests on geometry and not on the renders, which show the baseline and contain no smoothed contour. Main's order of work: this correction first, then the new architecture study he sent at 22:01, then the organic-borders study, which is not cancelled. This commit carries the statement, the D-006 correction, the rebuilt fixtures with their renders, the corner-count script and this entry, and no code.\n"
+    },
+    {
+      "id": "A-058",
+      "kind": "record",
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "agents/muse/evidence/t017a-irregular-geometry.mjs",
+        "agents/muse/evidence/t017a-border-corners.out.txt",
+        "docs/design/decisions.md",
+        "docs/design/statement-2026-12-07-the-cell-value.md",
+        "tests/unit/evidence-cited-scripts.test.mjs",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:05 EET",
+      "note": "Main at 22:05 EET on 2026-12-07, finding the same defect in A-057 that the A4 output had: agents/muse/evidence/t017a-border-corners.mjs imports ./t017a-irregular-geometry.mjs, which was never committed, so the command the statement and D-006 cite died with ERR_MODULE_NOT_FOUND before it measured anything. The numbers themselves were confirmed correct by the Reviewer, recomputed independently from the render polygons, so nothing in the table changes. Fixed here: the geometry module is committed, the script's output is committed beside it as t017a-border-corners.out.txt, and both documents point at the output. The same commit carries the guard Main asked for - tests/unit/evidence-cited-scripts.test.mjs, which reads every `node <script>.mjs` a document under docs/ or agents/ cites and fails if the script is missing from the repository or if any relative import it makes resolves to a file that is not there. This entry names that test path because an orchestrator commit may not carry tests/ without it. No src/, no demo/index.html.\n"
     }
   ]
 }

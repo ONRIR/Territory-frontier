@@ -69,7 +69,9 @@ ownership cannot be smoother than the ownership in either direction without clai
 D-006 carried "54 corners per nation on the demo". 54 is the number of border **edges**, not of corners, and no script
 produced it; it is corrected there and here. The corners an inward cut can act on are 24 and 23, the places it cannot
 reach at all are 21 and 20, and cutting every reachable corner as far as a contour confined to owned ground may go
-would paint 1.00 and 0.96 cells of a nation's own forty as somebody else's. The outline stays a staircase because 21
+would paint 1.00 and 0.96 cells of a nation's own forty as somebody else's. The script's own output is committed
+beside it - `agents/muse/evidence/t017a-border-corners.out.txt`, the run this table is read from - so the numbers
+can be reproduced without trusting this page. The outline stays a staircase because 21
 of its turns are notches, and the 24 it could cut are the ones it would have to lie about.
 
 ## What the drawing is today, and what it is not

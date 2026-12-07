@@ -166,7 +166,9 @@ bullet says "54 corners per nation on the demo": 54 is the number of border **ed
 no script produced it. Measured on the state the page draws (`node agents/muse/evidence/t017a-border-corners.mjs`):
 two nations of 40 cells, 54 border edges each, **24 and 23 convex corners** - the only places an inward cut can act -
 and **21 and 20 notches**, where it can never act at all. Cutting every convex corner as far as a contour confined to
-owned ground may go would paint 1.00 and 0.96 cells of a nation's own forty as somebody else's (2.5% and 2.4%). The
+owned ground may go would paint 1.00 and 0.96 cells of a nation's own forty as somebody else's (2.5% and 2.4%).
+Its output is committed beside it (`agents/muse/evidence/t017a-border-corners.out.txt`), because a figure a
+decision rests on has to be one a reader can reproduce. The
 bullet's "at a saddle (it draws a land bridge the engine did not give)" also names the wrong mechanism for an inward
 cut: **an inward cut separates, it does not join.** What joins two holdings is a smoothing that fills notches, and the
 case for it is the one-cell gap, now the third of the three cases drawn in
