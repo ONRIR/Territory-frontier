@@ -205,6 +205,22 @@ function gateSummary(out) {
 }
 
 function runGate(cwd, taskId, label) {
+  // A gate on a tree nobody can name is not evidence. `runGate` runs a glob over the files on disk, so an
+  // uncommitted or untracked file is gated here and then not landed by the merge: the suite passes on content
+  // the branch does not carry. One line, and it fails loudly instead of gating a dirty tree.
+  // The gate's own output directory is exempt: the log of a gate that already ran is not content, and
+  // leaving it untracked must not refuse the next gate.
+  const GATE_OUTPUT = /^(\?\?|\s*[MADRCU?!]{1,2})\s+loop\/tasks\/[^/]+\/gate\//;
+  const dirty = git(['status', '--porcelain', '-uall'], cwd, { allowFail: true });
+  const dirtyPaths = typeof dirty === 'string'
+    ? dirty.split('\n').map((line) => line.trim()).filter((line) => line && !GATE_OUTPUT.test(line))
+    : null;
+  if (!Array.isArray(dirtyPaths) || dirtyPaths.length > 0) {
+    const shown = Array.isArray(dirtyPaths) ? dirtyPaths.slice(0, 20).map((line) => `  ${line}`).join('\n') : `  ${dirty.out}`;
+    die(`Refused: the gate will not run on a dirty worktree (${path.relative(ROOT, cwd) || '.'}).\n`
+      + 'The gate globs the files on disk, so anything uncommitted or untracked is gated and then not landed.\n'
+      + `Commit what you want gated, or remove it:\n${shown}`);
+  }
   const { command, args, timeoutSeconds } = CFG.gate;
   let out = '';
   let ok = true;

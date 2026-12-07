@@ -90,6 +90,9 @@ function fixture({ mainMovesAfterTheReview = false } = {}) {
   fs.copyFileSync(ORCHESTRATOR, path.join(root, 'loop/orchestrator.mjs'));
   for (const file of fs.readdirSync(LIB)) fs.copyFileSync(path.join(LIB, file), path.join(root, 'loop/lib', file));
 
+  // The real repository ignores its role worktrees; without this the fixture's own .worktrees/ shows up
+  // as untracked and every gate on the integration branch would look dirty.
+  write(root, '.gitignore', '.worktrees/\nnode_modules/\n');
   write(root, 'loop/config.json', `${JSON.stringify(CONFIG, null, 2)}\n`);
   write(root, 'loop/state/locks.json', `${JSON.stringify({ holder: null, task: null, acquiredAt: null, expiresAt: null }, null, 2)}\n`);
   write(root, `loop/tasks/${TASK}/task.md`, '# T-1\n\nA task the loop can approve.\n');
@@ -218,4 +221,69 @@ test('a tree the reviewer did not gate is gated again', () => {
   assert.match(board.tasks[TASK].gate.log, /gate-r1-main\.log$/, 'the gate on the integration branch is the record');
   const log = read(root, board.tasks[TASK].gate.log);
   assert.match(log.split('\n')[1], /^tree: [0-9a-f]{40} on main$/, 'the gate ran on the merged tree');
+});
+
+/**
+ * A-011's same-tree direction, pinned on the board rather than on the pure function.
+ *
+ * The two tests above prove the decision and the differing-tree case. This one takes the plain fixture - no
+ * argument, the ordinary approve where the merge reproduces the gated tree - and asserts what the board and
+ * the gate directory actually hold: the round's gate log is the skip log, the log opens with `skipped:`, both
+ * tree hashes are printed in it, and the second gate never wrote a log of its own. Delete the wiring that
+ * takes the skip branch and this fails on the log path alone.
+ */
+test('the same-tree approve records the skip log, with both hashes and no second gate log', () => {
+  const { root } = fixture();
+  const result = submitReviewer(root);
+
+  assert.equal(result.status, 0, `submit failed:\n${result.stdout}\n${result.stderr}`);
+  const board = JSON.parse(read(root, 'loop/state/board.json'));
+  assert.equal(board.tasks[TASK].state, 'DONE');
+
+  const gateLogRel = board.tasks[TASK].gate.log;
+  assert.match(gateLogRel, /gate-r1-main-skipped\.log$/, 'the board records the skip log, not a gate log');
+
+  const log = read(root, gateLogRel);
+  const lines = log.split('\n');
+  assert.match(lines[0], /^skipped:/, 'the first line of the log says it was skipped');
+  const gatedTree = /gated tree:\s+([0-9a-f]{40})/.exec(log);
+  const mergedTree = /merged tree:\s+([0-9a-f]{40})/.exec(log);
+  assert.ok(gatedTree, 'the log prints the gated tree hash');
+  assert.ok(mergedTree, 'the log prints the merged tree hash');
+  assert.ok(log.includes(gatedTree[1]) && log.includes(mergedTree[1]), 'both hashes appear verbatim');
+  assert.notEqual(gatedTree[1], mergedTree[1], 'this fixture differs by loop state, which is why the whitelist decides');
+  assert.match(log, /differing paths:/, 'the log lists what differed');
+  assert.match(log, /loop\/state\/board\.json/, 'the differing path is the board the merge rewrote');
+
+  const secondGateLog = path.join(root, `loop/tasks/${TASK}/gate/gate-r1-main.log`);
+  assert.equal(fs.existsSync(secondGateLog), false, 'the second gate wrote no log for this round');
+});
+
+/**
+ * The gate will not run on a tree it cannot name.
+ *
+ * `runGate` runs a glob over the files on disk, so an untracked file is gated and then not landed by the
+ * merge - the suite passes on content the branch does not carry. A submit refuses a dirty role worktree
+ * already; this is the backstop for every other gate the orchestrator runs, driven here through the manual
+ * gate on the integration branch, which is the one a reader uses to re-check a tree.
+ */
+test('a dirty tree is refused before the gate runs', () => {
+  const { root } = fixture();
+  write(root, 'src/stray.mjs', 'export const stray = 1;\n');
+
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  delete env.NODE_OPTIONS;
+  const result = spawnSync(process.execPath, [path.join(root, 'loop/orchestrator.mjs'), 'gate'], { cwd: root, encoding: 'utf8', env });
+
+  assert.notEqual(result.status, 0, 'the gate is refused');
+  const said = `${result.stdout}\n${result.stderr}`;
+  assert.match(said, /dirty worktree/, 'the refusal says why');
+  assert.match(said, /src\/stray\.mjs/, 'the refusal names the file that is not committed');
+
+  const board = JSON.parse(read(root, 'loop/state/board.json'));
+  assert.equal(board.tasks[TASK].state, 'REVIEW', 'the board did not move');
+  const gateDir = path.join(root, `loop/tasks/${TASK}/gate`);
+  const written = fs.existsSync(gateDir) ? fs.readdirSync(gateDir) : [];
+  assert.deepEqual(written, [], 'no gate log was written');
 });
