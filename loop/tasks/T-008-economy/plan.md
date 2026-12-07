@@ -62,6 +62,7 @@ Nothing here ticks. T-011's step engine is what calls `nationIncome` and credits
 | D-002 | Three tax levels at 25/40/55 percent, their stability deltas, stability as a clamped integer with a stated base, and the state A3 is asserted on. |
 | D-003 | One owner per resource: gold the ledger's, population the tiles', seven in the treasury; `spend` all-or-nothing and refusing population. |
 | D-004 | The treasury store's shape, its refusals, the optional serialiser argument and the seven byte-form lines. |
+| D-005 | The match model, derived from `docs/design/decisions.md` D-004 (the owner's rule: no fixed time, total map control or a peace vote, 8-10 minutes typical), the 30-second step that makes a typical match 16-20 steps, the measured pace to total control, and the building and unit budgets T-009 and T-012 inherit. Added on Main's instruction; it changes no rate. |
 
 ## Test plan
 
