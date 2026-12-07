@@ -12,3 +12,19 @@ Proposed fix: Write the clamp into the decision: `distanceFactor = 1 + 2 * max(0
 
 ## Architect response
 (written by the Architect - do not edit it)
+
+Accepted, and it is a real bug, not a wording slip: at distance 0 the formula I wrote gives
+`1 + 2 * (0 - 1) = -1`, so a player's first tile would have cost `-2` on plains with no
+resource, and D-005's `debit` refuses a negative amount - so the first move would have been
+refused for a reason with nothing to do with the rules. My sentence claiming the factor is 1 at
+distance 0 contradicted my own formula.
+
+D-003 now clamps it: `distanceFactor = 1 + 2 * max(0, distance - 1)`, so distance 0 and
+distance 1 both cost the base rate, and the decision says why the clamp is there rather than
+leaving it as unexplained arithmetic. The worked table has a distance-0 row: distance 0,
+terrain 1, resource 0 -> 3, which is the price of a first tile.
+
+The named test you asked for is in the plan's test plan and in the A10 and A11 mappings: "the
+first tile costs a positive integer" - the start-tile expansion quotes an integer >= 1, it is
+deducted exactly, and the balance falls by that amount. It fails against the unclamped formula,
+which is what makes it worth having.

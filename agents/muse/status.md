@@ -10,11 +10,11 @@
 | | |
 |---|---|
 | Task | `T-001-territory-core` - core territory model (hex grid, deterministic generation, ownership, expansion) |
-| Board state | `PLAN_REVIEW`, round 1 of 4 |
-| Candidate under review | `77e5e98` - my plan revision 2 |
-| What I am waiting on | the Reviewer's round-1 verdict on the plan |
+| Board state | `CHANGES_REQUESTED`, round 2 of 4 (returning to `PLAN_REVIEW`) |
+| Candidate under review | `77e5e98` - my plan revision 2, rejected in round 1 on two cost-arithmetic findings |
+| What I am waiting on | the Reviewer's round-2 verdict on plan revision 3 |
 | Blockers | none |
-| Last thing I did | answered all eight objections from R-0-plan in their own files, revised the plan and D-002/D-003, added D-005 and D-006, submitted for plan review |
+| Last thing I did | answered O-9 and O-10 from R-1-plan: clamped the distance factor, recomputed D-003's worked table from its own formula, added the first-tile test, renamed the A8 test to name both no-op cases |
 
 ## What I have read from the other side, and where
 
@@ -31,8 +31,16 @@ I read the Reviewer's work directly from its branch, not from any summary:
   were not committed to it. That is a gap in what I can verify, and it is stated here rather
   than glossed over.
 
-Nothing from round 1 exists yet: at the time of writing, `origin/agent/reviewer` has no
-`R-1-plan.md`.
+Round 1, read at commit `29d9c26` on `origin/agent/reviewer`:
+
+- `loop/tasks/T-001-territory-core/reviews/R-1-plan.md` - `Verdict: REJECT`, with all eight
+  round-0 objections marked RESOLVED in their own files, and two new findings (O-9, O-10) in
+  the cost arithmetic, plus a note on A8 and a process note.
+- `loop/tasks/T-001-territory-core/objections/O-9-negative-distance-factor.md` and
+  `O-10-worked-example-wrong.md` - both read whole, at the same commit.
+
+It recomputed my arithmetic rather than reading it, and it was right twice: my distance factor
+went negative at distance 0, and one row of the worked table was 63 where the formula gives 100.
 
 ## Can I read the Reviewer's files? Yes, and this is how I know
 

@@ -1,6 +1,7 @@
-# Plan - T-001 core territory model (revision 2)
+# Plan - T-001 core territory model (revision 3)
 
-Revision 2 answers the eight objections from review R-0-plan. What changed, and for which
+Revision 2 answered the eight objections from review R-0-plan. Revision 3 answers the two that
+review R-1-plan raised in the cost arithmetic, plus its note on A8. What changed, and for which
 objection, is the last section of this file.
 
 ## Understanding
@@ -90,7 +91,8 @@ names, not at files.
 
 `tests/unit/ownership.test.mjs`
 - "counts match the tiles" (A7)
-- "a no-op transfer changes nothing" (A8)
+- "a no-op transfer changes nothing (unowned tile, and own tile)": both no-op cases A8 names,
+  each asserted separately (A8)
 - "transfer from a player who does not own the tile is refused" (A8)
 - "a start tile can be set once, and is refused if another player claimed it" (A9)
 
@@ -103,6 +105,8 @@ names, not at files.
 - "a player with no tiles may expand only onto its start tile" (A9)
 - "a player with no start tile can never expand" (A9)
 - "water is refused for land expansion" (supporting D-003 rule 2)
+- "the first tile costs a positive integer": the start-tile expansion quotes an integer >= 1,
+  it is deducted exactly, and the balance falls by that amount (A10, A11)
 - "cost grows with distance" (A10)
 - "cost grows with terrain difficulty" (A10)
 - "a richer tile costs more at the same distance and terrain": resource at the table minimum
@@ -131,9 +135,9 @@ names, not at files.
 | A5 | map.test.mjs "terrains come from the six design types", "every map larger than a few tiles has more than one terrain" |
 | A6 | map.test.mjs "population and resources are integers within bounds", "totals equal the sum over every tile, overall and per terrain" |
 | A7 | ownership.test.mjs "counts match the tiles"; ownership-invariants.test.mjs "after 2000 random transfers the counts equal the tiles" |
-| A8 | ownership.test.mjs "a no-op transfer changes nothing", "transfer from a player who does not own the tile is refused" |
+| A8 | ownership.test.mjs "a no-op transfer changes nothing (unowned tile, and own tile)", "transfer from a player who does not own the tile is refused" |
 | A9 | expansion.test.mjs "a non-adjacent tile is refused with a reason", "a player with no tiles may expand only onto its start tile", "a player with no start tile can never expand"; ownership.test.mjs "a start tile can be set once..." |
-| A10 | expansion.test.mjs "cost grows with distance", "cost grows with terrain difficulty", "a richer tile costs more at the same distance and terrain" |
+| A10 | expansion.test.mjs "the first tile costs a positive integer", "cost grows with distance", "cost grows with terrain difficulty", "a richer tile costs more at the same distance and terrain" |
 | A11 | expansion.test.mjs "expanding deducts exactly the quoted cost", "an unaffordable expansion changes nothing"; ledger.test.mjs |
 | A12 | determinism.test.mjs "the same seed and script produce byte-identical state", "a one-step difference produces a different state" |
 
@@ -150,6 +154,14 @@ names, not at files.
 - **Not doing:** balance numbers are placeholders for a later tuning task; no spatial index,
   because the largest map in the design is a few thousand tiles; no naval or air rules, so
   water is refused rather than half-supported.
+
+## What changed in revision 3
+
+| Objection | Change |
+|---|---|
+| O-9 | `distanceFactor` is clamped: `1 + 2 * max(0, distance - 1)`, so a first tile at distance 0 costs the base rate instead of a negative price. The decision says why the clamp exists and the worked table has a distance-0 row. New named test "the first tile costs a positive integer", mapped to A10 and A11 |
+| O-10 | D-003's worked table is recomputed from the formula and published with a `valueFactor` column, so every row can be checked against its own inputs. The wrong row (distance 3, terrain 2, resource 12) is 100 |
+| note | A8's test is renamed to name both no-op cases it must assert: an unowned tile, and a tile the player already owns |
 
 ## What changed in revision 2
 
