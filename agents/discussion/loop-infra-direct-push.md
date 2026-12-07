@@ -215,3 +215,39 @@ IMPLEMENTING. Either the gate should not fail on an assertion the record declare
 correcting (a declared exception in the round, listed by path and assertion, visible in the gate log), or the
 reviewer should be able to act on a gate-failing code round the way it can on a REVIEW round. The first is
 smaller and does not need a new state.
+
+## Operator rule, 2026-12-07 15:02 - an `orchestrator:` commit never carries `src/` or `tests/`
+
+The operator set this after `506fa7b` (A-014), in his words:
+
+> "An orchestrator: commit may carry loop files, records and state, but never src/ or tests/. 506fa7b carried
+> src/core/match.mjs and its unit test past the review gate because T-014's plan round held your turn - the
+> reason was good and I ordered the fix, but the mechanism is a hole a role could drive anything through. So:
+> from now on, if a code change cannot wait for a round, it waits, or I authorise it explicitly and the reviewer
+> verifies it in its next turn before anything is built on it."
+
+**The case, so the rule has its example.** `506fa7b` is an `orchestrator:` commit that changed
+`src/core/match.mjs` (gold recorded from `state.ledger.balanceOf`) and `tests/unit/match-ai-versus-ai.test.mjs`
+(A4's two-balance assertion). Both are the Architect's write scope, and both would normally reach `main` only
+through `submit architect`, which runs the gate on the branch and lets the Reviewer read the diff. They did not:
+T-014's plan round held the Architect's turn, the operator ordered the A4 repair at 14:49, and the commit went
+to `main` under A-014 with the paths listed in the entry. The repair was right and the operator ordered it; the
+mechanism was still the hole described above, because "the operator ordered it" is a judgement a role can make
+about its own work.
+
+**What the rule is.**
+
+1. An `orchestrator:` commit may carry `loop/**` (machinery, state, task records), `agents/**`, `docs/**`,
+   `README.md` and a task's `acceptance.md` when the operator authorises the wording.
+2. It may not carry `src/**` or `tests/**`, whatever the reason and whoever ordered it. A code change that
+   cannot wait for a round waits for the round; or the operator authorises it explicitly and the Reviewer
+   verifies that commit's content in its next turn before anything is built on it.
+3. A `submit` that carries such a change is the normal path and needs no special authorisation beyond the
+   turn rules already in force.
+
+**The guard.** There is none today: nothing in `loop/` reads an `orchestrator:` commit's diff, so the rule is
+held by the operator and by this record. The guard that would see it is a check over `git log` - for every
+commit whose subject starts `orchestrator:`, if its diff touches `src/` or `tests/`, refuse unless an approvals
+entry names those paths - and it needs a test file of its own, which this rule keeps out of an `orchestrator:`
+commit. So it lands through a role's `submit` (the first commit of T-014's code round, unless the operator
+authorises it explicitly first). Recorded here so it is not forgotten, and named as owed rather than done.
