@@ -1,6 +1,6 @@
 # O-1 - Population is both derived from the tiles and stored in the treasury
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -40,6 +40,8 @@ until T-012 owns recruitment and can say where a recruited man comes from - or t
 pool that the tiles seed at setup, in which case say how the two are kept from drifting and write the
 pool into the byte form so a state with a different pool has different bytes. Then state in D-001
 which one A1's "the balance it holds" means.
+
+Resolved in round 1: D-001 revision 2's ownership table names population as the tiles' sum with no counter, D-004 holds seven and refuses gold and population, and A1 asserts the tiles' sum before and after a refused spend - commit ffc5a77.
 
 ## Architect response
 
