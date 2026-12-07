@@ -693,3 +693,18 @@ an economy rule, T-014 changes no rules, so the chip prints the settlement's num
 reported to the operator for a task of its own.
 
 Submitted: `architect: IMPLEMENTING -> REVIEW (round 1/4)`, gate PASS 230/0, state on `main` `9be5818`, pushed.
+
+## 2026-12-07 15:31 - T-015 registered: the double upkeep, queued behind T-014
+
+The operator ordered the finding from O-9 registered as a task of its own at 15:30, queued to start once
+T-014 is approved and merged. `8b586ba` registers it: `loop/tasks/T-015-double-upkeep/task.md` with his scope
+in four points - one debit of upkeep per step so the ledger movement equals the reported net and the chip, the
+card and the ledger agree; the fix in the economy rather than the display, with a decision record naming which
+side was wrong; a test of `balance_after - balance_before == reported net` over a multi-step run including a
+step where upkeep exceeds income; no balance retuning, with a material change to the T-013 A3 seed results
+reported and the work stopped there. `acceptance.md` is four criteria, one per point. A-016 names every path.
+
+Queued rather than started: T-014 is the board's active task and stays so until it is DONE, so T-015 cannot
+take a turn before T-014 is approved and merged. The reasoning is recorded as his, not the owner's - the owner
+has not been told about the double charge and it is not his finding to carry.
+
