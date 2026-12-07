@@ -298,3 +298,61 @@ Pushes this turn, all by hand with `GIT_ASKPASS=/tmp/askpass.sh`:
 | `agent/architect` | `f6f8077..e433b04` | the plan and its seven records |
 | `main` | `1e88eb1..10c0d30` | the board's `PLAN -> PLAN_REVIEW` transition, printed by `submit` |
 | `agent/architect` | `e433b04..cce9d81` | this record moved out of the candidate and back onto `main` |
+
+## T-013 plan revision 2, 2026-12-07 12:52 EET
+
+The requester ruled on the undefended tile and the ruling is folded in. His words, in the record: the
+owner's win condition is one nation owning every owned tile, so if an undefended tile can never be taken,
+map control is unreachable and the match cannot be decided by the rule the owner set. A tile with nobody
+on it is a walk-in, not a battle, and D-007's table already calls the move an attack.
+
+What changed, all on `agent/architect` at `f6e263c`:
+
+- T-013's D-007 now records the ruling as the decision that authorises the engine change, says what the
+  move does (the enemy-at-distance-one branch splits on whether the tile holds a unit record: a fight
+  where it does, a capture where it does not), and states the ruling's provenance: it is the requester's,
+  from his message at 12:50 EET, not a message from the owner that the repository holds.
+- The plan's fight rung takes an undefended tile before a contested one and applies the attack margin only
+  where there is a defender to beat.
+- The harness's decision predicate drops the frozen-nation fallback revision 1 carried: map control alone
+  can end a match now, which is the point of the ruling.
+- T-012's D-007 said the move is refused. It is corrected in place and dated, with a Correction naming
+  T-013's D-007 as what authorised the change, so the two records agree with each other and with the code
+  the next round writes.
+
+**The plan revision cannot be submitted yet, and not because of anything in the plan.** `submit architect`
+is refused at its first check: "Refused: architect has nothing to submit; T-013-ai-nation is PLAN_REVIEW
+and belongs to reviewer." The board went to PLAN_REVIEW when revision 1 was submitted at 12:49, and the
+orchestrator has no verb that resubmits a plan from that state - its architect path from PLAN_REVIEW is
+the code path, which demands a changed test file and moves the task to REVIEW, skipping the plan review
+altogether. So the revision waits on either the reviewer's round-0 verdict (an objection returns the task
+to PLAN_REVIEW-owned CHANGES_REQUESTED, and I resubmit at once) or a board change back to PLAN, which is
+the operator's lane and a protected path.
+
+Pushes this turn, all by hand:
+
+| Branch | Range | What |
+|---|---|---|
+| `agent/architect` | `cce9d81..9131933` | plan revision 2 with the ruling, plus `origin/main` merged at `7a76f6c` |
+| `agent/architect` | `9131933..f6e263c` | the ruling's provenance stated precisely |
+
+Gate on the revision: `node --test "tests/**/*.test.mjs"` - 203 pass, 0 fail.
+
+## Next after T-013: a `revise` verb for the architect (the requester's instruction, 12:53 EET)
+
+Not a one-off gap: a plan sitting in PLAN_REVIEW cannot be revised before the reviewer takes its turn, so
+a plan correction that arrives after the submit - today's undefended-tile ruling - has nowhere to go until
+the reviewer objects or the operator moves the board by hand.
+
+What to add, in the requester's terms:
+
+- a `revise` verb for the architect, allowed only while the reviewer has not yet taken its round turn on
+  that revision;
+- it records the superseded revision and changes no state;
+- two tests: it is refused once the reviewer has taken the turn, and the superseded revision is recorded.
+
+Same discipline as every other verb: the refusal is the test, and the record it writes is the evidence.
+
+Also carried forward: when the round-0 plan verdict is an APPROVE, the code round's first paragraph says
+that the undefended-tile ruling is in the records and that the code round carries it, so the reviewer sees
+the rule it is approving against.
