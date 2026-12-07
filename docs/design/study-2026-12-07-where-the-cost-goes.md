@@ -159,10 +159,12 @@ engine runs the commands. The decide call is three orders of magnitude larger an
 **The smallest size that breaks the design's budget is 8,000, not 16,000.** One decide call at 8,100 cells is 17.36 s
 for one nation, so two nations is **34.7 s a tick** against the 30 seconds the design allows. The budget breaks there.
 
-**The 16,000 decide row is measured, and it settles the question the study was asked.** One decide call at 16,000
-cells is **63.7 s for the first nation and 94.5 s for the second**, about **158 s of AI per tick** against the 30 seconds
-the design allows for a step. (An earlier version of this paragraph put two nations at about 127 s, doubling the first
-nation's 63.664 s; the second nation's own measured call is 94.5 s, and the corrected figure is the one that stands.) The 16,000 and 32,000 apply and draw rows are unknown **because the AI cannot get
+**The 16,000 row is complete, in three parts.** Decide **158.2 s a tick** - 63.7 s for the first nation plus 94.5 s
+for the second, two separate calls. Apply **102.57 ms median, 109.34 ms worst** over three reps, with the caveat that
+only **62 of 94 commands were accepted**, because the two order sets were generated independently and collide, so that
+figure is a **floor**. Draw `buildScene` **16.29 ms, 34.51 ms worst**, with **4,293 of 16,000 cells** drawn at fit
+camera. (An earlier version of this paragraph put two nations at about 127 s by doubling the first nation's 63.664 s;
+the second nation's own call is 94.5 s, and the corrected figure stands.) The 16,000 and 32,000 apply and draw rows are unknown **because the AI cannot get
 through a decide call there**, not because drawing is expensive - that is the plain answer to the owner's question, and
 it is now a measurement rather than an extrapolation.
 
@@ -176,49 +178,55 @@ is a fixed cost spreading, not the engine scaling. Draw per-cell cost also falls
 visible cell), and the withdrawn 16,000 draw row at 69.80 ms was 4.4 microseconds per cell - more anomalous than this
 document first said.
 
-## 4b. Where the decide call's time actually goes - measured
+## 4b. Where the decide call's time actually goes - measured by type
 
-One `decide` call at 4,096 cells, 1,076 owned per nation, **44 orders emitted, 6,118 ms total**, counted rather than
-estimated:
+One decide call per size, one nation, counters on a copy of `src` with the logic untouched:
 
-| term | count | time | share |
-| --- | --- | --- | --- |
-| real `step()` calls inside the decide, one command each | **1,164** | ~4,557 ms at ~3.9 ms each (with `settlement` inside `canPay` and `gapTo`, not timed separately) | **74.5%** |
-| `ownedTiles` calls | **14,952** returning **16,523,495** tile objects | 1,561 ms | **25.5%** |
-| `tilesInOrder` calls | 50 | - | - |
+| term | 4,096 cells | 8,000 cells |
+| --- | --- | --- |
+| expand steps | 11.9 ms | 26.4 ms |
+| build steps | 262.4 ms | 991.1 ms |
+| **the two together** | **4.6% of 6,018 ms** | **5.3% of 19,228 ms** |
+| `ownedTiles` | **1,617.2 ms, 26.9%** | **4,872.6 ms, 25.3%** |
+| **inside `decide` outside both: `settlement` through `canPay` (`nationYield`, `nationUpkeep`), `gapTo`, `enemyTiles`** | **about 69%, unattributed** | **about 69%, unattributed** |
 
-**Two earlier accounts were each wrong in opposite directions, and the counters show it.** The estimate of about 42,300
-`ownedTiles` calls was **2.8x** the measured 14,952; the estimate of 44 attempts was **26x below** the measured 1,164.
-Neither closed alone. The split does. A separate account - `cloneState` plus 44 full ticks - is refuted outright: 44
-attempts at about 3 ms is about 130 ms against 6.169 s, and `accepted` is called from six places (`ai.mjs:229`, `:262`,
-`:277`, `:307`, `:357`, `:380`), so the count is attempts, not orders.
+**A correction, stated as one.** An earlier version of this section read the 74.5% as the 1,164 single-command step
+calls. That is wrong once the attempts are broken out by type: the steps together are about **5%** of the decide call,
+not three quarters. What is left - about **69%** - sits inside `decide` outside both the steps and `ownedTiles`, and it
+has not been timed separately. The Reviewer's account points there, at `settlement` through `canPay` and at `gapTo` and
+`enemyTiles`, and it is recorded here as unattributed rather than guessed at.
 
-**What this means, in order of what it buys:**
+**The build loop, which is unchanged and now stronger.** Build attempts are **one per owned cell per decide** - 156 at
+432 cells, 1,120 at 4,096, 2,141 at 8,000, or **1.38, 1.04 and 1.02 per owned cell** - and **not one is ever accepted**.
+Expand attempts stay at 44 to 50 whatever the size. So the build cost grows with the owned cells while its step calls
+stay cheap: **the cost is what each attempt does before it is rejected, not the step itself.**
 
-1. **The build loop, which tests candidates it will always reject.** Section 4d carries the attempt split: **1,120 of
-   the 1,164 attempts are `build`, and not one of them is accepted**, while the expand side is fixed at 44 attempts
-   whatever the map size. The term that grows with the map is a loop of failing build attempts. The fix is a placement
-   and cost pre-check before `tryOn`, **not a cache**, and the loop at `ai.mjs:273-277` walking every owned tile until a
-   build succeeds is what generates them.
-2. **Memoizing `ownedTiles` within one decide, invalidated when an order is accepted.** A few lines in `ai.mjs`, no
-   engine API change, no test change - but its **ceiling is a quarter of the decide call**, and less in practice
-   because the 1,164 steps call it too. Worth doing; not the first item.
+**First item, now the Reviewer's original suggestion with a measurement behind it:** lift `settlement()` and
+`ownedTiles()` out of the per-candidate loop, and compute the enemy distance field **once per iteration** instead of
+once per candidate. That is the ~69% plus the 25%. Memoizing `ownedTiles` alone is no longer a separate item; it is part
+of this one.
+
+2. **The build pre-check**, which keeps rejected candidates from reaching `settlement` at all - a placement and cost
+   test before `tryOn`, from the loop at `ai.mjs:273-277`, and not hand-written acceptance logic inside `ai.mjs` (the
+   prohibition in section 4d).
 3. **The frontier with the nearest distance computed once**, and **maintained per-nation sets** (`ai.mjs:179`, `:245`,
-   `:268`, `:273`, `:292`, `:322`). The structural versions of the same saving, kept as the route if the cheaper
-   estimate does not land. `expansionCost` keeps its signature: it is called from two places in `src` and 18 sites
-   across the two test files that prove D-003's cost rule.
-4. **Range 5** (`ai.mjs:295-312`): 64 iterations over targets, each calling `nationUpkeep` over every owned cell. Not
-   dominant now; it returns once the steps above are fixed.
-5. **The per-cell polygon work in the draw path, and the renderer behind it** - subject to the zoom decision, because
-   the cost is per visible cell and the played zoom sets the count.
+   `:268`, `:273`, `:292`, `:322`) - the structural versions, kept as the route if the cheaper ones do not land.
+   `expansionCost` keeps its signature: it is called from two places in `src` and 18 sites across the two test files that
+   prove D-003's cost rule.
+4. **Range 5** (`ai.mjs:295-312`): 64 iterations over targets, each calling `nationUpkeep` over every owned cell.
+5. **The per-cell polygon work in the draw path, and the renderer behind it** - subject to the zoom decision. The
+   measured draw column is 9.5 / 1.96 / 1.19 microseconds per visible cell at 432 / 4,000 / 8,000; the withdrawn 16,000
+   row at 69.80 ms was 4.4 per cell.
 6. **The view model.** Under 1% of a redraw.
-7. **Typed arrays**, after the per-tile byte count is measured; a precondition for the worker, not a speed claim.
+7. **Typed arrays**, after the per-byte count is measured; a precondition for the worker, not a speed claim.
 8. **The worker**, last.
 
 **Dependent on tick pacing, and therefore an input to the T-021 document:** the apply row already costs 42 ms at 8,000
 with two nations and no drawing, so a per-frame tick has a 16.7 ms budget that no drawing fix reaches. And the
-**95.06 ms sum and the 10.5 fps stay withdrawn permanently**: they added a tick to a frame on the assumption of one tick
-per frame, which is why this document keeps three separate columns.
+**95.06 ms sum and the 10.5 fps stay withdrawn permanently.**
+
+**32,000 stays missing, with its reason:** 4 to 6 minutes of decide per nation and 8 to 12 minutes for a two-nation
+tick. No half rows.
 
 ## 4c. The loop the numbers come from
 
@@ -231,8 +239,9 @@ over every enemy cell). When a candidate is accepted, `tryOn` (`:144`) runs a **
 `ownedTiles` (`ownership.mjs:28`) is `[...owners.entries()].filter(...).map(([k]) => parseKey(k))`: a copy of the whole
 ownership map, a filter, and a string parse per owned cell. The counters put it at a quarter of the call.
 
-The mechanism is therefore **1,164 single-command engine steps and 14,952 whole-map copies per decide call**, not a
-slow sort and not the map representation. The measured exponent of the decide call is 1.31 from 432 to 8,100 cells,
+The mechanism is therefore **work done per candidate before the candidate is rejected** - 14,952 whole-map copies
+(`ownedTiles`, a quarter) and an unattributed two thirds around `settlement` and `gapTo` - with the 1,164 single-command
+steps costing only about 5% between them. It is not a slow sort and not the map representation. The measured exponent of the decide call is 1.31 from 432 to 8,100 cells,
 1.52 at the top of that range; on that exponent 32,000 would be about 105 s a call against 271 s by a quadratic fit.
 Both are extrapolations, and the 16,000 point is measured rather than extrapolated: 63.664 s.
 
@@ -283,6 +292,14 @@ One decide call, one nation, same seed and prep, counters on a copy of `src` wit
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 432 | 113 | 371 | 200 | 44 / 156 | 43 expand + 1 end-step, **no build** | 44 | 6,001 | 140 | 50 |
 | 4,096 | 1,077 | 5,916 | 1,164 | 44 / **1,120** | 43 expand + 1 end-step, **no build** | 44 | 14,953 | 348 | 50 |
+| 8,000 | 2,092 | 19,228 | - | 44-50 / **2,141** | same | - | - | - | - |
+
+**Wall time, by type:** at 4,096 the expand steps sum to 11.9 ms and the build steps to 262.4 ms - 4.6% of the
+6,018 ms call - and at 8,000, 26.4 ms and 991.1 ms, 5.3% of 19,228 ms. **The attempts are cheap. What each attempt does
+before it is rejected is not**, and that is the term the first item in section 4b attacks.
+
+**Build attempts are one per owned cell**: 156 / 1,120 / 2,141 at 432 / 4,096 / 8,000 cells, or 1.38 / 1.04 / 1.02 per
+owned cell, and **none is ever accepted**. Expand attempts stay at 44 to 50.
 
 **This is the top of the study, and the rest of the ranking hangs off it.** Three things follow from the table:
 
@@ -290,13 +307,14 @@ One decide call, one nation, same seed and prep, counters on a copy of `src` wit
 - **The expand side does not grow at all**: 44 attempts and 44 `canExpand` calls at both sizes. The `expansionCost`
   path is not where the attempts go, so the per-candidate cost model is right and its total was attributed to the wrong
   loop.
-- **The term that grows 7.2x from 432 to 4,096 cells is a loop of build attempts that all fail.** The fix is a
-  placement and cost pre-check before `tryOn` - is there anywhere this build could be placed, and can it be paid for -
-  **not a cache**. Nothing is written here: the pre-check is a plan, and the prohibition below governs it.
+- **The term that grows 7.2x from 432 to 4,096 cells is a loop of build attempts that all fail**, and what it costs
+  is the work each attempt does before rejection - `settlement` and `ownedTiles` per candidate, not the step. The fix has
+  two parts and they are items 1 and 2 in section 4b: lift that work out of the candidate loop, and keep candidates from
+  reaching it with a pre-check before `tryOn`. **Not a cache, and nothing written here.**
 
 **The step-per-attempt framing stays correct and is now located:** 26 attempts per accepted order, almost all of them
-build. **Memoizing `ownedTiles` keeps its 25.5% ceiling and does nothing for the 1,120 build attempts**, which is why it
-is not the first item.
+build - and the steps themselves are only about 5% of the call. **Memoizing `ownedTiles` is a quarter and is part of the
+first item, not an item of its own.**
 
 **The prohibition stands, and it is what the pre-check has to obey:** no hand-written acceptance estimate inside
 `ai.mjs`. `canBuild` is extracted out of `build` and `build` calls it - one implementation, two callers - with a new
