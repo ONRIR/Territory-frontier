@@ -1,6 +1,6 @@
 {
-  "holder": null,
-  "task": null,
-  "acquiredAt": null,
-  "expiresAt": null
+  "holder": "reviewer",
+  "task": "T-012-land-combat",
+  "acquiredAt": "2026-12-07T10:34:54.591Z",
+  "expiresAt": "2026-12-07T12:34:54.591Z"
 }
