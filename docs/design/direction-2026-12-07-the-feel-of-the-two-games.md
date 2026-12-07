@@ -158,6 +158,10 @@ the real-time plan has them.
 - **The hard test that comes with it**: at every animation frame the set of tiles the picture claims as owned equals
   the engine's owner map, and when the animation ends the drawn edge is pixel-identical to the settled border. If a
   frame cannot pass that, the frame is wrong, not the test.
+- **The band is derived from the same owner map the engine settles.** One source of truth, read by both the
+  simulation and the drawing, so the animation cannot drift ahead of the truth it is drawing: there is no second
+  copy of the ownership the band interpolates from, and no frame in which the picture knows something the engine
+  does not.
 
 This lands in the same drawing stage as the boundaries above, and it is T-023's work: its plan carries the band, the
 per-frame ownership test and the cost, in the counted terms used for the real-time arc.

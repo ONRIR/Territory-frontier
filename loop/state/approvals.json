@@ -544,6 +544,19 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 19:02 EET",
       "note": "Main's order at 19:02 EET on 2026-12-07: record the gliding growth front in the direction document under the drawing stage, which stays last. Recorded in a new subsection of docs/design/direction-2026-12-07-the-feel-of-the-two-games.md, from his message: when ownership spreads the drawn edge moves continuously instead of popping tile by tile; the settled border stays the exact merged hex edge because a player must never see ground that is not his painted as his; the smoothness is a soft gradient band travelling ahead of the settling edge and landing on it exactly, so the animation is a rendering effect over true ownership and never a different truth; it is per-frame animation, so only the moving band and the tiles it touches are redrawn, since a full redraw is already 42.9 ms and 216,174 bytes at 393x852 measured; and the hard test attached to it is that at every frame the tiles the picture claims as owned equal the engine's owner map, and at the end the drawn edge is pixel-identical to the settled border, with a frame that cannot pass being the wrong frame rather than the wrong test. The note says this is T-023's work with its own plan, band, test and counted cost. It records a rendering requirement and changes nothing in the engine: the march rules, the clock and the ownership model stay as the real-time plan has them. Nothing visual is built and no src/ or tests/ file is in this commit.\n"
+    },
+    {
+      "id": "A-039",
+      "kind": "record",
+      "paths": [
+        "docs/design/direction-2026-12-07-the-feel-of-the-two-games.md",
+        "loop/state/approvals.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 19:09 EET",
+      "note": "Main's addition at 19:09 EET on 2026-12-07 to the gliding growth front already recorded under A-038: the one thing the drawing stage needs that is easy to miss, so it is written into the same subsection of docs/design/direction-2026-12-07-the-feel-of-the-two-games.md. The band is derived from the same owner map the engine settles, one source of truth read by both the simulation and the drawing, so the animation cannot drift ahead of the truth it is drawing: no second copy of the ownership the band interpolates from, and no frame in which the picture knows something the engine does not. Prose only, in one bullet, next to the hard test it belongs with; no src/ or tests/ file is in this commit.\n"
     }
   ]
 }
