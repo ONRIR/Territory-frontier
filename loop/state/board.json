@@ -1424,10 +1424,10 @@
     },
     "T-017a-the-merged-border-visual-test": {
       "id": "T-017a-the-merged-border-visual-test",
-      "state": "CHANGES_REQUESTED",
+      "state": "PLAN_REVIEW",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "ca2d68e66e55c896bd654558130b9142460a07a5",
+      "candidate": "e778c26998bf43761fd1e489566b84bea541772c",
       "gate": null,
       "history": [
         {
@@ -1465,6 +1465,14 @@
           "round": 1,
           "state": "CHANGES_REQUESTED",
           "branchHead": "098ccd8cc4ae6814e4a4acd7df2bf3ba73a70573"
+        },
+        {
+          "at": "2026-12-07T18:28:15.928Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 1,
+          "state": "PLAN_REVIEW",
+          "branchHead": "e778c26998bf43761fd1e489566b84bea541772c"
         }
       ],
       "reviewBase": null
