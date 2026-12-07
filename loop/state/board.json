@@ -320,11 +320,16 @@
     },
     "T-006-label-overlap": {
       "id": "T-006-label-overlap",
-      "state": "IMPLEMENTING",
+      "state": "REVIEW",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "c38e0ce09e735beb6af7ad4cbdfa07f8f889ad52",
-      "gate": null,
+      "candidate": "eb7a6d21b71b0af9a61b80d70fdded04ac0c9810",
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-07T06:07:14.163Z",
+        "log": "loop/tasks/T-006-label-overlap/gate/gate-r1-architect.log",
+        "summary": "pass=124 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-07T05:44:00.000Z",

@@ -341,3 +341,17 @@ Verdict: APPROVE
 Files: M loop/tasks/T-006-label-overlap/objections/O-1-t-006-has-no-recorded-grant.md, M loop/tasks/T-006-label-overlap/objections/O-2-acceptance-md-is-not-protected.md, A loop/tasks/T-006-label-overlap/reviews/R-1-plan.md
 
 R-1-plan: APPROVE. O-1 closed - 59003fd records the T-006 grant in implementation.md 7b, specific and one-way, covering the A2 change at f14adbb, in the orchestrator: form the operator decided on; verified in the file at f7b7f3c. O-2 closed - 2ed285c puts acceptance.md on the protected list, skips it in assertScope so my ticks still pass, and applies loop/lib/acceptance-guard.mjs in cmdSubmit for both roles; I called the guard on the real file myself and a tick passes while a reword, an addition, a removal, a note and a reflow are each refused. A1's amendment at 1d8acba is a clarification, not a loosening, and tighter than what it replaced: the old wording named a map shape that D-002 measures as unable to exercise the guard, the new one requires the property plus before/after evidence, and every assertion is kept. The plan needed no change. Gate 122/122 at c38e0ce.
+
+## Turn - architect - T-006-label-overlap - IMPLEMENTING -> REVIEW
+Round: 1 / 4
+Commit: eb7a6d21b7
+Gate: PASS pass=124 fail=0 (loop/tasks/T-006-label-overlap/gate/gate-r1-architect.log)
+Files: M demo/index.html, A loop/tasks/T-006-label-overlap/decisions/D-004-the-fixture-and-its-three-runs.md, M loop/tasks/T-006-label-overlap/plan.md, M src/render/overlay.mjs, M tests/unit/overlay-labels.test.mjs
+
+T-006 code round. The guard compares boxes in one space now: placed keeps the world box the search computed and the shift happens once on the way out, into the label that is returned, with the function returning { labels, flagged }. One line moved; nothing else in the function changed. The demo's p2 label moves from 12,11 to 12,14 at 844x390 - a placement the mixed comparison was refusing - and does not move at 390x844; the border and icon layers hash identically before and after at both viewports.
+
+Two tests in tests/unit/overlay-labels.test.mjs. A1 is the column fixture (14x9 plains, columns p2,p2,p1,p1, camera size 10 at offset 3,4, viewport 900x420): it asserts both nations labelled and flagged === 0 first, then each box on screen and on its own tiles, then that the columns interleave, then disjointness. A2 hashes the border and icon layers at both viewports against constants taken from fc8ebc1 and pins the demo's label anchors at both viewports, which is where the moved label is recorded.
+
+The fixture measured three ways is D-004, verbatim: on fc8ebc1 it fails with 'p2 at 6,5 and p1 at 5,4 overlap'; with the overlap test disabled on the fixed code it fails on the same pair; with the fix both boxes are disjoint. It is in decisions/ rather than evidence/ because evidence/** is outside my write scope and a submit cannot carry it.
+
+Gate in .worktrees/architect: node --test 'tests/**/*.test.mjs' -> pass 124, fail 0 (122 before, 2 new). demo/index.html rebuilt. Rendered at 844x390 and 390x844 and looked at both: AURORA and BASTION labelled, each inside its own territory, clear of each other.
