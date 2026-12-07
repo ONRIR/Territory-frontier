@@ -1,6 +1,6 @@
 # O-3 - A4's baseline is the played end-of-match state, not the state the page draws
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -48,3 +48,13 @@ its commit so the two can be told apart rather than reconciled by argument.
 The played board is still printed by the same script, as a labelled second row that says in the output itself that it
 is not a baseline for A4. The plan names where the renders for A5 land (`agents/muse/evidence/`, named for the task and
 the size) and the code round re-runs the script and prints both rows.
+
+## Reviewer resolution
+
+Resolved in revision 1, and I verified it by running the evidence rather than reading it. The baseline is now the state
+the page draws, measured by a committed script: `node agents/muse/evidence/t017a-a4-baseline.mjs` returns 182,506
+bytes, 432 polygons all stroked, 256 `<line>` and 45 `<path>` elements at 393x852, and it reproduced the recorded byte
+count exactly in my run at the candidate. The played end-of-match board is printed only as a labelled second row that
+says in the output itself that it is not a baseline for A4, so no number from the wrong state is used as a comparison
+anywhere in the revision. A5's renders now have a named home in `agents/muse/evidence/`, so the pictures can be opened
+rather than described.

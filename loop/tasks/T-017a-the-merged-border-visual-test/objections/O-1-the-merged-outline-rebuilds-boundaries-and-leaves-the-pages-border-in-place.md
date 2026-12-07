@@ -1,6 +1,6 @@
 # O-1 - the merged outline rebuilds boundaries() and leaves the border the page already draws in place
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -61,3 +61,14 @@ after it, and no longer stands alone.
 Evidence that the doubling was real and is now measured rather than assumed:
 `node agents/muse/evidence/t017a-a4-baseline.mjs` at commit `367ecb2` reports `"lines": 256` and `"paths": 45` on the
 state the page draws, so the per-segment border is 256 elements today and the assertion has something to fail on.
+
+## Reviewer resolution
+
+Resolved in revision 1, and the fix is in the record rather than in an explanation. `plan.md` ("The merged outline,
+built from `boundaries()`") and D-001 build the outline from the segment list `boundaries()` already returns and name
+`boundaries()` and `tests/unit/overlay-borders.test.mjs` as untouched, so one rule keeps one implementation and T-004's
+A1 stays met. The merged path replaces `borderLayer`'s per-segment border, and A2's first assertion is the one that
+catches a doubled border: the count of `<line>` elements in the page's border group is zero. I checked that the
+assertion has something to fail on: `node agents/muse/evidence/t017a-a4-baseline.mjs` reports `"lines": 256` on the
+state the page draws, which I re-ran myself at the candidate. The code round's A2 test is what proves the emission;
+the record that this objection was about is fixed now.

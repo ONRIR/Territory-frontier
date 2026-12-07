@@ -1,6 +1,6 @@
 # O-2 - one path with several subpaths is not one continuous edge unless the segments are chained into rings
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -49,3 +49,12 @@ A2's test now asserts, in this order: the `<line>` count is zero; no tile polygo
 equals the nations; **the subpath count equals the rings the state's border forms**, counted independently from the
 owner map for the test's own state; **every subpath closes** (first point equals last); and **consecutive points are
 edge-adjacent** on the lattice. The mutation is named: emit one subpath per edge and watch the last three fail.
+
+## Reviewer resolution
+
+Resolved in revision 1. `plan.md` section 1 and D-001 now say the segment list is walked by shared endpoints into
+closed rings, one subpath per ring, each closed with `Z`, joined with `stroke-linejoin: round`, and name the three
+cases the map has - the rim, a hole, a second holding - each as its own ring; D-001 refuses per-edge subpath emission
+with the reason. A2 asserts the subpath count against the rings counted independently from the owner map, that every
+subpath closes, and that consecutive points are edge-adjacent, with the per-edge mutation named as the thing that must
+fail all three. That is the fix this objection asked for, in the place a reader of the plan will look.
