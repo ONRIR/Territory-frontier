@@ -490,17 +490,32 @@
     },
     "T-008-economy": {
       "id": "T-008-economy",
-      "state": "PLAN",
-      "round": 0,
-      "returnTo": null,
-      "candidate": null,
+      "state": "CHANGES_REQUESTED",
+      "round": 1,
+      "returnTo": "PLAN_REVIEW",
+      "candidate": "23f29a4277585aaf1f46ac8134592ad99be5689e",
       "gate": null,
       "history": [
         {
           "at": "2026-12-07T07:10:25.000Z",
           "event": "task-registered"
+        },
+        {
+          "at": "2026-12-07T07:11:13.045Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "PLAN",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T07:16:57.609Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 0
         }
-      ]
+      ],
+      "reviewBase": null
     },
     "T-009-buildings": {
       "id": "T-009-buildings",
