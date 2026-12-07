@@ -358,13 +358,23 @@ function roundAttribution(role, task, wt) {
   const otherRole = ROLE_NAMES.find((r) => r !== role);
   const mergeBase = git(['merge-base', 'HEAD', INTEGRATION], wt, { allowFail: true });
   const ownBase = turnBaseFor(task, role) || (typeof mergeBase === 'string' ? mergeBase.trim() : '') || INTEGRATION;
-  const otherRefs = [turnBaseFor(task, otherRole), `origin/${CFG.roles[otherRole].branch}`, CFG.roles[otherRole].branch]
+  // A-045: two records the operator can supply that git alone cannot. An approvals entry may name commits
+  // outright - his authorisation of a specific commit, sha by sha, never a standing rule - and every turn now
+  // ends by recording the branch tip it ended at, so a fast-forward merge cannot leave the other side's work on
+  // this line with nothing to attribute it by.
+  const approvals = readJson(APPROVALS_PATH, { approvals: [] });
+  const authorised = new Set(approvals.approvals.flatMap((entry) => entry.commits || []));
+  const endedHeads = (task.history || [])
+    .filter((e) => e.event === 'turn-ended' && e.role === otherRole && e.branchHead)
+    .map((e) => e.branchHead);
+  const otherRefs = [turnBaseFor(task, otherRole), ...endedHeads, `origin/${CFG.roles[otherRole].branch}`, CFG.roles[otherRole].branch]
     .filter(Boolean)
     .map((ref) => revParseOrNull(ref, wt))
     .filter(Boolean);
   const commits = commitsInRange(ownBase, wt).map((commit) => ({
     ...commit,
-    foreign: reachableFrom(commit.sha, INTEGRATION, wt)
+    foreign: authorised.has(commit.sha)
+      || reachableFrom(commit.sha, INTEGRATION, wt)
       || otherRefs.some((ref) => reachableFrom(commit.sha, ref, wt)),
   }));
   const exclude = CFG.roles[role].exclude;
@@ -1126,6 +1136,12 @@ function cmdSubmit(role, opts) {
   ]);
   clearLock();
   commitState(`loop(${task.id}): ${before} -> ${task.state} (${role})`);
+
+  // A-045: the turn ends here, at this commit. Recording the tip is what lets the next submit attribute
+  // the other side's commits by the orchestrator's own record instead of by the git author field.
+  task.history.push({ at: nowIso(), event: 'turn-ended', role, round: task.round, state: task.state, branchHead: head });
+  saveBoard(board);
+  commitState(`loop(${task.id}): ${role} ended its turn at ${head.slice(0, 10)}`);
 
   // The other side reads the tree, not this checkout. Read the board back out of the ref that is
   // about to be pushed and refuse the turn when that tree does not carry the transition it claims.
