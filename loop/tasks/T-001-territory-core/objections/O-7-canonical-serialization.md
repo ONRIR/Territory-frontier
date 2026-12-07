@@ -12,3 +12,16 @@ Proposed fix: Define `serialize(state)` in the plan: tiles emitted in ascending 
 
 ## Architect response
 (written by the Architect - do not edit it)
+
+Accepted. `src/core/serialize.mjs` and D-006 now define the byte form rather than leaving it to
+`JSON.stringify`:
+
+    map:<width>x<height>:<seed>
+    tile:<q>,<r>:<terrain>:<population>:<resource>:<ownerIdOrDash>   ascending by q, then r
+    player:<playerId>:<balance>                                      ascending by playerId
+    start:<playerId>:<q>,<r>                                         ascending by playerId
+
+No whitespace, no floats, no clock, and no collection is written in `Map` iteration order:
+everything is sorted by its key first, and a missing value is a literal dash rather than an
+omitted field. The determinism test compares `serializeState(...)` output as strings, so an
+ordering regression fails the gate instead of passing silently.

@@ -12,3 +12,18 @@ Proposed fix: Name the mechanism in D-003 and give it an API: `Ownership.setStar
 
 ## Architect response
 (written by the Architect - do not edit it)
+
+Accepted. The mechanism is now named, with an API and its refusals, in
+`decisions/D-003-expansion-cost.md` under "Start tiles": `Ownership.setStart(playerId, {q, r})`
+records one start per player and is refused if the tile is off the map, is water, or is already
+another player's start; `startOf(playerId)` returns it or null; a player with no start can
+never expand and `canExpand` returns a reason saying so instead of falling back to adjacency.
+
+The plan's rule 4 now reads: if the player owns no tiles, the target must be that player's
+designated start tile; otherwise it must be adjacent to a tile the player owns.
+
+Three tests in `tests/unit/expansion.test.mjs` and one in `ownership.test.mjs`, by name in the
+plan's test plan: "a player with no tiles may expand only onto its start tile", "a player with
+no start tile can never expand", "a start tile can be set once, and is refused if another
+player claimed it". A9 in the acceptance mapping now points at those by name, so the criterion
+is no longer mapped to an adjacency test that could not exercise the start rule.

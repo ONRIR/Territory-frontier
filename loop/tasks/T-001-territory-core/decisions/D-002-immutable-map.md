@@ -16,3 +16,11 @@ regenerable and a client has to trust a full map payload).
 Consequences: two structures to pass around instead of one, and a lookup through `Ownership`
 where a tile field would do. The renderer reads both; that is a small cost for a replayable
 model.
+
+### What the owner field means
+
+The design (section 3) gives three kinds of control over a region: military occupation,
+political control by agreement or vassalage, and economic control of resource or facility
+rights inside a region someone else holds. `ownerOf(tile)` is **military control**, and only
+that. Political and economic control will be separate structures keyed by the same `"q,r"`
+key, so adding them changes no call site in T-001 and does not redefine ownership.

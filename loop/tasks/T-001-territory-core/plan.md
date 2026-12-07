@@ -1,102 +1,165 @@
-# Plan - T-001 core territory model
+# Plan - T-001 core territory model (revision 2)
+
+Revision 2 answers the eight objections from review R-0-plan. What changed, and for which
+objection, is the last section of this file.
 
 ## Understanding
 
 The task asks for the data layer of the map and the territory rules, and for nothing that
 draws, ticks or listens. Concretely: a hex grid I can address and walk; a seeded generator
-that fills that grid with the six terrains from the design plus population and resources; a
-record of who owns what, that cannot drift; and the rule that decides whether a player may
-take a tile and what it costs, with the money arithmetic that refuses rather than goes
-negative.
+that fills that grid with the six terrains from the design plus population and resources and
+reports the totals; a record of who owns what that cannot drift, with one designated start
+tile per player; a ledger that holds each player's balance; and the rule that decides whether
+a player may take a tile and what it costs, with the arithmetic that refuses rather than goes
+negative. Plus a canonical serializer, because the determinism criterion is stated in bytes.
 
-It does not ask for balance tuning, for combat, or for any of the political and economic
-kinds of control the design mentions (section 3). Those read this model later; they do not
-change it.
+It does not ask for balance tuning, for combat, or for the political and economic kinds of
+control the design mentions (section 3). Those read this model later; D-002 now says which of
+the three kinds the owner field is, so they have somewhere to attach.
 
 ## Approach
 
-Four modules, each with one job, no circular imports, no dependencies:
+Seven modules, each with one job, no circular imports, no dependencies:
 
 | File | Responsibility | Depends on |
 |---|---|---|
 | `src/core/hex.mjs` | axial coordinates, neighbours, distance, ring, offset conversion | nothing |
-| `src/core/rng.mjs` | seeded PRNG (`mulberry32`) + a small helper for integers and picks | nothing |
-| `src/core/map.mjs` | `generateMap({width, height, seed})` - terrain, population, resources per tile; terrain metadata table | hex, rng |
-| `src/core/ownership.mjs` | `Ownership` - owner per tile, per-player counts, transfer with validation | hex |
-| `src/core/expansion.mjs` | `canExpand`, `expansionCost`, `expand` - the rule and the arithmetic | hex, ownership, map |
+| `src/core/rng.mjs` | seeded PRNG (`mulberry32`) plus integer and pick helpers | nothing |
+| `src/core/map.mjs` | `generateMap({width, height, seed})` -> `{ tiles, totals }`; `mapTotals(map)`; the terrain table | hex, rng |
+| `src/core/ownership.mjs` | `Ownership`: owner per tile, per-player counts, transfer, `setStart`/`startOf` | hex |
+| `src/core/ledger.mjs` | `Ledger`: `balanceOf`, `credit`, `debit`, integer money | nothing |
+| `src/core/expansion.mjs` | `canExpand`, `expansionCost`, `expand` | hex, ownership, map, ledger |
+| `src/core/serialize.mjs` | `serializeState({map, ownership, ledger})` - the canonical byte form | hex |
 
 Tile identity is the axial key `"q,r"`. A `Map` keyed by that string is the storage; a tile
 object holds `{q, r, terrain, population, resource}`. Ownership is a separate structure that
 stores only player ids, so the map is immutable after generation and a replay can regenerate
-it from the seed instead of storing it.
+it from the seed instead of storing it. Money is a separate structure for the same reason: one
+place that can change a balance, and it is not the map.
 
-The expansion rule: a player may take a tile if the tile is neutral or owned by someone else,
-and the tile is adjacent to a tile the player owns, or the player has no tiles yet and the
-tile is that player's designated start tile. Cost is a positive integer computed from the
-target's terrain difficulty, the distance from the player's nearest owned tile, and the
-target's resource value, then subtracted from the player's balance, with the whole operation
-refused before any mutation if the balance is short.
+**Expansion rule**, checked in this order before any mutation:
+1. the target is on the map;
+2. the target is not water - land expansion cannot take a sea tile; naval movement is a later
+   task and will add its own rule rather than loosen this one;
+3. the target is not already owned by this player (a no-op is not an expansion);
+4. if the player owns no tiles, the target is that player's designated start tile; if the
+   player owns at least one tile, the target is adjacent to a tile the player owns;
+5. the player's ledger balance is at least the quoted cost.
+
+**Start tiles.** `Ownership.setStart(playerId, {q, r})` records one start per player. It is
+refused if the tile is off the map, if it is water, or if it is already another player's start.
+`startOf(playerId)` returns it or null. A player with no start can never expand, and
+`canExpand` says so with a reason instead of guessing one.
+
+**Cost** is a positive integer from D-003, unchanged in shape, with the value term scaled to
+the resource data that actually exists (D-004 caps resource at 12, so the divisor is 4, not 25).
 
 ## Decisions
 
 | Id | Decision |
 |---|---|
 | D-001 | Axial hex coordinates with `"q,r"` string keys, not an array index |
-| D-002 | The map is immutable after generation; ownership is a separate structure |
-| D-003 | Expansion cost formula and the refusal rules |
+| D-002 | The map is immutable after generation; ownership is separate. `ownerOf` is military control; political and economic control will be separate structures on the same key |
+| D-003 | Expansion cost, the five refusal rules, the start-tile mechanism, and the water rule |
 | D-004 | Terrain table: difficulty, movement, and what each terrain yields |
-
-Each has its own file in `decisions/`.
+| D-005 | `Ledger` - the only structure that holds money |
+| D-006 | `serializeState` - the canonical byte form the determinism criterion is measured against |
 
 ## Test plan
 
-`tests/unit/` - one file per module, testing the documented behaviour:
+Every test is named here by the name it will carry, because the acceptance mapping points at
+names, not at files.
 
-- `hex.test.mjs`: six distinct neighbours, symmetry, distance identities, ring size `6*radius`,
-  offset round-trip over a rectangular map (A1-A3).
-- `map.test.mjs`: same seed identical, different seed different, terrain within the six, both
-  population and resources integer and inside bounds, more than one terrain on a real map
-  (A4-A6).
-- `ownership.test.mjs`: counts match the tiles, no-op transfers, refusal of a transfer from a
-  player who does not own the tile (A7, A8).
-- `expansion.test.mjs`: adjacency refusal with a reason, cost monotonicity in distance and in
-  terrain difficulty, exact deduction, refusal without mutation when short of money
-  (A9-A11).
+`tests/unit/hex.test.mjs`
+- "six neighbours are distinct and at distance one" (A1)
+- "the neighbour relation is symmetric" (A1)
+- "distance identities: zero to itself, one to a neighbour, symmetric" (A2)
+- "triangle inequality over a sampled map": 1000 seeded triples drawn from a generated map,
+  asserting `distance(a,c) <= distance(a,b) + distance(b,c)` (A2)
+- "ring has 6r tiles at distance r" (supporting; not an acceptance criterion on its own)
+- "offset round-trip on a 7 by 5 map": every tile, with width !== height asserted in the test (A3)
 
-`tests/property/` - invariants over long random sequences rather than single examples:
+`tests/unit/map.test.mjs`
+- "same seed produces the same map": full tile data compared, not a summary (A4)
+- "different seeds produce different maps" (A4)
+- "terrains come from the six design types" (A5)
+- "every map larger than a few tiles has more than one terrain": run at the smallest allowed
+  size, a mid size and a large size, and assert it for each (A5)
+- "population and resources are integers within bounds" (A6)
+- "totals equal the sum over every tile, overall and per terrain": every entry an integer (A6)
 
-- `ownership-invariants.test.mjs`: after 2000 random transfers over a generated map, the sum
-  of per-player counts equals the number of owned tiles and equals the map's owned-tile count;
-  no tile has two owners; a transfer never changes the count of an unrelated player (A7).
-- `determinism.test.mjs`: a scripted 300-step sequence (generate, expand, transfer) run twice
-  from the same seed produces identical serialized state; a one-step difference produces a
-  different state (A12).
+`tests/unit/ownership.test.mjs`
+- "counts match the tiles" (A7)
+- "a no-op transfer changes nothing" (A8)
+- "transfer from a player who does not own the tile is refused" (A8)
+- "a start tile can be set once, and is refused if another player claimed it" (A9)
+
+`tests/unit/ledger.test.mjs`
+- "credit and debit are exact integers" (A11)
+- "debit beyond the balance is refused and changes nothing" (A11)
+
+`tests/unit/expansion.test.mjs`
+- "a non-adjacent tile is refused with a reason" (A9)
+- "a player with no tiles may expand only onto its start tile" (A9)
+- "a player with no start tile can never expand" (A9)
+- "water is refused for land expansion" (supporting D-003 rule 2)
+- "cost grows with distance" (A10)
+- "cost grows with terrain difficulty" (A10)
+- "a richer tile costs more at the same distance and terrain": resource at the table minimum
+  versus the maximum for that terrain, strictly greater cost (A10)
+- "expanding deducts exactly the quoted cost" (A11)
+- "an unaffordable expansion changes nothing": balance, ownership and start unchanged (A11)
+
+`tests/property/ownership-invariants.test.mjs`
+- "after 2000 random transfers the counts equal the tiles": sum of per-player counts equals the
+  number of owned tiles; no tile has two owners; an unrelated player's count never moves (A7)
+
+`tests/property/determinism.test.mjs`
+- "the same seed and script produce byte-identical state": a 300-step scripted sequence
+  (generate, set starts, expand, transfer), serialized with `serializeState`, compared as
+  strings (A12)
+- "a one-step difference produces a different state" (A12)
 
 ## Acceptance mapping
 
 | Criterion | Proving test |
 |---|---|
-| A1 | `hex.test.mjs` "six neighbours" |
-| A2 | `hex.test.mjs` "distance identities" |
-| A3 | `hex.test.mjs` "offset round-trip" |
-| A4 | `map.test.mjs` "same seed, same map" |
-| A5 | `map.test.mjs` "terrains come from the six" |
-| A6 | `map.test.mjs` "population and resources in bounds" |
-| A7 | `ownership.test.mjs` + `ownership-invariants.test.mjs` |
-| A8 | `ownership.test.mjs` "no-op and illegal transfers" |
-| A9 | `expansion.test.mjs` "adjacency" |
-| A10 | `expansion.test.mjs` "cost monotonicity" |
-| A11 | `expansion.test.mjs` "deduction and refusal" |
-| A12 | `determinism.test.mjs` |
+| A1 | hex.test.mjs "six neighbours are distinct and at distance one", "the neighbour relation is symmetric" |
+| A2 | hex.test.mjs "distance identities", "triangle inequality over a sampled map" |
+| A3 | hex.test.mjs "offset round-trip on a 7 by 5 map" |
+| A4 | map.test.mjs "same seed produces the same map", "different seeds produce different maps" |
+| A5 | map.test.mjs "terrains come from the six design types", "every map larger than a few tiles has more than one terrain" |
+| A6 | map.test.mjs "population and resources are integers within bounds", "totals equal the sum over every tile, overall and per terrain" |
+| A7 | ownership.test.mjs "counts match the tiles"; ownership-invariants.test.mjs "after 2000 random transfers the counts equal the tiles" |
+| A8 | ownership.test.mjs "a no-op transfer changes nothing", "transfer from a player who does not own the tile is refused" |
+| A9 | expansion.test.mjs "a non-adjacent tile is refused with a reason", "a player with no tiles may expand only onto its start tile", "a player with no start tile can never expand"; ownership.test.mjs "a start tile can be set once..." |
+| A10 | expansion.test.mjs "cost grows with distance", "cost grows with terrain difficulty", "a richer tile costs more at the same distance and terrain" |
+| A11 | expansion.test.mjs "expanding deducts exactly the quoted cost", "an unaffordable expansion changes nothing"; ledger.test.mjs |
+| A12 | determinism.test.mjs "the same seed and script produce byte-identical state", "a one-step difference produces a different state" |
 
 ## Risks
 
-- **Cost formula drift.** A formula that mixes distance and terrain can produce a cost that
-  is not monotonic in both. I will test monotonicity directly rather than trust the formula.
-- **Ownership counts as a cached number.** Any cache can drift. I will recompute counts from
-  the tiles on read instead of storing them, and the invariant test will prove it.
-- **Offset conversion is where hex libraries usually go wrong.** Round-trip only, over a
-  rectangular map, for every tile.
-- **Not doing:** balance numbers are placeholders to be tuned in a later task; no chunking or
-  spatial index, because the largest map in the design (a few thousand tiles) does not need it
-  yet.
+- **Cost formula drift.** Monotonicity is tested directly in both variables rather than trusted
+  from the formula.
+- **Ownership counts as a cached number.** Counts are recomputed from the tiles on read; the
+  invariant test proves they cannot drift.
+- **Offset conversion.** Round-trip only, over a non-square map, for every tile.
+- **Determinism against Map iteration order.** Nothing serializes a `Map` directly; D-006 fixes
+  the order, and the test compares strings, so an order regression fails the gate rather than
+  passing silently.
+- **Not doing:** balance numbers are placeholders for a later tuning task; no spatial index,
+  because the largest map in the design is a few thousand tiles; no naval or air rules, so
+  water is refused rather than half-supported.
+
+## What changed in revision 2
+
+| Objection | Change |
+|---|---|
+| O-1 | The start-tile mechanism is named in D-003 with an API (`setStart`/`startOf`), its refusals, and three tests including the case of a player with no start |
+| O-2 | `generateMap` now returns `{ tiles, totals }` and `mapTotals` is exported; A6 gets a totals test over every tile, overall and per terrain |
+| O-3 | The triangle inequality is an explicit sampled test over 1000 triples from a generated map, and A2 maps to it by name |
+| O-4 | `valueFactor = 1 + floor(resource / 4)` against D-004's 0..12 range, plus the test A10 needs: minimum versus maximum resource at the same distance and terrain, strictly greater |
+| O-5 | `ledger.mjs` and D-005: the only structure that holds money, with `balanceOf`/`credit`/`debit`, integer only, and a test that a refused expansion leaves balance, ownership and start unchanged |
+| O-6 | Exact sizes in the test plan: A3 over a 7 by 5 map with the inequality asserted in the test, A5 over three sizes |
+| O-7 | `serialize.mjs` and D-006: tiles ascending by `q` then `r`, players and balances in sorted order, no `Map` iteration order relied on |
+| O-8 | One sentence added to D-002: `ownerOf` is military control, and political and economic control will be separate structures keyed by the same `"q,r"` |
