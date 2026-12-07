@@ -1073,11 +1073,16 @@
     },
     "T-015-double-upkeep": {
       "id": "T-015-double-upkeep",
-      "state": "IMPLEMENTING",
+      "state": "REVIEW",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "08553c262c59ef42dff840434c843c71a8c9e70d",
-      "gate": null,
+      "candidate": "7bccad153b02bd4debe8d3a7f8e5add7db1c42bf",
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-07T15:00:33.988Z",
+        "log": "loop/tasks/T-015-double-upkeep/gate/gate-r1-architect.log",
+        "summary": "pass=235 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-07T13:31:18.579Z",
