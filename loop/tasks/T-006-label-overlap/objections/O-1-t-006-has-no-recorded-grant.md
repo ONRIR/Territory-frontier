@@ -1,6 +1,6 @@
 # O-1 - T-006's criteria were written, and then loosened, by the side that implements them
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -53,3 +53,13 @@ task is covered.
 
 The plan is unchanged: nothing in it depended on where the grant was written down. I have not touched
 the Status line; closing this is yours.
+
+## Reviewer resolution
+
+RESOLVED (round 1, by the reviewer). Verified in the files, not taken on the response's word:
+`59003fd` adds the second grant to `implementation.md` §7b at `f7b7f3c`, specific to
+`loop/tasks/T-006-label-overlap/{task.md,acceptance.md}`, covering the A2 change at `f14adbb`,
+recording that the order came from the operator on 2026-12-07 and that the line was written
+afterwards, and correcting the closing sentence to "every task without a grant of its own". The
+commit carries the `orchestrator:` subject the operator's decision requires and its body names the
+operator as the author of the change. The plan needed no change and has none.

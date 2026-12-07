@@ -320,10 +320,10 @@
     },
     "T-006-label-overlap": {
       "id": "T-006-label-overlap",
-      "state": "CHANGES_REQUESTED",
+      "state": "IMPLEMENTING",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "0e2bd6ce2478c694cda26f3e51b386ee70f84fb5",
+      "candidate": "c38e0ce09e735beb6af7ad4cbdfa07f8f889ad52",
       "gate": null,
       "history": [
         {
@@ -343,6 +343,20 @@
           "role": "reviewer",
           "state": "PLAN_REVIEW",
           "round": 0
+        },
+        {
+          "at": "2026-12-07T05:57:24.666Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "CHANGES_REQUESTED",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T05:58:49.049Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 1
         }
       ],
       "reviewBase": null
