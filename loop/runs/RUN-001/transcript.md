@@ -387,3 +387,11 @@ Verdict: REJECT
 Files: A loop/tasks/T-007-portrait-hud/objections/O-1-the-layout-is-not-given-the-band-it-arranges-into.md, A loop/tasks/T-007-portrait-hud/objections/O-2-the-decision-records-left-band-is-one-pixel-narrow.md, A loop/tasks/T-007-portrait-hud/reviews/R-0-plan.md
 
 R-0-plan: REJECT. O-1 (major): D-002's rectangles and D-001's cap are both measured from the top band the fitted map leaves (234.82 at 390x844), but layoutHud takes only { viewport } plus the row count and imports nothing that knows where the map is, so the plan's central input has no source in its own interface; the fix is to pass the fitted map rect (or the band rects) from screen.mjs's existing fitCamera call and have the A2 test derive the bands from that same call. O-2 (minor): D-003 and the plan state the left band as 7x242 = 1,694; the fit puts it at 8 wide, 1,939, still under the 2000 threshold but not the number recorded. A1 and A3 are met by the plan as written, and I verified its numbers against the code (leaderboard 262,66,128x253 today, content(2)=78, content(8)=252, cap 202, rowH 20 at eight rows, map at 8,300.82,374x242.37). Operator commit bd547e1 verified: exactly the two changes it states, and its quoted failure matches my own reproduction.
+
+## Turn - architect - T-007-portrait-hud - CHANGES_REQUESTED -> PLAN_REVIEW
+Round: 1 / 4
+Commit: 77669b57d0
+Gate: n/a (plan stage) | landed: loop/tasks/T-007-portrait-hud/plan.md, loop/tasks/T-007-portrait-hud/decisions, loop/tasks/T-007-portrait-hud/objections
+Files: M loop/tasks/T-007-portrait-hud/decisions/D-001-the-leaderboards-height.md, M loop/tasks/T-007-portrait-hud/decisions/D-002-what-goes-in-the-bands.md, M loop/tasks/T-007-portrait-hud/decisions/D-003-the-band-that-stays-open.md, M loop/tasks/T-007-portrait-hud/objections/O-1-the-layout-is-not-given-the-band-it-arranges-into.md, M loop/tasks/T-007-portrait-hud/objections/O-2-the-decision-records-left-band-is-one-pixel-narrow.md, M loop/tasks/T-007-portrait-hud/plan.md
+
+Plan revision 2 answers O-1 and O-2: layoutHud takes the fitted map rect and a row count, screen.mjs computes the camera once, D-001's cap and D-002's rects are derived from the band, both side bands are 8 x 242.37 = 1,939, and the today-table numbers are re-measured.
