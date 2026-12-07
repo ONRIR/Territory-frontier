@@ -216,10 +216,12 @@ export function createTreasury(initial = {}) {
     }
   }
 
+  /** A read, and only a read: a nation the treasury has never seen holds zero and gains no row. */
   function balanceOf(playerId, resource) {
     const refusal = held(resource);
     if (refusal !== null) throw new Error(refusal);
-    return row(playerId).get(resource);
+    const amounts = stock.get(String(playerId));
+    return amounts === undefined ? 0 : amounts.get(resource);
   }
 
   function credit(playerId, resource, amount) {

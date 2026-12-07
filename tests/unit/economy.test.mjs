@@ -28,20 +28,29 @@ import {
   ownerOf,
 } from '../../src/core/economy.mjs';
 
-/** A map with the named nations each holding `tilesPerPlayer` land tiles, in map order. */
-function fixture({ players = ['p1'], tilesPerPlayer = 12, seed = 7, gold = 0, stocks = {} } = {}) {
+/**
+ * A map with the named nations, each holding `tilesPerPlayer` land tiles in map order and a start tile,
+ * a ledger holding `balances` and a treasury holding `stocks`. A nation named in `players` but not in
+ * `balances` has a start tile and tiles and no ledger entry - the case O-5 is about.
+ */
+function fixture({ players = ['p1'], tilesPerPlayer = 12, seed = 7, balances = { p1: 0 }, stocks = {} } = {}) {
   const map = generateMap({ width: 24, height: 18, seed });
   const ownership = createOwnership();
   const land = tilesInOrder(map).filter((tile) => tile.terrain !== 'water');
   let cursor = 0;
   for (const playerId of players) {
-    let claimed = 0;
+    const start = land[cursor];
+    const set = ownership.setStart(playerId, start, map);
+    assert.equal(set.ok, true, set.reason);
+    assert.equal(ownership.claim(start, playerId, map).ok, true);
+    cursor += 1;
+    let claimed = 1;
     while (claimed < tilesPerPlayer && cursor < land.length) {
       if (ownership.claim(land[cursor], playerId, map).ok) claimed += 1;
       cursor += 1;
     }
   }
-  const ledger = createLedger(Object.fromEntries(players.map((playerId) => [playerId, gold])));
+  const ledger = createLedger(balances);
   const treasury = createTreasury(stocks);
   return { map, ownership, ledger, treasury, players };
 }
@@ -72,8 +81,38 @@ function ownershipOf(map, tiles, playerId) {
 }
 
 test('A1: every stock is a non-negative integer and a refused spend changes no byte', () => {
-  const world = fixture({ players: ['p1', 'p2'], tilesPerPlayer: 12, gold: 100, stocks: { p1: { food: 20, iron: 5 } } });
+  // p1 has a balance and stocks, p2 has a zero balance, and p3 has a start tile, tiles and no ledger
+  // entry at all - the nation a read used to be able to write into the byte form (O-5).
+  const world = fixture({
+    players: ['p1', 'p2', 'p3'],
+    tilesPerPlayer: 12,
+    balances: { p1: 100, p2: 0 },
+    stocks: { p1: { food: 20, iron: 5 } },
+  });
   const state = stateFor(world, 'p1');
+
+  // The byte form carries the seven stocks, in D-004's form and order, between the player balance
+  // lines and the start-tile lines, for every nation - including p3, which nothing has read (O-4).
+  const lines = serializeState(world).split('\n');
+  const resourceLines = lines.filter((line) => line.startsWith('resource:'));
+  const playerLines = lines.filter((line) => line.startsWith('player:'));
+  const startLines = lines.filter((line) => line.startsWith('start:'));
+  assert.equal(resourceLines.length, 3 * TREASURY_RESOURCES.length, 'every nation needs all seven resource lines');
+  for (const line of resourceLines) {
+    assert.match(line, /^resource:[^:]+:[a-z]+:\d+$/, `D-004's line form is resource:<player>:<resource>:<amount>: ${line}`);
+  }
+  const lastPlayer = lines.lastIndexOf(playerLines[playerLines.length - 1]);
+  const firstResource = lines.indexOf(resourceLines[0]);
+  const lastResource = lines.indexOf(resourceLines[resourceLines.length - 1]);
+  const firstStart = lines.indexOf(startLines[0]);
+  assert.ok(lastPlayer < firstResource, 'the resource lines must follow the player balance lines');
+  assert.ok(lastResource < firstStart, 'the resource lines must come before the start-tile lines');
+  assert.deepEqual(
+    resourceLines.map((line) => line.split(':').slice(1, 3).join(':')),
+    ['p1', 'p2', 'p3'].flatMap((playerId) => TREASURY_RESOURCES.map((resource) => `${playerId}:${resource}`)),
+    "the resource lines are not the record's order within each nation, nations sorted",
+  );
+  assert.ok(resourceLines.includes('resource:p3:food:0'), 'a nation nothing has read must still be written');
 
   const credited = applyIncome(state, { gold: 40, food: 7, iron: 3, research: 2 });
   assert.equal(credited.ok, true, credited.reason);
@@ -119,13 +158,36 @@ test('A1: every stock is a non-negative integer and a refused spend changes no b
   assert.match(world.treasury.debit('p1', 'gold', 1).reason, /the ledger does/);
   assert.equal(serializeState(world), before, 'a refused store change changed the serialised state');
 
-  // A spend the nation can pay moves exactly what it costs, in both stores.
-  const paid = spend(state, { gold: 10, iron: 2 });
+  // A spend the nation can pay moves exactly what it costs, in both stores, and exactly those lines.
+  // A fresh world, so the two lines a spend of 10 gold and 5 food moves are the only two that change.
+  const spendWorld = fixture({ players: ['p1', 'p2'], balances: { p1: 100, p2: 0 }, stocks: { p1: { food: 20 } } });
+  const beforeSpend = serializeState(spendWorld).split('\n');
+  assert.ok(beforeSpend.includes('player:p1:100'));
+  assert.ok(beforeSpend.includes('resource:p1:food:20'));
+  const paid = spend(stateFor(spendWorld, 'p1'), { gold: 10, food: 5 });
   assert.equal(paid.ok, true, paid.reason);
-  assert.equal(stocksOf(state).gold, 130);
-  assert.equal(stocksOf(state).iron, 6);
-  assert.equal(canAfford(state, { gold: 131 }).ok, false);
-  assert.equal(canAfford(state, { gold: 130 }).ok, true);
+  const afterSpend = serializeState(spendWorld).split('\n');
+  assert.equal(afterSpend.length, beforeSpend.length, 'a spend changed the number of lines');
+  const changed = afterSpend.filter((line, index) => line !== beforeSpend[index]);
+  assert.deepEqual(changed, ['player:p1:90', 'resource:p1:food:15'], 'a spend of 10 gold and 5 food must change exactly those two lines');
+
+  // A refused spend on a nation nothing has read leaves the bytes alone, and a read alone writes
+  // nothing: the treasury's player set is a fact about the state, not about who has been asked (O-5).
+  const p3 = stateFor(world, 'p3');
+  const beforeP3 = serializeState(world);
+  assert.equal(world.treasury.players().includes('p3'), false, 'p3 has no treasury row until it is credited');
+  const p3Refused = spend(p3, { gold: 5 });
+  assert.equal(p3Refused.ok, false);
+  assert.match(p3Refused.reason, /cannot pay/);
+  stocksOf(p3);
+  canAfford(p3, { iron: 1 });
+  assert.equal(serializeState(world), beforeP3, 'a refused spend or a read changed the serialised state');
+  assert.equal(world.treasury.players().includes('p3'), false, 'a read created a treasury row');
+  assert.equal(world.treasury.balanceOf('p3', 'iron'), 0);
+
+  assert.equal(stocksOf(state).gold, 140, 'p1 has 100 from the ledger and 40 credited');
+  assert.equal(canAfford(state, { gold: 141 }).ok, false);
+  assert.equal(canAfford(state, { gold: 140 }).ok, true);
 });
 
 test('A2: the yield is a pure, additive function of the tiles a nation owns', () => {

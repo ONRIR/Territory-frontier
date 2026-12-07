@@ -28,10 +28,14 @@ export function serializeState({ map, ownership, ledger, treasury }) {
     lines.push(`player:${playerId}:${balance}`);
   }
   if (treasury) {
-    const players = [...new Set([...ledger.entries().map(([playerId]) => String(playerId)), ...treasury.players()])].sort(
-      (a, b) => a.localeCompare(b),
-    );
-    for (const playerId of players) {
+    // The player set is stated, not discovered by reading (O-5): every nation the ledger knows, the
+    // treasury knows, or the ownership gave a start tile is written, whether or not anything has read
+    // its stocks. A read must never be able to change these bytes.
+    const players = new Set(ledger.entries().map(([playerId]) => String(playerId)));
+    for (const playerId of treasury.players()) players.add(playerId);
+    for (const [playerId] of ownership.startEntries()) players.add(String(playerId));
+    const ordered = [...players].sort((a, b) => a.localeCompare(b));
+    for (const playerId of ordered) {
       for (const resource of TREASURY_RESOURCES) {
         lines.push(`resource:${playerId}:${resource}:${treasury.balanceOf(playerId, resource)}`);
       }
