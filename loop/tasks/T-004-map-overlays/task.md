@@ -37,7 +37,10 @@ territory uses, and every unit icon is drawn from path data defined in this repo
 
 ## Out of scope
 
-- Any change to `src/core/`, to T-002's modules beyond what an overlay needs, or to T-003's HUD.
+- Any change to `src/core/`, to T-002's modules beyond what an overlay needs, or to T-003's HUD
+  beyond the one additive seam this task needs: `drawScreen` taking an optional overlay fragment
+  and drawing it inside the map's own `<svg>`, and `demoScreen` building that fragment. No panel,
+  layout, palette or drawing rule changes.
 - Unit movement, combat, orders, route lines and animation. The mockup's dashed routes are not in
   this task.
 - Interaction: no selection, no hover, no tooltips.
