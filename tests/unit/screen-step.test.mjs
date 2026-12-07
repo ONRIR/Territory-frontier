@@ -1,11 +1,14 @@
 /**
- * A2: the next-turn command advances the tick by exactly one, the strip's turn text reads the new number, and
- * the treasury text changes by the gold the settlement reported - both read from the drawn text, never from the
- * snapshot.
+ * A2: the next-turn command advances the tick by exactly one, the strip's turn text reads the new number, and the
+ * treasury text moves by the gold the step actually moved - all read from the drawn text, never from the snapshot.
  *
- * The treasury is the strip's money chip (T-014's D-005): its value is `state.ledger.balanceOf`, and its delta is
- * the economy's net gold. Mutation that must fail this file: draw the chip from the state before the step, or
- * credit the income without the upkeep.
+ * The treasury is the strip's money chip (T-014's D-005, as O-12 corrected it): its value is
+ * `state.ledger.balanceOf`, and its delta is the movement that step made - balance after less balance before -
+ * not the settlement's reported net, which is one upkeep short until T-015 lands. The two drawn numbers are
+ * therefore the same movement: the value moved by exactly what the delta prints.
+ *
+ * Mutations that must fail this file: draw the chip from the state before the step, or print the settlement's
+ * reported net as the delta instead of the movement.
  */
 
 import test from 'node:test';
@@ -22,7 +25,7 @@ const one = (svg, needle) => {
   return found[0].content;
 };
 
-test('A2: one end-step advances the turn by one and moves the money chip by the gold the settlement reported', () => {
+test('A2: one end-step advances the turn by one and the money chip moves by the movement the ledger made', () => {
   const state = demoState();
   const before = demoScreen({ state, viewport: VIEWPORT });
   const goldBefore = state.ledger.balanceOf('p1');
@@ -38,19 +41,28 @@ test('A2: one end-step advances the turn by one and moves the money chip by the 
   assert.equal(one(after.svg, 'data-field="turn"'), `TURN ${tickBefore + 1}`, 'the strip does not read the new turn');
   assert.equal(one(before.svg, 'data-field="turn"'), `TURN ${tickBefore}`, 'the turn before the step was wrong');
 
-  // The settlement's own number, from the step that ran, not from a formula in the test.
+  // The movement the step made, from the two ledgers the test holds, not from a formula.
   const outcome = after.outcomes.find((entry) => entry.type === 'end-step' && entry.playerId === 'p1');
   assert.ok(outcome && outcome.ok, 'the step reported no settlement for p1');
-  const income = outcome.income.gold;
   const goldAfter = after.state.ledger.balanceOf('p1');
+  const movement = goldAfter - goldBefore;
+  assert.notEqual(movement, 0, 'the step moved no gold, so this test proves nothing');
 
-  // The drawn chip is the balance, formatted, and its delta is the change the ledger actually made.
+  // The drawn chip is the balance, formatted, before and after.
   assert.equal(one(after.svg, 'data-resource="money" data-part="value"'), formatValue(goldAfter),
     'the money chip does not draw the ledger balance');
-  assert.equal(one(before.svg, 'data-resource="money" data-part="value"'), formatValue(goldBefore));
+  assert.equal(one(before.svg, 'data-resource="money" data-part="value"'), formatValue(goldBefore),
+    'the money chip before the step does not draw the ledger balance');
 
-  // The chip's delta is the settlement's own net gold - income less upkeep - which is the number the economy
-  // reports for the step, and not the tiles' production estimate (T-014's D-005, O-9).
-  assert.equal(one(after.svg, 'data-resource="money" data-part="delta"'), formatDelta(income),
-    'the money chip does not print the settlement\'s net gold');
+  // O-12: the chip's delta is the movement the ledger made, so the drawn value and the drawn delta describe the
+  // same movement. The settlement's reported net is a different number until T-015 lands, and the screen must not
+  // print it beside a value it does not describe.
+  assert.equal(one(after.svg, 'data-resource="money" data-part="delta"'), formatDelta(movement),
+    `the money chip does not print the movement the ledger made (${formatDelta(movement)})`);
+  assert.notEqual(formatDelta(movement), formatDelta(outcome.income.gold),
+    'the movement and the settlement agree, so the delta is no longer measuring anything - re-read D-005 and T-015');
+
+  // With no step to measure, the chip prints the nation's net income as its forecast.
+  assert.equal(one(before.svg, 'data-resource="money" data-part="delta"'), formatDelta(outcome.income.gold),
+    'before any step the chip does not print the nation\'s net income');
 });

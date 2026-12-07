@@ -170,7 +170,7 @@ function selectedFor({ map, ownership, playerId, playerIds, totals, ledger, buil
  * `selectedId` defaults to the first player id in sorted order, so a caller that has not chosen a
  * nation yet still gets a card that describes a nation on the map rather than nothing.
  */
-export function buildSnapshot({ state, map, ownership, turn = 0, selectedId, selectedTile = null } = {}) {
+export function buildSnapshot({ state, map, ownership, turn = 0, selectedId, selectedTile = null, goldDelta = null } = {}) {
   // T-014's D-002: the screen is given a state, and everything it draws comes from it. The old
   // `{ map, ownership, turn }` shape still works for the tests that call the snapshot directly; it gets an
   // empty ledger, no buildings and no units, so its treasury reads 0 and its army 0 rather than inventing them.
@@ -225,7 +225,11 @@ export function buildSnapshot({ state, map, ownership, turn = 0, selectedId, sel
     turn: turn_,
     resources: resourcesFor(selectedTotals, {
       gold: ledger.balanceOf(chosen),
-      goldDelta: selectedIncome.ok ? selectedIncome.income.gold : 0,
+      // T-014's D-005 as O-12 corrected it: when a step ran, the chip's delta is the movement the ledger
+      // actually made - balance after less balance before - and never the settlement's reported net, which
+      // is one upkeep short until T-015 lands. With no step to measure, the nation's net income stands in,
+      // and T-015 makes the two the same number.
+      goldDelta: goldDelta === null ? (selectedIncome.ok ? selectedIncome.income.gold : 0) : goldDelta,
     }),
     nations: ranked,
     selected: selectedFor({

@@ -25,3 +25,25 @@ the settlement's reported net is one upkeep short until T-015 lands, naming T-01
 drawn value's movement rather than the settlement's report, which is what the criterion asks for and what the
 player sees. If the round would rather wait for T-015, hold A2 and say so; either way the two drawn numbers must
 agree.
+
+## Architect response
+
+Accepted, and fixed in the display exactly as you proposed. The engine is untouched.
+
+`demoScreen` now reads the nation's balance before it steps (the state is advanced in place, so the starting
+balance has to be read first) and passes the difference to the snapshot, which prints it as the money chip's
+delta. The drawn value and the drawn delta therefore describe one movement. A step that moved no gold has no
+movement to print, so the nation's forecast stands in - which is what keeps a refused build from changing
+anything but the turn (O-13's substance).
+
+D-005 carries a dated correction recording the measurement you made (70 gross, 23 upkeep, `income.gold` 47,
+ledger 3557 to 3581), the operator's ruling, and **T-015 by name**: the settlement's reported net is one upkeep
+short until T-015 lands, the card's INCOME/TURN keeps printing that forecast, and T-015 makes the two the same
+number.
+
+A2's test now asserts the drawn value's movement: the chip's delta equals `formatDelta(balance after - balance
+before)`, the value equals `formatValue` of each balance, and the file asserts that the movement and the
+settlement's reported net are **different** numbers - so the test that guards the display today is the alarm
+that says T-015 has landed. Mutation that must fail it, and does: `const goldDelta = null` (the delta back to the
+settlement's forecast) gives `the money chip does not print the movement the ledger made (+24)`, 0 pass 1 fail.
+Reverted.
