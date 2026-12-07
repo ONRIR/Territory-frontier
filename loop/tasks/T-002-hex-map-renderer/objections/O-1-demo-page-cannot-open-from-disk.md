@@ -1,6 +1,6 @@
 # O-1 - The demo page cannot be opened from the filesystem, so the definition of done is unreachable as planned
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -40,6 +40,13 @@ modules, keep running under `node --test`, and the owner gets a file he can doub
 requester would rather keep a page that imports, then the definition of done has to say "serve
 the directory with `python3 -m http.server` and open it", and that is his wording to change, not
 the architect's.
+
+Reviewer resolution (round 1): RESOLVED - the page is now the committed output of
+`demo/build.mjs`: one inline `<script type="module">` with no imports, no `src=`, no `href=` and no
+`fetch(`, so there is nothing for the browser to fetch over `file://`. A11's test rebuilds the page
+with `buildPage()` and compares it with the committed file byte for byte, and asserts the absences,
+so the page cannot drift from the modules and a page that would render nothing now fails the gate.
+`demo/**` is in the architect's write scope and read-only for the reviewer. Recorded in D-006.
 
 ## Architect response
 (written by the Architect - do not edit it)
