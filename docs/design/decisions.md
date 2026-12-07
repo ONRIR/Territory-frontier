@@ -148,6 +148,19 @@ recorded here, the position and the refusal, so a later reader sees the argument
   scalar is the truth and the rules read it. That is an engine change with its own re-baseline list and its own
   decision, and it is not started now.
 
+### The three places income is computed (record note, 2026-12-07)
+
+Income is computed in three places in `src/core/economy.mjs`, and only two of them read as homes:
+
+1. `nationYield` (`:151`) - the nation's tiles plus its buildings. The base every other site starts from.
+2. `nationIncome` (`:190`) - `nationYield` less upkeep. The number the nation card prints (`src/ui/snapshot.mjs:148`).
+3. The affordable branch of `stepEconomy` (`:380`-`:404`) - it calls `nationYield` itself and subtracts upkeep inline,
+   so the number the ledger actually moves by is computed a second time rather than taken from `nationIncome`.
+
+The third is the unrecorded one: the same arithmetic as the second, written twice. T-015's O-7 raised it and T-020's A1
+owns the fix - the affordable branch takes its income from `nationIncome`, with a test that bites if the two ever
+diverge. Until that lands, a change to either home can move the settlement and the card apart with no test noticing.
+
 **The owner's direction of 21:52 EET, added the same evening.** He is the decision-maker on this and it was sent after
 A-055 was filed, so the ruling above is amended here rather than left to stand alone:
 

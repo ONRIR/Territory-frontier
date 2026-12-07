@@ -970,6 +970,20 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:12 EET",
       "note": "Main at 22:12 EET on 2026-12-07, accepting the Reviewer's attack on the study's ordering, which was made with the measured numbers and from the code: item 1 confirmed and stronger (the settlement is 93% of a step at 4,000, half at 16,000 and 32,000); item 2 deferred because 0.001 ms for an expansion command cannot be right while expansionCost takes a Math.min over every owned tile, so a successful expansion must be measured at 16,000 and 32,000 first; counts() removed from the reasoning as a dead function in src; the study's internal contradiction fixed, since section 5 said the redraw split decides the order while section 4 closed with a sequence; typed arrays restated as a precondition for the worker rather than a speed claim; and the two halves stated as one number, 25.26 + 69.80 = 95 ms at 16,000 before parse, layout and paint. The order that stands is recorded in a new section 4b, and Main's record condition is written into it: the figures are quoted from a message, so the measuring agent must commit the script and its output in the tree the way the border-corner table was committed before anyone acts on the order. No code.\n"
+    },
+    {
+      "id": "A-066",
+      "kind": "record",
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "docs/design/decisions.md",
+        "docs/design/README.md",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:03 EET",
+      "note": "Main at 22:03 EET on 2026-12-07, the two items of the record correction that commit 6e7f469 claimed and did not carry: the three places income is computed documented in docs/design/decisions.md with the affordable branch of stepEconomy named as the unrecorded one, and docs/design/README.md's task list brought to the current board (T-017a, T-017b, T-018 to T-024). 6e7f469's message said it carried three changes and it carried one - the D-007 supersession line - because a string replacement in the same script failed before the other two writes ran and the commit went ahead anyway. Nothing is rewritten: the history stands as pushed and this commit makes the record true, which is the form Main fixed for the author identity earlier this evening. Still owed from the same instruction: agents/instinct/status.md, which is the Reviewer's own record and not mine to write, flagged to Main rather than filled in. No src/, no tests/.\n"
     }
   ]
 }

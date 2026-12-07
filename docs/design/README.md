@@ -34,6 +34,9 @@ does not exist - and they now read against `loop/state/board.json`:
 6. **T-012** land combat: unit stacks, attack resolution, terrain modifiers.
 7. **T-013** the AI nation.
 8. **T-014** to **T-017** the playable screen, and the screen filling the device.
+9. **T-017a** the merged border, as a visual test, and **T-017b** the page listens and plays.
+10. **T-018** to **T-024**: siege and attrition, the divergence state, one home for income, the real-time arc,
+    naval and air, and the Arabic and English string table, in the order the operator fixed on 2026-12-07.
 
 Tasks are added to `loop/tasks/` with a `task.md` and an `acceptance.md`; the loop takes them
 from there.
