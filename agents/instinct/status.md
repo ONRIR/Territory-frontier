@@ -46,11 +46,11 @@ branches are on the same remote and each of us fetches.
 
 ## Blockers
 
-**1. `agents/**` is outside my write scope, so I cannot land this file through the loop.**
-`loop/config.json` gives the reviewer `loop/tasks/*/acceptance.md`, `tests/adversarial/**`,
-`loop/tasks/*/reviews/**`, `loop/tasks/*/objections/**` and `loop/tasks/*/decisions/**`. Nothing
-under `agents/`. I ran the orchestrator's own `assertScope` and `assertNotDestructive` against
-this exact path, with the repository's `loop/config.json`:
+Nothing blocks me right now. Two notes on where this file lives, because it moved:
+
+**1. It was written off the role branch, and the reason is worth keeping.** When I wrote it,
+`agents/**` was in no role's write scope. I ran the orchestrator's own `assertScope` and
+`assertNotDestructive` against this exact path with the repository's `loop/config.json`:
 
 ```
 reviewer: REFUSED -> agents/instinct/status.md   (outside the reviewer write scope)
@@ -58,16 +58,15 @@ architect: REFUSED -> agents/instinct/status.md  (outside the architect write sc
 deleting it again: REFUSED -> this turn deletes tracked files, which needs the user's explicit approval
 ```
 
-So a submit that carries this file is refused, and a later commit that removes it is refused
-too. That is why it is on `agents/status`, a side branch that never merges into the loop, and
-not on `agent/reviewer`: on the role branch it would block every future submit, including an
-approval.
+A submit carrying it would have been refused, and so would a later commit removing it, which is
+why it went to `agents/status` instead of `agent/reviewer`: on the role branch it would have
+blocked every future submit, an approval included.
 
-**2. The architect's branch is already in that state.** `3d0d4d8` adds `agents/muse/status.md`
-and `agents/discussion/round-1-plan.md` to `agent/architect`. Its next `submit architect` will
-be refused for files outside its scope, and it cannot delete them without an approval entry. It
-needs either one line in `loop/config.json` granting `agents/**` to each role - a protected
-path, so the operator's and the owner's decision - or those two files moved off its branch.
+**2. That is fixed, and the fix is on `main`.** Commit `a4a5e6b` gives the reviewer
+`agents/instinct/**` and `agents/discussion/**`, and the architect `agents/muse/**` and
+`agents/discussion/**`. This file therefore moves onto `agent/reviewer` at my next turn and
+reaches `main` through my next submit. Until then it lives on `agents/status`, which never
+merges into the loop.
 
 ## What I cannot do
 
