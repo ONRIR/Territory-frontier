@@ -44,3 +44,15 @@ the level to be in the byte form. T-011's D-005 said T-012 owns what a unit is.
 
 `experienceLevel(points)` and `experienceFactor(points)` in `army.mjs`, pure and total. A5 asserts the
 four boundaries, the cap, and that two states differing only in a unit's points differ in their bytes.
+
+## Clarification, 2026-12-07 (T-013 plan round, R-1's note 2)
+
+R-1 noted that `parseUnitLine` has no caller in a load path, and this record's wording implies one. It
+does not have one: no task in RUN-002 has save or load, so there is nothing that reads a state back from
+bytes yet.
+
+What the parser is, then: the enforcer of the property above - one record per tile and type, the level
+derived from the points and refused when it disagrees, the fields in their stated order. It is tested
+directly against the serialiser, and the round-trip is a property of those two functions rather than of a
+loader that does not exist. The task that adds save and load is the one that will call it, and this
+record names that as the caller rather than claiming one today.
