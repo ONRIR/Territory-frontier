@@ -708,3 +708,18 @@ Queued rather than started: T-014 is the board's active task and stays so until 
 take a turn before T-014 is approved and merged. The reasoning is recorded as his, not the owner's - the owner
 has not been told about the double charge and it is not his finding to carry.
 
+## 2026-12-07 15:32 - the render is built and verified, held until the round is approved
+
+T-014's code round is in REVIEW. While waiting I built the render the operator asked for, without touching the
+candidate: `/tmp/render/build-shots.mjs` writes `before.html` (the page as it ships) and `after.html` (the same
+page with five end-steps applied through the controls it draws itself), and both are screenshotted with
+`google-chrome --headless=new --force-device-scale-factor=2 --window-size=844,390`. I inspected both images:
+turn 12 to 17, money 3.6K to 3.7K, map, nations list, card and action bar drawn, nothing clipped.
+
+The same run measures T-015's bug on the screen: five steps report 47 net gold each and the balance goes 3557 to
+3677 - 24 a step, 120 not 235 - so the chip and the card say +47 while the ledger moves 24. That is the
+disagreement T-015 exists to remove, and the operator has the numbers.
+
+Not sent yet, on purpose: the render goes to the operator once the round is approved, re-rendered against the
+approved commit and looked at again, so he never receives a picture of a round that did not land.
+
