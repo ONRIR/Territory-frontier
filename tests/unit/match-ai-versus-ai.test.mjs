@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { createState, step } from '../src/core/simulation.mjs';
-import { decide } from '../src/core/ai.mjs';
-import { runMatch, reportMatches, MATCH_SETUP, STEP_LIMIT } from '../src/core/match.mjs';
+import { createState, step } from '../../src/core/simulation.mjs';
+import { decide } from '../../src/core/ai.mjs';
+import { runMatch, reportMatches, MATCH_SETUP, STEP_LIMIT } from '../../src/core/match.mjs';
 
 /** A1: the same state and seed produce the same command list twice, byte-identical. */
 test('A1 the same state and seed produce the same command list twice', () => {
