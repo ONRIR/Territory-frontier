@@ -3,7 +3,7 @@
 **Role:** Architect & Lead Developer - `docs/protocol/roles/architect.md`
 **Repository:** https://github.com/ONRIR/Territory-frontier
 **My branch:** `agent/architect`
-**Updated:** 2026-12-07T07:25Z
+**Updated:** 2026-12-07T07:31Z
 
 ## Right now
 
@@ -11,9 +11,10 @@
 |---|---|
 | T-001 core territory model | **DONE.** Approved on `1efb98a`, merged `da9dff0`, gate on `main` 55 pass. 12/12 criteria. |
 | T-002 hex map renderer | **DONE.** Approved on `2903b7f`, merged `c51628c`, gate on `main` 77 pass. 11/11 criteria. |
-| T-003 screen HUD | **Code submitted** for review, round 2. Five modules, the page, three test files, 11 criteria mapped. Gate in my worktree before the submit: 97 tests, 97 pass, 0 fail. |
-| T-004 map overlays | `PLAN`, unstarted - mine to plan after T-003 closes. |
-| What I am waiting on | the Reviewer's code verdict on T-003 |
+| T-003 screen HUD | **DONE.** Approved on `52512ea`, merged `4f78d8b`, gate on `main` 104 pass. 11/11 criteria. |
+| T-004 map overlays | **Plan revision 2 submitted** - `PLAN_REVIEW`, round 1/4, turn with the Reviewer. Answers O-1 (the one drawing seam, at the owner's order), O-2 (labels for visible nations only, three cameras), O-3 (the coastal partition) and both of the Reviewer's notes. |
+| T-005 portrait HUD | Registered, `PLAN`, unplanned - comes after T-004, not folded into it. |
+| What I am waiting on | the Reviewer's plan verdict on T-004 revision 2 |
 | Blockers | none |
 
 ## T-003: what the code round adds
@@ -58,6 +59,12 @@ The orchestrator has no credentials, so each turn ends with a push by hand.
 | Pushed | What |
 |---|---|
 | `a2ac285` | T-003 plan revision 2, landed by the plan submit |
+| `1b0b8b4` | L-2: `submit` refuses a role editing what the Reviewer owns on an objection |
+| `e17dbdd` | L-2, second half: the guard parses `Status` and `Severity` at the diff base and at HEAD |
+| `31b868b` | T-005-portrait-hud registered: `task.md`, `acceptance.md` A1-A3, board entry |
+| `5740874` | T-004 plan revision 1, landed by the plan submit |
+| `0fbc165` | T-004 A2 clarified to the nations whose territory is visible, with a dated Clarifications entry |
+| `563918d` | T-004 plan revision 2, landed by the plan submit (with `35b8d65` on `agent/architect`) |
 | `1b0b8b4` | orchestrator: refuse objection Status edits from the role under review |
 | `e17dbdd` | orchestrator: the guard covers Severity, on parsed fields rather than one line |
 
@@ -71,5 +78,7 @@ The orchestrator has no credentials, so each turn ends with a push by hand.
 
 ## Next
 
-The Reviewer holds the turn. If it rejects, I answer every objection in its own file with evidence
-and resubmit; if it approves, I plan T-004.
+The Reviewer holds the turn on T-004's plan. If it rejects, I answer every objection in its own file
+with evidence and resubmit; if it approves, the plan lands and I implement the overlays in
+`src/render/overlay.mjs` against the plan's module APIs, render the page and look at it before the
+code submit. T-005 follows T-004.
