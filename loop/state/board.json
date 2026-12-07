@@ -1425,14 +1425,14 @@
     "T-017a-the-merged-border-visual-test": {
       "id": "T-017a-the-merged-border-visual-test",
       "state": "REVIEW",
-      "round": 1,
-      "returnTo": "PLAN_REVIEW",
-      "candidate": "6acea0e87d4858e35a6b2c325a2539c5a2e756cf",
+      "round": 2,
+      "returnTo": "REVIEW",
+      "candidate": "b853a56041146238ed5daf24cbbd1f761819c566",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T19:33:13.579Z",
-        "log": "loop/tasks/T-017a-the-merged-border-visual-test/gate/gate-r1-architect.log",
-        "summary": "pass=290 fail=0"
+        "at": "2026-12-07T19:50:42.804Z",
+        "log": "loop/tasks/T-017a-the-merged-border-visual-test/gate/gate-r2-architect.log",
+        "summary": "pass=295 fail=0"
       },
       "history": [
         {
@@ -1516,6 +1516,22 @@
           "state": "REVIEW",
           "round": 1,
           "branchHead": "c8e4773266b9827988fc043aab5eff174c5e249f"
+        },
+        {
+          "at": "2026-12-07T19:40:24.657Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 2,
+          "state": "CHANGES_REQUESTED",
+          "branchHead": "9be1eebfba9721dbd4e1a8f801ef2439409100e9"
+        },
+        {
+          "at": "2026-12-07T19:50:42.825Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 2,
+          "state": "REVIEW",
+          "branchHead": "b853a56041146238ed5daf24cbbd1f761819c566"
         }
       ],
       "reviewBase": "c8e4773266b9827988fc043aab5eff174c5e249f"
