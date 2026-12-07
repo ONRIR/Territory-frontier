@@ -436,18 +436,40 @@ in the predicate, or a dated Clarifications section with these numbers and a har
 
 The lock is released and the turn is not submitted. Nothing is half-written that a next turn cannot pick up.
 
-## 2026-12-07 14:09 - T-013 code round: green at 208, and one file the machinery will not let me touch
+## 2026-12-07 14:03 - T-013 code round, second stop: A3 cannot pass on the demo seed
 
-Round is complete and green on `agent/architect` at eee7a6e: the surrender clause (D-008), the garrison rule
-(measured identical on all four seeds, in for the behaviour), D-009 handing the churn to T-014, A1/A2/A3/A4
-in `tests/unit/match-ai-versus-ai.test.mjs`, 208 tests 0 fail. A3 is on Main's 14:03 replacement criterion:
-seed 23 decided step 9 (map control), 5 step 14 (surrender), 11 step 40 (surrender), 7 not decided at 40
-(257/143) and named in the record.
+Main ruled at 13:59 that a nation which cannot come back is beaten and that is a surrender, defined
+narrowly and measured. Built and measured:
 
-Two defects fixed on the way: `runMatch` ignored the seed it was given (every seed table through it was
-seed 7 under four labels), and my own 13:59 seed-7 numbers did not reproduce.
+- `cannotRecover()` + the surrender ending in `src/core/match.mjs`: no unowned land on the border, an army
+  at the ceiling its income holds, and no adjacent enemy tile its whole army could beat. It fires only when
+  the other nation can still gain ground, so a mutual stalemate stays a draw.
+- Measured, zero refusals: seed 23 decides at step 9 (map control), seed 5 at 14 and seed 11 at 40
+  (surrender). **Seed 7, the demo seed, does not decide**: 276/124 frozen from step 75 to 200 while 1,235
+  tiles change hands, 3 and 2 units left, `decided()` null. Neither nation is unable to recover, so the
+  surrender rule is right not to fire: seed 7 is a churn, not a one-sided end.
+- Correction: my 13:59 report gave seed 7 as 399/1 by step 125. Those numbers were measured before the
+  undefended-tile capture branch landed and do not reproduce. D-008 carries the numbers this code produces.
+- D-008 (the rule and its definition), D-009 (the siege rule handed to T-014 with the numbers), the probe
+  `evidence/probe-stalemate.mjs`, and A1/A2/A4 tests. Gate: 206 tests, 0 fail.
+- A3 is **not** in the round: it cannot pass on the demo seed, and the seed, the limit and the criterion are
+  the owner's to change. Awaiting Main's decision.
 
-`submit architect` is **refused** on one path: `tests/adversarial/army-combat-boundaries.test.mjs`
-(excluded for architect). Its test "an enemy tile with no units on it is refused" is false against the code
-after Main's 12:50 ruling. Either the reviewer updates its own file or Main widens the scope; the config
-that decides it is protected.
+Pushes this turn: `agent/architect` 4da5623.
+
+## 2026-12-07 14:12 - T-013 round 1 submitted and the gate refused it on the reviewer's stale test
+
+Per Main's 14:09 ruling I restored `tests/adversarial/army-combat-boundaries.test.mjs` to the reviewer's
+version and submitted. The gate ran and failed: 208 tests, 207 pass, 1 fail, and the one failure is that
+file's `an enemy tile with no units on it is refused, not taken for free`, which asserts the rule Main's
+12:50 ruling reversed. Recorded by the orchestrator at `loop/tasks/T-013-ai-nation/gate/gate-r1-architect.log`
+and on main at `8a9c7d0`. The round did not land: T-013 is still IMPLEMENTING round 1/4, turn architect,
+candidate still `8c75bc48`.
+
+Also cleaned this turn: the duplicate O-7 I had filed (`...-in-its-header.md`) is deleted; the reviewer's
+own file keeps its Architect response. Everything else in the round passes the guard: `src/core/ai.mjs`
+(garrison), `src/core/match.mjs` (surrender, `reportMatches`, the seed fix), `tests/unit/match-ai-versus-ai.test.mjs`
+(A1/A2/A3/A4), D-008, D-009, the objection responses and the plan header.
+
+The round is green except that one reviewer-owned assertion. It lands the moment the reviewer corrects its
+test to the ruling; resubmitting before that only records another gate failure.

@@ -895,7 +895,12 @@
       "round": 1,
       "returnTo": "PLAN_REVIEW",
       "candidate": "8c75bc488c4994a210e614c460dae367eb03342e",
-      "gate": null,
+      "gate": {
+        "status": "FAIL",
+        "at": "2026-12-07T12:12:03.177Z",
+        "log": "loop/tasks/T-013-ai-nation/gate/gate-r1-architect.log",
+        "summary": "pass=207 fail=1"
+      },
       "history": [
         {
           "at": "2026-12-07T07:10:25.000Z",
@@ -935,6 +940,20 @@
           "role": "architect",
           "state": "IMPLEMENTING",
           "round": 1
+        },
+        {
+          "at": "2026-12-07T12:01:37.780Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "IMPLEMENTING",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T12:12:03.177Z",
+          "event": "gate-failed",
+          "role": "architect",
+          "state": "IMPLEMENTING",
+          "summary": "pass=207 fail=1"
         }
       ],
       "reviewBase": null
