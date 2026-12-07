@@ -4,15 +4,15 @@
   "tasks": {
     "T-001-territory-core": {
       "id": "T-001-territory-core",
-      "state": "REVIEW",
+      "state": "DONE",
       "round": 3,
       "returnTo": "REVIEW",
       "candidate": "1efb98abd8657a33e0d6d3441ef6694f5e53eb7e",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T04:33:00.289Z",
-        "log": "loop/tasks/T-001-territory-core/gate/gate-r3-architect.log",
-        "summary": "pass=33 fail=0"
+        "at": "2026-12-07T04:33:49.619Z",
+        "log": "loop/tasks/T-001-territory-core/gate/gate-r3-main.log",
+        "summary": "pass=55 fail=0"
       },
       "history": [
         {
@@ -87,7 +87,8 @@
           "state": "REVIEW",
           "round": 3
         }
-      ]
+      ],
+      "mergedSha": "da9dff00202c3d4f768628e29fafdf3ae6860b83"
     }
   }
 }
