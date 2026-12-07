@@ -1,0 +1,341 @@
+/**
+ * The economy (T-008, A1-A4): the nine resources, the income a nation's own territory produces, the
+ * upkeep it pays and the tax level that trades income against stability.
+ *
+ * The decisions this module implements: D-001 (the table, the seven yields and the stock row),
+ * D-002 (three tax levels and stability), D-003 (one owner per resource), D-004 (the treasury and the
+ * byte form), D-005 (the match length, and the budget T-009 and T-012 inherit).
+ *
+ * Every amount is an integer, nothing reads a clock, and every function is a pure function of the
+ * state it is given. The map is immutable, so population is summed from it on every read and has no
+ * counter anywhere (D-003).
+ */
+
+import { tileAt } from './map.mjs';
+
+/** D-001's table, in the record's order. A row with `stock: true` is not a yield. */
+export const RESOURCE_TABLE = Object.freeze({
+  population: Object.freeze({ stock: true, field: 'population', funds: 'labour' }),
+  gold: Object.freeze({ field: 'population', rate: 'tax', terrains: null, funds: 'financing' }),
+  food: Object.freeze({
+    field: 'population',
+    numerator: 1,
+    denominator: 3,
+    terrains: Object.freeze(['plains', 'forest', 'river']),
+    funds: 'population',
+  }),
+  iron: Object.freeze({
+    field: 'resource',
+    numerator: 1,
+    denominator: 1,
+    terrains: Object.freeze(['mountains']),
+    funds: 'industry',
+  }),
+  minerals: Object.freeze({ field: 'resource', numerator: 1, denominator: 2, terrains: null, funds: 'development' }),
+  oil: Object.freeze({
+    field: 'resource',
+    numerator: 1,
+    denominator: 1,
+    terrains: Object.freeze(['desert']),
+    funds: 'fuel',
+  }),
+  energy: Object.freeze({ field: 'population', numerator: 1, denominator: 8, terrains: null, funds: 'running facilities' }),
+  uranium: Object.freeze({
+    field: 'resource',
+    numerator: 1,
+    denominator: 1,
+    terrains: Object.freeze(['mountains']),
+    minimum: 9,
+    funds: 'special technologies',
+  }),
+  research: Object.freeze({ field: 'population', numerator: 1, denominator: 12, terrains: null, funds: 'technology' }),
+});
+
+/** The nine, in the record's order. */
+export const RESOURCES = Object.freeze(Object.keys(RESOURCE_TABLE));
+
+/** The eight a nation earns: the nine less the stock. */
+export const INCOME_RESOURCES = Object.freeze(RESOURCES.filter((resource) => !RESOURCE_TABLE[resource].stock));
+
+/** The seven the treasury holds, in the order the byte form writes them (D-004). */
+export const TREASURY_RESOURCES = Object.freeze(
+  RESOURCES.filter((resource) => !RESOURCE_TABLE[resource].stock && RESOURCE_TABLE[resource].rate !== 'tax'),
+);
+
+/** D-002's three levels and the stability base. */
+export const TAX = Object.freeze({
+  base: 60,
+  levels: Object.freeze({
+    low: Object.freeze({ gold: 25, stability: 10 }),
+    medium: Object.freeze({ gold: 40, stability: 0 }),
+    high: Object.freeze({ gold: 55, stability: -15 }),
+  }),
+});
+
+export const TAX_LEVELS = Object.freeze(Object.keys(TAX.levels));
+
+/** D-001's upkeep half. */
+export const UPKEEP = Object.freeze({
+  gold: Object.freeze({ perTile: 1, perTileDivisor: 2, perPopulation: 1, perPopulationDivisor: 100 }),
+  food: Object.freeze({ perTile: 0, perTileDivisor: 1, perPopulation: 1, perPopulationDivisor: 10 }),
+});
+
+/** Which store owns a resource (D-001's ownership table, D-003's rule). */
+export function ownerOf(resource) {
+  if (!Object.hasOwn(RESOURCE_TABLE, resource)) return null;
+  if (resource === 'gold') return 'ledger';
+  if (resource === 'population') return 'tiles';
+  return 'treasury';
+}
+
+/** One tax level, or a refusal - a fourth value is refused, never clamped (A3). */
+export function taxOf(level) {
+  if (!Object.hasOwn(TAX.levels, level)) {
+    return { ok: false, reason: `the tax level must be one of ${TAX_LEVELS.join(', ')}, got ${JSON.stringify(level)}` };
+  }
+  return { ok: true, level: TAX.levels[level] };
+}
+
+/** Stability is the base plus the level's delta, clamped to 0..100 (D-002). */
+export function stabilityOf(level) {
+  const tax = taxOf(level);
+  if (!tax.ok) return tax;
+  return { ok: true, stability: Math.min(100, Math.max(0, TAX.base + tax.level.stability)) };
+}
+
+/** The yield of one tile, the tax level already resolved. */
+function yieldOfTile(tile, level) {
+  const out = {};
+  for (const resource of INCOME_RESOURCES) {
+    const row = RESOURCE_TABLE[resource];
+    if (row.rate === 'tax') {
+      out[resource] = Math.floor((tile.population * level.gold) / 100);
+      continue;
+    }
+    if (row.terrains !== null && !row.terrains.includes(tile.terrain)) {
+      out[resource] = 0;
+      continue;
+    }
+    if (row.minimum !== undefined && tile[row.field] < row.minimum) {
+      out[resource] = 0;
+      continue;
+    }
+    out[resource] = Math.floor((tile[row.field] * row.numerator) / row.denominator);
+  }
+  return out;
+}
+
+/** One tile's yield of the eight income resources (D-001's rates). */
+export function tileYield(tile, taxLevel) {
+  const tax = taxOf(taxLevel);
+  if (!tax.ok) return tax;
+  return { ok: true, yield: yieldOfTile(tile, tax.level) };
+}
+
+/** The tiles a nation owns, read from the map every time. */
+function tilesOf({ map, ownership, playerId }) {
+  return ownership.ownedTiles(playerId).map((tile) => tileAt(map, tile.q, tile.r));
+}
+
+/** Population is the tiles' (D-003): the sum of the tiles the nation owns, with no counter. */
+export function nationPopulation({ map, ownership, playerId }) {
+  return tilesOf({ map, ownership, playerId }).reduce((sum, tile) => sum + tile.population, 0);
+}
+
+/**
+ * The gross income a nation's territory produces at a tax level (A2, A4). A sum of per-tile floors,
+ * so it is exactly additive over disjoint territory.
+ */
+export function nationYield({ map, ownership, playerId, taxLevel }) {
+  const tax = taxOf(taxLevel);
+  if (!tax.ok) return tax;
+  const totals = Object.fromEntries(INCOME_RESOURCES.map((resource) => [resource, 0]));
+  for (const tile of tilesOf({ map, ownership, playerId })) {
+    const one = yieldOfTile(tile, tax.level);
+    for (const resource of INCOME_RESOURCES) totals[resource] += one[resource];
+  }
+  return { ok: true, yield: totals };
+}
+
+/** What the state costs to run (D-001): ceilings on the totals, so the net is not additive. */
+export function nationUpkeep({ map, ownership, playerId }) {
+  const tiles = tilesOf({ map, ownership, playerId });
+  const population = tiles.reduce((sum, tile) => sum + tile.population, 0);
+  const upkeep = {};
+  for (const resource of Object.keys(UPKEEP)) {
+    const row = UPKEEP[resource];
+    upkeep[resource] =
+      Math.ceil((tiles.length * row.perTile) / row.perTileDivisor) +
+      Math.ceil((population * row.perPopulation) / row.perPopulationDivisor);
+  }
+  return { ok: true, upkeep };
+}
+
+/** The net: the yield less the upkeep, for the two resources upkeep covers. */
+export function nationIncome({ map, ownership, playerId, taxLevel }) {
+  const gross = nationYield({ map, ownership, playerId, taxLevel });
+  if (!gross.ok) return gross;
+  const cost = nationUpkeep({ map, ownership, playerId });
+  if (!cost.ok) return cost;
+  const income = { ...gross.yield };
+  for (const resource of Object.keys(cost.upkeep)) income[resource] = gross.yield[resource] - cost.upkeep[resource];
+  return { ok: true, income, yield: gross.yield, upkeep: cost.upkeep };
+}
+
+/**
+ * The treasury holds the seven resources that are neither gold nor population (D-004), with the
+ * ledger's idiom and the ledger's refusals: integers only, a debit beyond the balance refused rather
+ * than clamped, and a credit or debit naming another store's resource refused naming that store.
+ */
+export function createTreasury(initial = {}) {
+  const stock = new Map();
+
+  function held(resource) {
+    if (!TREASURY_RESOURCES.includes(resource)) {
+      const owner = ownerOf(resource);
+      if (owner === null) return `${resource} is not one of the nine resources`;
+      return `the treasury does not hold ${resource}; the ${owner} does`;
+    }
+    return null;
+  }
+
+  function row(playerId) {
+    const id = String(playerId);
+    if (!stock.has(id)) stock.set(id, new Map(TREASURY_RESOURCES.map((resource) => [resource, 0])));
+    return stock.get(id);
+  }
+
+  for (const [playerId, amounts] of Object.entries(initial)) {
+    for (const [resource, amount] of Object.entries(amounts)) {
+      const refusal = held(resource);
+      if (refusal !== null) throw new Error(refusal);
+      if (!Number.isInteger(amount) || amount < 0) {
+        throw new Error(`${resource} for ${playerId} must be a non-negative integer, got ${amount}`);
+      }
+      row(playerId).set(resource, amount);
+    }
+  }
+
+  function balanceOf(playerId, resource) {
+    const refusal = held(resource);
+    if (refusal !== null) throw new Error(refusal);
+    return row(playerId).get(resource);
+  }
+
+  function credit(playerId, resource, amount) {
+    const refusal = held(resource);
+    if (refusal !== null) return { ok: false, reason: refusal };
+    if (!Number.isInteger(amount) || amount < 0) {
+      return { ok: false, reason: `credit of ${resource} needs a non-negative integer, got ${amount}` };
+    }
+    row(playerId).set(resource, balanceOf(playerId, resource) + amount);
+    return { ok: true, balance: balanceOf(playerId, resource) };
+  }
+
+  function debit(playerId, resource, amount) {
+    const refusal = held(resource);
+    if (refusal !== null) return { ok: false, reason: refusal };
+    if (!Number.isInteger(amount) || amount < 0) {
+      return { ok: false, reason: `debit of ${resource} needs a non-negative integer, got ${amount}` };
+    }
+    const current = balanceOf(playerId, resource);
+    if (current < amount) {
+      return { ok: false, reason: `${playerId} has ${current} ${resource}, cannot pay ${amount}`, balance: current };
+    }
+    row(playerId).set(resource, current - amount);
+    return { ok: true, balance: current - amount };
+  }
+
+  /** Sorted player ids the treasury knows, for the byte form (D-004). */
+  function players() {
+    return [...stock.keys()].sort((a, b) => a.localeCompare(b));
+  }
+
+  /** Sorted [playerId, resource, amount] triples, every player and all seven, for the serializer. */
+  function entries() {
+    const out = [];
+    for (const playerId of players()) {
+      for (const resource of TREASURY_RESOURCES) out.push([playerId, resource, balanceOf(playerId, resource)]);
+    }
+    return out;
+  }
+
+  return { balanceOf, credit, debit, players, entries };
+}
+
+/** All nine a nation holds, each read from its one owner (A1, D-003). */
+export function stocksOf({ map, ownership, ledger, treasury, playerId }) {
+  const stocks = {
+    gold: ledger.balanceOf(playerId),
+    population: nationPopulation({ map, ownership, playerId }),
+  };
+  for (const resource of TREASURY_RESOURCES) stocks[resource] = treasury.balanceOf(playerId, resource);
+  return stocks;
+}
+
+/** What a cost would be short of, without changing anything. */
+export function canAfford(state, cost) {
+  const entries = Object.entries(cost ?? {});
+  if (entries.length === 0) return { ok: false, reason: 'a cost needs at least one resource' };
+  for (const [resource, amount] of entries) {
+    if (!Object.hasOwn(RESOURCE_TABLE, resource)) return { ok: false, reason: `${resource} is not one of the nine resources` };
+    if (!Number.isInteger(amount) || amount < 0) {
+      return { ok: false, reason: `a cost of ${resource} needs a non-negative integer, got ${amount}` };
+    }
+    if (resource === 'population') {
+      return { ok: false, reason: 'population is not spent by this module; T-012 says where a recruited man comes from' };
+    }
+  }
+  const stocks = stocksOf(state);
+  const short = entries
+    .filter(([resource, amount]) => stocks[resource] < amount)
+    .map(([resource, amount]) => ({ resource, short: amount - stocks[resource] }));
+  if (short.length > 0) return { ok: false, reason: `${state.playerId} cannot pay ${short.map((s) => `${s.short} more ${s.resource}`).join(', ')}`, short };
+  return { ok: true, stocks };
+}
+
+/**
+ * Spend a cost, all of it or none of it (A1, D-003). Every resource is checked before any is debited,
+ * so a refusal leaves every stock byte-identical.
+ */
+export function spend(state, cost) {
+  const affordable = canAfford(state, cost);
+  if (!affordable.ok) return affordable;
+  for (const [resource, amount] of Object.entries(cost)) {
+    if (resource === 'gold') state.ledger.debit(state.playerId, amount);
+    else state.treasury.debit(state.playerId, resource, amount);
+  }
+  return { ok: true, stocks: stocksOf(state) };
+}
+
+/**
+ * Apply a step's income: a positive amount credits, a negative one debits, and a debit that would
+ * take a stock below zero is refused rather than clamped (A1). T-011 calls this with `nationIncome`.
+ */
+export function applyIncome(state, income) {
+  const entries = Object.entries(income ?? {});
+  if (entries.length === 0) return { ok: false, reason: 'an income needs at least one resource' };
+  for (const [resource, amount] of entries) {
+    if (!Object.hasOwn(RESOURCE_TABLE, resource)) return { ok: false, reason: `${resource} is not one of the nine resources` };
+    if (!Number.isInteger(amount)) return { ok: false, reason: `income of ${resource} must be an integer, got ${amount}` };
+    if (resource === 'population') return { ok: false, reason: 'population is a stock of the tiles; nothing credits it' };
+  }
+  const stocks = stocksOf(state);
+  for (const [resource, amount] of entries) {
+    if (amount < 0 && stocks[resource] + amount < 0) {
+      return { ok: false, reason: `${state.playerId} has ${stocks[resource]} ${resource}, cannot pay ${-amount}` };
+    }
+  }
+  for (const [resource, amount] of entries) {
+    if (amount === 0) continue;
+    if (resource === 'gold') {
+      if (amount > 0) state.ledger.credit(state.playerId, amount);
+      else state.ledger.debit(state.playerId, -amount);
+    } else if (amount > 0) {
+      state.treasury.credit(state.playerId, resource, amount);
+    } else {
+      state.treasury.debit(state.playerId, resource, -amount);
+    }
+  }
+  return { ok: true, stocks: stocksOf(state) };
+}

@@ -7,8 +7,15 @@
 
 import { key } from './hex.mjs';
 import { tilesInOrder } from './map.mjs';
+import { TREASURY_RESOURCES } from './economy.mjs';
 
-export function serializeState({ map, ownership, ledger }) {
+/**
+ * `treasury` is optional (D-004): a caller that passes none gets exactly the byte form T-001..T-007
+ * had, and a caller that passes one gets the seven `resource:` lines between the player lines and the
+ * start lines. Gold is the `player:` line the ledger already writes, and population is the map's own
+ * tile lines, so neither is written twice.
+ */
+export function serializeState({ map, ownership, ledger, treasury }) {
   const lines = [];
   lines.push(`map:${map.width}x${map.height}:${map.seed}`);
   for (const tile of tilesInOrder(map)) {
@@ -19,6 +26,16 @@ export function serializeState({ map, ownership, ledger }) {
   }
   for (const [playerId, balance] of ledger.entries()) {
     lines.push(`player:${playerId}:${balance}`);
+  }
+  if (treasury) {
+    const players = [...new Set([...ledger.entries().map(([playerId]) => String(playerId)), ...treasury.players()])].sort(
+      (a, b) => a.localeCompare(b),
+    );
+    for (const playerId of players) {
+      for (const resource of TREASURY_RESOURCES) {
+        lines.push(`resource:${playerId}:${resource}:${treasury.balanceOf(playerId, resource)}`);
+      }
+    }
   }
   for (const [playerId, tileKey] of ownership.startEntries()) {
     lines.push(`start:${playerId}:${tileKey}`);
