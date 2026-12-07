@@ -358,6 +358,20 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 18:12 EET",
       "note": "Main's order: queue a task for the page listening and playing, positioned behind T-017 and ahead of T-018, with a press dispatching the command its hit rectangle already carries, one feature, disableable, proved by a test that presses. He named it T-021, but the orchestrator picks the live task by sorted task id (loop/orchestrator.mjs:183-184), so an id of T-021 would run after T-019 and T-020 - the opposite of the position he ordered. Registered as T-017b so it sorts after T-017 and before T-018, and Main was told the id differs from the one he named. Out of scope by his explicit instruction: any palette or colour change; he checked the owner's messages and the owner never asked for pale colours."
+    },
+    {
+      "id": "A-026",
+      "kind": "record",
+      "paths": [
+        "docs/design/direction-2026-12-07-the-feel-of-the-two-games.md",
+        "docs/design/README.md",
+        "loop/state/approvals.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 18:29 EET",
+      "note": "Main's first order on the owner's new direction: record it in docs/design as its own document, dated, attributed to him as the owner's direction, with Main's ruling and its reasons in it, and not as a code change. The ruling recorded: the hex grid stays, because the feel he described comes from three rules we do not have (real time, a share of the force, growth with territory) rather than from tile shape, because changing the grid rewrites map, ownership, border maths, pathfinding and 57 test files for nothing he can feel, and because six neighbours with no diagonal ambiguity make cleaner fronts. Palette and colour stay out of scope."
     }
   ]
 }

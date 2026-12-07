@@ -1,0 +1,62 @@
+# The feel of the two games: the owner's direction, and the ruling on the grid
+
+**Date:** 2026-12-07.
+**Attribution:** the owner's direction, relayed by Main (the orchestrator operator) at 18:29 EET on 2026-12-07, from
+his own message. The wording below is Main's summary of what he sent; the original is his message in the
+conversation, and this document does not paraphrase it into a specification of its own.
+
+## What he asked for
+
+The game should be from the same family as the two browser territory-conquest games he named, not merely inspired
+by them. A player who knows those games should feel the same movement, combat and arithmetic, with our own wider
+systems on top and our own identity.
+
+The order is his: **the engine first** - movement, combat, expansion - then the extra systems, then decoration and
+menus last.
+
+The systems he listed for one unified engine:
+
+- expansion by sending a **share of your force** at neutral land;
+- an attack that picks a target, computes strength and moves a front;
+- defence where troops, fortifications and terrain change the losses;
+- land, sea and air directions;
+- movement with paths, destinations and speeds;
+- weapons with range, power, cost and upkeep;
+- supply and fuel changing how well troops fight;
+- occupation that changes ownership and is then administered.
+
+His own additions beyond the two games:
+
+- an **air layer**: fighters, bombers, recon, interception;
+- a **deeper naval layer**: fleets, landings, blockade, sea lanes;
+- **occupation and administration**: client governments, resistance, independence, annexation;
+- **drawing on the map**: arrows, front lines and custom marks.
+
+## What is already ours, so nothing is rebuilt
+
+Expansion with a distance, terrain and resource cost; ownership; supply; land combat; buildings; the economy; an AI
+nation; recruit and move with speed and range; a step engine with a command log. The gap is not that these systems
+do not exist. It is their feel.
+
+## The ruling: the hex grid stays
+
+He asked directly whether the grid should be thrown away for squares or fine land tiles, closer to those games.
+**No.** The reasons, in the order they were given:
+
+1. **The feel he is describing comes from three rules we do not have, not from the shape of a tile:** real time
+   instead of one player ending a step at a time; sending a percentage of your force instead of an exact count; and
+   forces growing with territory and resources over time. Each of the three is a rule change, and each is
+   reachable on the grid we have.
+2. **The cost is a rewrite for nothing he can feel.** Changing the grid means the map, ownership, border maths,
+   pathfinding and every test built on them - 57 test files - and none of that reaches his hands.
+3. **Hex is the better grid for fronts.** Six neighbours, no diagonal ambiguity: a front line is a line, not a
+   staircase with corners that behave differently from their edges.
+
+## What this document is not
+
+It is not a plan, and it authorises no code. The arc is registered as tasks that sort after T-017b, in his order:
+the movement, combat and expansion feel first; then the extra layers; drawing on the map last. The real-time work
+is **a plan and a cost, and nothing else**, until Main has read the plan and the owner has seen what it costs. No
+engine rewrite begins before that.
+
+Palette and colour stay out of scope throughout: colour is the owner's decision and it is still open.

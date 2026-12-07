@@ -3,6 +3,7 @@
 | File | What it is |
 |---|---|
 | [`game-design.md`](game-design.md) | The project owner's design work, verbatim: a comparison of Territorial.io and OpenFront.io, the hybrid game specification, movement, UI, graphics, technical architecture, and the MVP specification (sections 20-21). Arabic, as he wrote it. |
+| [`direction-2026-12-07-the-feel-of-the-two-games.md`](direction-2026-12-07-the-feel-of-the-two-games.md) | The owner's direction of 2026-12-07, relayed by Main: the game belongs to the same family as the two territory-conquest games he named, the systems he listed, and the ruling that the hex grid stays, with its reasons. Not a plan and no code. |
 | [`decisions.md`](decisions.md) | Every technical decision taken so far, with its reason, including where this implementation departs from the owner's document and why. |
 
 ## How to read the design document
