@@ -1000,3 +1000,49 @@ The two notes, which are standing for the work after this:
 
 Position unchanged: T-016 is with the reviewer, then T-017's renders, and nothing in the arc moves until the owner's
 word arrives.
+
+## 18:48 EET - The plan made findable, the editor stripped from the design document, the README brought to the truth (A-031)
+
+The owner ran an outside review of the repository. It was right that there is no real-time engine, that movement is a
+fixed count, that the page does not listen and that the README was stale, and wrong that the engineering document does
+not exist. The filing was still ours to fix, so, on Main's order, none of it touching `src/` or `tests/`:
+
+- **The plan has one canonical home**: `docs/design/plan-2026-12-07-the-real-time-arc.md`. `docs/design/README.md`
+  indexes it and names it canonical, and `agents/muse/plan-t021-2026-12-07.md` is now a pointer with no copy in it, so
+  the two cannot drift.
+- **The map editor is out of the design document**, on the owner's second and explicit instruction and with no history
+  kept: its section 16 now states that the development side makes the maps and the player chooses, and the roadmap
+  phase and the product table no longer list an editor. Three mentions remain and they describe OpenFront's own
+  Scenario Editor inside the comparison of the two other games. D-005 stays as the decision that cancelled it.
+- **The root README describes the real state**: what is built and measured (236 tests pass, `node --test
+  'tests/**/*.test.mjs'`), what is not built (real time, shares, growth, a force drawn on the map, a page that listens,
+  a screen that fills the device, and anything tried on his phone), and that the arc is a plan he has not authorised.
+
+## 18:50 EET - Revision 2 of the plan: the owner's five conditions answered
+
+He read revision 1 in full, approved its direction, and set five conditions before any engine file moves. Revision 2
+answers all five in the document, with a table at the top mapping each condition to the section that answers it:
+
+1. **The muster and its capacity.** Chosen: the muster point is a distribution centre whose men spill outward to
+   neighbouring owned tiles in a fixed order, not a cap on one tile. Capacity is three men a tile, which at the measured
+   258 tiles is 774 men while the measured gold pays for about 394, so gold binds first and the capacity is a backstop,
+   not a throttle.
+2. **The march's path.** A path of adjacent hexes over the mover's own ground, at most the unit's speed, one hop every
+   `300 / speed` ticks, standing on the hex it has reached; enemy ground only as the final hop; an ownership change
+   mid-march halts it where it stands and it fights nobody; terrain and supply do not change march speed in this stage;
+   a march cannot be redirected, only cancelled. Interception is recorded as an explicit temporary limit of the arc.
+3. **Economy timing.** Stage 1 keeps the settlement at the step boundary so it is provably behaviour-identical: the
+   recorded log of each of the four seeds is replayed and the state asserted byte-identical at every one of the 40 step
+   boundaries. The per-second settlement arrives in stage 2 with the muster, and that stage prints each seed's outcome,
+   end step and ground before and after and reports differences rather than tuning them.
+4. **Phone tests are a stage.** Stage 6 is the device: redraw time, ticks a second and the frame the page holds,
+   recorded from his phone beside the desktop numbers, and the stage does not close on a desktop number.
+5. **README and the editor**, done at 18:48 above.
+
+Also recorded: the two dials stay at 300 and 300 and he judges them after watching a force march at several distances
+while another force defends, which is stage 4's evidence; and his server position in his own terms, single player fully
+local with the AI local, server-authoritative only when multiplayer is real, with determinism, the seed and the log
+kept for replay and verification.
+
+The count moved with his conditions: revision 1 touched 10 source modules, revision 2 touches 11, because the path, the
+halt and the cancel get their own `src/core/march.mjs` rather than another hundred lines inside `army.mjs`.
