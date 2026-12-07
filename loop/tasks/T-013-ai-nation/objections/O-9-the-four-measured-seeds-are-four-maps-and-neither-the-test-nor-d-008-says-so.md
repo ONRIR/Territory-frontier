@@ -1,0 +1,19 @@
+# O-9 - The four measured seeds are four maps, and neither the test nor D-008 says so
+
+Status: OPEN
+Raised by: reviewer
+Round: 1
+Target: code
+Severity: minor
+
+Reason: `runMatch({ seed })` passes the seed into `createState`, so it generates the map as well as seeding
+the AI's tie-breaks. The criterion in `acceptance.md` asks for a decided outcome "on the demo map", and the
+requester's replacement asks for three of four measured seeds without saying the map varies, so a reader can
+conclude A3 was measured four times on the demo map. It was not: seed 23's row reports 404 land tiles against
+the demo map's 400.
+
+Evidence: `src/core/match.mjs`, `createState({ ...MATCH_SETUP, ...setup, seed })`; the A3 rows printed by the
+test - seed 23 decides on a 404-tile map, seed 7 is the demo map's 400 tiles and does not decide.
+
+Proposed fix: one sentence in D-008's table caption and in A3's test comment saying each seed builds its own
+map and the demo map is the row that churns, so nobody reads the table as four runs on one board.

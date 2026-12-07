@@ -309,3 +309,12 @@ A3 is decided on the owner's replacement criterion of 14:03, which asserts more 
 The owner authorised one attempt at the churn inside this round: garrison captured ground. It is in - a stack takes one tile per step and holds it - and measures identical on all four seeds, so it is in for the behaviour, not for a number; D-008 carries the table. D-009 records the churn as an open item naming T-014, with the numbers to decide it against.
 
 A1, A2, A3 and A4 live in tests/unit/match-ai-versus-ai.test.mjs. Gate: 208 tests, 0 fail.
+
+## Turn - reviewer - T-013-ai-nation - REVIEW -> DONE
+Round: 1 / 4
+Commit: 7a40c33380
+Gate: PASS pass=211 fail=0 (loop/tasks/T-013-ai-nation/gate/gate-r1-reviewer.log) | main: PASS pass=211 fail=0
+Verdict: APPROVE
+Files: M loop/tasks/T-013-ai-nation/acceptance.md, A loop/tasks/T-013-ai-nation/objections/O-10-the-replacement-criterion-for-a3-is-recorded-only-in-a-test-comment.md, M loop/tasks/T-013-ai-nation/objections/O-7-the-plan-labels-itself-revision-2-while-its-body-says-revision-3.md, A loop/tasks/T-013-ai-nation/objections/O-8-a4s-treasury-clause-reads-the-final-state-on-every-step.md, A loop/tasks/T-013-ai-nation/objections/O-9-the-four-measured-seeds-are-four-maps-and-neither-the-test-nor-d-008-says-so.md, A loop/tasks/T-013-ai-nation/reviews/R-1.md, M tests/adversarial/army-combat-boundaries.test.mjs
+
+T-013 code round 1: APPROVE

@@ -1,6 +1,6 @@
 # O-7 - The plan labels itself revision 2 in its header while its own body and D-007 say revision 3
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: plan
@@ -25,3 +25,5 @@ Fixed, and this file is the same objection as the other O-7 (`...-in-its-header.
 loop/tasks/T-013-ai-nation/plan.md` now reads "Revision 3, 2026-12-07", which is the revision the body
 describes and the one D-007 cites. The stale label was mine: I inserted the revision-3 paragraph above the
 revision-2 one and left the header alone.
+
+Resolved in the code round: `plan.md` line 3 reads "Revision 3, 2026-12-07", matching its own second paragraph and D-007's "Rev 3". Verified by reading the file at `3be5b0dfaf`.
