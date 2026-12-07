@@ -21,7 +21,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { ownExcludedEdits, scopeViolations } from '../../loop/lib/scope-attribution.mjs';
+import { netExcludedEdits, ownExcludedEdits, scopeViolations } from '../../loop/lib/scope-attribution.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const ORCHESTRATOR = path.join(REPO, 'loop/orchestrator.mjs');
@@ -179,4 +179,80 @@ test('direction 2: a commit under that path recorded as the architect own is ref
   });
   assert.deepEqual(bad, ['tests/adversarial/architect.test.mjs   (excluded for architect)'],
     'the spoofed author string does not save it: the orchestrator record says the architect made the commit');
+});
+
+/* ------------------------------------- the net rule: what survives at the tip, not what the log says */
+
+/** Read a file at a revision, or null when it is not there. */
+const reader = (dir) => (rev, file) => {
+  try {
+    return execFileSync('git', ['show', `${rev}:${file}`], { cwd: dir, encoding: 'utf8' });
+  } catch { return null; }
+};
+
+/** A repo whose base already carries the reviewer's test file, so the architect has something to edit. */
+function repoWithReviewerFile(lines) {
+  const { dir, git } = scratchRepo();
+  fs.mkdirSync(path.join(dir, 'tests/adversarial'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'tests/adversarial/t.test.mjs'), lines.join('\n') + '\n');
+  git('add', '.');
+  git('commit', '-q', '--author=Reviewer & QA Engineer <reviewer@territory-frontier.local>', '-m', 'review: the file');
+  const base = git('rev-parse', 'HEAD');
+  git('checkout', '-q', '-b', 'agent/architect');
+  return { dir, git, base };
+}
+
+const writeLines = (dir, lines) => fs.writeFileSync(path.join(dir, 'tests/adversarial/t.test.mjs'), lines.join('\n') + '\n');
+
+test('net rule: a commit that adds and a later one that takes the same lines out again passes', () => {
+  const { dir, git, base } = repoWithReviewerFile(['const a = 1;', 'const b = 2;']);
+  writeLines(dir, ['const a = 1;', 'const b = 2;', '// architect: three lines', '// more', '// and more']);
+  git('add', '.');
+  git('commit', '-q', '-m', 'architect: an edit to the reviewer file');
+  writeLines(dir, ['const a = 1;', 'const b = 2;']);
+  git('add', '.');
+  git('commit', '-q', '-m', 'architect: the file goes back to the reviewer');
+  const commits = git('rev-list', '--reverse', `${base}..HEAD`).split('\n').filter(Boolean)
+    .map((sha) => ({ sha, files: filesOf(dir, sha), foreign: false }));
+  const surviving = netExcludedEdits({
+    role: 'architect',
+    files: [{ file: 'tests/adversarial/t.test.mjs' }],
+    commits,
+    base,
+    exclude: ARCHITECT_EXCLUDE,
+    read: reader(dir),
+  });
+  assert.deepEqual(surviving, [], 'the net is empty, so nothing of the architect\'s survives in the file');
+});
+
+test('net rule: a partial revert is still refused, because one line of the architect\'s survives', () => {
+  const { dir, git, base } = repoWithReviewerFile(['const a = 1;', 'const b = 2;']);
+  writeLines(dir, ['const a = 1;', 'const b = 2;', '// architect: three lines', '// more', '// and more']);
+  git('add', '.');
+  git('commit', '-q', '-m', 'architect: an edit to the reviewer file');
+  writeLines(dir, ['const a = 1;', 'const b = 2;', '// more']);
+  git('add', '.');
+  git('commit', '-q', '-m', 'architect: most of it goes back');
+  const commits = git('rev-list', '--reverse', `${base}..HEAD`).split('\n').filter(Boolean)
+    .map((sha) => ({ sha, files: filesOf(dir, sha), foreign: false }));
+  const surviving = netExcludedEdits({
+    role: 'architect',
+    files: [{ file: 'tests/adversarial/t.test.mjs' }],
+    commits,
+    base,
+    exclude: ARCHITECT_EXCLUDE,
+    read: reader(dir),
+  });
+  assert.equal(surviving.length, 1, 'the surviving line is refused');
+  assert.equal(surviving[0].file, 'tests/adversarial/t.test.mjs');
+  const bad = scopeViolations({
+    role: 'architect',
+    files: [{ status: 'M', file: 'tests/adversarial/t.test.mjs' }],
+    include: ['src/**'],
+    exclude: ARCHITECT_EXCLUDE,
+    protectedPaths: [],
+    acceptance: ACCEPTANCE,
+    cleared: new Set(),
+  });
+  assert.deepEqual(bad, ['tests/adversarial/t.test.mjs   (excluded for architect)']);
 });

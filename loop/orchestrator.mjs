@@ -30,7 +30,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { matchesAny, ownExcludedEdits, scopeViolations } from './lib/scope-attribution.mjs';
+import { matchesAny, netExcludedEdits, ownExcludedEdits, scopeViolations } from './lib/scope-attribution.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -371,7 +371,7 @@ function roundAttribution(role, task, wt) {
     .filter(Boolean)
     .map((ref) => revParseOrNull(ref, wt))
     .filter(Boolean);
-  const commits = commitsInRange(ownBase, wt).map((commit) => ({
+  const commits = commitsInRange(ownBase, wt).reverse().map((commit) => ({
     ...commit,
     foreign: authorised.has(commit.sha)
       || reachableFrom(commit.sha, INTEGRATION, wt)
@@ -382,7 +382,7 @@ function roundAttribution(role, task, wt) {
   const ownTouched = new Set(ownEdits.flatMap((edit) => edit.files));
   const foreignOnly = new Set(commits.filter((c) => c.foreign).flatMap((c) => c.files)
     .filter((file) => inAny(exclude, file) && !ownTouched.has(file)));
-  return { commits, ownEdits, foreignOnly };
+  return { commits, ownEdits, foreignOnly, base: ownBase };
 }
 function assertNotDestructive(files) {
   const deleted = files.filter((f) => f.status === 'D');
@@ -768,7 +768,15 @@ function cmdRevise(role, opts) {
   // report the orchestrator's own state files as the architect's changes. Same rule as submit's.
   const files = changedFiles(wt, INTEGRATION);
   if (!files.length) die(`Refused: nothing changed since ${INTEGRATION}. A revision has to change something.`);
-  assertScope(role, files, roundAttribution(role, task, wt).foreignOnly);
+  const reviseAttribution = roundAttribution(role, task, wt);
+  const reviseSurviving = netExcludedEdits({
+    role, files, commits: reviseAttribution.commits, base: reviseAttribution.base,
+    exclude: CFG.roles[role].exclude,
+    read: (rev, file) => { const r = git(['show', `${rev}:${file}`], wt, { allowFail: true }); return typeof r === 'string' ? r : null; },
+  });
+  const reviseCleared = new Set(files.map((f) => f.file)
+    .filter((file) => inAny(CFG.roles[role].exclude, file) && !reviseSurviving.some((e) => e.file === file)));
+  assertScope(role, files, reviseCleared);
   assertNotDestructive(files);
 
   const gate = runGate(wt, task.id, `gate-r${task.round}-${role}-revise`);
@@ -852,11 +860,25 @@ function cmdSubmit(role, opts) {
     console.log(`scope: ${attribution.ownEdits.length} commit(s) of ${role}'s own touch an excluded path: `
       + attribution.ownEdits.map((e) => `${e.sha.slice(0, 10)} (${e.files.join(', ')})`).join('; '));
   }
-  if (attribution.foreignOnly.size) {
-    console.log(`scope: ${attribution.foreignOnly.size} excluded path(s) came from the other side by merge and are not ${role}'s: `
-      + [...attribution.foreignOnly].join(', '));
+  // A-046: what is refused is a surviving byte, not a commit in the log. Each excluded path is compared at the tip
+  // with the same path at the last commit that touched it outside this role's authorship.
+  const surviving = netExcludedEdits({
+    role,
+    files,
+    commits: attribution.commits,
+    base: attribution.base,
+    exclude: CFG.roles[role].exclude,
+    read: (rev, file) => {
+      const r = git(['show', `${rev}:${file}`], wt, { allowFail: true });
+      return typeof r === 'string' ? r : null;
+    },
+  });
+  const cleared = new Set(files.map((f) => f.file)
+    .filter((file) => inAny(CFG.roles[role].exclude, file) && !surviving.some((e) => e.file === file)));
+  for (const entry of surviving) {
+    console.log(`scope: ${entry.file} carries ${role}'s own work since ${entry.from.slice(0, 10)}`);
   }
-  assertScope(role, files, attribution.foreignOnly);
+  assertScope(role, files, cleared);
   assertNotDestructive(files);
 
   // L-2: the role that does the work may not write what the Reviewer owns on an objection - its

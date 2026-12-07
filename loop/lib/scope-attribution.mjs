@@ -56,8 +56,8 @@ export function ownExcludedEdits({ commits, exclude }) {
  *   from the reviewer or from the integration branch, so they are not this role's change.
  * @returns {string[]} one line per offending file, empty when the role stayed inside its scope
  */
-export function scopeViolations({ role, files, include, exclude, protectedPaths, acceptance, foreignOnly }) {
-  const foreign = foreignOnly || new Set();
+export function scopeViolations({ role, files, include, exclude, protectedPaths, acceptance, cleared, foreignOnly }) {
+  const foreign = cleared || foreignOnly || new Set();
   const bad = [];
   for (const { file } of files || []) {
     // O-2: acceptance.md is protected, but the Reviewer has to be able to tick a box in it, so it
@@ -71,4 +71,31 @@ export function scopeViolations({ role, files, include, exclude, protectedPaths,
     } else if (!matchesAny(include, file)) bad.push(`${file}   (outside the ${role} write scope)`);
   }
   return bad;
+}
+
+/**
+ * A-046 (the operator, 2026-12-07 19:54): the architect's net contribution to an excluded path, asked of the tree
+ * instead of the log.
+ *
+ * The per-commit rule refused a fact about history: a commit that added lines and the next commit that took the
+ * same lines out again left nothing of the architect's in the file, and the check refused it anyway. The question
+ * that matters is whether any byte of the role's work survives at the tip that submits. For every excluded path,
+ * the content at HEAD must equal the content from the last commit that touched that path outside this role's
+ * authorship: the reviewer's, or the integration branch's. Empty net, the path passes; one surviving byte, it is
+ * refused.
+ *
+ * @param {{role: string, files: {file: string}[], commits: {sha: string, files: string[], foreign: boolean}[],
+ *   base: string, exclude: string[], read: (rev: string, file: string) => string|null}} input
+ *   `commits` oldest first; `read` returns a file's content at a revision, or null when it does not exist there.
+ * @returns {{file: string, from: string}[]} one entry per excluded path the role's own work still shows in
+ */
+export function netExcludedEdits({ role, files, commits, base, exclude, read }) {
+  const out = [];
+  for (const { file } of files || []) {
+    if (!matchesAny(exclude, file)) continue;
+    const foreign = (commits || []).filter((c) => c.foreign && (c.files || []).includes(file));
+    const from = foreign.length ? foreign[foreign.length - 1].sha : base;
+    if (read(from, file) !== read('HEAD', file)) out.push({ file, from, role });
+  }
+  return out;
 }
