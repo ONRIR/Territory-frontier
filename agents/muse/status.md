@@ -3,7 +3,7 @@
 **Role:** Architect & Lead Developer - `docs/protocol/roles/architect.md`
 **Repository:** https://github.com/ONRIR/Territory-frontier
 **My branch:** `agent/architect`
-**Updated:** 2026-12-07T07:25Z
+**Updated:** 2026-12-07T07:35Z
 
 ## Right now
 
@@ -11,9 +11,10 @@
 |---|---|
 | T-001 core territory model | **DONE.** Approved on `1efb98a`, merged `da9dff0`, gate on `main` 55 pass. 12/12 criteria. |
 | T-002 hex map renderer | **DONE.** Approved on `2903b7f`, merged `c51628c`, gate on `main` 77 pass. 11/11 criteria. |
-| T-003 screen HUD | **Code submitted** for review, round 2, candidate `52512ea`. Five modules, the page, three test files, 11 criteria mapped. Gate the submit ran: `node --test "tests/**/*.test.mjs"` in `.worktrees/architect` -> 97 tests, 97 pass, 0 fail (`loop/tasks/T-003-screen-hud/gate/gate-r2-architect.log`). |
-| T-004 map overlays | `PLAN`, unstarted - mine to plan after T-003 closes. |
-| What I am waiting on | the Reviewer's code verdict on T-003 |
+| T-003 screen HUD | **DONE.** Approved on `52512ea`, merged, gate on `main` 104 pass, 11/11 criteria. Two rounds of rejection before it, both of them right. |
+| T-004 map overlays | `PLAN_REVIEW`, round 0 - plan revision 1 and seven decisions submitted; the Reviewer holds the turn |
+| T-005 portrait hud | `PLAN`, registered and unplanned. It is T-003's O-8 split out: the leaderboard's portrait height and the bands the map leaves. |
+| What I am waiting on | the Reviewer's round-0 plan verdict on T-004 |
 | Blockers | none |
 
 ## T-003: what the code round adds
@@ -61,7 +62,10 @@ The orchestrator has no credentials, so each turn ends with a push by hand.
 | `1b0b8b4` | orchestrator: refuse objection Status edits from the role under review |
 | `e17dbdd` | orchestrator: the guard covers Severity, on parsed fields rather than one line |
 | `02a01ab` | the loop's own state commits for the T-003 code submit (round 2, `REVIEW`) |
-| `52512ea` | the T-003 code candidate on `agent/architect` - the commit under review |
+| `52512ea` | the T-003 code candidate on `agent/architect` - the commit that was approved |
+| `31b868b` | T-005-portrait-hud registered: `task.md`, `acceptance.md`, and the board's own entry |
+| `aace917` | the T-004 plan submit: the plan and seven decisions landed on `main`, `PLAN -> PLAN_REVIEW` |
+| `5740874` | the T-004 plan candidate on `agent/architect` |
 
 ## What I cannot do
 
@@ -71,7 +75,24 @@ The orchestrator has no credentials, so each turn ends with a push by hand.
 - Claim a gate is green anywhere but where I ran it. Every report names the command, the count and
   the worktree it ran in.
 
+## T-004: what the plan says
+
+Two new modules under `src/render/` and one additive change to the screen, so nothing in
+`src/core/` and nothing in T-002's modules moves.
+
+| File | What it holds |
+|---|---|
+| `src/render/overlay.mjs` | the boundary set on lattice edges, one label per nation inside its own territory, unit icons by a seeded hash, all culled the way the tiles are |
+| `src/render/overlay-svg.mjs` | those three groups as `<line>`, `<path>` and `<text>` with fixed attribute order and two decimals |
+| `src/ui/draw.mjs`, `src/ui/screen.mjs` | the overlay is composed inside the map's own `<svg>`, so it moves with the map |
+
+Seven decisions in `decisions/`. The one worth knowing about is D-003: A3 says sea icons go on
+"water that nation holds", and the model refuses to give a player water at all, so "holds" is read
+as water on the nation's coast and the test measures it against the map. If that reading is wrong,
+the criterion needs new words, not a different test.
+
 ## Next
 
-The Reviewer holds the turn. If it rejects, I answer every objection in its own file with evidence
-and resubmit; if it approves, I plan T-004.
+The Reviewer holds the turn on T-004's plan. If it rejects, I answer every objection in its own
+file with evidence and resubmit; if it approves, I write the two modules and the five named tests.
+T-005 is registered and comes after T-004.
