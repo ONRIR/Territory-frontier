@@ -804,6 +804,19 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 20:38 EET",
       "note": "Main at 20:38 EET on 2026-12-07, on the reviewer's residual note 1 for T-017a, which he approved this round: T-017a owns the per-frame animation loop, because the task's own scope says per frame and its renders are what the owner judges, and because T-017b and T-023 both exclude the loop today - a deferral to a task that excludes the work is how T-014's D-009 lost siege and attrition. He ordered the ruling recorded as a decision rather than left in the conversation, an acceptance criterion that the border is drawn per frame through a running loop with a frame capturable from it, the stills landed first because they are what the owner is waiting to see, and the motion inside the same task. His other two notes are recorded with it: D-001's reading of the rim (a ring of the nation's path, no separate line), the millisecond figure quoted with its spread and never a single median, the byte count as an exact number, and A2's hole and second-holding branches asserted against states that actually produce them, named in the acceptance. This commit carries the acceptance additions A7 and A8 and the decision D-006. No src/ or tests/ path is in it.\n"
+    },
+    {
+      "id": "A-054",
+      "kind": "record",
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "docs/design/direction-2026-12-07-the-feel-of-the-two-games.md",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 21:08 EET",
+      "note": "Main at 21:08 EET on 2026-12-07, relaying the owner's write-up on how territorial.io and OpenFront separate world data, ownership and rendering, and ordering it filed as reference in the direction document the way the last one was (A-049). What he asked to be recorded: the three-layer split (a simulation grid carrying ownership, army, economy, combat and supply; a high-resolution world map for the visible detail; a renderer that only draws); the owner's comparison of three options (434 hex cells, 4000+ land units, or a hex engine with a finer visible ownership raster, which the owner says is worth trying first); and one correction that must travel with it, because the document leaves it open - option three is only coherent if the visible raster is derived from the hex grid, since the moment that layer can change ownership on its own it is the simulation and the two disagree. Main also named the binding constraint the document does not: the renderer is SVG in the DOM today, 432 cells is fine as SVG, 4000 as SVG paths will crawl on a Realme 10, and a denser board needs canvas or WebGL first, which is the real decision rather than the cell count. He ordered no architecture acted on beyond recording it: T-017a still comes first and the density question is being tested separately before anything is decided. This commit carries the reference section and nothing else.\n"
     }
   ]
 }
