@@ -23,11 +23,25 @@ mkdir -p "$OUT"
 cd "$ROOT"
 node demo/build.mjs
 
+# O-11: the pictures carry the palette, so they have to say the palette is provisional. The strip goes below the
+# screenshot and the game's own pixels are not touched: the page is captured exactly as the owner opens it, and the
+# caption is appended to the file afterwards, so nothing here can move a drawn pixel.
+CAPTION_LINE_2="palette provisional - the owner's open decision, not the final colours"
 for size in 393x852 360x800 844x390; do
   w="${size%x*}"; h="${size#*x}"
+  png="$OUT/t017a-${LABEL}-${size}.png"
   "$CHROME" --headless --disable-gpu --no-sandbox --hide-scrollbars \
     --window-size="${w},${h}" --force-device-scale-factor=2 \
-    --screenshot="$OUT/t017a-${LABEL}-${size}.png" \
+    --screenshot="$png" \
     "file://$ROOT/demo/index.html" >/dev/null 2>&1
-  echo "$OUT/t017a-${LABEL}-${size}.png $(identify -format "%wx%h" "$OUT/t017a-${LABEL}-${size}.png" 2>/dev/null || echo '?')"
+  px="$(identify -format "%w" "$png")"
+  strip="$(mktemp --suffix=.png)"
+  # `caption:` wraps to the picture's own width, so the label cannot run off the edge at any of the three sizes.
+  magick -background '#0b1015' -fill '#cfd8e3' -font DejaVu-Sans -pointsize 26 -size "${px}x" \
+    caption:"T-017a ${size} at scale 2 - turn counter and end-turn controls - ${CAPTION_LINE_2}" "$strip"
+  captioned="$(mktemp --suffix=.png)"
+  # -depth 8: the screenshot is 8 bits a channel, and the caption must not quietly promote the file to 16.
+  magick "$png" "$strip" -append -depth 8 "$captioned" && mv "$captioned" "$png"
+  rm -f "$strip"
+  echo "$png $(identify -format "%wx%h" "$png" 2>/dev/null || echo '?')"
 done
