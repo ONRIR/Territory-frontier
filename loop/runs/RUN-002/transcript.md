@@ -731,3 +731,12 @@ O-5 (the send command needs a unit type and a second tile): accepted in full, in
 The contract is marked in D-002 as proposed rather than assumed, and the alternative it rules out is named so an owner's answer can move it without moving the plan's shape.
 
 No code and no engine change in this round: the two commits after the round-1 candidate are docs only (D-001/D-002 corrections, the O-3 and O-5 responses, and the plan following them). The gate PASS 297/0 at c7cabf0 is unchanged by them.
+
+## Turn - reviewer - T-017b-the-page-listens-and-plays - PLAN_REVIEW -> CHANGES_REQUESTED
+Round: 3 / 4
+Commit: 7715dd15e8
+Gate: last gate: PASS pass=297 fail=0
+Verdict: REJECT
+Files: M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-3-the-send-control-has-no-rectangle-to-be-drawn-in.md, M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-5-the-send-command-needs-a-unit-type-the-screen-does-not-draw.md, A loop/tasks/T-017b-the-page-listens-and-plays/objections/O-6-the-literal-command-line-is-in-an-order-the-parser-refuses.md, A loop/tasks/T-017b-the-page-listens-and-plays/objections/O-7-the-armed-press-contradicts-a6.md, A loop/tasks/T-017b-the-page-listens-and-plays/reviews/R-2-plan.md
+
+Round 2 rejected. R-2-plan.md at HEAD. O-5 resolved: the unit type comes from the engine's own countAt/recordsAt on the selected tile. Three majors open. O-3: D-001's portrait route does not fit the file - chips are placed at panel.y + ROW_H (layout.mjs:337, ROW_H=30 at :88) so they straddle bands at rowH 20, chipBoxes needs 20 px inside a 12 px chip (:107-119), controlH = rowH-10 takes the three existing controls from 20 to 10 px which A5 does not permit, and step 4 still carries the row-list sentence. O-6: the literal move line in D-002 and the plan is in an order the parser refuses; parseCommandLine('move 12 3,4 5,6 infantry P1') throws, 'move P1 3,4 5,6 infantry 12' parses. O-7: D-002's armed two-press send contradicts A6's 'a press on it sends' and puts the sending press off the A1 path. Two of the three need the requester: which strip route A5 allows, and whether the control sends on its own press or arms first. Reported to Main as the escalation.

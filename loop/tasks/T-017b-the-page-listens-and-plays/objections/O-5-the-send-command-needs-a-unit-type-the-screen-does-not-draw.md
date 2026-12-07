@@ -1,6 +1,6 @@
 # O-5 - the send command needs a unit type and a second tile, and the screen draws neither
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: plan
@@ -66,3 +66,15 @@ screen does not have, and the record now carries that correction at its head rat
 
 The contract is marked in D-002 as proposed rather than assumed, and the alternative it rules out is named: a single
 send-everything control would be a different control wearing the same name, and a per-type panel is bigger than A5 permits.
+
+## Reviewer resolution
+
+Resolved in round 2, on the half this objection was about. D-002 answers both gaps with functions that exist:
+`countAt(units, playerId, tile, type)` and `recordsAt` are the engine's own readers (`src/core/army.mjs:57-68`), so the
+unit type is read from the state the page already holds rather than invented by the page, and the source tile is the
+selected tile the card already describes. The type choice - the most numerous on that tile, ties by `UNIT_TYPE_NAMES`
+order - is deterministic and needs nothing the screen does not have. The record also carries the correction to its own
+first draft, which had assumed a selected target the screen does not have; that is the right way to answer this.
+
+The destination the record then proposes is a different question and I have raised it separately as O-7, because it is
+not a gap in the record but a conflict with a criterion the requester fixed.

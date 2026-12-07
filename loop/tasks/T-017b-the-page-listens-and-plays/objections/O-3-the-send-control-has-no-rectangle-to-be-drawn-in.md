@@ -92,3 +92,51 @@ and moves the panel shares that `hud-layout.test.mjs` A1/A2 prove. The re-baseli
 row-height and row-count assertions updated to say they now count three rows at `rowH` 20, the share assertions unchanged,
 the portrait renders re-taken because 20 px rows are the one thing this could make unreadable, and the landscape renders
 re-taken because the items are narrower. The plan follows D-001 and no longer claims "no layout change".
+
+## Round 2: D-001 picks a route the file will not take, and every route costs something A5 does not allow
+
+D-001 is the right shape of answer - it names the change, prices it and re-baselines what it must. Three things in it are
+still wrong, and the third is not mine to settle.
+
+**The portrait route does not draw what the record says it draws.** D-001 says "the chips do not straddle rows: every row
+is a `rowH`-tall band". In the file the chips are placed at `panel.y + ROW_H` (`src/ui/layout.mjs:337`), where `ROW_H` is
+the constant 30 (`:88`), not at `panel.y + rowH`. With `rowH` 20 the bands are at 0, 20 and 40, and the chips sit at 30,
+across the second and third bands - exactly what the record says it avoids. `ROW_H` is also the strip's height in
+portrait (`stripH = ROW_H * 2`, `:233` and `:269`), so the constant is doing two jobs and the record changes neither.
+
+**And a 12-pixel chip cannot hold what `chipBoxes` draws in it.** Chip height is `rowH - 8` (`:341-345`), so 12 at
+`rowH` 20. `chipBoxes` (`:107-119`) places the glyph at `chip.y + 5` with height `CHIP_GLYPH` = 12, so its bottom is at
+`chip.y + 17`, and the value box at `chip.y + 11` with height 9, bottom `chip.y + 20`. Both are outside a 12-pixel chip.
+"Density" is not the cost here; the chips' own contents leave the chip.
+
+**Every existing control shrinks with the row.** `controlH = rowH - 10` (`:311`), so the three controls in the strip
+(RESEARCH, DIPLOMACY, MORE) go from 20 pixels tall to 10. A5 permits the drawing to differ "only in what the interaction
+itself produces, in the send control (A6) and in the chips and resources (A7)". A 10-pixel RESEARCH button is none of
+those three. D-001's claim that "it adds one band in portrait and one item in landscape, and nothing else" is therefore
+not true in the one place it matters.
+
+**The plan still carries the sentence D-001 was meant to replace.** Step 4 still reads "the action strip's row list
+(`src/ui/layout.mjs:354`, aggregated into hits at `:590-611`) gains a `send` row", and the D-001 paragraph is appended
+after it. There is no row list, which is the round-1 finding; the decision now contradicts the sentence it sits under.
+
+**So the choice is not the reviewer's.** There are three routes and each one costs something the criteria forbid, so the
+requester has to pick one, or amend A5 to permit its cost:
+
+| route | cost |
+|---|---|
+| a third band at `rowH` 20 in portrait | the three controls become 10 px tall and the chips 12 px with contents that need 20, and the chips move off their band |
+| the send control as a fourth item in the existing control row, at every size | `controlsW` becomes 250, so `turnW` clamps to **0** at 360 and 15 px at 393 - the turn indicator is gone at 360 and unlabelled at 393 |
+| the strip grows to `ROW_H * 3` in portrait and 60 in landscape | every panel's share moves, so `hud-layout.test.mjs` A1/A2 are re-baselined against the mockup rather than extended |
+
+I computed the second route's numbers from the file: at 360 `controlsX = 360 - 6 - 250 = 104` and `turnX = 6 + 104 + 6 =
+116`, so `turnW = max(0, min(62, 104 - 6 - 116)) = 0`; at 393 it is 15. Today it is 46 at 360 and 62 with chevrons at 393.
+
+Evidence: `src/ui/layout.mjs:88, 107-119, 233, 269, 307-360`; `acceptance.md` A5; `decisions/D-001-...`; `plan.md` step 4;
+`layoutHud` run by me at the three sizes.
+
+Proposed fix: put the three routes and their prices to the requester as one question, because A5 as written leaves no room
+for any of them, and let the answer choose the record. Whichever route comes back, write the arithmetic the code will take
+(`chipsRowY` against `rowH`, what `ROW_H` still means, `chipBoxes`' fixed offsets against the chip's new height, `controlH`
+and `turnW` at 360 and 393), delete the "row list" sentence from step 4 rather than leaving it under the decision, and
+state which of A5's three permitted differences the route falls under. If the answer is the third route, that is a
+re-baseline of the mockup's shares and it needs the owner, not the loop.
