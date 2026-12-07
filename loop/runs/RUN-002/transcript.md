@@ -496,3 +496,11 @@ Verdict: APPROVE
 Files: M loop/tasks/T-016-a4-checks-every-box/objections/O-1-a4s-test-cannot-tell-the-two-readings-apart.md, M loop/tasks/T-016-a4-checks-every-box/objections/O-2-three-counts-in-the-plan-are-wrong.md, M loop/tasks/T-016-a4-checks-every-box/objections/O-3-the-per-panel-count-cannot-be-met-by-the-toast.md, A loop/tasks/T-016-a4-checks-every-box/reviews/R-1-plan.md
 
 Plan round 1 approved: O-1, O-2 and O-3 all answered in revision 2 and re-measured; A-024 orchestrator commit verified against its approval and the one sentence it changes.
+
+## Turn - architect - T-016-a4-checks-every-box - IMPLEMENTING -> REVIEW
+Round: 1 / 4
+Commit: 214424d98d
+Gate: PASS pass=240 fail=0 (loop/tasks/T-016-a4-checks-every-box/gate/gate-r1-architect.log)
+Files: M demo/index.html, M src/ui/screen.mjs, M tests/unit/screen-arrangement.test.mjs, M tests/unit/screen-step.test.mjs
+
+T-016 round 1: O-14 and O-15 done. Panel bodies found by <g> depth with the transforms of the groups they sit in, and a transform the walk cannot read failing rather than being skipped (D-001); every rect in the file accounted for by an asserted identity - 467 in bodies + 20 hits + 2 backgrounds + 4 overlay plates = 493 - with the exact per-panel counts (D-003); the chip's delta decided by what ran, so a settlement that nets zero prints 0 (D-002). Mutations run and reverted, each naming what it broke: translate(0,120) on the minimap's scene fails 4 tests at both viewports naming the minimap; the card's swatch 20px up fails naming the card; a panel group without its close fails 'the strip panel's group never closes'; the old chip fallback fails the A4 test with '+47 !== 0' while the zero-net test stays green, which is why the discriminating state is the test. Gate 240/240.

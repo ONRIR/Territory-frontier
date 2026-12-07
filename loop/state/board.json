@@ -1162,11 +1162,16 @@
     },
     "T-016-a4-checks-every-box": {
       "id": "T-016-a4-checks-every-box",
-      "state": "IMPLEMENTING",
+      "state": "REVIEW",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "33198734c4633cbcfd1a7ea006dd0824531612c8",
-      "gate": null,
+      "candidate": "214424d98d2e668f38b56e495c6365d3f8bbb8fa",
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-07T16:17:26.468Z",
+        "log": "loop/tasks/T-016-a4-checks-every-box/gate/gate-r1-architect.log",
+        "summary": "pass=240 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-07T13:56:32.064Z",
