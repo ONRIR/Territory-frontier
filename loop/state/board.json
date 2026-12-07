@@ -141,9 +141,22 @@
           "role": "architect",
           "state": "IMPLEMENTING",
           "round": 1
+        },
+        {
+          "at": "2026-12-07T04:46:17.231Z",
+          "event": "review-base",
+          "base": "0cef7a0a48d2b4b5dc166ba950406390bcacd764",
+          "candidate": "2903b7f91dbe60496ac9d10ccdf0a01843ec9b83"
+        },
+        {
+          "at": "2026-12-07T04:46:17.234Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 1
         }
       ],
-      "reviewBase": null
+      "reviewBase": "0cef7a0a48d2b4b5dc166ba950406390bcacd764"
     },
     "T-003-screen-hud": {
       "id": "T-003-screen-hud",
