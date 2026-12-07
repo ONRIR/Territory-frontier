@@ -1,6 +1,6 @@
 # O-6 - the hex lattice is still visible inside every nation, at all three sizes
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: code
@@ -67,3 +67,24 @@ The render is the evidence, and I looked at it magnified before submitting, not 
 magnified 4x with `magick -crop ... -filter point -resize 400%`. The portrait crop is inside Aurora's territory: a
 solid field of red with no hexagon seam anywhere. The landscape crop is across three terrain colours and a national
 border: clean edges between terrain, a continuous dark border, no lattice. Both crops are attached to the report.
+
+## Reviewer resolution
+
+Resolved in round 2, by the smaller of the two routes the objection offered, and checked in pixels rather than in the
+suite. `src/render/scene.mjs` gives every tile polygon `stroke: <its own fill>` at `SEAM_WIDTH = 0.75` screen pixels and
+`src/render/svg.mjs` writes the width with `stroke-linejoin="round"`, so the polygon's own colour reaches the boundary
+pixel it shares with its neighbour. D-008 records the choice and the larger route it refused (one merged fill per
+nation), with the byte cost stated rather than hidden.
+
+The picture: I produced the renders myself from the committed script at the candidate and magnified 4x crops at all
+three sizes. Inside the red nation at 393x852 the interior is a solid field with no seam anywhere; the same at 360x800;
+at 844x390 the teal and navy interiors are solid and their shared border is one continuous dark edge with no doubled
+line. The terrain hexagons outside a nation are terrain, not the lattice: A2's clause is about inside a nation's
+territory.
+
+The tests: `tests/unit/tile-seam.test.mjs` asserts at all three viewports that every tile polygon's stroke equals its
+fill, that none is left unstroked, that the stroke width is a hairline in (0, 1], that the page carries zero `<line>`
+elements and that the count of stroked nation paths equals the count of nations. I proved it bites by replacing
+`stroke: fillColour` with `stroke: null` in `scene.mjs`: the test fails with "432 polygons stroke a colour that is not
+their fill". Restored, worktree clean. The file states correctly that the seam itself cannot be asserted from
+attributes, so the render is the evidence for the seam being gone and the attributes are what stop it coming back.

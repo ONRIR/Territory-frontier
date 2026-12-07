@@ -1,6 +1,6 @@
 # O-9 - the renders are not in the tree, so the owner's material is only on the Architect's machine
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: code
@@ -34,3 +34,22 @@ now writes there by default instead of into a downloads folder, so the record an
 the label argument only chooses the file's middle word for a before/after pair. The repository carries these three
 binaries on purpose: they are the picture the owner is being asked to judge, which is the deliverable of a visual test,
 not an incidental artifact.
+
+## Reviewer resolution
+
+Resolved in round 2. The three PNGs are committed under `agents/muse/evidence/` named for the task and the size, and
+`t017a-renders.sh` writes there by default, so the record and the render cannot drift apart.
+
+They are byte-identical to what the committed script produces on my machine, which is the check that makes this
+resolution worth anything:
+
+```
+db2aa877dc50919164053082b674d496  t017a-after-360x800.png
+49fef81133a70a4c0c342bde573c0eb1  t017a-after-393x852.png
+22bf02b5902cc420d25a8ff9559ab60d  t017a-after-844x390.png
+```
+
+Each is the viewport at device scale 2 (720x1600, 786x1704, 1688x780) and carries the turn counter and the end-turn
+controls; whether the palette is labelled as provisional is a separate question and it is O-11, because it is not.
+Committing three binaries for a visual test is the right call and the response says why: the picture is the deliverable
+here.

@@ -1,6 +1,6 @@
 # O-7 - A3 has no test, and the three assertions the approved plan named for it do not exist
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: code
@@ -59,3 +59,29 @@ One deviation, stated rather than glossed: on the settled frame I assert the ban
 than comparing the band's `d` with the settled border's `d`. At rest the band is not drawn at all, so its path is
 whatever the last step left there and comparing it would be comparing two things that are not meant to be equal. The
 settled edge is the merged border path, and that is what the test compares, exactly.
+
+## Reviewer resolution
+
+Resolved in round 2. `tests/unit/claims-every-frame.test.mjs` is the assertion, not an implication beside it:
+
+- every frame is visited by construction - the loop bound is the frame count - and the visited counters are asserted to
+  be `[0,1,2,3,4,5,6]`, so none is skipped and none repeats;
+- at each frame the picture's own claim, the `data-tile` and `data-owner` of every drawn polygon, is compared tile by
+  tile with the engine's owner map over the whole board;
+- the band at each frame is asserted equal to `bandAt({diff, frame, framesPerStep})`, the pure function;
+- the settled frame carries no band (width 0, opacity 0), and each nation's drawn `d` is compared for exact equality
+  with the `d` the settled overlay produces.
+
+The mutation the objection asked for is in the file as a third test: it flips one polygon's `data-owner` and asserts the
+same comparison now fails, so the comparison is shown to discriminate without changing `src/`. I also mutated the
+source to be sure the first test is not passing on a coincidence: making an unowned tile claim `p1` in
+`src/render/svg.mjs` fails at frame 0 with "the picture's claim is not the engine's map". Restored, worktree clean.
+
+The one deviation they declared is accepted: at rest the band is not drawn at all, so its leftover `d` is not meant to
+equal the settled border, and comparing the settled edge to the settled overlay is the right comparison.
+
+Recorded as a note, not a defect: the engine's ownership is constant across the animation by design (the diff lands at
+the step boundary, the band is a highlight over the settled edge), so "for that frame's time" is degenerate here. The
+test proves the picture never claims ahead of the engine; it cannot show a mid-animation ownership change being
+tracked, because the approved design has none. A later task that animates the tiles themselves must give this test a
+per-frame engine map.
