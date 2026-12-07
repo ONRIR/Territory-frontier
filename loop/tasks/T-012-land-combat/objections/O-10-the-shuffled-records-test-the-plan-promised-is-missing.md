@@ -1,6 +1,6 @@
 # O-10 - The plan promised a test that builds the same fight with the records shuffled, and there is none
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: code
@@ -32,3 +32,5 @@ Mutation evidence, `node --test tests/unit/combat.test.mjs` in this worktree: co
 first record's points instead of the average over the stack (`const E = experienceFactor(units[0].points)`)
 makes the two orders disagree and gives not ok 9, pass 8 fail 1. That is the order dependence the
 promise in the plan's risks table was about.
+
+Resolved in round 2: `tests/unit/combat.test.mjs` carries "D-006 and the plan's shuffled-records risk: the same fight in any array order gives the same result", comparing both powers, both loss counts, `recordsGained`, the owner and byte-identical states. Proved by mutation: awarding the points to the first surviving record only, which is order-dependent, fails it.

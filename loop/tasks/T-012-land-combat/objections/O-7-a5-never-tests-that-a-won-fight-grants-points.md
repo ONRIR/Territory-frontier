@@ -1,6 +1,6 @@
 # O-7 - A5 says a unit that wins fights gains a level, and no test grants a point for winning
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: code
@@ -47,3 +47,5 @@ Mutation evidence, `node --test tests/unit/combat.test.mjs` in this worktree, on
 - `POINTS_PER_WIN = 100` -> not ok 7, pass 8 fail 1
 
 The constant is read by a test now, so the three mutations that left the gate green each fail.
+
+Resolved in round 2: `tests/unit/combat.test.mjs` now carries "A5 and D-005: a won fight moves the winner's points by POINTS_PER_WIN, the loser gains nothing, and 100 is the cap", which asserts 20 points becomes 45 and level 2, that a beaten attacker gains nothing, that the defender that held does, and that a winner already at 100 stays at 100 with `recordsGained: 0`. Proved by mutation: `POINTS_PER_WIN` set to 0 and to 50 each fail that test, and removing the cap fails it.

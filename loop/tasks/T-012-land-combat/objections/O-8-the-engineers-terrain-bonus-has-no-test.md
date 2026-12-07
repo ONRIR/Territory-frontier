@@ -1,6 +1,6 @@
 # O-8 - D-003's engineer bonus, which is the whole reason engineers are not a dominated buy, has no test
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: code
@@ -51,3 +51,5 @@ Mutation evidence, `node --test tests/unit/combat.test.mjs` in this worktree:
   fail 1;
 - the attacker branch of `terrainFactor` adding the extra
   (`return 100 - step + Math.min(ENGINEER_CAP, Math.max(0, extra))`) -> not ok 8, pass 8 fail 1.
+
+Resolved in round 2: `tests/unit/combat.test.mjs` carries "A2 and D-003: engineers raise the defender's terrain factor by 10 each up to a cap of 30, and never the attacker's", with T at 100, 120, 130 and 130 for none, two, three and four engineers, the cap reached at three, and an attacking stack unchanged. Proved by mutation: removing the bonus fails that test, and raising `ENGINEER_CAP` to 40 fails it.

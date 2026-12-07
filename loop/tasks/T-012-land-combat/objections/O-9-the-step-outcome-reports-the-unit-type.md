@@ -1,6 +1,6 @@
 # O-9 - The step's outcome reports the unit type where the command type belongs, for a recruit and for a join
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: code
@@ -45,3 +45,5 @@ Mutation evidence, `node --test tests/unit/simulation.test.mjs` in this worktree
 - the rules returning `type` again (`recruit` and the join branch) -> not ok 9, pass 8 fail 1;
 - that mutation plus `step` spreading `applied` last -> not ok 9, pass 8 fail 1. Each guard alone
   carries the property, which is why the test needed both mutations to show the second one working.
+
+Resolved in round 2: `army.mjs` returns `unit` rather than `type` from `recruit` and from the join branch of `move`, and `step` spreads the rule's return before setting `type: command.type`. `tests/unit/simulation.test.mjs` asserts that every outcome's `type` is the type of the command at its index and that a recruit and a join name their unit in `unit`. Proved by mutation: returning `type` again from `recruit` fails it. Reverting the spread order alone no longer changes anything, which is the point: the collision left the rule's return.
