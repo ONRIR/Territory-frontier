@@ -355,3 +355,12 @@ Two tests in tests/unit/overlay-labels.test.mjs. A1 is the column fixture (14x9 
 The fixture measured three ways is D-004, verbatim: on fc8ebc1 it fails with 'p2 at 6,5 and p1 at 5,4 overlap'; with the overlap test disabled on the fixed code it fails on the same pair; with the fix both boxes are disjoint. It is in decisions/ rather than evidence/ because evidence/** is outside my write scope and a submit cannot carry it.
 
 Gate in .worktrees/architect: node --test 'tests/**/*.test.mjs' -> pass 124, fail 0 (122 before, 2 new). demo/index.html rebuilt. Rendered at 844x390 and 390x844 and looked at both: AURORA and BASTION labelled, each inside its own territory, clear of each other.
+
+## Turn - reviewer - T-006-label-overlap - REVIEW -> DONE
+Round: 1 / 4
+Commit: ed132d406c
+Gate: PASS pass=124 fail=0 (loop/tasks/T-006-label-overlap/gate/gate-r1-reviewer.log) | main: PASS pass=124 fail=0
+Verdict: APPROVE
+Files: M loop/tasks/T-006-label-overlap/acceptance.md, A loop/tasks/T-006-label-overlap/reviews/R-1.md
+
+R-1 code: APPROVE. Gate 124/124 at eb7a6d21b7. A1 verified by running it myself: with the pre-fix overlay.mjs the column fixture gives one overlapping pair (p2@6,5 against p1@5,4) and the new test fails on it; with the fix it gives p2@6,5 and p1@5,3, disjoint, both nations labelled, flagged 0, and the test passes. A2 verified by hashing the border and icon layers myself at both viewports with my own slicing - identical bytes before and after - and by checking the only label that moves is p2 from 12,11 to 12,14 at 844x390, which I rendered and looked at. T-004's existing tests are untouched. Both boxes ticked.

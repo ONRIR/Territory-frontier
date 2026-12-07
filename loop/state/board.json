@@ -320,14 +320,14 @@
     },
     "T-006-label-overlap": {
       "id": "T-006-label-overlap",
-      "state": "REVIEW",
+      "state": "DONE",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
       "candidate": "eb7a6d21b71b0af9a61b80d70fdded04ac0c9810",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T06:07:14.163Z",
-        "log": "loop/tasks/T-006-label-overlap/gate/gate-r1-architect.log",
+        "at": "2026-12-07T06:16:30.165Z",
+        "log": "loop/tasks/T-006-label-overlap/gate/gate-r1-main.log",
         "summary": "pass=124 fail=0"
       },
       "history": [
@@ -384,7 +384,8 @@
           "round": 1
         }
       ],
-      "reviewBase": "f04f80f5d1bbd93c0c5e8516f559b19712b2a2e0"
+      "reviewBase": "f04f80f5d1bbd93c0c5e8516f559b19712b2a2e0",
+      "mergedSha": "d55464f64c05330f35da1c6861fa1c4992a65436"
     },
     "T-007-portrait-hud": {
       "id": "T-007-portrait-hud",
