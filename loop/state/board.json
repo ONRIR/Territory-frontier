@@ -763,15 +763,15 @@
     },
     "T-012-land-combat": {
       "id": "T-012-land-combat",
-      "state": "CHANGES_REQUESTED",
+      "state": "REVIEW",
       "round": 2,
       "returnTo": "REVIEW",
-      "candidate": "23ddc054b2aa21ad941c6053c60b88c4e6e97126",
+      "candidate": "f6f8077445504952c90500f588e0cb7dcf760524",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T10:26:46.062Z",
-        "log": "loop/tasks/T-012-land-combat/gate/gate-manual-2026-12-07T10-26-42-424Z.log",
-        "summary": "pass=179 fail=0"
+        "at": "2026-12-07T10:27:55.110Z",
+        "log": "loop/tasks/T-012-land-combat/gate/gate-r2-architect.log",
+        "summary": "pass=196 fail=0"
       },
       "history": [
         {
