@@ -92,14 +92,24 @@ the arrangement is not the work. The page is:
 
 ## The mutations the reviewer will run
 
-Each of these must fail the test that owns it, and each names the test:
+Each of these must fail the test that owns it, and each names the test. **Revision 1.1 corrects two of them after
+running them**: the wording of 1 and 5 below was wrong about *where* they bite, which the requester and the reviewer
+caught, and a mutation that is claimed to bite and does not is worse than a shorter honest list.
 
-1. `viewportOf` returns `DEMO.viewport` instead of the window's size: A1 fails at all three sizes.
-2. `mountScreen` binds no listeners: A5 fails on the resize.
-3. The dedupe is removed and the page redraws on every resize event: the redraw-count assertion in A5's second half
-   fails (two identical resizes must produce one draw).
-4. The page's style block keeps `height: auto` on the svg: A1's style assertion fails.
-5. A portrait band is widened so a panel leaves the viewport at 360x800: A2 fails at that size and names the panel.
+1. `viewportOf` returns `DEMO.viewport` (844x390) instead of the window's size: A1 fails at **393x852 and 360x800**
+   ("the drawing is 844 wide in a 393x852 window"), and **not at 844x390**, where the stub size equals the fixed size
+   so the two readings agree. It also fails the O-2 test and A5. So "all three sizes" was wrong, and the mutation's
+   value is exactly the two portrait sizes plus the scrollbar test.
+2. `mountScreen` binds no listeners: A5 fails on the resize ("a rotation drew 0 times; it must draw once").
+3. The dedupe is removed and every resize redraws: A5's draw count fails ("a rotation drew 2 times; it must draw once").
+4. The page's style block keeps `height: auto` on the svg: A1's style assertion fails ("the page still lets CSS set the
+   svg height, which is the letterbox").
+5. **A panel is placed outside the viewport in `bandedPortraitPanels`** - the minimap shifted 40 px past the right edge:
+   A2 fails at 393x852 and 360x800 and names the panel ("the minimap panel is drawn outside the viewport: x=293 y=657
+   w=140 h=116 is not inside x=0 y=0 w=393 h=852"). Revision 1 said "a portrait band is widened", and that does **not**
+   bite: `contentsFit` rejects the widened band, the layout falls back to T-003's arrangement, the drawing is unchanged
+   and every test stays green - the reviewer tried the leaderboard width, the right column and the minimap height, all
+   silent. Moving a panel is the mutation that reaches the assertion.
 
 ## What it costs, and when the renders arrive
 
@@ -151,3 +161,10 @@ Each of these must fail the test that owns it, and each names the test:
 - **A2 gained its first two clauses as tests.** T-016's file walked every rect inside its own panel but never asserted
   that a panel is inside the viewport or that two panels do not overlap, so the criterion's first two clauses had no
   test behind them. They do now, at all three sizes, in that file and with that file's own walk.
+
+## The gate number, quoted for the commit it belongs to
+
+A gate number belongs to one commit. The round's first commit `0c3f059` gated 270/270; `f47e5e2`, which reverted this
+round's edits to `tests/adversarial/**` and moved the containment walk into `tests/unit/viewport.test.mjs`, gates
+**264/264**. The number quoted in the round's report is the one for the commit at the tip, and the log path is quoted
+with it, so anyone can check it.
