@@ -280,14 +280,27 @@ function bandedPortraitPanels({ vw, vh, mapRect, rows }) {
   const miniH = Math.max(px(SHARES.minimap[1] * vh), MINIMUMS.minimap[1]);
   const actionBar = box(px((vw - actW) / 2), vh - actH, actW, actH);
   const minimap = box(vw - miniW, actionBar.y - GAP - miniH, miniW, miniH);
+  const strip = box(0, 0, vw, stripH);
+  const rail = box(0, innerY, railW, innerH);
+  const card = box(railW + GAP, innerY, Math.max(0, vw - railW - GAP * 2 - rightW), innerH);
+  const leaderboard = box(vw - rightW, innerY, rightW, leadH);
+  // D-006: the toast is transient, so it holds no band open. It sizes to the two lines it draws and
+  // sits on the band's bottom edge, next to the map frame, rather than stretching to fill the column.
+  const toastH = CONTENT_MINIMUMS.toast;
+  const toast = box(vw - rightW, innerY + innerH - toastH, rightW, toastH);
+  // D-006: the map band is a region of the screen with its own surface, like every other one. Its top
+  // edge is the lowest edge of the panels above it, so it starts where they stop rather than at the
+  // map's own top - the map is centred inside it, and the slack the fit leaves becomes its padding.
+  const panelsBottom = Math.max(rail.y + rail.h, card.y + card.h, leaderboard.y + leaderboard.h, toast.y + toast.h);
   return {
-    strip: box(0, 0, vw, stripH),
-    rail: box(0, innerY, railW, innerH),
-    card: box(railW + GAP, innerY, Math.max(0, vw - railW - GAP * 2 - rightW), innerH),
-    leaderboard: box(vw - rightW, innerY, rightW, leadH),
-    toast: box(vw - rightW, innerY + leadH + GAP, rightW, Math.max(0, innerH - leadH - GAP)),
+    strip,
+    rail,
+    card,
+    leaderboard,
+    toast,
     minimap,
     actionBar,
+    mapArea: box(0, panelsBottom + GAP, vw, Math.max(0, minimap.y - GAP - (panelsBottom + GAP))),
   };
 }
 
@@ -375,18 +388,25 @@ function layoutCard({ panel, orientation }) {
 
   const swatch = box(inner.x, inner.y + 3, 10, 10);
   const title = textBox(box(inner.x + 14, inner.y, inner.w - 14, 14), 10);
+  const rowOne = Math.floor((inner.w - GAP * 2) / 3);
+  const rowTwo = Math.floor((inner.w - GAP) / 2);
+  // D-006: the two button rows anchor to the card's bottom edge and the four field rows spread into
+  // what is left, so a card given more room than its rows need has air between its rows instead of a
+  // hole under the last one. The step is derived from the space, never a fixed 24, and it never goes
+  // below the 24 the rows need: a short card keeps its rows legible and lets `contentsFit` decide.
+  const yTwo = inner.y + inner.h - 20;
+  const yOne = yTwo - GAP - 20;
+  const firstField = inner.y + 16;
+  const lastField = yOne - GAP - 14;
+  const fieldStep = Math.max(24, (lastField - firstField) / (ids.length - 1));
   ids.forEach((id, index) => {
-    const y = inner.y + 16 + index * 24;
+    const y = Math.round(firstField + fieldStep * index);
     fields.push({
       id,
       label: textBox(box(inner.x, y, 84, 14), 8),
       value: textBox(box(inner.x + 86, y, inner.w - 86, 14), 10),
     });
   });
-  const rowOne = Math.floor((inner.w - GAP * 2) / 3);
-  const rowTwo = Math.floor((inner.w - GAP) / 2);
-  const yOne = inner.y + 118;
-  const yTwo = inner.y + 142;
   for (let index = 0; index < 3; index += 1) {
     buttons.push({ slot: index, box: box(inner.x + index * (rowOne + GAP), yOne, rowOne, 20) });
   }
@@ -530,14 +550,31 @@ export function layoutHud({ viewport, rows, mapRect } = {}) {
   // short for five rail buttons or two toast lines falls back rather than drawing text over the map.
   let panels = orientation === 'landscape' ? landscapePanels(vw, vh) : portraitPanels(vw, vh);
   let laid = layoutPanels({ panels, orientation, rows: LEADERBOARD.maxRows });
+  let banded = false;
   if (orientation === 'portrait' && mapRect !== undefined && mapRect !== null) {
     const candidate = bandedPortraitPanels({ vw, vh, mapRect, rows: count });
     const candidateLaid = layoutPanels({ panels: candidate, orientation, rows: count });
     if (contentsFit(candidate, candidateLaid)) {
       panels = candidate;
       laid = candidateLaid;
+      banded = true;
     }
   }
+  // D-006: where the layout has no band for the map - the landscape arrangement, where the map already
+  // fills the screen under the chrome, and T-003's fallback - the map band is the map's own rectangle.
+  // The frame is then exactly the ground the map covers, so no panel and no pixel of the screen moves.
+  if (mapRect !== undefined && mapRect !== null && panels.mapArea === undefined && (orientation === 'landscape' || banded)) {
+    panels = { ...panels, mapArea: box(mapRect.x, mapRect.y, mapRect.w, mapRect.h) };
+  }
+  const mapFrame = panels.mapArea ?? null;
+  // The map stays at the whole-board fit and is centred inside the band, so the fit is not touched and
+  // the drawing moves the scene by this offset instead. Zero wherever the band is the map's own rect.
+  const mapOffset = mapFrame && mapRect !== undefined && mapRect !== null
+    ? {
+      x: Math.round((mapFrame.x + (mapFrame.w - mapRect.w) / 2 - mapRect.x) * 1000) / 1000,
+      y: Math.round((mapFrame.y + (mapFrame.h - mapRect.h) / 2 - mapRect.y) * 1000) / 1000,
+    }
+    : { x: 0, y: 0 };
   const { strip, card, leaderboard, actionBar, rail, minimap, toast } = laid;
 
   // T-014's O-11: every hit carries the panel it belongs to, so the drawing can say which panel a
@@ -554,6 +591,8 @@ export function layoutHud({ viewport, rows, mapRect } = {}) {
     viewport: { width: vw, height: vh },
     orientation,
     mapArea: { x: 0, y: 0, width: vw, height: vh },
+    mapFrame,
+    mapOffset,
     panels,
     strip,
     card,

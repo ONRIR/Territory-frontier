@@ -24,20 +24,43 @@ cut it. The narrowing the requester saw is the last row of hexagons' own bottom 
 row goes 372 at y=535 to 543, then 364, 277, 191, 104, and 0 at 549 - a four pixel taper, which is what a row of
 hexagons looks like at its own lower vertex.
 
-## The change
+## The change, as built
 
-The map is placed so that the bottom band exactly holds its row, and the top band's panels absorb the rest. At
-393x852 that means the map sits at y 407 to 651, the minimap at 657 and the action bar at 779 to 852, with the card,
-the rail and the leaderboard growing to fill the top band. No panel moves between bands, so no criterion is
-re-baselined, and no panel changes its share of the viewport width.
+The map band becomes a panel of the layout (`mapArea`), drawn with the same surface, border and corner radius as
+every other region. Its top edge is the lowest edge of the panels above it and its bottom edge is the top of the
+minimap row, both inset by the layout's 6 px gap, and the map keeps the whole-board fit and is centred inside it.
+The slack the fit leaves is therefore inner padding inside a frame the player can see, not a band of page
+background between two regions. `layoutHud` returns `mapFrame` (the band) and `mapOffset` (how far the drawing
+moves the scene so the map is centred in it); the drawing applies that offset and never a number of its own.
 
-**Why not grow the bottom row instead:** the minimap would become 140x219 and its preview would be stretched, and the
-action bar would grow to 176 tall. A stretched map preview is a worse defect than the one being fixed.
+Measured at the three sizes by `agents/muse/evidence/t017-bands.mjs`:
 
-**What it costs:** the map's position is no longer the viewport's vertical centre in portrait, so the placement has to
-be decided with the layout rather than before it: `fittedMapRect` centres the map, and this decision offsets it by the
-height the bottom row does not use. The change is in the placement step, not in `layoutHud`'s panel arithmetic.
+| size | band | map drawn | padding l/r | padding t/b |
+| --- | --- | --- | --- | --- |
+| 393x852 | y 309.8..651.0, h 341.2 | y 358.3..602.6 | 8.0 / 8.0 | 48.4 / 48.4 |
+| 360x800 | y 294.5..610.0, h 315.5 | y 340.8..563.7 | 8.0 / 8.0 | 46.3 / 46.3 |
+| 844x390 | the map's own rect, y 8..382 | unchanged | 0 | 0 |
 
-**How it is proved:** a test that walks the three sizes and asserts that the vertical gap between the map's own rect
-and the next region down is the layout's gap (6 px) rather than a band, and that no run of page background taller than
-twice the gap exists between regions; plus the portrait measurement in the round's report, in the same counted terms.
+The 109 px band at 393x852 and the 105 px band at 360x800 are gone; what is left between regions is the layout's
+own 6 px gap. In landscape the map already fills the device under the chrome, so the band is the map's own
+rectangle and nothing moves.
+
+**Panels size to what they print, and the slack goes to the band.** The card's field rows are spread over the room
+it has (at 393x852 they sit at +16, +68, +120 and +172 from its inner top, a 52 px step derived from the space, not
+a fixed 24) and its two button rows anchor to its bottom edge. The toast sizes to the two lines it draws (40 px)
+and sits on the band's bottom edge instead of stretching to fill the column.
+
+**What it costs:** the right column now has 51.5 px between the leaderboard's bottom (208) and the toast's top
+(259.5) at 393x852, which is page background inside the top band. T-003's A2 requires 90% of the top band to be
+covered by chrome and measures 87.8% with the toast at its content height. That is open with the operator, not
+settled here.
+
+**Why not grow the bottom row, or the panels:** a minimap at the board's aspect ratio would be 140x219 with a
+stretched preview, and growing the card, rail and leaderboard to 347 puts the empty space inside three panels
+where nobody can measure it. Both were refused.
+
+**How it is proved:** the band script above, runnable from the repo root and reporting the band, the drawn map and
+all four paddings at each size; hud-layout's A2 measuring the bands of the rectangle the map is DRAWN at (the fit
+is unchanged, only the origin moves) and asserting the drawn map is centred in its band to within a pixel and
+still inside the viewport; and the rect accounting in screen-arrangement, where the frame is one more panel body,
+counted once, with backgrounds still 2 and plates still 4.

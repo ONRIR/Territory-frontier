@@ -25,6 +25,12 @@ const LANDSCAPE = { width: 844, height: 390 };
 const PORTRAIT = { width: 390, height: 844 };
 const VIEWPORTS = [LANDSCAPE, PORTRAIT];
 const PANELS = ['strip', 'rail', 'leaderboard', 'actionBar', 'minimap', 'card', 'toast'];
+/**
+ * D-006: the eighth panel is the map's own band, a surface and nothing else - it draws one rect and no
+ * strings - so it is counted with the panels where the drawing's rects are accounted for, and left out
+ * of the loops that require a panel to print something.
+ */
+const MAP_BAND = 'mapArea';
 
 const right = (b) => b.x + (b.w ?? b.width);
 const bottom = (b) => b.y + (b.h ?? b.height);
@@ -279,18 +285,40 @@ test('A1: the leaderboard is as tall as its rows need at 390x844, and T-003\'s h
   // Landscape is T-003's, whatever it is handed.
   assert.deepEqual(layoutHud({ viewport: LANDSCAPE }).panels, T003_LANDSCAPE,
     'the landscape composition is not T-003\'s');
-  assert.deepEqual(layoutHud({ viewport: LANDSCAPE, rows: 2, mapRect }).panels, T003_LANDSCAPE,
+  const { mapArea: landscapeBand, ...landscapeSeven } = layoutHud({ viewport: LANDSCAPE, rows: 2, mapRect }).panels;
+  assert.deepEqual(landscapeSeven, T003_LANDSCAPE,
     'landscape moved when it was handed a row count and a rectangle');
+  assert.deepEqual(landscapeBand, mapRect,
+    'the landscape map band is not the map\'s own rectangle');
+  assert.deepEqual(layoutHud({ viewport: LANDSCAPE, rows: 2, mapRect }).mapOffset, { x: 0, y: 0 },
+    'the landscape map moved inside its band');
 });
 
 test('A2: every band the map leaves is covered by chrome or named in D-003', () => {
   const mapRect = fitted(PORTRAIT);
   const hud = layoutHud({ viewport: PORTRAIT, rows: 2, mapRect });
-  const bands = mapBands({ viewport: PORTRAIT, mapRect });
+  // D-006: the map is drawn centred inside its band, so the bands it leaves are the bands of the rectangle
+  // it is DRAWN at, not of the fit. The fit is unchanged - same scale, same aspect - only the origin moves
+  // to the frame's centre, and the frame is what covers the space the fit left over.
+  const drawn = {
+    x: mapRect.x + hud.mapOffset.x,
+    y: mapRect.y + hud.mapOffset.y,
+    w: mapRect.w,
+    h: mapRect.h,
+  };
+  assert.ok(hud.mapFrame, 'the layout has no map band to centre the map in');
+  assert.ok(Math.abs((drawn.x + drawn.w / 2) - (hud.mapFrame.x + hud.mapFrame.w / 2)) <= 1,
+    'the drawn map is not centred horizontally inside its band');
+  assert.ok(Math.abs((drawn.y + drawn.h / 2) - (hud.mapFrame.y + hud.mapFrame.h / 2)) <= 1,
+    'the drawn map is not centred vertically inside its band');
+  assert.ok(inside(drawn, hud.mapArea), 'the drawn map leaves the screen');
+  const bands = mapBands({ viewport: PORTRAIT, mapRect: drawn });
   const area = (b) => b.w * b.h;
   const coverage = {};
   for (const [name, band] of Object.entries(bands)) {
-    const covered = PANELS.reduce((sum, panelName) => sum + shared(hud.panels[panelName], band), 0);
+    // D-006: the map's band is chrome too. It is the region that covers the space the fit leaves between
+    // the panels and the map, so a screen without it is a screen with the old background band in it.
+    const covered = [...PANELS, 'mapArea'].reduce((sum, panelName) => sum + shared(hud.panels[panelName], band), 0);
     coverage[name] = covered / area(band);
   }
 
@@ -400,7 +428,10 @@ test('O-1: every box a panel lays out is inside that panel, at 390x844 with two 
 });
 
 test('O-1: a top band too short for the contents gets T-003\'s arrangement, not a clipped banded one', () => {
-  for (const viewport of [{ width: 375, height: 667 }, { width: 320, height: 568 }]) {
+  // D-006 shrank the toast to the two lines it draws, so the band fits at 375x667 where it did not
+  // before; the size that is genuinely too short for five rail buttons and the toast's two lines is
+  // 320x568, and 390x844 is the control that proves the banded path is taken at all.
+  for (const viewport of [{ width: 320, height: 568 }]) {
     const fallback = layoutHud({ viewport });
     const withRect = layoutHud({ viewport, rows: 2, mapRect: fitted(viewport) });
     assert.deepEqual(withRect.panels, fallback.panels,

@@ -26,6 +26,21 @@ for (const viewport of SIZES) {
   const regions = Object.entries(panels)
     .map(([name, box]) => ({ name, top: box.y, bottom: box.y + box.h }))
     .sort((a, b) => a.top - b.top);
+
+  // D-006: the map's own band, and the padding the map is centred inside it with. Reported in the same
+  // counted terms as everything else here, so a frame that fails to absorb the slack shows up as a number.
+  if (hud.mapFrame) {
+    const frame = hud.mapFrame;
+    const drawn = {
+      x: mapRect.x + hud.mapOffset.x,
+      y: mapRect.y + hud.mapOffset.y,
+      w: mapRect.w,
+      h: mapRect.h,
+    };
+    console.log(`   map frame       x=${frame.x.toFixed(1)} y=${frame.y.toFixed(1)} w=${frame.w.toFixed(1)} h=${frame.h.toFixed(1)} bottom=${(frame.y + frame.h).toFixed(1)}`);
+    console.log(`   map drawn       x=${drawn.x.toFixed(1)} y=${drawn.y.toFixed(1)} w=${drawn.w.toFixed(1)} h=${drawn.h.toFixed(1)} bottom=${(drawn.y + drawn.h).toFixed(1)}`);
+    console.log(`   frame padding   left ${(drawn.x - frame.x).toFixed(1)}  right ${((frame.x + frame.w) - (drawn.x + drawn.w)).toFixed(1)}  top ${(drawn.y - frame.y).toFixed(1)}  bottom ${((frame.y + frame.h) - (drawn.y + drawn.h)).toFixed(1)}`);
+  }
   for (const region of regions) {
     console.log(`   ${region.name.padEnd(12)} y ${region.top.toFixed(0)}..${region.bottom.toFixed(0)}  h ${(region.bottom - region.top).toFixed(0)}`);
   }

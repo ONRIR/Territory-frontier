@@ -23,9 +23,22 @@ const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 function overlayFragment(svg) {
   const start = svg.indexOf('<g data-overlay-root="1"');
   assert.ok(start >= 0, 'the screen has no overlay fragment');
-  const end = svg.indexOf('</g>\n</svg>', start);
-  assert.ok(end > start, 'the overlay fragment is not closed before the map ends');
-  return svg.slice(start, end);
+  // D-006 put the scene inside a moving group and the map's band beside it, so the overlay is no longer the
+  // last group before `</svg>`. Its own nesting is counted instead of guessing what follows it.
+  let depth = 0;
+  const tags = /<g\b|<\/g>/g;
+  tags.lastIndex = start;
+  let match = tags.exec(svg);
+  while (match !== null) {
+    if (match[0] === '</g>') {
+      depth -= 1;
+      if (depth === 0) return svg.slice(start, match.index + 4);
+    } else {
+      depth += 1;
+    }
+    match = tags.exec(svg);
+  }
+  assert.fail('the overlay fragment never closes');
 }
 
 test('A5: the committed page is the build, carries the overlay, and nothing in it is remote or copied', () => {

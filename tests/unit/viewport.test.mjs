@@ -221,7 +221,7 @@ test('A5: a resize redraws the arrangement, back and forth, with no setting and 
  * two files cannot disagree about what "inside its panel" means.
  * ------------------------------------------------------------------------------------------------------ */
 
-const PANELS = ['strip', 'card', 'leaderboard', 'actionBar', 'rail', 'minimap', 'toast'];
+const PANELS = ['strip', 'card', 'leaderboard', 'actionBar', 'rail', 'minimap', 'toast', 'mapArea'];
 
 const inside = (inner, outer) => inner.x >= outer.x - 0.01 && inner.y >= outer.y - 0.01
   && inner.x + inner.w <= outer.x + outer.w + 0.01 && inner.y + inner.h <= outer.y + outer.h + 0.01;
@@ -296,17 +296,28 @@ for (const size of SIZES) {
   test(`A2 (${where}): every panel is inside the viewport, no two overlap, and nothing is drawn outside its panel`, () => {
     const walked = walk(demoScreen({ state: demoState(), viewport: size }).svg);
     const panels = panelBoxes(walked);
-    assert.deepEqual([...panels.keys()].sort(), [...PANELS].sort(), 'the drawing does not carry all seven panels');
+    assert.deepEqual([...panels.keys()].sort(), [...PANELS].sort(), 'the drawing does not carry all eight panels');
     const screen = { x: 0, y: 0, w: size.width, h: size.height };
     for (const [name, box] of panels) {
       assert.ok(box.w > 0 && box.h > 0, `the ${name} panel has no area: ${at(box)}`);
       assert.ok(inside(box, screen), `the ${name} panel is drawn outside the viewport: ${at(box)} is not inside ${at(screen)}`);
     }
-    const names = [...panels.keys()];
-    for (let i = 0; i < names.length; i += 1) {
-      for (let j = i + 1; j < names.length; j += 1) {
-        assert.equal(overlaps(panels.get(names[i]), panels.get(names[j])), false,
-          `the ${names[i]} and ${names[j]} panels overlap: ${at(panels.get(names[i]))} against ${at(panels.get(names[j]))}`);
+    // D-006: the map's band is the ground the map is drawn on, not a panel floating over the screen.
+    // In landscape the map already fills the device under the chrome, so its band is that same ground
+    // and the chrome sits over it; in portrait the band is between the panels and overlaps none of
+    // them. The overlap rule below is therefore about the panels that float, and the map's band is
+    // checked for containing the map instead.
+    const floating = [...panels.keys()].filter((name) => name !== 'mapArea');
+    for (let i = 0; i < floating.length; i += 1) {
+      for (let j = i + 1; j < floating.length; j += 1) {
+        assert.equal(overlaps(panels.get(floating[i]), panels.get(floating[j])), false,
+          `the ${floating[i]} and ${floating[j]} panels overlap: ${at(panels.get(floating[i]))} against ${at(panels.get(floating[j]))}`);
+      }
+    }
+    if (size.height > size.width) {
+      for (const name of floating) {
+        assert.equal(overlaps(panels.get('mapArea'), panels.get(name)), false,
+          `in portrait the map band overlaps the ${name} panel: ${at(panels.get('mapArea'))} against ${at(panels.get(name))}`);
       }
     }
 
