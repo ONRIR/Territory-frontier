@@ -1,0 +1,29 @@
+# D-003 - the bottom band stays open, and why
+
+Bands named: bottom
+
+**The decision.** Of the bands the map's contain-fit leaves at 390x844, the bottom band is not
+covered by chrome to the 90% A2 asks for, and it is left that way deliberately. It is the only band
+named here.
+
+**Measured.** The band is 390x300 - 117,000 square pixels - between the map's lower edge at 543 and
+the bottom of the screen. The minimap and the action bar cover 39,460 of it, 33.7%. The left and
+right bands (1,694 and 1,936 square pixels) are under A2's 2000-pixel threshold and are not counted;
+the top band is 93.3% covered and is not named.
+
+**Why it is left open rather than filled.** Three reasons, in the order they decided it:
+
+1. **The map's lower edge needs air.** The fitted map ends at 543 and the action bar begins at 771.
+   A panel filling that space would sit directly under the map's last row of tiles, which reads as
+   the map being cut off by chrome rather than composed on the screen.
+2. **Nothing left in the composition belongs there.** The panels that could fill it are the card and
+   the toast, and both belong beside the leaderboard, where they are read: the card is the selected
+   nation's numbers and the toast is what just happened, and the top band is where the eye goes for
+   both. Moving them down was measured: the top band falls to 60.7% and the bottom rises to 73.8%,
+   so neither band reaches 90% and the screen gains nothing.
+3. **The thumb line is the action bar.** The bottom of a phone screen is where the controls belong,
+   and it is the one place a panel must not grow into.
+
+**What would change the decision.** A panel that belongs under the map - a log, a chat, an order
+strip - would fill the band. That is new data and new panels, both of which this task's out-of-scope
+list rules out.
