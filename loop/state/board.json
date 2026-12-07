@@ -244,7 +244,7 @@
     },
     "T-004-map-overlays": {
       "id": "T-004-map-overlays",
-      "state": "PLAN_REVIEW",
+      "state": "IMPLEMENTING",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
       "candidate": "35b8d654b391f42159cf0e3768110a55f5f4de1b",
