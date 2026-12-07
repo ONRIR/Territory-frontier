@@ -672,6 +672,20 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 20:05 and 20:06 EET",
       "note": "Main at 20:05 EET on 2026-12-07, after approving T-017: fix two corrections of record in the tree. First, the landscape numbers do not reproduce under stricter definitions - it is 432 tiles, 91 touching a panel, 6 fully hidden under the card, 46 with their centre covered at 844x390, identical at base and at tip - so replace '90 touching, 17 hidden' wherever it was written, including in the direction document, because he had quoted that number to the owner and had to correct it. Second, tests/unit/hud-layout.test.mjs still says 51.5px in a comment where D-006 and the assertion say 55.8. At 20:06 he added a third, from the reviewer: agents/muse/evidence/t017-landscape-unchanged.txt recorded mapDrawn as [130.3541, 6, 583.2917, 378], a fit computed beside the screen with 6px padding instead of the layout's 8, so the line measured a map the screen does not draw; fix it so the evidence matches the screen. All three are landed here. The evidence file now carries its own runnable script, which takes the drawn rect from the bounding box of the polygons the screen draws and reproduces the layout's fit exactly at [133.44, 8, 577.12, 374], and the counts are per panel under the reviewer's three definitions. The direction document's table and sentence are replaced with the corrected numbers and the correction is stated rather than silently overwritten. The hud-layout change is a comment only: no assertion, no threshold and no test behaviour moves. No src/ file is in this commit.\n"
+    },
+    {
+      "id": "A-048",
+      "kind": "record",
+      "paths": [
+        "loop/tasks/T-017a-the-merged-border-visual-test/task.md",
+        "loop/tasks/T-017a-the-merged-border-visual-test/acceptance.md",
+        "loop/state/approvals.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 20:05 EET",
+      "note": "Main at 20:05 EET on 2026-12-07, ordering the next task: the one that gets the owner a picture he can judge, because the owner is undecided between a detailed world and a clean stylised board and that decision is blocked on seeing the merged-outline rendering on his phone, so the merged border and growth front come before more screen work. In his words it is a VISUAL TEST and not an accepted solution: do not touch the cell count, do not re-scale the lattice, do not claim it delivers territorial.io's look, and keep the engine's ownership unit as it is. Registered here as T-017a so it sorts ahead of T-017b and the rest of the queue; the id keeps it in the T-017 family of picture work, and its task.md says it is the first slice of the drawing stage. The acceptance criteria are drafted by the Architect from his order and the direction document (A-043, A-044) and are labelled as drafted for him to correct, not as his own words.\n"
     }
   ]
 }
