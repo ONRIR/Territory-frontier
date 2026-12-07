@@ -1073,10 +1073,10 @@
     },
     "T-015-double-upkeep": {
       "id": "T-015-double-upkeep",
-      "state": "CHANGES_REQUESTED",
+      "state": "IMPLEMENTING",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "03d4c94889bb1c58179221fcf8b8cea7ea626ac6",
+      "candidate": "08553c262c59ef42dff840434c843c71a8c9e70d",
       "gate": null,
       "history": [
         {
@@ -1102,6 +1102,13 @@
           "event": "turn-started",
           "role": "architect",
           "state": "CHANGES_REQUESTED",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T14:34:37.793Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
           "round": 1
         }
       ],
