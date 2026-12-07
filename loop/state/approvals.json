@@ -598,6 +598,19 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 19:39 EET",
       "note": "Main's order at 19:39 EET on 2026-12-07, after T-017's submit was refused for tests/adversarial/hud-screen.test.mjs and tests/adversarial/t016-panels-on-a-real-board.test.mjs, both of which the reviewer wrote and the architect's branch received by merge: \"The real defect is the scope check, not the branch. It refuses a diff that touches tests/adversarial/**, but what it must refuse is the architect changing those files.\" The check is now per commit and per agent: a commit touching an excluded path is refused only when it is this role's own, decided from the orchestrator's own record (the branch tip it handed the role when the turn started, recorded on the board as turn-started.branchHead, plus reachability from the other role's branch or from the integration branch), and never from the git author field. The refusal message is unchanged word for word. Proved in tests/unit/orchestrator-scope-attribution.test.mjs, six tests: a reviewer commit under tests/adversarial/** reaching the architect's branch by merge is allowed (the commit carries the architect's author string on purpose); an architect commit under that path is still refused with the same message (it carries the reviewer's author string on purpose, and the spoof changes nothing); a path both sides touched stays the architect's. The whole suite is green at this commit. No src/ file is in this commit.\n"
+    },
+    {
+      "id": "A-043",
+      "kind": "record",
+      "paths": [
+        "docs/design/direction-2026-12-07-the-feel-of-the-two-games.md",
+        "loop/state/approvals.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 19:44 EET",
+      "note": "Main at 19:44 EET on 2026-12-07, correcting a claim of his own that had gone into the direction document's reasoning: the smoothness of the borders is a rendering job, but the shape is still quantised to the lattice, and no high-resolution raster fixes that while every cell is painted whole. Ordered recorded as three separate things with three different answers - motion smoothness (rendering, any cell count), border shape (limited by the lattice), world detail such as coastlines and islands (limited by the lattice, impossible to fake) - and stated plainly that the merged-outline work delivers clean borders on a coarse lattice and not territorial.io's look. His practical consequences, written in: the merged-outline rendering still comes first because it is needed at any cell count, the decision on a finer grid waits until the owner has seen it on his phone, no cell-count increase and no re-scaling now, no plan may claim the coarse lattice is invisible, and a later task proposing more cells must carry a measured cost for the engine step and the drawing in the counted terms used for T-021. Prose only, one new subsection; no src/ or tests/ file is in this commit.\n"
     }
   ]
 }
