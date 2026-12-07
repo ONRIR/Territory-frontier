@@ -1,0 +1,33 @@
+# T-017b acceptance criteria
+
+Fixed by the requester. The Architect may not edit this file; the Reviewer ticks a box only after verifying it.
+Every box needs at least one test that would fail without the work.
+
+## A press does what the rectangle says
+
+- [ ] **A1** A press inside a hit rectangle dispatches the command that rectangle already carries: the page reads
+      the rectangle's id, finds the matching entry in the screen's own `controls`, applies its command through
+      `step`, and redraws from the new state. Asserted by pressing at the rectangle's centre, and the test fails
+      when the handler is removed.
+
+## The three controls that make it a game
+
+- [ ] **A2** End turn, build and expand each work from a press: the turn advances and the drawn state changes, a
+      build lands on the selected tile, an expand takes the tile, and a command the rules refuse leaves the drawing
+      unchanged apart from the turn the step advances and reports the refusal.
+
+## One switch, and nothing else moves
+
+- [ ] **A3** A single switch disables the wiring, and with it off the page draws exactly the bytes it draws today
+      at the same state and viewport - byte for byte.
+
+## The press geometry is the drawn geometry
+
+- [ ] **A4** At each of the three sizes - 844x390, 393x852, 360x800 - a press at a hit rectangle's centre hits that
+      control and no other.
+
+## No palette, no layout
+
+- [ ] **A5** No colour, palette, panel, layout or control changes: `PLAYER_COLORS` and the background are
+      untouched, no new geometry is added to the page, and the drawing at a given state differs from today's only
+      in what the interaction itself produces.
