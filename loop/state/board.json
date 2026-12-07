@@ -975,9 +975,9 @@
     "T-014-playable-screen": {
       "id": "T-014-playable-screen",
       "state": "PLAN_REVIEW",
-      "round": 0,
-      "returnTo": null,
-      "candidate": "ec459ec9a5d611c352767eb842fee85eb25a08f2",
+      "round": 1,
+      "returnTo": "PLAN_REVIEW",
+      "candidate": "05a91c1f2cf9913fbdf1252558c15e63e3bf33ef",
       "gate": {
         "status": "PASS",
         "at": "2026-12-07T12:48:27.451Z",
@@ -1005,8 +1005,23 @@
           "candidate": "c415fe0b460265cd74b4a8ed5a16bcd1aabb7d63",
           "replacement": "ec459ec9a5d611c352767eb842fee85eb25a08f2",
           "message": "Revision 2 of the plan: the owner ruled at 14:45 that a match not decided within the step limit ends as a draw - his own third ending, the peace vote - and that no rule changes in T-014. D-004 records the ruling instead of asking for it: runMatch reports the draw with its reason and the ground each nation held, the screen draws it as a draw and never colours a winner, and the siege/attrition idea goes to RUN-003 with the measured case and the probe. D-003 stands as the owner confirmed it: manpower and stability come off the card."
+        },
+        {
+          "at": "2026-12-07T12:49:21.452Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T12:56:00.000Z",
+          "event": "orchestrator-record",
+          "role": "orchestrator",
+          "state": "CHANGES_REQUESTED",
+          "summary": "candidate corrected from ec459ec9a5d611c352767eb842fee85eb25a08f2 (exists in no ref) to 4281081, the commit the reviewer reviewed (O-7)"
         }
-      ]
+      ],
+      "reviewBase": null
     }
   }
 }

@@ -71,10 +71,12 @@ test('A4 the AI nation grows and never runs a negative treasury', () => {
   const winner = match.result ? match.result.winner : (endsWith.p1 >= endsWith.p2 ? 'p1' : 'p2');
   assert.ok(endsWith[winner] > startedWith[winner], `${winner} did not grow (${startedWith[winner]} -> ${endsWith[winner]})`);
 
-  // The treasury is never negative, at any step, for either nation.
+  // The treasury is never negative at any step: the ledger balance recorded with each step, not the final
+  // state read once per step. Gold lives on the ledger, not in the treasury - filtering the treasury for a
+  // 'gold' resource matched nothing and made this clause vacuous for a whole task (T-013 O-8, corrected).
   for (const entry of match.log) {
-    for (const [playerId, resource, amount] of state.treasury.entries()) {
-      if (resource !== 'gold') continue;
+    assert.equal(Object.keys(entry.gold).length, 2, `tick ${entry.tick} recorded ${Object.keys(entry.gold).length} balances, not 2 - an empty map must never pass this`);
+    for (const [playerId, amount] of Object.entries(entry.gold)) {
       assert.ok(amount >= 0, `${playerId} gold went negative (${amount}) at tick ${entry.tick}`);
     }
   }
@@ -84,6 +86,10 @@ test('A4 the AI nation grows and never runs a negative treasury', () => {
  * A3, as the owner replaced it on 2026-12-07: the harness decides at least three of the four measured seeds
  * inside its step limit, every seed is reported with its outcome, step and reason, and the seed that does
  * not decide is named in the record as the churn case rather than dropped.
+ *
+ * Each seed builds its own map as well as its own tie-breaks (`createState` takes the seed), so these are
+ * four different boards and not four runs on the demo map: seed 23's board carries 404 land tiles, the demo
+ * map carries 400, and the demo map's own seed is 7 - the row that churns (O-9).
  */
 test('A3 at least three of the four measured seeds decide inside the step limit, and every seed is reported', () => {
   const rows = reportMatches([7, 5, 11, 23], STEP_LIMIT);

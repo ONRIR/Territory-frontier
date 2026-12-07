@@ -30,3 +30,8 @@ verifying it. Every box needs at least one test that would fail without the work
 
 - [ ] **A5** `demo/index.html` is the build's own output, carries no script and no remote reference,
       and draws the same bytes the test draws.
+
+## An ending the record can show
+
+- [ ] **A6** a match not decided within the step limit ends as a draw, the record names no winner, and
+      the screen shows it as a draw.

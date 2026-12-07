@@ -580,3 +580,65 @@ Its first live use found a defect in itself: it compared the worktree against th
 orchestrator's own state commits (which `turn` merges in) looked like the architect's changes and the scope
 check refused. Fixed on main at `b2f9884` (A-013) to compare against the integration branch, with a test that
 merges main into the branch before revising - it fails with the old base and passes with the fix. Gate 215/215.
+
+## 2026-12-07 14:56 - the four repairs Main ordered at 14:49, and T-013's record corrected
+
+Ordered before anything else lands, after the reviewer's 14:49:03 report. Each one is proved by a run, not by
+a reading.
+
+1. **A4's treasury clause.** `runMatch` recorded gold by filtering the treasury for `'gold'`, which the
+   treasury never holds - gold is the ledger's balance - so `log[n].gold` was `{}` and the assertion iterated
+   nothing. It now records `gold[playerId] = state.ledger.balanceOf(playerId)`, and A4 asserts
+   `Object.keys(entry.gold).length === 2` before its loop. Mutation proof: forcing one step's balance to
+   `balanceOf - 1000` gives `not ok 3 - A4 ... 'p1 gold went negative (-670) at tick 2'`, 4 pass 1 fail;
+   reverted, 5 pass 0 fail.
+2. **O-9's board column.** `node loop/tasks/T-013-ai-nation/evidence/probe-board-tiles.mjs` prints seed 23:
+   404, seed 5: 389, seed 11: 386, seed 7: 400 land tiles of 432. D-008's table carries those four numbers and
+   names the demo map as the 400-tile board.
+3. **The same-tree skip.** A third fixture with no argument asserts the board's gate log ends
+   `gate-r1-main-skipped.log`, its first line starts `skipped:`, both tree hashes appear in it, and no
+   `gate-r1-main.log` was written for the round. Deleting the skip wiring fails it (and test 2) on the log
+   path, so the measurement is that the direction is pinned twice, not once.
+4. **The gate and a dirty tree.** `runGate` refuses before it runs when `git status --porcelain -uall` in the
+   tree is not empty, naming the paths; only `loop/tasks/<id>/gate/` is exempt, because that is the gate's own
+   output. Removing the check fails the new fixture with "the gate is refused".
+5. **T-013's record.** `decisions/D-010-a4s-treasury-clause-was-vacuous-at-approval.md`: the clause was vacuous
+   at approval, the code was right, the test proved nothing, the tick was not earned at the time, and it is
+   pinned now. `acceptance.md` is untouched and T-013 is not reopened.
+
+## 2026-12-07 15:02 - revision 3 submitted, A6 and the board's candidate landed
+
+`main` at `506fa7b` carries the four repairs and T-013's correction (A-014): A4's gold read from the ledger with
+the two-balance assertion and its mutation, D-008's measured board column with the probe that prints it, the
+third gate-skip fixture, and `runGate`'s dirty-tree refusal. `main` at `e650d85` carries A6 in the owner's exact
+words and the board's candidate set to `4281081` (A-015). Gate on main: 217 tests, 217 pass, 0 fail.
+
+Then T-014's plan revision 3, `05a91c1`, submitted from CHANGES_REQUESTED: PLAN_REVIEW round 1/4, turn reviewer,
+main `b5937e2`. O-1 through O-7 answered in the records - D-004 corrected on FORTIFY and SUPPLY, A6 given a test
+and a mutation, `hud-content` A6 named as the test that changes, D-005 making the money chip the treasury with A2
+asserting the settlement's own delta, A3 enumerating all seventeen drawn numbers, D-006 listing the twenty-four
+page modules in dependency order, and O-7 already fixed on main.
+
+Two things a reader should know. First, the branch's O-8 answer had never landed: `main` had no `gold` field in
+`runMatch` at all, so the A4 repair is the first version of that recording on `main`, from the ledger rather than
+the treasury. Second, Main's premise on the same-tree skip measured differently here: disabling the skip branch
+already failed the existing end-to-end test on the log path, so that direction was pinned once, not unpinned; the
+new fixture pins the four things he named - the log's name, its first line, both hashes and the absence of a
+`gate-r1-main.log`.
+
+## 2026-12-07 15:03 - the operator's rule on orchestrator: commits, recorded
+
+`main` at `f23b38e`: `agents/discussion/loop-infra-direct-push.md` now carries the operator's 15:02 rule - an
+`orchestrator:` commit may carry loop files, records, state and authorised acceptance wording, and never `src/`
+or `tests/` - with `506fa7b` (A-014) as its worked example and the reason it is a hole: "the operator ordered
+it" is a judgement a role can make about its own work. The guard that would enforce it is recorded as **owed, not
+done**: it needs a test file of its own, which the same rule keeps out of an `orchestrator:` commit, so it lands
+through a role's submit - the first commit of T-014's code round unless the operator authorises it first.
+
+## 2026-12-07 15:03 - the guard is the first commit of T-014's code round
+
+The operator's order at 15:03: land the orchestrator-commit guard as the first commit of T-014's code round,
+through `submit`, and take no authorisation for it - "a rule that protects the gate should arrive through the
+gate, and the reviewer should see it before it is in force." Recorded in
+`agents/discussion/loop-infra-direct-push.md` under the guard paragraph. Nothing is built on it before the
+Reviewer has read it.
