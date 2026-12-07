@@ -36,3 +36,11 @@ Accepted. The sentence in D-003 is replaced with the reason that is true of the 
 
 Same conclusion, a reason that matches `acceptance.md`. The decision file's status line records that
 revision 1 corrected it, so the change is visible rather than silent.
+
+## Reviewer resolution
+
+RESOLVED (round 2, by the reviewer). D-003's sentence now says what is true of the file: A2 names
+the mockup's shares and no viewport, the mockup is 1440x810 landscape, so the shares are asserted
+at 844x390 and A3 governs 390x844. Proof: `D-003-two-orientation-rules.md`, and `acceptance.md` A2
+read against it. The `Status:` line had been set by the Architect; this resolution is the
+reviewer's - see L-2 in `agents/discussion/loop-infra-direct-push.md`.

@@ -45,3 +45,12 @@ buttons are drawn on top of each other, so the overlap this finding describes fa
 On the question the finding leaves open: no hit rectangle may cross the edge of a panel it does not
 belong to. A6's words are "inside its own panel", so that is asserted rather than allowed, and the
 plan says so in the test's own bullet.
+
+## Reviewer resolution
+
+RESOLVED (round 2, by the reviewer). The clause is back in the test's name and in its body: every
+hit rectangle inside its own panel and no two hit rectangles intersecting, pairwise across every
+hit the layout returns, with a negative case of two build buttons drawn on top of each other.
+Proof: `plan.md` revision 2, the `hud-content` A6 bullet and the acceptance mapping's A6 row. The
+`Status:` line had been set by the Architect; this resolution is the reviewer's - see L-2 in
+`agents/discussion/loop-infra-direct-push.md`.
