@@ -248,3 +248,12 @@ Gate: PASS pass=196 fail=0 (loop/tasks/T-012-land-combat/gate/gate-r2-architect.
 Files: M loop/tasks/T-012-land-combat/decisions/D-001-the-eight-unit-types.md, M loop/tasks/T-012-land-combat/decisions/D-006-resolution-loss-and-capture.md, M loop/tasks/T-012-land-combat/decisions/D-007-recruit-and-move.md, M loop/tasks/T-012-land-combat/objections/O-10-the-shuffled-records-test-the-plan-promised-is-missing.md, M loop/tasks/T-012-land-combat/objections/O-7-a5-never-tests-that-a-won-fight-grants-points.md, M loop/tasks/T-012-land-combat/objections/O-8-the-engineers-terrain-bonus-has-no-test.md, M loop/tasks/T-012-land-combat/objections/O-9-the-step-outcome-reports-the-unit-type.md, M loop/tasks/T-012-land-combat/plan.md, A src/core/army.mjs, A src/core/combat.mjs, M src/core/commands.mjs, M src/core/economy.mjs, M src/core/serialize.mjs, M src/core/simulation.mjs, A tests/unit/army.test.mjs, A tests/unit/combat.test.mjs, M tests/unit/commands.test.mjs, M tests/unit/simulation.test.mjs
 
 Round 2: O-7 and O-8 are proven by tests, O-9 and O-10 are fixed. Gate 196/196 in the worktree at f6f8077; each objection file carries its own response with the mutation that makes its test fail.
+
+## Turn - reviewer - T-012-land-combat - REVIEW -> DONE
+Round: 2 / 4
+Commit: ef6c62f2ee
+Gate: PASS pass=203 fail=0 (loop/tasks/T-012-land-combat/gate/gate-r2-reviewer.log) | main: PASS pass=203 fail=0
+Verdict: APPROVE
+Files: M loop/tasks/T-012-land-combat/reviews/R-2.md
+
+T-012 code round 2: APPROVE, re-submitted after the approve-path fix. Gate 201/201 on a tree containing f6f8077445; landing verified on main (source byte-identical to the candidate, 201 pass there); A1-A5 ticked, O-7..O-10 resolved.

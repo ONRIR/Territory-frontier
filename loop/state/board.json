@@ -763,15 +763,15 @@
     },
     "T-012-land-combat": {
       "id": "T-012-land-combat",
-      "state": "REVIEW",
+      "state": "DONE",
       "round": 2,
       "returnTo": "REVIEW",
       "candidate": "f6f8077445504952c90500f588e0cb7dcf760524",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T10:27:55.110Z",
-        "log": "loop/tasks/T-012-land-combat/gate/gate-r2-architect.log",
-        "summary": "pass=196 fail=0"
+        "at": "2026-12-07T10:41:19.663Z",
+        "log": "loop/tasks/T-012-land-combat/gate/gate-r2-main.log",
+        "summary": "pass=203 fail=0"
       },
       "history": [
         {
@@ -886,7 +886,8 @@
           "round": 2
         }
       ],
-      "reviewBase": "8c83147ca29dc9e22e8954f36af7eb135683327d"
+      "reviewBase": "8c83147ca29dc9e22e8954f36af7eb135683327d",
+      "mergedSha": "4685350512d074bf08b5bf1a4d453987a8e09c42"
     },
     "T-013-ai-nation": {
       "id": "T-013-ai-nation",
