@@ -688,9 +688,9 @@
       "candidate": "f97447a0e8ed8d265168e079436ac23d81593976",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T09:04:51.648Z",
-        "log": "loop/tasks/T-011-step-engine/gate/gate-r1-main.log",
-        "summary": "pass=145 fail=0"
+        "at": "2026-12-07T09:06:47.000Z",
+        "log": "loop/tasks/T-011-step-engine/gate/gate-repair-main.log",
+        "summary": "pass=157 fail=0"
       },
       "history": [
         {
@@ -744,10 +744,15 @@
           "role": "reviewer",
           "state": "REVIEW",
           "round": 1
+        },
+        {
+          "at": "2026-12-07T09:05:43.000Z",
+          "event": "landing-repaired",
+          "note": "The code round never reached main: the reviewer's merge landed its own branch, which carried the review files and not the candidate f97447a, so the gate on main ran 145 tests against the candidate's 157 and passed by absence. Repaired by merging f97447a into main as ca8b5d5; the gate on that tree is 157 pass, 0 fail (gate-repair-main.log), and `git diff f97447a ca8b5d5 -- src tests` is empty. The loop now refuses a reviewer turn whose tree does not contain the candidate and an APPROVE whose landed gate ran fewer tests than the candidate's (loop/lib/landing-guard.mjs)."
         }
       ],
       "reviewBase": "70834e2ed59fd398d7acbc3c650107e4de9c3bf0",
-      "mergedSha": "03f25b7b4c31b14ddf220f1b80aad28e3ce91c4f"
+      "mergedSha": "ca8b5d5"
     },
     "T-012-land-combat": {
       "id": "T-012-land-combat",

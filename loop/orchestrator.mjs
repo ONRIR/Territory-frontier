@@ -59,6 +59,7 @@ const CFG = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
 // never drift. A glob is quoted: the shell must not expand it before node sees it.
 import { refusesReviewerFieldEdits, objectionFieldChanges, OBJECTION_FILE, REVIEWER_REFUSAL } from './lib/objection-guard.mjs';
 import { refusesCriterionEdits, acceptanceFileChanges, ACCEPTANCE_FILE, ACCEPTANCE_REFUSAL } from './lib/acceptance-guard.mjs';
+import { landingRefusal } from './lib/landing-guard.mjs';
 
 const GATE_CMD = [CFG.gate.command, ...CFG.gate.args]
   .map((part) => (part.includes('*') ? `"${part}"` : part))
@@ -724,6 +725,16 @@ function cmdSubmit(role, opts) {
         if (acc.unchecked.length) {
           die(`Refused: APPROVE while acceptance criteria are unchecked (${acc.checked}/${acc.total}):\n  ${acc.unchecked.join('\n  ')}\nTick only what you verified yourself.`);
         }
+        // The gate must run on a tree that contains the candidate, not on one based on the integration
+        // branch: a worktree without the candidate passes by absence. T-011's code round landed that way.
+        const candidateInTree = !task.candidate
+          || !git(['merge-base', '--is-ancestor', task.candidate, 'HEAD'], wt, { allowFail: true }).failed;
+        if (!candidateInTree) {
+          die(`Refused: your worktree does not contain the candidate ${String(task.candidate).slice(0, 10)}.\n`
+            + 'Fetch it, rebase this turn onto it, and run the gate again. A gate on a tree without the candidate\n'
+            + 'passes by absence, which is not a review.');
+        }
+        const candidateGateSummary = task.gate ? task.gate.summary : null;
         const gate = runGate(wt, task.id, `gate-r${task.round}-reviewer`);
         task.gate = { status: gate.ok ? 'PASS' : 'FAIL', at: nowIso(), log: gate.logRel, summary: gate.summary };
         if (!gate.ok) {
@@ -742,6 +753,26 @@ function cmdSubmit(role, opts) {
 
       if (!atPlan) {
         const mainGate = runGate(ROOT, task.id, `gate-r${task.round}-main`);
+        // The merge landed the reviewer's branch. If that branch was not based on the candidate, the
+        // candidate's source is not on the integration branch - and the gate here would pass on a tree
+        // that never had it. The candidate's own gate count is the backstop for the same failure.
+        const landedCandidate = !task.candidate
+          || !git(['merge-base', '--is-ancestor', task.candidate, 'HEAD'], ROOT, { allowFail: true }).failed;
+        const landingProblem = landingRefusal({
+          candidate: task.candidate,
+          candidateIsAncestor: landedCandidate,
+          candidateGate: candidateGateSummary,
+          landedGate: mainGate.summary,
+        });
+        if (landingProblem) {
+          task.state = 'ESCALATED';
+          task.escalation = { reason: 'landing-did-not-carry-the-candidate', at: nowIso() };
+          writeEscalation(task, `The merge into ${INTEGRATION} did not land the candidate: ${landingProblem}.`);
+          saveBoard(board);
+          commitState(`loop(${task.id}): escalated - the landing did not carry the candidate`);
+          pushUp([INTEGRATION]);
+          die(`Refused: ${landingProblem}.\nThe task is ESCALATED; the candidate is intact on ${branch} and the operator must land it.`);
+        }
         task.gate = { status: mainGate.ok ? 'PASS' : 'FAIL', at: nowIso(), log: mainGate.logRel, summary: mainGate.summary };
         if (!mainGate.ok) {
           task.state = 'ESCALATED';
