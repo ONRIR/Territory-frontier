@@ -30,7 +30,8 @@
         "loop/tasks/*/decisions/**",
         "loop/tasks/*/objections/**",
         "agents/muse/**",
-        "agents/discussion/**"
+        "agents/discussion/**",
+        "docs/protocol/ai-to-ai-loop-spec.md"
       ],
       "exclude": [
         "tests/adversarial/**"

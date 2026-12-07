@@ -331,7 +331,8 @@ function briefFor(role, task, board) {
     L.push('  3. Commit on your branch, then: node loop/orchestrator.mjs submit architect --message "..."');
     L.push('  No code yet. The plan is reviewed before any implementation.');
   } else if (t === 'PLAN_REVIEW') {
-    L.push('  1. Read plan.md, decisions/, task.md, acceptance.md.');
+    L.push('  1. Read at the current commit: plan.md, decisions/, task.md, acceptance.md, then '
+      + 'docs/design/game-design.md and docs/protocol/ai-to-ai-loop-spec.md - not from memory.');
     L.push(`  2. loop/tasks/${task.id}/reviews/R-${task.round}-plan.md with "Verdict: APPROVE" or "Verdict: REJECT".`);
     L.push('  3. If REJECT: one objection file per finding, with Reason / Evidence / Proposed fix.');
     L.push('  4. Commit on your branch, then: node loop/orchestrator.mjs submit reviewer --message "..."');

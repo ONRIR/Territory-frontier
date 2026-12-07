@@ -32,11 +32,9 @@ node loop/orchestrator.mjs turn architect      # from the repo root - it finds t
 The orchestrator governs the main checkout, not your worktree. It prints your brief, takes the
 lock and syncs your worktree; you then do your work inside `.worktrees/architect`.
 
-Before you produce anything in a turn, re-read the task's plan files - `task.md`,
-`acceptance.md`, `plan.md`, `decisions/**` - and the two starting documents,
-`docs/design/game-design.md` and `docs/protocol/ai-to-ai-loop-spec.md`, from the files at their
-current commits. That is a standing order from the owner (`docs/protocol/implementation.md`
-§6a): every round of every kind starts with reading, not writing.
+Before you judge anything, read at the current commit: the task's `plan.md`, every file in
+`decisions/`, `task.md` and `acceptance.md`, then `docs/design/game-design.md` and
+`docs/protocol/ai-to-ai-loop-spec.md`. Not from memory and not from what an earlier turn said.
 
 The brief tells you the task, the state and the round. Then:
 
