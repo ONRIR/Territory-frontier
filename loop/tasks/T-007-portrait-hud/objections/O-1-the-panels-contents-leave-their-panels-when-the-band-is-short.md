@@ -32,7 +32,7 @@ Measured with my own walk over every box `layoutHud` returns, checking each agai
 - The plan's own narrow test only asserts panel rectangles inside the viewport, no two panels
   intersecting, and the cap winning over the floor, so it passes while the screen is clipped.
 
-## Proposed fix:
+Proposed fix: derive each panel's minimum from what its own contents need, and use the banded arrangement only when the band can hold them, falling back to T-003's arrangement otherwise.
 
 Take each panel's minimum from what its own contents need rather than from the declared `MINIMUMS`,
 and only use the banded arrangement when the band can hold them; otherwise fall back to T-003's
