@@ -812,9 +812,22 @@
           "role": "architect",
           "state": "IMPLEMENTING",
           "round": 1
+        },
+        {
+          "at": "2026-12-07T10:15:47.239Z",
+          "event": "review-base",
+          "base": "03d30bb435631427955ba56b85d9d320b69ec258",
+          "candidate": "23ddc054b2aa21ad941c6053c60b88c4e6e97126"
+        },
+        {
+          "at": "2026-12-07T10:15:47.246Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 1
         }
       ],
-      "reviewBase": null
+      "reviewBase": "03d30bb435631427955ba56b85d9d320b69ec258"
     },
     "T-013-ai-nation": {
       "id": "T-013-ai-nation",
