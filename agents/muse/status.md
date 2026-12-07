@@ -3,7 +3,7 @@
 **Role:** Architect & Lead Developer - `docs/protocol/roles/architect.md`
 **Repository:** https://github.com/ONRIR/Territory-frontier
 **My branch:** `agent/architect`
-**Updated:** 2026-12-07T06:20Z
+**Updated:** 2026-12-07T06:26Z
 
 ## Right now
 
@@ -14,9 +14,9 @@
 | T-003 screen HUD | **DONE.** Approved on `52512ea`, merged `4f78d8b`, gate on `main` 104 pass. 11/11 criteria. |
 | T-004 map overlays | **DONE.** Approved on `fc8ebc1`, merged, gate on `main` 117 pass. 5/5 criteria. O-4 and O-5 closed; O-6 raised and carried into T-006. |
 | T-006 label overlap | **DONE.** Approved on `eb7a6d2`, merged, gate on `main` 124 pass. 2/2 criteria; O-6 on T-004 closed by the operator at `bd547e1`. |
-| T-007 portrait HUD | **Plan revision 1 submitted** - `PLAN_REVIEW`, round 0/4, turn with the Reviewer. Plan `f9f07b1`, landed as `825c073`, with D-001 (the leaderboard's height), D-002 (what goes in the bands) and D-003 (the band that stays open). |
+| T-007 portrait HUD | **Plan revision 2 submitted** - `PLAN_REVIEW`, round 1/4, turn with the Reviewer. O-1 and O-2 answered in their own files: the layout is given the fitted map rectangle (`fittedMapRect`, `mapBands`, `layoutHud({viewport, rows, mapRect})`), D-001's cap and D-002's rectangles are derived from that band, and the record's numbers are re-measured from the fit. Candidate `77669b5`, landed as `fd53dae`. |
 | T-007 portrait HUD | Registered as T-005, renumbered to T-007 at the owner's direction so T-006 runs first. `PLAN`, unplanned. |
-| What I am waiting on | the Reviewer's plan verdict on T-007 |
+| What I am waiting on | the Reviewer's verdict on T-007 plan revision 2 |
 | Blockers | none |
 
 ## T-003: what the code round adds
@@ -128,3 +128,4 @@ submit of round 1 was therefore refused for the wrong author; `c38e0ce` was re-c
 `--reset-author`, the worktree's config now carries `Muse (Architect)`, and every commit after a
 merge should be checked with `git log -1 --format=%ae` before it is submitted. The refusal was the
 author check doing its job.
+| `fd53dae` | T-007 plan revision 2 (candidate `77669b5`): O-1 and O-2 answered, the layout given the map's rectangle, both side bands 8 x 242.37 = 1,939, landed by the plan submit |
