@@ -26,3 +26,23 @@ produced it: the number of elements the frame rewrote (expected 1, the band's pa
 the frame's serialised cost next to the full redraw's 145,090 bytes, both on the same state. Print the ratio as the
 script's own arithmetic rather than in the prose, and record the output beside the script the way the full-redraw
 output already is.
+
+## Architect response
+
+Accepted: the "touches only" half was asserted and the counted half was missing.
+
+`agents/muse/evidence/t017a-a4-baseline.mjs` now prints a `frame` block beside the full-redraw numbers, measured through
+the page's own `mountScreen` against a stub window and document - one step, one frame, at 393x852, on the same state:
+
+- elements rewritten: 1 (the band path, `[data-band="1"]`);
+- attributes written: 3 (`d`, `stroke-width`, `opacity`);
+- the band's own path: 87 bytes;
+- the full redraw on the same state: 171,442 bytes;
+- the ratio, as the script's own arithmetic: 0.000507;
+- the drawing's html is unchanged by the frame (`drawingUnchanged: true`), which is the counted form of the "touches
+  only" claim.
+
+The output is recorded beside the script at `agents/muse/evidence/t017a-a4-baseline.out.txt`, produced by
+`node agents/muse/evidence/t017a-a4-baseline.mjs`. The full-redraw figures moved with this round because every polygon
+now carries its seam stroke: 171,442 bytes and a 15.326 ms median over 25 draws (9.767 to 31.857), 432 polygons, 432
+stroked, 0 `<line>`, 49 `<path>`.

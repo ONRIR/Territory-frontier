@@ -167,3 +167,17 @@ Gate at the tip: **290 tests, 290 pass, 0 fail** (`npm test` in the worktree). A
 393x852, measured by `node agents/muse/evidence/t017a-a4-baseline.mjs` on this code: 145,090 bytes of SVG, median
 11.602 ms over 25 draws, min 6.298, max 28.527, 0 `<line>`, 49 `<path>`, 432 polygons and 0 of them stroked. The
 committed page is 211,202 bytes.
+
+## Round 2: what the rejection changed
+
+- O-6: the seam. Every tile polygon now strokes its own fill at 0.75 px (D-008), with `tests/unit/tile-seam.test.mjs`
+  asserting stroke = fill, no unstroked polygon, zero `<line>` and one stroked path per nation at all three sizes. The
+  render was checked at 4x, portrait inside a nation's interior and landscape across a border.
+- O-7: A3's test, `tests/unit/claims-every-frame.test.mjs`, visiting every frame by construction, comparing the
+  picture's claim with the engine's map tile by tile, the settled frame's border path for exact equality, and a
+  mutation that flips one tile's claim and fails the comparison.
+- O-8: the per-frame row in `agents/muse/evidence/t017a-a4-baseline.mjs`: 1 element, 3 attributes, 87 bytes of band
+  path against 171,442 bytes of full redraw (ratio 0.000507), with the drawing unchanged by the frame.
+- O-9: the three PNGs committed under `agents/muse/evidence/`, and the render script writing there by default.
+
+Gate at this tip: 295 tests, 295 pass, 0 fail.

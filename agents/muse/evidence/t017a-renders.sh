@@ -14,7 +14,9 @@
 set -eu
 LABEL="${1:-after}"
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
-OUT=/downloads/t017a
+# O-9: the pictures live in the tree, named for the task and the size, so a reader of the record can open the
+# same file the owner judged instead of taking a claim on trust. Copy the delivery set out of here.
+OUT="$ROOT/agents/muse/evidence"
 CHROME="${CHROME:-google-chrome}"
 
 mkdir -p "$OUT"
@@ -25,7 +27,7 @@ for size in 393x852 360x800 844x390; do
   w="${size%x*}"; h="${size#*x}"
   "$CHROME" --headless --disable-gpu --no-sandbox --hide-scrollbars \
     --window-size="${w},${h}" --force-device-scale-factor=2 \
-    --screenshot="$OUT/${LABEL}-${size}.png" \
+    --screenshot="$OUT/t017a-${LABEL}-${size}.png" \
     "file://$ROOT/demo/index.html" >/dev/null 2>&1
-  echo "$OUT/${LABEL}-${size}.png $(identify -format '%wx%h' "$OUT/${LABEL}-${size}.png" 2>/dev/null || echo '?')"
+  echo "$OUT/t017a-${LABEL}-${size}.png $(identify -format "%wx%h" "$OUT/t017a-${LABEL}-${size}.png" 2>/dev/null || echo '?')"
 done

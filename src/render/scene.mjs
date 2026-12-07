@@ -13,6 +13,16 @@ import { tileFill } from './palette.mjs';
 /** The page background, behind every tile. */
 export const BACKGROUND = '#0b1015';
 
+/**
+ * The width a tile's own-colour stroke is drawn at, in screen pixels (T-017a's O-6).
+ *
+ * A polygon covers only part of its own boundary pixel, so two adjacent fills are each blended against the
+ * background along the edge they share and a hairline seam is left - the hex lattice, one cell wide, which is the
+ * thing A2 says must not be visible inside a nation. Half a pixel of the tile's own colour on each side of the
+ * edge covers it. It draws no line: the stroke is the fill.
+ */
+export const SEAM_WIDTH = 0.75;
+
 /** The sorted distinct owners in an ownership, the list the palette indexes into (D-003). */
 export function ownersOf(ownership) {
   const ids = new Set();
@@ -48,15 +58,18 @@ export function buildScene({ map, ownership, camera, viewport, playerIds }) {
     const owner = ownership.ownerOf(tile);
     const polygon = tilePolygon(tile, { size: camera.size });
     const { row, col } = rowCol(tile);
+    const fillColour = tileFill(tile, owner, ids);
     return {
       tile: { q: tile.q, r: tile.r },
       row,
       col,
       points: polygon.map((p) => [p.x + dx, p.y + dy]),
-      fill: tileFill(tile, owner, ids),
-      // T-017a's D-001: a tile keeps its fill and carries no stroke. The grid inside a territory is gone
-      // because no tile draws a line at all; a nation's edge is the merged path the overlay draws.
-      stroke: null,
+      fill: fillColour,
+      // T-017a's D-001 and O-6: no tile draws a line of its own colour's opposite. The stroke is the tile's own
+      // fill, half a pixel wide, so its colour reaches the boundary pixel and two tiles of one nation meet with
+      // no seam; a nation's edge is still the merged path the overlay draws above the tiles.
+      stroke: fillColour,
+      strokeWidth: SEAM_WIDTH,
       terrain: tile.terrain,
       owner,
     };
