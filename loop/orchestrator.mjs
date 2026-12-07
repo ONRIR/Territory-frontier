@@ -575,12 +575,16 @@ function cmdSubmit(role, opts) {
       `orchestrator's operator to fix and for that role to resubmit - not for this role to land on its behalf.`);
   }
 
-  // The candidate is the right diff base only while it is still unmerged. Once it is an
-  // ancestor of the integration branch (a plan is merged before it is reviewed), everything
-  // main gained after it would be blamed on the reviewer.
+  // What the reviewer actually did is the diff against the integration branch, once the
+  // integration branch is already inside the reviewer's HEAD (the turn syncs main in, and a code
+  // review happens after main has moved past the candidate). Using the candidate as the base
+  // there blames the reviewer for everything main gained after the candidate, which is a refusal
+  // on every code-review round where main advanced. The candidate stays the base only in the
+  // case it was written for: an unmerged candidate that is not yet inside the reviewer's HEAD.
+  const integrationInHead = !git(['merge-base', '--is-ancestor', INTEGRATION, 'HEAD'], wt, { allowFail: true }).failed;
   const candidateUnmerged = !!task.candidate
     && git(['merge-base', '--is-ancestor', task.candidate, INTEGRATION], ROOT, { allowFail: true }).failed;
-  const diffBase = role === 'reviewer' && candidateUnmerged ? task.candidate : INTEGRATION;
+  const diffBase = role === 'reviewer' && !integrationInHead && candidateUnmerged ? task.candidate : INTEGRATION;
   const files = changedFiles(wt, diffBase);
   if (!files.length) die(`Refused: nothing changed since ${diffBase.slice(0, 10)}. An empty turn is not a turn.`);
   assertScope(role, files);
