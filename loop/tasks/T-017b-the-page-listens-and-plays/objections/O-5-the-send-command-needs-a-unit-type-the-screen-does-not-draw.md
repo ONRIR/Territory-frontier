@@ -59,7 +59,7 @@ screen does not have, and the record now carries that correction at its head rat
   not a new panel, and it is the only route that matches the design's "sending a share of your force at neutral land" with
   a command the engine already has.
 - **The literal line**, which is what A6's test asserts and the engine accepts or refuses:
-  `move <count> <from.q>,<from.r> <to.q>,<to.r> <unit> <playerId>` - for example `move 12 3,4 5,6 infantry P1`, which is
+  `move <playerId> <from.q>,<from.r> <to.q>,<to.r> <unit> <count>` - for example `move P1 3,4 5,6 infantry 12`, which is
   `commands.mjs:100`'s format string in the order `:131` parses.
 - **What this is not:** a change to the engine's command line. The share is the player's model; the page converts it to
   the exact count the wire form takes, and the engine never learns what a share is.
