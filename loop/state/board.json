@@ -92,7 +92,7 @@
     },
     "T-002-hex-map-renderer": {
       "id": "T-002-hex-map-renderer",
-      "state": "PLAN_REVIEW",
+      "state": "IMPLEMENTING",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
       "candidate": "69e682d11c206637eaca51866ad3a8cbe4964bb9",
@@ -132,6 +132,20 @@
         }
       ],
       "reviewBase": null
+    },
+    "T-003-screen-hud": {
+      "id": "T-003-screen-hud",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T04:40:48.942Z",
+          "event": "task-registered"
+        }
+      ]
     }
   }
 }

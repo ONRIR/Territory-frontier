@@ -132,3 +132,12 @@ Gate: n/a (plan stage) | landed: loop/tasks/T-002-hex-map-renderer/plan.md, loop
 Files: M agents/muse/status.md, M loop/tasks/T-002-hex-map-renderer/decisions/D-001-layout-pointy-odd-r.md, M loop/tasks/T-002-hex-map-renderer/decisions/D-002-camera-and-exact-culling.md, M loop/tasks/T-002-hex-map-renderer/decisions/D-003-colour-model.md, A loop/tasks/T-002-hex-map-renderer/decisions/D-006-generated-demo-page.md, M loop/tasks/T-002-hex-map-renderer/objections/O-1-demo-page-cannot-open-from-disk.md, M loop/tasks/T-002-hex-map-renderer/objections/O-2-shared-vertices-not-identical.md, M loop/tasks/T-002-hex-map-renderer/plan.md
 
 T-002 plan revision 2. O-1: demo/index.html is now a generated artifact - demo/build.mjs inlines the eleven modules into one page with an inline module script and no imports, no src=, no href= and no fetch(, so the owner can open it from a phone's file manager with no server; A11 builds the page in memory and compares it byte for byte with the committed file so it cannot drift. O-2: every vertex comes from the corner's integer lattice so both tiles meeting at a corner evaluate the same integers and are bit-identical; A2 asserts === over every neighbour pair and the 1e-9 wording is gone, with the measurement (456 of 456 against 157) in D-001. The five notes are settled: A6's reading, fitCamera derived from fitViewport, buildScene taking player ids from the ownership, A4's named map sizes, and the ninth-player palette repeat.
+
+## Turn - reviewer - T-002-hex-map-renderer - PLAN_REVIEW -> IMPLEMENTING
+Round: 1 / 4
+Commit: 7f187929ba
+Gate: n/a (plan stage)
+Verdict: APPROVE
+Files: M loop/tasks/T-002-hex-map-renderer/objections/O-1-demo-page-cannot-open-from-disk.md, M loop/tasks/T-002-hex-map-renderer/objections/O-2-shared-vertices-not-identical.md, A loop/tasks/T-002-hex-map-renderer/reviews/R-1-plan.md
+
+R-1 plan review for T-002: APPROVE plan revision 2 (69e682d11c). Both objections resolved and verified myself: O-1 the page is now a generated artifact with no imports, so file:// cannot block it, and A11 rebuilds it and compares byte for byte; O-2 vertices now come from the corner's integer lattice, which I re-derived (tile (0,0) corner (1,-1) and tile (1,-1) corner (0,2) both reduce to the integers (1,-1)), so A2's bit-identical assertion is a property of the formula. Gate: 55 tests, 55 pass, 0 fail (T-001 baseline, no renderer code yet). Two wording notes only: 'no build step' now contradicts demo/build.mjs, and A11's test name understates what it checks.
