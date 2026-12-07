@@ -1,6 +1,6 @@
 {
-  "holder": null,
-  "task": null,
-  "acquiredAt": null,
-  "expiresAt": null
+  "holder": "reviewer",
+  "task": "T-017a-the-merged-border-visual-test",
+  "acquiredAt": "2026-12-07T18:35:47.187Z",
+  "expiresAt": "2026-12-07T20:35:47.181Z"
 }
