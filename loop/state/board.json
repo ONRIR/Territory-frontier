@@ -579,14 +579,14 @@
     },
     "T-009-buildings": {
       "id": "T-009-buildings",
-      "state": "REVIEW",
+      "state": "DONE",
       "round": 0,
       "returnTo": null,
       "candidate": "cd5b69ec3b79eab6e80b03a59c0d6c077e935590",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T08:26:20.076Z",
-        "log": "loop/tasks/T-009-buildings/gate/gate-r0-architect.log",
+        "at": "2026-12-07T08:30:38.906Z",
+        "log": "loop/tasks/T-009-buildings/gate/gate-r0-main.log",
         "summary": "pass=141 fail=0"
       },
       "history": [
@@ -629,7 +629,8 @@
           "round": 0
         }
       ],
-      "reviewBase": "bfd8d358652d2b9274957696d385dd48ff91b6f0"
+      "reviewBase": "bfd8d358652d2b9274957696d385dd48ff91b6f0",
+      "mergedSha": "b2a7552f1cccc3e86e7ff9369c5dab0b50edf54a"
     },
     "T-010-supply": {
       "id": "T-010-supply",
