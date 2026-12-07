@@ -59,10 +59,40 @@ test('A2: one end-step advances the turn by one and the money chip moves by the 
   // print it beside a value it does not describe.
   assert.equal(one(after.svg, 'data-resource="money" data-part="delta"'), formatDelta(movement),
     `the money chip does not print the movement the ledger made (${formatDelta(movement)})`);
-  assert.notEqual(formatDelta(movement), formatDelta(outcome.income.gold),
-    'the movement and the settlement agree, so the delta is no longer measuring anything - re-read D-005 and T-015');
+  // T-015 has landed: the double charge is gone, so the movement and the settlement's reported net are one
+  // number again. T-014's D-005 asked for this line to be re-read the day it happened; D-005's third addendum
+  // records what the re-read found.
+  assert.equal(formatDelta(movement), formatDelta(outcome.income.gold),
+    'the movement and the settlement disagree again - the economy is charging upkeep twice (T-015)');
 
   // With no step to measure, the chip prints the nation's net income as its forecast.
   assert.equal(one(before.svg, 'data-resource="money" data-part="delta"'), formatDelta(outcome.income.gold),
     'before any step the chip does not print the nation\'s net income');
+});
+
+test('A2: with an army in the state, the card, the chip and the ledger still print one number', () => {
+  // O-5: the card used to compute its own INCOME/TURN through `nationIncome`, which did not take `units`, so a
+  // nation with an army had a card that left the army's upkeep out while the chip and the ledger charged it. The
+  // demo state owns no units, which is why the round looked consistent; this state does.
+  const state = demoState();
+  state.units.push({ playerId: 'p1', type: 'tanks', count: 5 });
+  const before = demoScreen({ state, viewport: VIEWPORT });
+  const goldBefore = state.ledger.balanceOf('p1');
+
+  const command = before.controls.find((control) => control.id === 'turn-next').command;
+  const after = demoScreen({ state, viewport: VIEWPORT, commands: [command] });
+
+  const outcome = after.outcomes.find((entry) => entry.type === 'end-step' && entry.playerId === 'p1');
+  assert.ok(outcome && outcome.ok, 'the step reported no settlement for p1');
+  const movement = after.state.ledger.balanceOf('p1') - goldBefore;
+  assert.notEqual(movement, 0, 'the step moved no gold, so this test proves nothing');
+  assert.equal(movement, outcome.income.gold, 'the ledger and the settlement disagree');
+
+  // The three drawn numbers, each read from its own place in the SVG.
+  assert.equal(one(after.svg, 'data-value-for="incomePerTurn"'), formatDelta(movement),
+    "the card's INCOME/TURN is not the movement the step made");
+  assert.equal(one(after.svg, 'data-resource="money" data-part="delta"'), formatDelta(movement),
+    "the chip's delta is not the movement the step made");
+  assert.equal(one(after.svg, 'data-resource="money" data-part="value"'), formatValue(after.state.ledger.balanceOf('p1')),
+    'the chip is not the ledger balance');
 });

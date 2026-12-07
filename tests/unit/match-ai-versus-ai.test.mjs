@@ -83,15 +83,16 @@ test('A4 the AI nation grows and never runs a negative treasury', () => {
 });
 
 /**
- * A3, as the owner replaced it on 2026-12-07: the harness decides at least three of the four measured seeds
- * inside its step limit, every seed is reported with its outcome, step and reason, and the seed that does
- * not decide is named in the record as the churn case rather than dropped.
+ * A3, as the operator re-baselined it at A-020 on 2026-12-07 (D-008's second addendum): every measured seed
+ * reaches an ending inside its step limit - a decision or a draw, both legitimate endings - at least two of
+ * the four decide, and the drawn seeds are named in the record as the churn cases rather than dropped. The
+ * bar goes back up to three of four in T-018.
  *
  * Each seed builds its own map as well as its own tie-breaks (`createState` takes the seed), so these are
  * four different boards and not four runs on the demo map: seed 23's board carries 404 land tiles, the demo
  * map carries 400, and the demo map's own seed is 7 - the row that churns (O-9).
  */
-test('A3 at least three of the four measured seeds decide inside the step limit, and every seed is reported', () => {
+test('A3 every measured seed ends inside the step limit, at least two decide, and the drawn set is the record\'s', () => {
   const rows = reportMatches([7, 5, 11, 23], STEP_LIMIT);
   for (const row of rows) console.log(`seed ${row.seed}: ${row.outcome}, step ${row.step}, ${row.reason}, tiles ${row.tiles.p1}/${row.tiles.p2}, refusals ${row.refusals}`);
 
@@ -103,18 +104,21 @@ test('A3 at least three of the four measured seeds decide inside the step limit,
   }
 
   const decided = rows.filter((row) => row.outcome === 'decided');
-  assert.ok(decided.length >= 3, `only ${decided.length} of 4 seeds decided`);
+  assert.ok(decided.length >= 2, `only ${decided.length} of 4 seeds decided`);
   for (const row of decided) {
     assert.ok(['map control', 'surrender'].includes(row.reason), `seed ${row.seed} decided for ${row.reason}`);
   }
 
-  // The one that does not decide is the demo seed, and it is the churn case the record names. Since T-014's
-  // D-004 it ends as a draw rather than as a null result, so the row says 'draw' and carries the reason. If a
-  // future change makes it decide, this assertion is what tells the next reader the record is out of date.
+  // The seeds that do not decide are the churn cases the record names - seed 7 the demo map, seed 11 the board
+  // the upkeep fix let its nation survive on (A-020). Each ends as a draw rather than as a null result, so the
+  // row says 'draw' and carries its reason. If a future change moves the drawn set, this assertion is what
+  // tells the next reader the record is out of date - and T-018 is where the bar goes back to three of four.
   const drawn = rows.filter((row) => row.outcome === 'draw');
-  assert.deepEqual(drawn.map((row) => row.seed), [7], `the seeds that ended drawn were ${JSON.stringify(drawn.map((r) => r.seed))}`);
-  assert.equal(drawn[0].reason, 'draw at the step limit', 'the draw does not carry its reason');
-  assert.equal(drawn[0].winner, null, 'a draw names a winner');
+  assert.deepEqual(drawn.map((row) => row.seed), [7, 11], `the seeds that ended drawn were ${JSON.stringify(drawn.map((r) => r.seed))}`);
+  for (const row of drawn) {
+    assert.equal(row.reason, 'draw at the step limit', `seed ${row.seed}'s draw does not carry its reason`);
+    assert.equal(row.winner, null, `seed ${row.seed}'s draw names a winner`);
+  }
 });
 
 /** A3's second half: the same seed twice gives a byte-identical final state, a different seed a different match. */

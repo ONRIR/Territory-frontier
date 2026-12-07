@@ -61,11 +61,18 @@ alone. That branch already has one path.
 
 | Test | What it asserts | Mutation that must fail it |
 | --- | --- | --- |
-| `economy-upkeep-once.test.mjs` A1 | one end-step: `balance_after - balance_before == outcome.income.gold` | restore `ledger.debit(playerId, full.upkeep.gold)` |
-| same file A2 | over 12 steps the invariant holds at every step, asserted step by step | the same restoration |
-| same file A3 | a step where upkeep exceeds income: the reported net is negative, the balance falls by exactly that, no stock goes below zero | the same restoration, plus a clamp that floors the balance at zero |
-| `screen-step.test.mjs` A2 | the chip's delta, the card's INCOME/TURN and the ledger movement are one number, read from the drawn text and the state | draw the delta from the forecast instead of the movement |
-| `match-ai-versus-ai.test.mjs` A3 | every seed reaches an ending, at least two of the four decide, the drawn set is exactly `[7, 11]` (A-020) | restore the upkeep debit - seed 11 decides again and the drawn set becomes `[7]`, which fails the assertion |
+| `economy-upkeep-once.test.mjs` A1 | one end-step: `balance_after - balance_before == outcome.income.gold` | restore `ledger.debit(playerId, full.upkeep.gold)` - fails with "the ledger moved 24 while the step reported 47" |
+| same file A2 | over 12 steps the invariant holds at every step, asserted step by step | the same restoration - fails on step 1 with the same message |
+| same file A3 | a step where upkeep exceeds income: the reported net is negative, the balance falls by exactly that | the same restoration - fails with "the ledger moved -287 while the step reported -64" |
+| `screen-step.test.mjs` A2 (first) | the chip's delta is the movement, and the value is the balance | the restored debit - the movement and the settlement disagree and the delta assertion fails |
+| `screen-step.test.mjs` A2 (second) | with five tanks in the state, the card's drawn INCOME/TURN, the chip's drawn delta and the movement are one number | `nationIncome` dropping `units` again - fails with "the card's INCOME/TURN is not the movement the step made" |
+| `match-ai-versus-ai.test.mjs` A3 | every seed ends inside the limit, at least two decide, the drawn set is exactly `[7, 11]` | the restored debit - seed 11 decides again and the drawn set goes back to `[7]` |
+
+O-6: the two rows this table used to carry - "draw the delta from the forecast instead of the movement" and "a
+clamp that floors the balance at zero" - are gone. Neither bites: after this fix the forecast and the movement are
+the same number, so the first changes a source and not a value; and the A3 state can always pay the negative net,
+so the refusal path the second targets is never reached. A mutation list that names a no-op is worse than a
+shorter honest one.
 
 The A3 state is built for the test, not waited for: a nation with buildings whose upkeep exceeds its yield, at
 the tax level that produces it, constructed through the same engine calls the demo uses. The test asserts the
