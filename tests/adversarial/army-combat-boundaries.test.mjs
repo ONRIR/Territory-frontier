@@ -66,14 +66,20 @@ test('a bombardment reaches exactly its range and no further, and takes no groun
   assert.match(out.reason, /shoots 3 hexes/);
 });
 
-test('an enemy tile with no units on it is refused, not taken for free', () => {
+test('an enemy tile with no units on it is taken, and nothing fights for it', () => {
+  // The owner's ruling of 2026-12-07 12:50: a move onto an undefended enemy tile takes it - no fight, no
+  // loss, no points - because his win condition is total control and a tile nobody holds could otherwise
+  // never be taken. This assertion pinned the opposite rule until the ruling moved it under the test.
   const state = arena();
   state.units.push(stack('p1', 0, 0, 'infantry', 4));
   const result = move(state, { playerId: 'p1', from: { q: 0, r: 0 }, to: { q: 1, r: 0 }, unit: 'infantry', count: 4 });
-  assert.equal(result.ok, false);
-  assert.match(result.reason, /no units/);
-  assert.equal(state.ownership.ownerOf({ q: 1, r: 0 }), 'p2', 'ownership did not move');
-  assert.equal(countAt(state.units, 'p1', { q: 0, r: 0 }, 'infantry'), 4, 'the stack stayed put');
+  assert.equal(result.ok, true);
+  assert.equal(result.captured, true);
+  assert.equal(result.undefended, true);
+  assert.equal(result.attackerLosses, undefined, 'nothing fought, so nothing was lost');
+  assert.equal(state.ownership.ownerOf({ q: 1, r: 0 }), 'p1', 'ownership did not move');
+  assert.equal(countAt(state.units, 'p1', { q: 0, r: 0 }, 'infantry'), 0, 'the group walked in');
+  assert.equal(countAt(state.units, 'p1', { q: 1, r: 0 }, 'infantry'), 4, 'the group holds the tile it took');
 });
 
 test('every level boundary is written in the byte form as the level its points earn', () => {

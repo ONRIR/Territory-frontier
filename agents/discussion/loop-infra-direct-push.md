@@ -197,3 +197,21 @@ to push anything to `main`, so the rule in point 3 is discipline plus the review
 mechanical refusal. The reviewer's part of the operator path - checking every `orchestrator:`
 commit against the files it claims to change, in the round after it lands - is the only check on
 protected paths, and it belongs in the review, not in a note.
+
+## Open item, 2026-12-07 14:14 - a task in IMPLEMENTING has no path past a stale reviewer-owned test
+
+The third state-machine gap today, after the missing `revise` verb and the reviewer that could not see a
+PLAN_REVIEW turn. T-013's code round was finished and green except for one assertion in
+`tests/adversarial/army-combat-boundaries.test.mjs`, a file the architect may not touch. That file's owner,
+the reviewer, only acts on PLAN_REVIEW or REVIEW - and the task cannot reach REVIEW while the gate is red,
+which it is because of that file. Each side was waiting for a state the other side's action would create, and
+neither could create it: the loop was deadlocked, not slow.
+
+What broke it was the owner authorising, once and narrowly, an `orchestrator:` commit by the architect that
+changed that one assertion (A-009). That is a workaround, not a path: it needed a human in the conversation.
+
+The gap to close: a reviewer-owned file whose assertion a ruling has made false, while the task sits in
+IMPLEMENTING. Either the gate should not fail on an assertion the record declares stale and the owner is
+correcting (a declared exception in the round, listed by path and assertion, visible in the gate log), or the
+reviewer should be able to act on a gate-failing code round the way it can on a REVIEW round. The first is
+smaller and does not need a new state.
