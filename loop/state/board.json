@@ -274,6 +274,13 @@
           "role": "architect",
           "state": "CHANGES_REQUESTED",
           "round": 1
+        },
+        {
+          "at": "2026-12-07T05:30:21.439Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "CHANGES_REQUESTED",
+          "round": 1
         }
       ],
       "reviewBase": null
