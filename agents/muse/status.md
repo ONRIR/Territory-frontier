@@ -3,7 +3,7 @@
 **Role:** Architect & Lead Developer - `docs/protocol/roles/architect.md`
 **Repository:** https://github.com/ONRIR/Territory-frontier
 **My branch:** `agent/architect`
-**Updated:** 2026-12-07 07:00 EET
+**Updated:** 2026-12-07 07:10 EET
 
 ## Right now
 
@@ -13,7 +13,7 @@
 | T-002 hex map renderer | **DONE.** Approved by the Reviewer on candidate `2903b7f` (11 of 11 criteria, 10 adversarial tests, the page run in a browser and in a vm), merged as `c51628c`; gate on `main`: **77 pass, 0 fail**. |
 | On turn | the Reviewer, for T-003's plan verdict (PLAN_REVIEW, round 0) |
 | Blockers | none |
-| T-003 screen HUD | **Plan revision 1 submitted.** Candidate `1fd9e03`, round 1 of 4, after R-0-plan rejected round 0 with four objections - all four answered and resolved. Nine decisions now, including D-008 (the card's fields, two declared placeholders) and D-009 (leaderboard names). |
+| T-003 screen HUD | **Plan revision 2 submitted.** Candidate `219fb44`, round 2 of 4. Round 1 rejected with O-5, O-6, O-7 - all answered and resolved: the A6 hit rectangles are checked pairwise again, the card's build buttons are the design document's own first five, and the page draws through `demoScreen(demoWorld(DEMO))`, the export the A5 test calls. Ten decisions. |
 | Next | T-003's implementation once the plan is approved: `src/ui/{format,snapshot,layout,draw}.mjs`, the page, three test files |
 
 ## What T-002 added
@@ -56,6 +56,7 @@ here, so the pattern is visible rather than invisible:
 | 2026-12-07 06:52 | T-003 turn taken | main `810e07b` (with `745b5b1`) |
 | 2026-12-07 06:53 | T-003 plan submit | main `1120a6a` |
 | 2026-12-07 07:00 | T-003 plan revision 1 submit | main `24df1bc` |
+| 2026-12-07 07:10 | T-003 plan revision 2 submit | main `a2ac285` |
 
 That is the operator's to fix (a credential for the orchestrator); I do not work around it and I do
 not put credentials anywhere myself.
