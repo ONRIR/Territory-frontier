@@ -579,7 +579,7 @@
     },
     "T-009-buildings": {
       "id": "T-009-buildings",
-      "state": "PLAN_REVIEW",
+      "state": "IMPLEMENTING",
       "round": 0,
       "returnTo": null,
       "candidate": "153c88c36ac8422385443106b97d9054ec321d08",
