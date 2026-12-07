@@ -435,3 +435,24 @@ control and "no units and no income". So the decision is the requester's: a sieg
 in the predicate, or a dated Clarifications section with these numbers and a harness limit set from them.
 
 The lock is released and the turn is not submitted. Nothing is half-written that a next turn cannot pick up.
+
+## 2026-12-07 14:03 - T-013 code round, second stop: A3 cannot pass on the demo seed
+
+Main ruled at 13:59 that a nation which cannot come back is beaten and that is a surrender, defined
+narrowly and measured. Built and measured:
+
+- `cannotRecover()` + the surrender ending in `src/core/match.mjs`: no unowned land on the border, an army
+  at the ceiling its income holds, and no adjacent enemy tile its whole army could beat. It fires only when
+  the other nation can still gain ground, so a mutual stalemate stays a draw.
+- Measured, zero refusals: seed 23 decides at step 9 (map control), seed 5 at 14 and seed 11 at 40
+  (surrender). **Seed 7, the demo seed, does not decide**: 276/124 frozen from step 75 to 200 while 1,235
+  tiles change hands, 3 and 2 units left, `decided()` null. Neither nation is unable to recover, so the
+  surrender rule is right not to fire: seed 7 is a churn, not a one-sided end.
+- Correction: my 13:59 report gave seed 7 as 399/1 by step 125. Those numbers were measured before the
+  undefended-tile capture branch landed and do not reproduce. D-008 carries the numbers this code produces.
+- D-008 (the rule and its definition), D-009 (the siege rule handed to T-014 with the numbers), the probe
+  `evidence/probe-stalemate.mjs`, and A1/A2/A4 tests. Gate: 206 tests, 0 fail.
+- A3 is **not** in the round: it cannot pass on the demo seed, and the seed, the limit and the criterion are
+  the owner's to change. Awaiting Main's decision.
+
+Pushes this turn: `agent/architect` 4da5623.
