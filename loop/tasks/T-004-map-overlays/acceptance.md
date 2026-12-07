@@ -11,10 +11,11 @@ after verifying it. Every box needs at least one test that would fail without th
 
 ## Nation labels
 
-- [ ] **A2** Every nation on the map gets exactly one label carrying a colour swatch, its name
-      and a value; the label is anchored on a tile that nation owns and lies inside its own
-      territory; and no two labels overlap at any supported viewport (844x390 landscape,
-      390x844 portrait, and a zoomed-in camera).
+- [ ] **A2** Every nation whose territory is visible at the camera gets exactly one label carrying
+      a colour swatch, its name and a value; the label is anchored on a tile that nation owns and
+      lies inside its own territory and inside the visible rectangle; no nation with nothing on
+      screen gets a label; and no two labels overlap at any supported viewport (844x390 landscape,
+      390x844 portrait, and a zoomed-in camera chosen so at least one nation is fully off screen).
 
 ## Unit icons
 
@@ -41,3 +42,10 @@ after verifying it. Every box needs at least one test that would fail without th
   it, which is the failure where every test passes and the owner sees nothing. The clarification
   makes the criterion say what it measures. Whether that is a clarification or a loosening is the
   Reviewer's call, not the Architect's.
+- **A2**, 2026-12-07, at the operator's direction: "every nation" is read as every nation whose
+  territory is visible at the camera. The criterion asks for a label anchored on a tile the nation
+  owns and inside its own territory, and a zoomed-in camera can leave a nation no tile on screen at
+  all, so the literal wording and the anchoring rule pull in opposite directions. The clarification
+  mirrors A4, which already culls by the camera: a nation with nothing visible gets no label, and
+  there is no edge-clamped pointer label. Whether that is a clarification or a loosening is the
+  Reviewer's call.
