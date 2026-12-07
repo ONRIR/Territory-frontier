@@ -641,6 +641,21 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 19:51 EET",
       "note": "Main at 19:51 EET on 2026-12-07, authorising exactly two commits and nothing else: 5f8b882797ef32cc842b8fadcd9e4c49d6d50390 (5f8b882, the reviewer's panel list growing to eight with the polygon walk, authorised at 19:19 when he told the reviewer to commit it on agent/architect) and 0e9104e0b853567de00708c94527aceb22f62ce1 (0e9104e, the reviewer's short-band example moving to 320x568, authorised at 19:34). Both are the reviewer's work that reached agent/architect by a fast-forward merge, which leaves them on this branch's first-parent line with no merge to read and nothing in the record to attribute them by. He attests to both from the reviewer's own reports to him, which named both commits as its own and described both changes, and he approved each change before it was made. This entry is a named authorisation of two shas, not a rule: it does not allow anything else on the first-parent line, it is not a standing permission, and a future commit of the reviewer's that lands on this branch unattributed is refused and comes back to him, because attribution is a fact and not a convenience. The same commit lands the durable half he asked for: every turn now ends by recording the branch tip it ended at (turn-ended.branchHead on the board), so the next submit attributes the other side's commits from the orchestrator's own record. No src/ or tests/ file is in this commit.\n"
+    },
+    {
+      "id": "A-046",
+      "kind": "record",
+      "paths": [
+        "loop/orchestrator.mjs",
+        "loop/lib/scope-attribution.mjs",
+        "tests/unit/orchestrator-scope-attribution.test.mjs",
+        "loop/state/approvals.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 19:54 EET",
+      "note": "Main at 19:54 EET on 2026-12-07, refining the scope check so it asks the tree instead of the log, in his words: for every path in the excluded set the content at the tip that submits must be identical to the content from the last commit that touched that path outside the architect's authorship - the reviewer's or main's; an empty net passes, one surviving byte is refused. He refused a further sha authorisation by hand (\"No A-046. I am not going to keep authorising shas by hand; the rule should be right\"), so this entry authorises no commit: it records the rule. Implemented as netExcludedEdits in loop/lib/scope-attribution.mjs, used by both submit and revise: each excluded path is compared at HEAD with the same path at the last foreign commit that touched it, or at the round's base when no foreign commit touched it. Tested with the loophole he named: a cancelling pair passes (the architect's three lines added and then taken out again leave nothing), and a partial revert is still refused because one line survives. The per-commit attribution from A-042 and A-045 still decides which commits are foreign, and the git author field is still never read.\n"
     }
   ]
 }
