@@ -210,6 +210,21 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 14:54 EET",
       "note": "Two things Main authorised in his reply to the reviewer's R-0 plan review. (1) A sixth acceptance criterion, worded exactly as he gave it: 'A6: a match not decided within the step limit ends as a draw, the record names no winner, and the screen shows it as a draw.' It carries his 14:45 ruling; the test asserts the drawn draw names no winner. Added unchecked, because nothing has met it yet. (2) O-7: the board's candidate ec459ec9a5 exists in no ref, and 4281081 is the commit the reviewer actually reviewed, so the board names it."
+    },
+    {
+      "id": "A-016",
+      "kind": "task registration",
+      "paths": [
+        "loop/tasks/T-015-double-upkeep/task.md",
+        "loop/tasks/T-015-double-upkeep/acceptance.md",
+        "loop/state/approvals.json",
+        "loop/state/board.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 15:30 EET",
+      "note": "Main ordered the double-upkeep finding registered as T-015 and queued to start once T-014 is approved and merged, not before. The scope in task.md is his, in four points: one debit of upkeep per step so the ledger movement equals the reported net and the chip, the card and the ledger agree; the fix in the economy rather than the display, with a decision record naming which side was wrong; a test of balance_after - balance_before == reported net over a multi-step run including a step where upkeep exceeds income; and no balance retuning in the same task, with a material change to the T-013 A3 seed results reported and the work stopped there. The finding is his task, measured by the architect while answering T-014's O-9 (src/core/economy.mjs:385 debits upkeep, then applies an income already net of it; the demo state reports 47 and the balance moves 24)."
     }
   ]
 }

@@ -974,15 +974,15 @@
     },
     "T-014-playable-screen": {
       "id": "T-014-playable-screen",
-      "state": "IMPLEMENTING",
-      "round": 1,
-      "returnTo": "PLAN_REVIEW",
-      "candidate": "05a91c1f2cf9913fbdf1252558c15e63e3bf33ef",
+      "state": "CHANGES_REQUESTED",
+      "round": 2,
+      "returnTo": "REVIEW",
+      "candidate": "714f582ee69ac8f5eeae0bf7b94918a28495aaec",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T12:48:27.451Z",
-        "log": "loop/tasks/T-014-playable-screen/gate/gate-r0-architect-revise.log",
-        "summary": "pass=215 fail=0"
+        "at": "2026-12-07T13:29:51.801Z",
+        "log": "loop/tasks/T-014-playable-screen/gate/gate-r1-architect.log",
+        "summary": "pass=230 fail=0"
       },
       "history": [
         {
@@ -1033,9 +1033,36 @@
           "role": "architect",
           "state": "IMPLEMENTING",
           "round": 1
+        },
+        {
+          "at": "2026-12-07T13:30:51.062Z",
+          "event": "review-base",
+          "base": "1b6c7031bf5a73be85bf9d20910a01298a98b4de",
+          "candidate": "714f582ee69ac8f5eeae0bf7b94918a28495aaec"
+        },
+        {
+          "at": "2026-12-07T13:30:51.066Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 1
         }
       ],
-      "reviewBase": null
+      "reviewBase": "1b6c7031bf5a73be85bf9d20910a01298a98b4de"
+    },
+    "T-015-double-upkeep": {
+      "id": "T-015-double-upkeep",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T13:31:18.579Z",
+          "event": "task-registered"
+        }
+      ]
     }
   }
 }
