@@ -1502,9 +1502,23 @@
           "round": 1,
           "state": "REVIEW",
           "branchHead": "6acea0e87d4858e35a6b2c325a2539c5a2e756cf"
+        },
+        {
+          "at": "2026-12-07T19:37:20.673Z",
+          "event": "review-base",
+          "base": "c8e4773266b9827988fc043aab5eff174c5e249f",
+          "candidate": "6acea0e87d4858e35a6b2c325a2539c5a2e756cf"
+        },
+        {
+          "at": "2026-12-07T19:37:20.678Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 1,
+          "branchHead": "c8e4773266b9827988fc043aab5eff174c5e249f"
         }
       ],
-      "reviewBase": null
+      "reviewBase": "c8e4773266b9827988fc043aab5eff174c5e249f"
     },
     "T-024-the-two-languages": {
       "id": "T-024-the-two-languages",
