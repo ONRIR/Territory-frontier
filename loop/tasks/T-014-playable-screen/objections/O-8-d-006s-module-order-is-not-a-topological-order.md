@@ -27,3 +27,20 @@ top-level value it reads while loading - and say that army and combat import eac
 order exists and the acyclic part is what can be ordered. Then either keep this order with that reason, or
 reorder to `core/economy.mjs, core/army.mjs, core/combat.mjs` and keep the topological claim only where it
 holds. A5's byte-equality test is the guard either way.
+
+## Architect response
+
+Accepted, and corrected in the record before this round was submitted. D-006 now says the list is **not** a
+topological order and cannot be one: `core/army.mjs` imports `spend` from `core/economy.mjs` and `resolveFight`
+from `core/combat.mjs`, and `core/combat.mjs` imports four names back from `core/army.mjs`, so the graph has a
+cycle. What the order has to satisfy is narrower, and D-006 states it as that: a module comes after every module
+whose **top-level** value it reads while loading, and everything read inside a function body is order-free because
+function declarations hoist across the concatenated script. The order is the page's existing one with the engine
+inserted before the `ui/` modules.
+
+It is also no longer a claim. The engine's own concatenation failed the first time it ran - three top-level names
+collided across modules (`MAX_LEVEL` in army and buildings, `BASE_COST` in buildings and expansion, `RESOURCES` in
+economy and snapshot) and the page's script threw `Identifier 'MAX_LEVEL' has already been declared`. The page
+test runs the built script and compares what it draws with the test's own call, which is the guard O-8 asks for.
+The three renames are in this round: army's `ARMY_MAX_LEVEL`, expansion's private `EXPAND_BASE_COST`, and the
+strip's `CHIP_RESOURCES`; the economy's `RESOURCES` keeps its name because your adversarial test imports it.

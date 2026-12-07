@@ -974,9 +974,9 @@
     },
     "T-014-playable-screen": {
       "id": "T-014-playable-screen",
-      "state": "REVIEW",
-      "round": 1,
-      "returnTo": "PLAN_REVIEW",
+      "state": "CHANGES_REQUESTED",
+      "round": 2,
+      "returnTo": "REVIEW",
       "candidate": "714f582ee69ac8f5eeae0bf7b94918a28495aaec",
       "gate": {
         "status": "PASS",
