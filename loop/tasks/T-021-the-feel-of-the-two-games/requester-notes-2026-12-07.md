@@ -41,3 +41,26 @@ authoritative version possible: deterministic simulation, a seeded RNG, and a re
 
 T-017 first, always. This plan is drafted in the gap after T-017's plan is approved and before T-017's code starts,
 or after T-017 lands if there is no gap, and it comes to Main before any `src/` file moves.
+
+## Added at 18:37 EET: what else the document must carry, in his words
+
+On top of the seven questions, the document carries:
+
+1. **The current files the change touches**, named.
+2. **The existing systems that must be preserved** - the ones that must still work when the change lands.
+3. **How each stage is tested.**
+4. **The rollback plan** if something breaks.
+5. **The risk, and the phone-performance estimate.**
+6. **A clear separation of what runs locally today from what would need a server later.**
+
+## His four questions, which the document has to survive
+
+He will read it critically and asked: are the calculations sane; is the movement actually implementable; will it
+really give the feel of the two games; and are there decisions in it that would force us to rebuild the engine
+later. The plan answers all four in its own words, and the last one is why the plan names its irreversible choices.
+
+## His hard condition, restated
+
+No engine edit and no file rewrite before the document is reviewed and approved by him. `demo/index.html` stays the
+primary run-and-test build for the whole of development.
+

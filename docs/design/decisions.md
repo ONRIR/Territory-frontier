@@ -75,3 +75,15 @@ What that means for the build:
   matter inside the first handful of steps. T-009 and T-012 take their budgets from
   `loop/tasks/T-008-economy/decisions/D-005-the-match-length-and-what-it-implies.md`, which derives
   them from this decision.
+
+### D-005 - No map editor: the development side makes the maps
+
+**The owner's own decision, relayed by Main at 18:37 EET on 2026-12-07:** cancel the map editor entirely. The
+development side makes the maps; the player only browses and selects one.
+
+**The contradiction, left open rather than resolved.** The documents he forwarded after that sentence still list a
+map editor in two places - the design document's section 17 and its roadmap. Main has taken his own sentence as the
+decision and asked him to confirm it is out everywhere. Until he answers, this record is the working decision and
+the conflict stays visible here: no editor is built, and no work is done to remove one that does not exist. When he
+confirms, section 17 is amended and this note is closed.
+
