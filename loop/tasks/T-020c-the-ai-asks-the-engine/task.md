@@ -43,9 +43,12 @@ call site while both predicates survive leaves the same defect reachable from th
   a screen test, never in an AI decision test, and `tests/unit/match-ai-versus-ai.test.mjs` only consumes the order list.
 - **`:306` is shown redundant rather than assumed.** `canPay(cost, upkeepDelta)` has no equivalent in `canAfford`, so the
   document shows why the upkeep delta does not matter there: `:304` breaks when `bill + row.upkeep > floor(gross *
-  ARMY_MARGIN)` and `:305` breaks when the balance is below the unit's cost, and `ARMY_MARGIN <= 1` with a non-negative
-  gross makes `balance - cost + gross - upkeep - delta >= 0` follow from those two. A test pins the recruit rung's refusal
-  so the argument is checked and not just written.
+  ARMY_MARGIN)` and `:305` breaks when the balance is below the unit's cost, and `ARMY_MARGIN` is 0.75 (`ai.mjs:52`) with
+  a non-negative gross, so those two make `balance - cost + gross - upkeep - delta >= 0` follow. **That implication needs
+  one more premise and it is true: `upkeep <= bill`**, because `bill` is recomputed inside the loop at `:303` and the only
+  accepted orders that move it add units or buildings, so the hoisted `upkeep` can only lag below it; without that clause
+  the argument does not close. A test pins the recruit rung's refusal **and carries a case where an order was accepted
+  since the last refresh**, because otherwise it passes on the stale pair and asserts nothing.
 - **The fix removes the cost rather than moving it.** `canAfford` computes `stocksOf`, which reads the ledger, the treasury
   and `nationPopulation`, and `nationPopulation` walks the map (`economy.mjs:142-144`). So a `canAfford` call is O(cells),
   and the expand rung calls its predicate once per candidate tile (`ai.mjs:255`): a straight swap would put a map walk
@@ -97,8 +100,10 @@ fails if the guard is removed.
 The recruit site at `:306` is the third case, and it is redundant rather than converted. `canAfford` has no upkeep-delta
 argument, so the document shows the arithmetic instead of assuming it: `:304` breaks when `bill + row.upkeep > floor(gross *
 ARMY_MARGIN)` and `:305` breaks when the balance is below the unit's cost; with `ARMY_MARGIN <= 1` and a non-negative gross
-those two imply `balance - cost + gross - upkeep - delta >= 0`, which is what `canPay(row.cost, row.upkeep)` asked. A test
-pins the recruit rung's refusal, so the redundancy is checked rather than argued.
+those two imply `balance - cost + gross - upkeep - delta >= 0`, which is what `canPay(row.cost, row.upkeep)` asked - given
+one more premise, `upkeep <= bill`, which holds because `bill` is recomputed inside the loop (`:303`) and the only accepted
+orders that move it add units or buildings, so the hoisted `upkeep` can only lag below it. A test pins the recruit rung's
+refusal **with an accepted order behind it**, so the redundancy is checked rather than argued.
 
 **2. Does `canAfford` check the same state and the same resources execution will use?** Yes, when the AI hands it the
 same shape the engine does - and the call is not free, which is why the fix is shaped the way it is below. The engine's build calls `spend({ map, ownership, ledger, treasury, playerId }, { gold: cost })`
@@ -120,8 +125,11 @@ meet**: `decide` plans on `cloneState(state)` with the earlier nations' `pending
 balance a build sees is the balance after the earlier commands in the same list. That equivalence gets one test: clone,
 apply the same order list, and assert the AI's verdict at each candidate matches what the engine's `spend` does with it.
 **The call is O(cells)**: `canAfford` calls `stocksOf`, which walks the map for `nationPopulation`
-(`economy.mjs:142-144`, `287-295`), so it is called once per candidate decision and not once per candidate tile - see the
-O(1) pre-check in "What the fix is". Every cost the AI tests today is gold (`expansionCost` and `BASE_COST` return
+(`economy.mjs:142-144`, `287-295`), so it is called once per **accepted order** - plus the build and recruit sites, which
+test one candidate each - and not once per candidate tile, which is what the O(1) pre-check in "What the fix is" buys. The
+bound is not a sentence to be taken on trust: the expand rung makes **44 to 50 expand attempts per decision**
+(`scripts/bench/NEXT.md:14`), and the counting wrapper asserts **no more than one `canAfford` call per accepted order, plus
+one**, so the number in the test is the bound and not a guess about a sentence. Every cost the AI tests today is gold (`expansionCost` and `BASE_COST` return
 numbers), so `{ gold: cost }` is the shape, and `canAfford` refusing a population cost (`economy.mjs:307-309`) is correct
 and is not to be "fixed" later.
 
@@ -166,8 +174,8 @@ would notice; **the clone-state equivalence test** in Q2, because the AI's clone
 or its verdicts are about a different world. **Determinism and the golden are two claims, and neither substitutes for the other**: the determinism test compares two
 runs of the new code and proves the new code is stable; the settlement golden compares the new numbers against the ones
 the AI budgeted with before the refactor. Both are required. **The `canAfford` call count is a test, not a hope**: A4's counting wrapper
-counts `canAfford` calls beside settlement calls, so "once per candidate decision, not once per candidate tile" is a
-number in the suite rather than a sentence in this document.
+counts `canAfford` calls beside settlement calls, so "once per accepted order, plus one, and not once per candidate tile"
+is a number in the suite rather than a sentence in this document.
 
 ## What each size buys, stated plainly
 
@@ -213,7 +221,19 @@ openly: the AI's output changes in the forward direction** - it issues builds th
 golden or benchmark fixture produced after this task is not comparable to one produced before it, and the before/after
 comparison has to be re-run from a fresh matching case rather than reused.
 
+## The reviewer's document pass
+
+**APPROVE**, given against this document at `bb235dd` on 2026-12-07 at 23:10 and recorded in
+`loop/tasks/T-020c-the-ai-asks-the-engine/reviews/R-0-plan.md` at `7ae7516` on `agent/reviewer`. It was taken out of band
+because a `submit architect` advances the loop's live task, which is the paused T-017b, and this task keeps the position
+the owner put it in. The pass recomputed every citation the document makes and named three wording minors, landed in the
+commit after `bb235dd`: the `upkeep <= bill` premise under the recruit proof, with a test case that has an accepted order
+behind it; the `canAfford` call bound stated as accepted orders plus one; and A4 narrowed to the settlement. **The
+eventual in-loop PLAN submit is therefore a formality and not a second review**; what the reviewer will check at the code
+round is listed at the end of R-0.
+
 ## Definition of done
+
 
 Every criterion in `acceptance.md` ticked, a green gate on `main`, the before/after comparison run on fresh matching cases
 at the four sizes in the order A6 fixes, and a reviewer approval that cites the mutation it ran for each criterion. **The

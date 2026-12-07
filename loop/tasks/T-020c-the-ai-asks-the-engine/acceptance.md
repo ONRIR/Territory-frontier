@@ -20,7 +20,10 @@ taken while every build fails is not a baseline.
       test, because nothing asserts it today**: an AI whose settlement the balance cannot cover emits no `end-step`, and
       the test fails if the guard is removed or turned into `canAfford(state, { gold: 0 })`, which is true for every
       non-negative balance. **The recruit site is shown redundant, not assumed**: `:304` and `:305` already bound the bill
-      and the balance, and a test pins the recruit rung's refusal so the argument is checked.
+      and the balance, and a test pins the recruit rung's refusal so the argument is checked - **including a case where
+      an order has been accepted since the last refresh**, because without one the test passes on the stale `upkeep`/`bill`
+      pair and asserts nothing. The implication also needs `upkeep <= bill`, which holds because `bill` is recomputed
+      inside the loop (`ai.mjs:303`) and only accepted orders that add units or buildings move it.
 - [ ] **A2 A build order the AI issues succeeds when the resources are there.** On a fixture with enough gold, the AI
       issues a build, `step` applies it, and the building is present on the tile afterwards. The fixture must have the
       cash: a fixture that cannot pay makes this criterion pass for the wrong reason, so the test asserts the balance
@@ -36,8 +39,8 @@ taken while every build fails is not a baseline.
       criterion passes vacuously if the AI simply orders nothing, so the same test file must also carry A2's accepted
       build: an AI that orders nothing fails A2, and an AI that orders and is refused fails A3.
 - [ ] **A4 Income and upkeep are reused safely while the state has not changed, with an invalidation condition a test can
-      violate.** `settlement()` and `ownedTiles()` leave the per-candidate loop: computed once per decision, reused across
-      candidates, and **recomputed when an order is accepted** - that is the invalidation condition, and it is the fix the
+      violate.** `settlement()` leaves the per-candidate loop: computed once per decision, reused across candidates, and
+      **recomputed when an order is accepted** - that is the invalidation condition, and it is the fix the
       owner approved as the first item of his order, not a deferred one. Two tests,
       and the second is the one that matters: a counting wrapper asserts reuse inside a candidate evaluation, and a test
       that accepts an order and then asserts the AI's affordability verdict reflects the **new** balance - which a cache
@@ -47,8 +50,12 @@ taken while every build fails is not a baseline.
       together on accept**: `gross` and `upkeep` are hoisted today (`ai.mjs:183-184`) and never refreshed, so the accept
       path recomputes `balance`, `gross` and `upkeep` in one step and `landBudget()`/`spare()` read the refreshed pair -
       a fresh settlement beside a stale pair is refused as evidence. **And the call count is a number, not a claim**: the
-      counting wrapper counts `canAfford` calls as well as settlement calls, so the O(1) pre-check per candidate with
-      `canAfford` only for the candidate about to be accepted is asserted, not described. A test that only compares two identical steps passes both a cache that is never
+      counting wrapper counts `canAfford` calls as well as settlement calls and asserts **no more than one `canAfford` call
+      per accepted order, plus one** - the expand rung makes 44 to 50 expand attempts per decision
+      (`scripts/bench/NEXT.md:14`) - so the O(1) pre-check with `canAfford` only for the candidate about to be accepted is
+      asserted, not described. The `ownedTiles` work that costs 1,555 ms at 4,096 is nested inside
+      `nationYield`/`nationUpkeep` (`NEXT.md:30`), so it follows from this lift; `ai.mjs`'s own helper is not that cost and
+      is not what this criterion is about. A test that only compares two identical steps passes both a cache that is never
       invalidated and one invalidated every step, and is not accepted as evidence here.
 
 ## The tests themselves
