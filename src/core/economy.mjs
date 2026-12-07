@@ -187,10 +187,13 @@ export function nationUpkeep({ map, ownership, playerId, buildings, units }) {
 }
 
 /** The net: the yield less the upkeep, for the two resources upkeep covers. */
-export function nationIncome({ map, ownership, playerId, taxLevel, buildings }) {
+export function nationIncome({ map, ownership, playerId, taxLevel, buildings, units }) {
   const gross = nationYield({ map, ownership, playerId, taxLevel, buildings });
   if (!gross.ok) return gross;
-  const cost = nationUpkeep({ map, ownership, playerId, buildings });
+  // T-015's O-5: the army's upkeep is part of the bill `stepEconomy` charges, so a forecast that leaves `units`
+  // out is a second arithmetic - it printed an income the settlement and the ledger did not agree with as soon as
+  // a nation owned a unit.
+  const cost = nationUpkeep({ map, ownership, playerId, buildings, units });
   if (!cost.ok) return cost;
   const income = { ...gross.yield };
   for (const resource of Object.keys(cost.upkeep)) income[resource] = gross.yield[resource] - cost.upkeep[resource];

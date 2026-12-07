@@ -145,7 +145,7 @@ function resourcesFor(totals, { gold = 0, goldDelta = 0 } = {}) {
  * card draws the nation's army and the upkeep it pays instead, both read from the state.
  */
 function selectedFor({ map, ownership, playerId, playerIds, totals, ledger, buildings, units, taxLevel, tile }) {
-  const income = nationIncome({ map, ownership, playerId, taxLevel, buildings });
+  const income = nationIncome({ map, ownership, playerId, taxLevel, buildings, units });
   const upkeep = nationUpkeep({ map, ownership, playerId, buildings, units });
   const goldIncome = income.ok ? income.income.gold : 0;
   const goldUpkeep = upkeep.ok ? upkeep.upkeep.gold : 0;
@@ -208,7 +208,7 @@ export function buildSnapshot({ state, map, ownership, turn = 0, selectedId, sel
 
   const totals = new Map(playerIds.map((id) => [id, totalsFor({ map: map_, ownership: ownership_, playerId: id })]));
   const selectedTotals = totals.get(chosen);
-  const selectedIncome = nationIncome({ map: map_, ownership: ownership_, playerId: chosen, taxLevel: taxOf(chosen), buildings });
+  const selectedIncome = nationIncome({ map: map_, ownership: ownership_, playerId: chosen, taxLevel: taxOf(chosen), buildings, units });
 
   const ranked = playerIds
     .map((id) => ({
