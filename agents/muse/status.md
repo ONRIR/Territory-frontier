@@ -805,3 +805,30 @@ Mutation, run and reverted: restoring the debit inside `stepEconomy` fails five 
 
 Gate PASS 235/0 (`gate-r1-architect.log`), state on main `6646181`, pushed.
 
+
+## 17:28 EET - T-015 round 2 submitted (O-5, O-6)
+
+O-5 fixed the way the reviewer and the operator both named: `nationIncome` now takes `units` and passes them to
+`nationUpkeep`, and both snapshot call sites pass them, so the card's INCOME/TURN and UPKEEP are computed from the
+same bill the settlement charges and the card cannot contradict itself. One number, one home.
+
+Asserted where it bites: a second `screen-step` A2 test draws the state with five tanks, reads the card's drawn
+value (`data-value-for="incomePerTurn"`), and asserts it equals the chip's drawn delta and the ledger's movement.
+Mutation run and reverted: `nationIncome` dropping `units` again fails it with "the card's INCOME/TURN is not the
+movement the step made" (1 pass 1 fail).
+
+O-6 answered: the plan's mutation table now names a mutation that bites for every test - the restored
+`ledger.debit(playerId, full.upkeep.gold)` for A1/A2/A3 ("the ledger moved 24 while the step reported 47"; "-287
+against -64"), the same restoration for the chip, `nationIncome` dropping `units` for the card, the same
+restoration for T-013's A3 (drawn set back to `[7]`) - and the two silent rows are gone, with the reason written
+down: after the fix the forecast and the movement are the same number, and the A3 state can always pay its
+negative net so the clamp never reaches the refusal path. The test file's docstring names the proving mutation
+instead of the inherited pair.
+
+Both objections carry an `## Architect response`.
+
+T-019 registered as the operator ordered, behind T-016: `loop/tasks/T-019-a-state-that-can-show-a-divergence/`,
+four criteria, a state that carries units, buildings and a non-default tax level at once. A-022 names its paths;
+the board records it at PLAN.
+
+Gate PASS 236/0 (`gate-r2-architect.log`), state on main `61fa9bd`, pushed.

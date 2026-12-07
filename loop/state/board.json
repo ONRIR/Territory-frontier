@@ -1074,14 +1074,14 @@
     "T-015-double-upkeep": {
       "id": "T-015-double-upkeep",
       "state": "REVIEW",
-      "round": 1,
-      "returnTo": "PLAN_REVIEW",
-      "candidate": "7bccad153b02bd4debe8d3a7f8e5add7db1c42bf",
+      "round": 2,
+      "returnTo": "REVIEW",
+      "candidate": "732b8fbf3c01640441729379562a76df22da948a",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T15:00:33.988Z",
-        "log": "loop/tasks/T-015-double-upkeep/gate/gate-r1-architect.log",
-        "summary": "pass=235 fail=0"
+        "at": "2026-12-07T15:30:14.325Z",
+        "log": "loop/tasks/T-015-double-upkeep/gate/gate-r2-architect.log",
+        "summary": "pass=236 fail=0"
       },
       "history": [
         {
@@ -1122,9 +1122,29 @@
           "role": "architect",
           "state": "IMPLEMENTING",
           "round": 1
+        },
+        {
+          "at": "2026-12-07T15:19:16.736Z",
+          "event": "review-base",
+          "base": "28501c0a139faeadab3bdf0c6238bb457da2d30a",
+          "candidate": "7bccad153b02bd4debe8d3a7f8e5add7db1c42bf"
+        },
+        {
+          "at": "2026-12-07T15:19:16.739Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T15:25:17.994Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "CHANGES_REQUESTED",
+          "round": 2
         }
       ],
-      "reviewBase": null
+      "reviewBase": "28501c0a139faeadab3bdf0c6238bb457da2d30a"
     },
     "T-016-a4-checks-every-box": {
       "id": "T-016-a4-checks-every-box",
@@ -1164,6 +1184,20 @@
       "history": [
         {
           "at": "2026-12-07T14:22:18.392Z",
+          "event": "task-registered"
+        }
+      ]
+    },
+    "T-019-a-state-that-can-show-a-divergence": {
+      "id": "T-019-a-state-that-can-show-a-divergence",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T15:28:08.661Z",
           "event": "task-registered"
         }
       ]
