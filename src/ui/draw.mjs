@@ -1,0 +1,336 @@
+/**
+ * The screen as a string (A6, A7, A9, A10, A11).
+ *
+ * Everything the chrome draws is our own path data and our own palette (D-006): no image, no
+ * embedded payload, no font file, no remote reference, and nothing traced from the mockup. Colours
+ * are the terrain and player colours `src/render/palette.mjs` already defines, plus the four
+ * surfaces declared below.
+ *
+ * Every string is a `<text>` element with `textLength` set to the width the layout gave it (D-001),
+ * so a label cannot spill into its neighbour whatever font the viewer has, and every string a
+ * panel carries is a drawn element a test can find by its content rather than a rectangle that
+ * happens to sit in the right place.
+ *
+ * Deterministic: fixed attribute order, every number through `formatNumber`, no clock, no random,
+ * no locale. The same viewport and snapshot are the same bytes (A7).
+ */
+
+import { formatNumber, toSvg } from '../render/svg.mjs';
+import { BACKGROUND } from '../render/scene.mjs';
+import { formatDelta, formatValue } from './format.mjs';
+import { ACTION_ENTRIES, BUILD_BUTTONS, RAIL_BUTTONS } from './snapshot.mjs';
+
+/** The four surfaces the chrome adds to the render palette. Opaque: a panel is not a window. */
+export const PANEL = '#101a22';
+export const PANEL_STROKE = '#2b3d4c';
+export const INK = '#e9f1f7';
+export const DIM = '#93a8b8';
+export const ACCENT = '#4fc3b4';
+export const FONT = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+
+const esc = (value) => String(value)
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;');
+
+/**
+ * An upper bound on a character's advance, in ems. The drawn width is `min(box width, this
+ * estimate)`: a short string sits at its natural width instead of being stretched across its box,
+ * and a long one is compressed into it. Either way `textLength` never exceeds the box, so D-001's
+ * guarantee - a label cannot reach its neighbour, whatever font the viewer has - still holds.
+ */
+const ADVANCE = 0.62;
+
+function fitWidth(content, box, size) {
+  const natural = String(content).length * size * ADVANCE;
+  return Math.min(box.w, Math.max(natural, size * 0.6));
+}
+
+/** A text element filling its box exactly, baseline centred in it. */
+function text(content, box, options = {}) {
+  const size = options.size ?? box.size ?? 8;
+  const fill = options.fill ?? INK;
+  const weight = options.weight ?? 500;
+  const baseline = box.y + (box.h + size * 0.7) / 2;
+  const extra = options.attrs ? ` ${options.attrs}` : '';
+  return `<text x="${formatNumber(box.x)}" y="${formatNumber(baseline)}" font-family="${esc(FONT)}" font-size="${size}"`
+    + ` font-weight="${weight}" fill="${esc(fill)}" textLength="${formatNumber(fitWidth(content, box, size))}" lengthAdjust="spacingAndGlyphs"${extra}>`
+    + `${esc(content)}</text>`;
+}
+
+function rect(box, fill, options = {}) {
+  const stroke = options.stroke ? ` stroke="${esc(options.stroke)}"` : '';
+  const rx = options.rx === undefined ? '' : ` rx="${formatNumber(options.rx)}"`;
+  const extra = options.attrs ? ` ${options.attrs}` : '';
+  return `<rect x="${formatNumber(box.x)}" y="${formatNumber(box.y)}" width="${formatNumber(box.w)}" height="${formatNumber(box.h)}"`
+    + ` fill="${esc(fill)}"${stroke}${rx}${extra}/>`;
+}
+
+function panel(box, name) {
+  return rect(box, PANEL, { stroke: PANEL_STROKE, rx: 3, attrs: `data-panel="${esc(name)}"` });
+}
+
+/* ------------------------------------------------------------------ glyphs
+ * Our own marks, each built from the box it sits in so it scales with the panel and cannot drift
+ * from the layout. Nothing here is a trace of the mockup: they are polygons and arcs.
+ */
+
+const at = (b, fx, fy) => `${formatNumber(b.x + b.w * fx)},${formatNumber(b.y + b.h * fy)}`;
+
+const GLYPHS = {
+  /** A ring: two concentric circles, the inner one cut out. */
+  ring: (b) => `M ${at(b, 0.5, 0)} A 0.5 0.5 0 1 0 ${at(b, 0.5, 1)} A 0.5 0.5 0 1 0 ${at(b, 0.5, 0)} Z `
+    + `M ${at(b, 0.5, 0.3)} A 0.2 0.2 0 1 1 ${at(b, 0.5, 0.7)} A 0.2 0.2 0 1 1 ${at(b, 0.5, 0.3)} Z`,
+  /** A coin: a disc with a bar across it. */
+  coin: (b) => `M ${at(b, 0.5, 0)} A 0.5 0.5 0 1 0 ${at(b, 0.5, 1)} A 0.5 0.5 0 1 0 ${at(b, 0.5, 0)} Z `
+    + `M ${at(b, 0.15, 0.45)} L ${at(b, 0.85, 0.45)} L ${at(b, 0.85, 0.55)} L ${at(b, 0.15, 0.55)} Z`,
+  /** A bolt. */
+  bolt: (b) => `M ${at(b, 0.58, 0)} L ${at(b, 0.16, 0.58)} L ${at(b, 0.45, 0.58)} L ${at(b, 0.36, 1)} `
+    + `L ${at(b, 0.84, 0.4)} L ${at(b, 0.52, 0.4)} Z`,
+  /** A hull: a trapezoid with a keel line. */
+  hull: (b) => `M ${at(b, 0, 0.3)} L ${at(b, 1, 0.3)} L ${at(b, 0.76, 0.86)} L ${at(b, 0.24, 0.86)} Z`,
+  /** A sail: a triangle on a mast. */
+  sail: (b) => `M ${at(b, 0.5, 0)} L ${at(b, 0.5, 0.8)} L ${at(b, 0.05, 0.8)} Z `
+    + `M ${at(b, 0.58, 0.12)} L ${at(b, 0.58, 0.8)} L ${at(b, 0.95, 0.8)} Z`,
+  /** A wing: two swept triangles. */
+  wing: (b) => `M ${at(b, 0.5, 0.05)} L ${at(b, 0.1, 0.85)} L ${at(b, 0.5, 0.62)} Z `
+    + `M ${at(b, 0.5, 0.05)} L ${at(b, 0.9, 0.85)} L ${at(b, 0.5, 0.62)} Z`,
+  /** A shield. */
+  shield: (b) => `M ${at(b, 0.5, 0)} L ${at(b, 0.95, 0.18)} L ${at(b, 0.95, 0.52)} `
+    + `L ${at(b, 0.5, 1)} L ${at(b, 0.05, 0.52)} L ${at(b, 0.05, 0.18)} Z`,
+  /** A chart: three bars. */
+  chart: (b) => `M ${at(b, 0.05, 0.55)} L ${at(b, 0.28, 0.55)} L ${at(b, 0.28, 1)} L ${at(b, 0.05, 1)} Z `
+    + `M ${at(b, 0.38, 0.3)} L ${at(b, 0.62, 0.3)} L ${at(b, 0.62, 1)} L ${at(b, 0.38, 1)} Z `
+    + `M ${at(b, 0.72, 0.1)} L ${at(b, 0.95, 0.1)} L ${at(b, 0.95, 1)} L ${at(b, 0.72, 1)} Z`,
+  /** A compass: a diamond with a needle. */
+  compass: (b) => `M ${at(b, 0.5, 0)} L ${at(b, 1, 0.5)} L ${at(b, 0.5, 1)} L ${at(b, 0, 0.5)} Z `
+    + `M ${at(b, 0.5, 0.24)} L ${at(b, 0.62, 0.5)} L ${at(b, 0.5, 0.76)} L ${at(b, 0.38, 0.5)} Z`,
+  /** A gear: an octagon with a hole. */
+  gear: (b) => `M ${at(b, 0.32, 0)} L ${at(b, 0.68, 0)} L ${at(b, 1, 0.32)} L ${at(b, 1, 0.68)} `
+    + `L ${at(b, 0.68, 1)} L ${at(b, 0.32, 1)} L ${at(b, 0, 0.68)} L ${at(b, 0, 0.32)} Z `
+    + `M ${at(b, 0.38, 0.38)} L ${at(b, 0.62, 0.38)} L ${at(b, 0.62, 0.62)} L ${at(b, 0.38, 0.62)} Z`,
+  /** A pennant on a pole. */
+  pennant: (b) => `M ${at(b, 0.12, 0)} L ${at(b, 0.12, 1)} L ${at(b, 0.24, 1)} L ${at(b, 0.24, 0.66)} `
+    + `L ${at(b, 0.95, 0.46)} L ${at(b, 0.24, 0.26)} L ${at(b, 0.24, 0)} Z`,
+  /** A walled city: a block with crenellations. */
+  city: (b) => `M ${at(b, 0.05, 0.35)} L ${at(b, 0.28, 0.35)} L ${at(b, 0.28, 0.2)} L ${at(b, 0.44, 0.2)} `
+    + `L ${at(b, 0.44, 0.35)} L ${at(b, 0.62, 0.35)} L ${at(b, 0.62, 0.12)} L ${at(b, 0.95, 0.12)} `
+    + `L ${at(b, 0.95, 1)} L ${at(b, 0.05, 1)} Z`,
+};
+
+/** A chevron, drawn as a stroked polyline because that is what it is. */
+function chevron(box, direction) {
+  const x1 = direction === 'left' ? 0.72 : 0.28;
+  const x2 = direction === 'left' ? 0.3 : 0.7;
+  return `<path d="M ${at(box, x1, 0.12)} L ${at(box, x2, 0.5)} L ${at(box, x1, 0.88)}" fill="none"`
+    + ` stroke="${esc(INK)}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"`
+    + ` data-glyph="chevron-${direction}"/>`;
+}
+
+function glyph(name, box, fill = ACCENT, extra = '') {
+  const path = GLYPHS[name];
+  if (!path) throw new Error(`no glyph named ${name}`);
+  return `<path d="${path(box)}" fill="${esc(fill)}" fill-rule="evenodd" data-glyph="${esc(name)}"${extra}/>`;
+}
+
+/* ------------------------------------------------------------------ panels
+ */
+
+function drawStrip({ hud, snapshot }) {
+  const { strip } = hud;
+  const out = [panel(strip, 'strip')];
+  out.push(text('TERRITORY FRONTIER', strip.title, { size: strip.title.size, weight: 700, attrs: 'data-field="title"' }));
+  out.push(text(`TURN ${snapshot.turn}`, strip.turn.label, { size: strip.turn.label.size, weight: 600, fill: ACCENT, attrs: 'data-field="turn"' }));
+  strip.turn.nextTurn.forEach((b, index) => {
+    out.push(chevron(b, index === 0 ? 'left' : 'right'));
+  });
+  const chipGlyphs = { population: 'ring', money: 'coin', power: 'bolt', tanks: 'hull', ships: 'sail', planes: 'wing' };
+  snapshot.resources.forEach((resource, index) => {
+    const chip = strip.chips[index];
+    if (!chip) throw new Error(`the strip has no box for resource ${resource.id}`);
+    out.push(rect(chip, '#16232d', { stroke: PANEL_STROKE, rx: 2 }));
+    out.push(glyph(chipGlyphs[resource.id], chip.glyph));
+    out.push(text(resource.label, chip.label, { size: chip.label.size, fill: DIM, attrs: `data-resource="${esc(resource.id)}" data-part="label"` }));
+    out.push(text(formatValue(resource.value), chip.value, { size: chip.value.size, weight: 700, attrs: `data-resource="${esc(resource.id)}" data-part="value"` }));
+    out.push(text(formatDelta(resource.delta), chip.delta, { size: chip.delta.size, fill: resource.delta < 0 ? '#e2827a' : ACCENT, attrs: `data-resource="${esc(resource.id)}" data-part="delta"` }));
+  });
+  const controlGlyphs = { research: 'chart', diplomacy: 'pennant', more: 'gear' };
+  const controlLabels = { research: 'RESEARCH', diplomacy: 'DIPLOMACY', more: 'MORE' };
+  strip.controls.forEach((control) => {
+    out.push(rect(control.box, '#1b2a35', { stroke: PANEL_STROKE, rx: 2 }));
+    const g = { x: control.box.x + 4, y: control.box.y + 4, w: 12, h: 12 };
+    out.push(glyph(controlGlyphs[control.id], g));
+    out.push(text(controlLabels[control.id], { ...control.box, x: control.box.x + 18, w: control.box.w - 20, h: control.box.h, size: 8 }, { fill: INK, attrs: `data-control="${esc(control.id)}"` }));
+  });
+  return out.join('\n');
+}
+
+function drawLeaderboard({ hud, snapshot }) {
+  const { leaderboard } = hud;
+  const out = [panel(leaderboard, 'leaderboard')];
+  out.push(text('NATIONS', leaderboard.title, { size: leaderboard.title.size, fill: DIM, weight: 700 }));
+  const rows = leaderboard.rows.slice(0, Math.min(8, snapshot.nations.length));
+  rows.forEach((row, index) => {
+    const nation = snapshot.nations[index];
+    out.push(`<g data-leaderboard-row="${row.rank}">`);
+    out.push(text(String(nation.rank), row.rankBox, { size: row.rankBox.size, fill: DIM }));
+    out.push(rect(row.swatch, nation.color, { rx: 1 }));
+    out.push(text(nation.name, row.name, { size: row.name.size, weight: 600 }));
+    out.push(text(formatValue(nation.value), row.value, { size: row.value.size, fill: ACCENT }));
+    out.push('</g>');
+  });
+  return out.join('\n');
+}
+
+function drawCard({ hud, snapshot }) {
+  const { card } = hud;
+  const { selected } = snapshot;
+  const out = [panel(card, 'card')];
+  out.push(rect(card.swatch, selected.color, { rx: 1 }));
+  out.push(text(selected.name, card.title, { size: card.title.size, weight: 700, attrs: 'data-field="name"' }));
+  const labels = {
+    population: 'POPULATION', incomePerTurn: 'INCOME/TURN', manpower: 'MANPOWER', stability: 'STABILITY',
+  };
+  const values = {
+    population: formatValue(selected.population),
+    incomePerTurn: formatDelta(selected.incomePerTurn),
+    manpower: formatValue(selected.manpower),
+    stability: `${formatValue(selected.stability)}%`,
+  };
+  card.fields.forEach((field) => {
+    out.push(text(labels[field.id], field.label, { size: field.label.size, fill: DIM, attrs: `data-field="${esc(field.id)}"` }));
+    out.push(text(values[field.id], field.value, { size: field.value.size, weight: 700, attrs: `data-value-for="${esc(field.id)}"` }));
+  });
+  const buildGlyphs = ['city', 'gear', 'sail', 'shield', 'bolt'];
+  card.buttons.forEach((button) => {
+    const entry = BUILD_BUTTONS[button.slot];
+    out.push(rect(button.box, '#1b2a35', { stroke: PANEL_STROKE, rx: 2 }));
+    out.push(glyph(buildGlyphs[button.slot], { x: button.box.x + 3, y: button.box.y + 3, w: 10, h: 10 }));
+    out.push(text(entry.label, { ...button.box, x: button.box.x + 15, w: button.box.w - 17, h: button.box.h, size: 8 }, { attrs: `data-build="${esc(entry.id)}"` }));
+  });
+  return out.join('\n');
+}
+
+function drawActionBar({ hud }) {
+  const { actionBar } = hud;
+  const out = [panel(actionBar, 'actionBar')];
+  const actionGlyphs = ['bolt', 'chevron-right', 'shield', 'hull', 'pennant'];
+  actionBar.entries.forEach((entry, index) => {
+    const item = ACTION_ENTRIES[index];
+    out.push(rect(entry.box, '#16232d', { stroke: PANEL_STROKE, rx: 2 }));
+    if (actionGlyphs[index] === 'chevron-right') out.push(chevron(entry.glyph, 'right'));
+    else out.push(glyph(actionGlyphs[index], entry.glyph));
+    out.push(text(item.label, entry.label, { size: entry.label.size, weight: 600, attrs: `data-action="${esc(item.id)}"` }));
+  });
+  return out.join('\n');
+}
+
+function drawRail({ hud }) {
+  const { rail } = hud;
+  const out = [panel(rail, 'rail')];
+  const railGlyphs = ['compass', 'hull', 'sail', 'gear', 'chart'];
+  rail.buttons.forEach((button, index) => {
+    const item = RAIL_BUTTONS[index];
+    out.push(rect(button.box, '#16232d', { stroke: PANEL_STROKE, rx: 2 }));
+    out.push(glyph(railGlyphs[index], button.glyph));
+    out.push(text(item.label, button.label, { size: button.label.size, weight: 600, attrs: `data-rail="${esc(item.id)}"` }));
+  });
+  return out.join('\n');
+}
+
+/**
+ * The minimap: the frame, and inside it the map's own tiles scaled down. The shapes are the scene
+ * the page already drew, so nothing here is a second, invented map - and when no scene is given
+ * (a layout on its own, as the layout tests use it) the frame and its label are all it draws.
+ */
+function drawMinimap({ hud, mapScene }) {
+  const { minimap } = hud;
+  const out = [panel(minimap, 'minimap')];
+  out.push(text('MINIMAP', minimap.title, { size: minimap.title.size, fill: DIM, weight: 700 }));
+  out.push(rect(minimap.frame, '#0b1319', { stroke: PANEL_STROKE, rx: 2 }));
+  const shapes = mapScene && Array.isArray(mapScene.shapes) ? mapScene.shapes : [];
+  const points = shapes.flatMap((shape) => shape.points);
+  if (points.length) {
+    const xs = points.map(([x]) => x);
+    const ys = points.map(([, y]) => y);
+    const minX = Math.min(...xs);
+    const maxX = Math.max(...xs);
+    const minY = Math.min(...ys);
+    const maxY = Math.max(...ys);
+    const inset = 3;
+    const scale = Math.min(
+      (minimap.frame.w - inset * 2) / (maxX - minX || 1),
+      (minimap.frame.h - inset * 2) / (maxY - minY || 1),
+    );
+    const offsetX = minimap.frame.x + (minimap.frame.w - (maxX - minX) * scale) / 2;
+    const offsetY = minimap.frame.y + (minimap.frame.h - (maxY - minY) * scale) / 2;
+    const dot = Math.max(2, Math.min(5, scale * 9));
+    out.push('<g data-minimap="1">');
+    for (const shape of shapes) {
+      const [x, y] = shape.points.reduce((sum, p) => [sum[0] + p[0], sum[1] + p[1]], [0, 0]).map((v) => v / shape.points.length);
+      out.push(rect({ x: offsetX + (x - minX) * scale - dot / 2, y: offsetY + (y - minY) * scale - dot / 2, w: dot, h: dot }, shape.fill));
+    }
+    out.push('</g>');
+    return out.join('\n');
+  }
+  out.push(glyph('compass', { x: minimap.frame.x + minimap.frame.w / 2 - 8, y: minimap.frame.y + minimap.frame.h / 2 - 8, w: 16, h: 16 }, DIM));
+  return out.join('\n');
+}
+
+function drawToast({ hud, snapshot }) {
+  const { toast } = hud;
+  return [
+    panel(toast, 'toast'),
+    text(snapshot.toast.title, toast.title, { size: toast.title.size, weight: 700, fill: ACCENT }),
+    text(snapshot.toast.detail, toast.detail, { size: toast.detail.size, fill: DIM }),
+  ].join('\n');
+}
+
+function drawHits({ hud }) {
+  return hud.hits
+    .map((hit) => `<rect x="${formatNumber(hit.x)}" y="${formatNumber(hit.y)}" width="${formatNumber(hit.w)}" height="${formatNumber(hit.h)}"`
+      + ` fill="none" stroke="none" data-hit="${esc(hit.id)}"/>`)
+    .join('\n');
+}
+
+/** The chrome as an SVG fragment: panels, chips, rows, buttons, glyphs and the hit rectangles. */
+export function drawHud({ hud, snapshot, mapScene } = {}) {
+  if (!hud || !hud.panels) throw new Error('drawHud needs a layout');
+  if (!snapshot || !Array.isArray(snapshot.resources)) throw new Error('drawHud needs a snapshot');
+  return [
+    drawStrip({ hud, snapshot }),
+    drawLeaderboard({ hud, snapshot }),
+    drawCard({ hud, snapshot }),
+    drawActionBar({ hud }),
+    drawRail({ hud }),
+    drawMinimap({ hud, mapScene }),
+    drawToast({ hud, snapshot }),
+    drawHits({ hud }),
+  ].join('\n');
+}
+
+/**
+ * The whole screen: T-002's map fitted to the viewport inside a nested `<svg>` the size of the
+ * screen, then the chrome over it, then the hit rectangles. `mapScene` is `buildScene`'s output;
+ * its coordinates are already screen pixels, so the nested element is a plain window on them.
+ */
+export function drawScreen({ hud, snapshot, mapScene } = {}) {
+  if (!hud || !hud.mapArea) throw new Error('drawScreen needs a layout');
+  if (!mapScene || !Array.isArray(mapScene.shapes)) throw new Error('drawScreen needs a map scene');
+  const { width, height } = hud.viewport;
+  const mapLines = toSvg(mapScene).split('\n');
+  const mapInner = mapLines.slice(1, -2).join('\n');
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${formatNumber(width)}" height="${formatNumber(height)}" viewBox="0 0 ${formatNumber(width)} ${formatNumber(height)}" data-screen="1" data-shapes="${mapScene.shapes.length}">`,
+    rect({ x: 0, y: 0, w: width, h: height }, BACKGROUND),
+    `<svg x="0" y="0" width="${formatNumber(width)}" height="${formatNumber(height)}" viewBox="0 0 ${formatNumber(width)} ${formatNumber(height)}" data-map="1">`,
+    mapInner,
+    '</svg>',
+    '<g data-hud="1">',
+    drawHud({ hud, snapshot, mapScene }),
+    '</g>',
+    '</svg>',
+    '',
+  ].join('\n');
+}

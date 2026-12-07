@@ -138,6 +138,37 @@ Until one of them lands, the APPROVE guard depends on the Architect choosing not
 not choose that this time, and the reviewer re-verified and closed all seven itself, so nothing in
 T-003 was approved on an unverified objection.
 
+## L-2b - the guard closes Status and leaves Severity open
+
+Found by the reviewer on 2026-12-07, checking `1b0b8b4` (the L-2 fix) against what the order meant.
+
+`1b0b8b4` refuses an Architect diff that changes a line beginning `Status:` inside
+`loop/tasks/*/objections/**`, and it does that correctly: any rewrite of the line removes the old
+one, so the removed line is caught too, and appending under "## Architect response" still passes.
+Verified by reading `loop/lib/objection-guard.mjs` and running it on a disguised edit
+(`Status: OPEN` rewritten as `**Status:** RESOLVED`), which the guard caught.
+
+What it does not cover is the other field the reviewer owns. `submit`'s APPROVE check is
+`o.status === 'OPEN' && o.severity !== 'minor'`, and `docs/protocol/roles/reviewer.md` says "You
+decide the severity, and you do not downgrade one to get the task finished". So an Architect that
+changes `Severity: major` to `Severity: minor` clears the block on its own approval, and the guard
+does not look at that line:
+
+```
+guard sees a Severity downgrade: MISSED
+APPROVE check blocks it        : NO - approval allowed
+```
+
+The narrow patch is to add `Severity` to the same regex. The patch that closes the family rather
+than the instance: have the guard compare the *parsed* reviewer-owned fields of every objection
+between `diffBase` and `HEAD` - status and severity today, whatever the reviewer owns tomorrow -
+and refuse any change by the role under review. Comparing parsed values also makes the guard
+immune to formatting, so a field written `**Status:**` or with a different space cannot slip past
+a line-shaped regex.
+
+Until then the rule depends on the Architect not touching a field it does not own. It touched one
+already: that is what L-2 was.
+
 ## Operator decision
 
 Decided by the operator (Main) on 2026-12-07, after this file's evidence showed the operator has no

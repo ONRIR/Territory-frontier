@@ -26,19 +26,12 @@ export const PAGE_MODULES = Object.freeze([
   'render/palette.mjs',
   'render/scene.mjs',
   'render/svg.mjs',
+  'ui/format.mjs',
+  'ui/snapshot.mjs',
+  'ui/layout.mjs',
+  'ui/draw.mjs',
+  'ui/screen.mjs',
 ]);
-
-/** The demo's map, its two players and the screen it is fitted to. Fixed, so the page is stable. */
-export const DEMO = Object.freeze({
-  width: 24,
-  height: 18,
-  seed: 7,
-  viewport: Object.freeze({ width: 844, height: 390 }),
-  padding: 8,
-  players: Object.freeze(['p1', 'p2']),
-  budget: 4000,
-  tilesPerPlayer: 40,
-});
 
 const IMPORT_STATEMENT = /(^|\n)[ \t]*import\b[^;\n]*?(?:from[ \t]*)?['"][^'"\n]+['"][ \t]*;?/g;
 const EXPORT_LIST = /(^|\n)[ \t]*export[ \t]*\{[^}]*\}[ \t]*;?/g;
@@ -73,37 +66,13 @@ function pageScript(root) {
     return `/* ---- src/${name} ---- */\n${inlineModule(name, source).trimEnd()}\n`;
   });
 
+  // The page draws through one exported function (D-010): `demoScreen` builds the snapshot, the
+  // layout, the camera, the scene and the drawing, and `demoWorld` builds the world it draws.
+  // The test that counts the leaderboard rows calls the same two exports, so neither side can
+  // describe a world the other does not have.
   const demo = `
 /* ---- the demo ---- */
-const VIEWPORT = { width: ${DEMO.viewport.width}, height: ${DEMO.viewport.height} };
-const map = generateMap({ width: ${DEMO.width}, height: ${DEMO.height}, seed: ${DEMO.seed} });
-const ownership = createOwnership();
-const ledger = createLedger(${JSON.stringify(Object.fromEntries(DEMO.players.map((p) => [p, DEMO.budget])))});
-const land = tilesInOrder(map).filter((tile) => tile.terrain !== 'water');
-const playerIds = ${JSON.stringify(DEMO.players)};
-
-playerIds.forEach((playerId, index) => {
-  const start = land[Math.floor((land.length * (index + 1)) / (playerIds.length + 1))];
-  if (ownership.setStart(playerId, start, map).ok) {
-    expand({ map, ownership, ledger, playerId, tile: start });
-  }
-});
-
-for (let pass = 0; pass < 40; pass += 1) {
-  let grew = false;
-  for (const playerId of playerIds) {
-    if (ownership.countFor(playerId) >= ${DEMO.tilesPerPlayer}) continue;
-    for (const tile of land) {
-      if (ownership.countFor(playerId) >= ${DEMO.tilesPerPlayer}) break;
-      if (expand({ map, ownership, ledger, playerId, tile }).ok) grew = true;
-    }
-  }
-  if (!grew) break;
-}
-
-const camera = fitCamera(map, VIEWPORT, ${DEMO.padding});
-const scene = buildScene({ map, ownership, camera, viewport: VIEWPORT, playerIds });
-document.getElementById('map').innerHTML = toSvg(scene);
+document.getElementById('map').innerHTML = demoScreen(demoWorld(DEMO));
 `;
   return bodies.join('\n') + demo;
 }
