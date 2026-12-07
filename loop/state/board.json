@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "run": "RUN-001",
+  "run": "RUN-002",
   "tasks": {
     "T-001-territory-core": {
       "id": "T-001-territory-core",
@@ -487,6 +487,104 @@
       ],
       "reviewBase": "27b8b79c34ee3e8489c5226306c3c97124fb8d74",
       "mergedSha": "c726215fec948cd26b200e87c636a40e7929f5bb"
+    },
+    "T-008-economy": {
+      "id": "T-008-economy",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T07:10:25.000Z",
+          "event": "task-registered"
+        }
+      ]
+    },
+    "T-009-buildings": {
+      "id": "T-009-buildings",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T07:10:25.000Z",
+          "event": "task-registered"
+        }
+      ]
+    },
+    "T-010-supply": {
+      "id": "T-010-supply",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T07:10:25.000Z",
+          "event": "task-registered"
+        }
+      ]
+    },
+    "T-011-step-engine": {
+      "id": "T-011-step-engine",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T07:10:25.000Z",
+          "event": "task-registered"
+        }
+      ]
+    },
+    "T-012-land-combat": {
+      "id": "T-012-land-combat",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T07:10:25.000Z",
+          "event": "task-registered"
+        }
+      ]
+    },
+    "T-013-ai-nation": {
+      "id": "T-013-ai-nation",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T07:10:25.000Z",
+          "event": "task-registered"
+        }
+      ]
+    },
+    "T-014-playable-screen": {
+      "id": "T-014-playable-screen",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T07:10:25.000Z",
+          "event": "task-registered"
+        }
+      ]
     }
   }
 }
