@@ -244,11 +244,16 @@
     },
     "T-004-map-overlays": {
       "id": "T-004-map-overlays",
-      "state": "IMPLEMENTING",
+      "state": "REVIEW",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "35b8d654b391f42159cf0e3768110a55f5f4de1b",
-      "gate": null,
+      "candidate": "fc8ebc1324322231e7e9b77e8fa33aa51fe23f50",
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-07T05:36:56.158Z",
+        "log": "loop/tasks/T-004-map-overlays/gate/gate-r1-architect.log",
+        "summary": "pass=117 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-07T04:41:28.187Z",
