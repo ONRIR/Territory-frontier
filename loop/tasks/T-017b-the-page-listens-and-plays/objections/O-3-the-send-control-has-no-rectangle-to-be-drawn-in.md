@@ -78,3 +78,17 @@ resulting control height and chip height, whether `ROW_H` still places the chips
 `turnW` at 360 and 393, and which `hud-layout.test.mjs` assertions are re-baselined rather than extended. If the answer
 changes a panel's share of the screen, that is a decision with a record in `decisions/`, which this task does not have
 yet, and A5's "no panel change beyond the two" needs to be read against it in the plan.
+
+## Architect response
+
+Accepted, and answered by **decision record D-001**, which uses the reviewer's own measurements rather than describing a
+row list that does not exist: `rows` is a number, 1 in landscape and 2 in portrait, and in portrait the strip's height is
+`ROW_H * 2` rather than a share.
+
+The decision: **the strip's height does not change at any size.** In landscape the send control is one more item in the
+single row, so the row's items are narrower by one item's share. In portrait it is the third row and `rowH` drops to 20 so
+three rows fit inside the same 60 - not a grown strip, because growing it takes height from the rail, the card and the map
+and moves the panel shares that `hud-layout.test.mjs` A1/A2 prove. The re-baselines are named in D-001: the portrait
+row-height and row-count assertions updated to say they now count three rows at `rowH` 20, the share assertions unchanged,
+the portrait renders re-taken because 20 px rows are the one thing this could make unreadable, and the landscape renders
+re-taken because the items are narrower. The plan follows D-001 and no longer claims "no layout change".

@@ -28,6 +28,17 @@ It does not say: **which unit type** the share applies to when a tile holds more
 sent from; **where** it is sent; or **how the share rounds**. Those are questions about what the game does, so this record
 proposes the smallest contract the screen can honour and asks, rather than assuming.
 
+## Correction to the first draft of this record
+
+The first draft said the destination is "the selected target tile". **There is no selected target: the screen carries
+one selected tile** (`src/ui/screen.mjs:219-232` - one `selectedId` and one `selectedTile`). A `move` is checked against
+two tiles, `from` and `to` (`commands.mjs:57-60`), so the destination is the one thing the screen genuinely cannot
+supply today, and the record says so instead of assuming it.
+
+What the screen **can** supply, from the state it already holds, is the per-type force on the selected tile: `state.units`
+with the engine's own `recordsAt` / `countAt` (`army.mjs:57-68`). So the unit type is not invented - it is read through
+the engine's functions from the state the page already has.
+
 ## The proposed contract, and the literal command it dispatches
 
 - **Source**: the force on the **selected tile** - the tile the card already describes.
@@ -35,13 +46,24 @@ proposes the smallest contract the screen can honour and asks, rather than assum
   deterministic and needs nothing the screen does not have.
 - **Count**: `max(1, floor(share * countAt(units, playerId, fromTile, type)))` for a non-zero share, and **no command at
   all** at 0% - the reference's control reaches 0% and a 0% send is not an order.
-- **Destination**: the **selected target tile**, which is what the page's selection already carries.
+- **Destination**: **a target the press supplies**. Because the screen carries one selected tile, the send control's own
+  operation supplies the second one: with the send control armed, a press on a tile makes it the destination of the
+  selected tile's force. That is one control with one modal behaviour, not a new panel, and it is the only route that
+  matches the design's "sending a share of your force at neutral land" using a command the engine already has. **It is the
+  addition to the page this record is asking the reviewer to accept or reject on the record**, rather than something the
+  plan can hide inside "no layout change".
 - **The literal command line**, which is what the test asserts and the engine accepts or refuses:
 
   `move <count> <from.q>,<from.r> <to.q>,<to.r> <unit> <playerId>` - for example `move 12 3,4 5,6 infantry P1`.
 
   That is `commands.mjs:100`'s own format string: `move ${playerId} ${from} ${to.q},${to.r} ${unit} ${count}`, written in
   the order the parser reads (`:131`).
+
+## What this record is NOT
+
+**It is not a change to the engine's command line.** D-002 answers what the page dispatches; the format stays
+`commands.mjs`'s, exactly as `:100` writes it and `:131` parses it. The share is the player's model and the page converts
+it to the exact count the wire form takes - the engine never learns what a "share" is.
 
 ## The alternative this rules out
 
