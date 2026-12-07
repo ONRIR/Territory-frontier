@@ -1,6 +1,6 @@
 # O-6 - The label overlap guard compares shifted boxes with unshifted candidates
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: code
@@ -33,3 +33,10 @@ building the label's output, or build candidates already shifted and compare shi
 the first is smaller. Then add the fixture that would have caught it: two nations whose territories
 interleave enough that the second nation's first acceptable box overlaps the first nation's, asserting
 `flagged === 0` and disjoint boxes, and confirm it fails with the comparison left as it is.
+
+Closed 2026-12-07 by the operator, as bookkeeping, once T-006 fixed it: `nationLabels` keeps the
+world box in `placed` and shifts once on the way out, and `tests/unit/overlay-labels.test.mjs`'s A1
+fixture fails on the pre-fix module (`p2 at 6,5 and p1 at 5,4 overlap`) and passes on the fix.
+`loop/tasks/T-006-label-overlap/reviews/R-1.md` records the closure with its own reproduction, and
+`loop/tasks/T-006-label-overlap/decisions/D-004` holds the three runs. The operator tidies the record
+here; the finding itself was closed by the work and the review, not by this line.

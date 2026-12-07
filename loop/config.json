@@ -28,6 +28,7 @@
         "demo/**",
         "loop/tasks/*/plan.md",
         "loop/tasks/*/decisions/**",
+        "loop/tasks/*/evidence/**",
         "loop/tasks/*/objections/**",
         "agents/muse/**",
         "agents/discussion/**"
