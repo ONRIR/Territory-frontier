@@ -238,6 +238,10 @@ Both are extrapolations, and the 16,000 point is measured rather than extrapolat
 
 ## 4d. The plan the Reviewer priced, recorded as a plan and not as code
 
+**Section 4e is the top of the study and the first item is the specific loop it measures. This section is the general
+shape that loop sits inside** - how an order's outcome stops needing a full engine step - and it is a plan, not a first
+item, because the numbers point at one loop, not at the idea in the abstract.
+
 **The problem is not that a step is expensive. It is that the AI uses the engine as a search tool.** 1,164
 single-command steps for 44 accepted orders is **26 attempts per accepted order**, and those attempts are 74.5% of the
 call. Halving the price of a step still leaves about 2.3 s, so **the governing number is the attempt count, not the

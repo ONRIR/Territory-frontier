@@ -1115,6 +1115,20 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:20 EET",
       "note": "Main at 22:20 EET on 2026-12-07, with the attempt split by type measured end to end, to be recorded as the top of the study with the ranking hanging off it. Applied as new section 4e with the counters table: at 432 cells 371 ms, 200 attempts (44 expand + 156 build), 43 expand and 1 end-step accepted and no build, canExpand 44 calls, ownedTiles 6,001 (140 per accepted expand), tilesInOrder 50; at 4,096 cells 5,916 ms, 1,164 attempts (44 expand + 1,120 build), same accepted, canExpand 44, ownedTiles 14,953 (348 per accepted expand), tilesInOrder 50. Recorded consequences: the attempts are almost all build and every one fails; the expand side is fixed at 44 attempts and 44 canExpand calls at both sizes, so expansionCost is not where the attempts go and the per-candidate cost model was right while its total was attributed to the wrong loop; the term growing 7.2x is a loop of failing build attempts, whose fix is a placement and cost pre-check before tryOn, not a cache, with nothing written; the step-per-attempt framing is located at 26 attempts per accepted order, almost all build; memoizing ownedTiles keeps its 25.5% ceiling and does nothing for the 1,120 build attempts, so it is not first. The first item in 4b is replaced by the build loop and the prohibition restated: no hand-written acceptance estimate in ai.mjs, canBuild extracted out of build with build calling it, one implementation with two callers, plus the guard-equivalence test. Also corrected, stating the correction: the 16,000 decide row is 63.7 s for the first nation and 94.5 s for the second, about 158 s of AI per tick, superseding the earlier doubling to about 127 s. Study only.\n"
+    },
+    {
+      "id": "A-077",
+      "kind": "record",
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "agents/muse/evidence/README.md",
+        "docs/design/study-2026-12-07-where-the-cost-goes.md",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:21 EET",
+      "note": "Main at 22:21 EET on 2026-12-07, on two points. First, the attempt split by type supersedes the A-074 framing and the first item is the specific build loop; that was already applied in A-076 (4e at the top, build loop as 4b item 1), and this entry adds the missing sentence in 4d saying so explicitly: 4e is the top of the study and the first item is the loop it measures, while 4d is the general shape that loop sits inside and a plan rather than a first item, because the numbers point at one loop and not at the idea in the abstract. Second, the leftovers were to be compared properly against the committed files rather than dropped on a guess, with the answer going into the record. Done and recorded in agents/muse/evidence/README.md: the untracked copies of t017a-smoothing-cases.mjs and of the corridor and pocket renders are the pre-correction versions - the script's corridor fixture claims a single row with b above and below and no land at the ends, the shape the Reviewer ruled out in A-056, where the committed script adds a blob of a at each end; the header still calls the pictures the baseline where the committed version says the refusal rests on geometry; and the copies include a contact-case pair that the correction replaced with the one-cell gap. The committed files are the current evidence, the copies were moved to /tmp/worktree-leftovers/ rather than deleted, and nothing in the record cites them. Study and record only.\n"
     }
   ]
 }
