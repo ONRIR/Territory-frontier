@@ -583,6 +583,21 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 19:34 EET",
       "note": "Main's order at 19:34 EET on 2026-12-07: the landscape overlap measured during T-017 is a known item for the drawing stage, recorded with its numbers and with the two candidate answers, and no choice made now. Prose only, one subsection at the end of the direction document's visual-direction section: the panel rects, the hex counts (90 of 432 touched, 17 entirely hidden, 6 under the card and 11 under the action bar), a line that T-017 did not cause it, the pointer to agents/muse/evidence/t017-landscape-unchanged.txt, and the two candidates left open for the visual stage. No src/ or tests/ file is in this commit."
+    },
+    {
+      "id": "A-042",
+      "kind": "record",
+      "paths": [
+        "loop/orchestrator.mjs",
+        "loop/lib/scope-attribution.mjs",
+        "tests/unit/orchestrator-scope-attribution.test.mjs",
+        "loop/state/approvals.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 19:39 EET",
+      "note": "Main's order at 19:39 EET on 2026-12-07, after T-017's submit was refused for tests/adversarial/hud-screen.test.mjs and tests/adversarial/t016-panels-on-a-real-board.test.mjs, both of which the reviewer wrote and the architect's branch received by merge: \"The real defect is the scope check, not the branch. It refuses a diff that touches tests/adversarial/**, but what it must refuse is the architect changing those files.\" The check is now per commit and per agent: a commit touching an excluded path is refused only when it is this role's own, decided from the orchestrator's own record (the branch tip it handed the role when the turn started, recorded on the board as turn-started.branchHead, plus reachability from the other role's branch or from the integration branch), and never from the git author field. The refusal message is unchanged word for word. Proved in tests/unit/orchestrator-scope-attribution.test.mjs, six tests: a reviewer commit under tests/adversarial/** reaching the architect's branch by merge is allowed (the commit carries the architect's author string on purpose); an architect commit under that path is still refused with the same message (it carries the reviewer's author string on purpose, and the spoof changes nothing); a path both sides touched stays the architect's. The whole suite is green at this commit. No src/ file is in this commit.\n"
     }
   ]
 }

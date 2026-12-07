@@ -30,6 +30,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { matchesAny, ownExcludedEdits, scopeViolations } from './lib/scope-attribution.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -92,15 +93,7 @@ const writeJson = (p, v) => { fs.mkdirSync(path.dirname(p), { recursive: true })
 const readText = (p) => (fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null);
 const taskPath = (base, id, ...rest) => path.join(base, 'loop/tasks', id, ...rest);
 
-function globMatch(pattern, file) {
-  const rx = pattern.split('/').map((seg) => {
-    if (seg === '**') return '\u0000';
-    if (seg === '*') return '[^/]*';
-    return seg.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*');
-  }).join('/').replace(/\u0000/g, '(?:.*)').replace(/\/\(\?:\.\*\)$/g, '(?:/.*)?');
-  return new RegExp(`^${rx}$`).test(file);
-}
-const inAny = (patterns, file) => patterns.some((p) => globMatch(p, file));
+const inAny = (patterns, file) => matchesAny(patterns, file);
 
 /* ------------------------------------------------------- remote, the truth */
 
@@ -312,24 +305,75 @@ function changedFiles(cwd, base) {
     .map((line) => { const [status, ...rest] = line.split('\t'); return { status: status[0], file: rest.join('\t') }; });
 }
 
-function assertScope(role, files) {
+function assertScope(role, files, foreignOnly) {
   const { include, exclude } = CFG.roles[role];
-  const bad = [];
-  for (const { file } of files) {
-    // O-2: acceptance.md is protected, but the Reviewer has to be able to tick a box in it, so it
-    // is not refused here. Its criterion text is compared in cmdSubmit instead, and a box going
-    // from empty to ticked is the only change either role may make. Every other protected path is
-    // refused outright.
-    if (ACCEPTANCE_FILE.test(file)) continue;
-    if (inAny(CFG.protectedPaths, file)) bad.push(`${file}   (protected path - nobody but the orchestrator writes it)`);
-    else if (inAny(exclude, file)) bad.push(`${file}   (excluded for ${role})`);
-    else if (!inAny(include, file)) bad.push(`${file}   (outside the ${role} write scope)`);
-  }
+  const bad = scopeViolations({
+    role, files, include, exclude,
+    protectedPaths: CFG.protectedPaths,
+    acceptance: ACCEPTANCE_FILE,
+    foreignOnly,
+  });
   if (bad.length) {
     die(`Refused: ${role} may not change these files:\n  ${bad.join('\n  ')}\n\nAllowed: ${include.join(', ')}\nProtected: ${CFG.protectedPaths.join(', ')}`);
   }
 }
 
+/** Is `sha` an ancestor of `ref`? */
+function reachableFrom(sha, ref, cwd) {
+  return !git(['merge-base', '--is-ancestor', sha, ref], cwd, { allowFail: true }).failed;
+}
+
+/** Every commit after `base`, with the paths each one changed. */
+function commitsInRange(base, cwd) {
+  return git(['log', '--format=%H', `${base}..HEAD`], cwd).split('\n').filter(Boolean).map((sha) => ({
+    sha,
+    files: git(['diff-tree', '--no-commit-id', '--name-only', '-r', sha], cwd).split('\n').filter(Boolean),
+  }));
+}
+
+/** The branch tip the orchestrator handed `role` when it took this round's turn, from its own record. */
+function turnBaseFor(task, role) {
+  const entry = (task.history || [])
+    .filter((e) => e.event === 'turn-started' && e.role === role && e.round === task.round)
+    .pop();
+  return (entry && entry.branchHead) || null;
+}
+
+/**
+ * A-042 (the operator, 2026-12-07 19:39): which of this round's commits are the submitting role's own,
+ * and which excluded paths arrived from the other side.
+ *
+ * The record is the orchestrator's own, never the git author field. Two facts decide it: the branch tip
+ * the orchestrator handed this role when its turn started (task.history, written by cmdTurn), and
+ * reachability from the other role's branch or from the integration branch. A commit this branch
+ * received by merge is not this role's edit; a commit that exists only on this branch is, whatever its
+ * author string says. `5f8b882` and `0e9104e` are the case that made this necessary: the reviewer made
+ * them, they reached the architect's branch by merge, and the whole-diff check refused them to the
+ * architect for existing.
+ *
+ * @returns {{commits: {sha: string, files: string[], foreign: boolean}[], ownEdits: {sha: string, files: string[]}[],
+ *   foreignOnly: Set<string>}} `foreignOnly` holds the excluded paths no commit of this role's own touched
+ */
+function roundAttribution(role, task, wt) {
+  const otherRole = ROLE_NAMES.find((r) => r !== role);
+  const mergeBase = git(['merge-base', 'HEAD', INTEGRATION], wt, { allowFail: true });
+  const ownBase = turnBaseFor(task, role) || (typeof mergeBase === 'string' ? mergeBase.trim() : '') || INTEGRATION;
+  const otherRefs = [turnBaseFor(task, otherRole), `origin/${CFG.roles[otherRole].branch}`, CFG.roles[otherRole].branch]
+    .filter(Boolean)
+    .map((ref) => revParseOrNull(ref, wt))
+    .filter(Boolean);
+  const commits = commitsInRange(ownBase, wt).map((commit) => ({
+    ...commit,
+    foreign: reachableFrom(commit.sha, INTEGRATION, wt)
+      || otherRefs.some((ref) => reachableFrom(commit.sha, ref, wt)),
+  }));
+  const exclude = CFG.roles[role].exclude;
+  const ownEdits = ownExcludedEdits({ commits, exclude });
+  const ownTouched = new Set(ownEdits.flatMap((edit) => edit.files));
+  const foreignOnly = new Set(commits.filter((c) => c.foreign).flatMap((c) => c.files)
+    .filter((file) => inAny(exclude, file) && !ownTouched.has(file)));
+  return { commits, ownEdits, foreignOnly };
+}
 function assertNotDestructive(files) {
   const deleted = files.filter((f) => f.status === 'D');
   if (!deleted.length) return;
@@ -634,7 +678,10 @@ function cmdTurn(role) {
 
   const expiresAt = new Date(Date.now() + LOCK_MINUTES * 60 * 1000).toISOString();
   writeJson(LOCKS_PATH, { holder: role, task: task.id, acquiredAt: nowIso(), expiresAt });
-  task.history.push({ at: nowIso(), event: 'turn-started', role, state: task.state, round: task.round });
+  // A-042: the tip handed to the role is the orchestrator's own record of where this turn began, and the
+  // scope check reads it instead of the git author field.
+  task.history.push({ at: nowIso(), event: 'turn-started', role, state: task.state, round: task.round,
+    branchHead: git(['rev-parse', 'HEAD'], wt).trim() });
   saveBoard(board);
   commitState(`loop(${task.id}): ${role} took the turn (${task.state}, round ${task.round})`);
   pushUp([INTEGRATION]);
@@ -711,7 +758,7 @@ function cmdRevise(role, opts) {
   // report the orchestrator's own state files as the architect's changes. Same rule as submit's.
   const files = changedFiles(wt, INTEGRATION);
   if (!files.length) die(`Refused: nothing changed since ${INTEGRATION}. A revision has to change something.`);
-  assertScope(role, files);
+  assertScope(role, files, roundAttribution(role, task, wt).foreignOnly);
   assertNotDestructive(files);
 
   const gate = runGate(wt, task.id, `gate-r${task.round}-${role}-revise`);
@@ -788,7 +835,18 @@ function cmdSubmit(role, opts) {
   const diffBase = reviewBaseUsable ? task.reviewBase : INTEGRATION;
   const files = changedFiles(wt, diffBase);
   if (!files.length) die(`Refused: nothing changed since ${diffBase.slice(0, 10)}. An empty turn is not a turn.`);
-  assertScope(role, files);
+  // A-042: the excluded paths are decided per commit and per agent, from the orchestrator's own record of
+  // who ran what - not from the round's whole diff and not from the git author field.
+  const attribution = roundAttribution(role, task, wt);
+  if (attribution.ownEdits.length) {
+    console.log(`scope: ${attribution.ownEdits.length} commit(s) of ${role}'s own touch an excluded path: `
+      + attribution.ownEdits.map((e) => `${e.sha.slice(0, 10)} (${e.files.join(', ')})`).join('; '));
+  }
+  if (attribution.foreignOnly.size) {
+    console.log(`scope: ${attribution.foreignOnly.size} excluded path(s) came from the other side by merge and are not ${role}'s: `
+      + [...attribution.foreignOnly].join(', '));
+  }
+  assertScope(role, files, attribution.foreignOnly);
   assertNotDestructive(files);
 
   // L-2: the role that does the work may not write what the Reviewer owns on an objection - its
