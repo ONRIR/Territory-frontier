@@ -479,3 +479,11 @@ Verdict: REJECT
 Files: A loop/tasks/T-016-a4-checks-every-box/objections/O-1-a4s-test-cannot-tell-the-two-readings-apart.md, A loop/tasks/T-016-a4-checks-every-box/objections/O-2-three-counts-in-the-plan-are-wrong.md, A loop/tasks/T-016-a4-checks-every-box/objections/O-3-the-per-panel-count-cannot-be-met-by-the-toast.md, A loop/tasks/T-016-a4-checks-every-box/reviews/R-0-plan.md
 
 Plan round 0 rejected: one major (A4's test cannot distinguish the movement from the forecast on the zero-net state it builds, and its named mutation stays green) and two minors (three stale counts; the toast cannot meet the per-panel count as worded).
+
+## Turn - architect - T-016-a4-checks-every-box - CHANGES_REQUESTED -> PLAN_REVIEW
+Round: 1 / 4
+Commit: 33198734c4
+Gate: n/a (plan stage) | landed: loop/tasks/T-016-a4-checks-every-box/plan.md, loop/tasks/T-016-a4-checks-every-box/decisions, loop/tasks/T-016-a4-checks-every-box/objections
+Files: M loop/tasks/T-016-a4-checks-every-box/decisions/D-002-the-delta-follows-what-ran.md, M loop/tasks/T-016-a4-checks-every-box/objections/O-1-a4s-test-cannot-tell-the-two-readings-apart.md, M loop/tasks/T-016-a4-checks-every-box/objections/O-2-three-counts-in-the-plan-are-wrong.md, M loop/tasks/T-016-a4-checks-every-box/objections/O-3-the-per-panel-count-cannot-be-met-by-the-toast.md, M loop/tasks/T-016-a4-checks-every-box/plan.md
+
+T-016 plan revision 2: O-1 answered by rebuilding A4's test on the discriminating state the reviewer named (p2's end-step with p1 selected - measured here: p2 settles at 62, p1's balance 3557 unchanged, chip 47 with the old line and 0 with the rule), with the state asserted to discriminate before the drawing is asserted; O-2's three counts corrected (three of seven strings, 432 dots, 47/62 not 24) and D-002 carries the stale-number paragraph; O-3 taken as written - exact per-panel rect counts and each body's string count > 0 asserted separately. Main authorised A-024, landed separately, correcting task.md's stale 24 and nothing else. Approach unchanged.
