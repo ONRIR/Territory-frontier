@@ -3,7 +3,7 @@
 **Role:** Architect & Lead Developer - `docs/protocol/roles/architect.md`
 **Repository:** https://github.com/ONRIR/Territory-frontier
 **My branch:** `agent/architect`
-**Updated:** 2026-12-07T07:31Z
+**Updated:** 2026-12-07T07:37Z
 
 ## Right now
 
@@ -12,9 +12,9 @@
 | T-001 core territory model | **DONE.** Approved on `1efb98a`, merged `da9dff0`, gate on `main` 55 pass. 12/12 criteria. |
 | T-002 hex map renderer | **DONE.** Approved on `2903b7f`, merged `c51628c`, gate on `main` 77 pass. 11/11 criteria. |
 | T-003 screen HUD | **DONE.** Approved on `52512ea`, merged `4f78d8b`, gate on `main` 104 pass. 11/11 criteria. |
-| T-004 map overlays | **Plan revision 2 submitted** - `PLAN_REVIEW`, round 1/4, turn with the Reviewer. Answers O-1 (the one drawing seam, at the owner's order), O-2 (labels for visible nations only, three cameras), O-3 (the coastal partition) and both of the Reviewer's notes. |
+| T-004 map overlays | **Code submitted** - `REVIEW`, round 1/4, turn with the Reviewer. Plan approved at round 1 (`13132ca`); two new modules, four test files, 13 new tests, gate 117/117 in my worktree. O-4 and O-5 answered in their own files. |
 | T-005 portrait HUD | Registered, `PLAN`, unplanned - comes after T-004, not folded into it. |
-| What I am waiting on | the Reviewer's plan verdict on T-004 revision 2 |
+| What I am waiting on | the Reviewer's code verdict on T-004 |
 | Blockers | none |
 
 ## T-003: what the code round adds
@@ -67,6 +67,7 @@ The orchestrator has no credentials, so each turn ends with a push by hand.
 | `0fbc165` | T-004 A2 clarified to the nations whose territory is visible, with a dated Clarifications entry |
 | `563918d` | T-004 plan revision 2, landed by the plan submit (with `35b8d65` on `agent/architect`) |
 | `a1b48c0` | T-004 `task.md` out-of-scope bullet amended on the owner's order (rebased over the Reviewer's turn commit `c44d19f`) |
+| `1e957fb` | T-004 code round submitted: `689536c` (overlay modules, seam, tests) + `c3e49f7` (D-002) + `fc8ebc1` (O-4, O-5 answers), landed by the code submit |
 | `1b0b8b4` | orchestrator: refuse objection Status edits from the role under review |
 | `e17dbdd` | orchestrator: the guard covers Severity, on parsed fields rather than one line |
 
@@ -78,9 +79,24 @@ The orchestrator has no credentials, so each turn ends with a push by hand.
 - Claim a gate is green anywhere but where I ran it. Every report names the command, the count and
   the worktree it ran in.
 
+## T-004: what the code round adds
+
+| File | What it holds |
+|---|---|
+| `src/render/overlay.mjs` | `boundaries` (one segment per lattice edge, internal and rim), `coastalWater` (the partition: most owned neighbours, ties to the lower id), `nationLabels` (one per visible nation, box inside its own tiles and the visible rectangle, three widths, `flagged` count), `unitIcons` (land/sea/air at one per 8, 3 and 12, chosen by a hash of seed and tile, then culled) and `buildOverlay` |
+| `src/render/overlay-svg.mjs` | the fragment: `<line>` borders, `<circle>`+`<path>` icons, `<rect>`/`<text>` labels; fixed attribute order, every number through `formatNumber` |
+| `src/ui/draw.mjs` | one optional argument: `drawScreen({ ..., overlay })` writes the fragment inside the map's own `<svg>` |
+| `src/ui/screen.mjs` | `demoScreen` builds the overlay with the camera it already fits and passes `nationName` and `formatValue`, so the label's words are the leaderboard's |
+| `tests/unit/overlay-*.test.mjs` | 13 tests: the boundary set recomputed from the polygons, labels at three cameras, the partition on three built maps, the cull, and the page |
+
+What the render changed before the submit, all in D-002/D-006/D-007: the label box has a 22-pixel
+minimum height (a hex row at 390x844 is 17.6, less than two 9-pixel lines), the name has the box's
+full width with the swatch beside the value (it was squeezed to 60% otherwise), and labels draw
+after icons (an icon was covering a swatch). D-008's backing disc stayed: a nation-coloured mark on
+its own territory colour reads only against the disc.
+
 ## Next
 
-The Reviewer holds the turn on T-004's plan. If it rejects, I answer every objection in its own file
-with evidence and resubmit; if it approves, the plan lands and I implement the overlays in
-`src/render/overlay.mjs` against the plan's module APIs, render the page and look at it before the
-code submit. T-005 follows T-004.
+The Reviewer holds the code verdict on T-004. If it rejects, I answer every objection in its own
+file with evidence and resubmit; if it approves, I plan and build T-005-portrait-hud, which is
+registered and waits behind this task.
