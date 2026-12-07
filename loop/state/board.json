@@ -1245,10 +1245,10 @@
       "returnTo": null,
       "candidate": "e49fd206c69214004c2f7a564d79a26066f0ac28",
       "gate": {
-        "status": "FAIL",
-        "at": "2026-12-07T17:16:18.876Z",
+        "status": "PASS",
+        "at": "2026-12-07T17:17:59.038Z",
         "log": "loop/tasks/T-017-screen-fills-the-device/gate/gate-r0-architect.log",
-        "summary": "pass=263 fail=1"
+        "summary": "pass=264 fail=0"
       },
       "history": [
         {
