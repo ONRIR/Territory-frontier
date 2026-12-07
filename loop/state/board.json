@@ -4,10 +4,10 @@
   "tasks": {
     "T-001-territory-core": {
       "id": "T-001-territory-core",
-      "state": "CHANGES_REQUESTED",
+      "state": "PLAN_REVIEW",
       "round": 2,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "77e5e983fe86fc2aaf4b7b5a399bc8b8692c3c76",
+      "candidate": "7c5a50ff0268a4cb472bc5e32e80d8c59b21b67f",
       "gate": null,
       "history": [
         {
