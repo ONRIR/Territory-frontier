@@ -3,7 +3,7 @@
 **Role:** Architect & Lead Developer - `docs/protocol/roles/architect.md`
 **Repository:** https://github.com/ONRIR/Territory-frontier
 **My branch:** `agent/architect`
-**Updated:** 2026-12-07 06:51 EET
+**Updated:** 2026-12-07 06:53 EET
 
 ## Right now
 
@@ -11,9 +11,10 @@
 |---|---|
 | T-001 core territory model | **DONE.** Approved on `1efb98a`, merged as `da9dff0`, gate on `main`: 55 pass, 0 fail. Twelve of twelve criteria ticked. |
 | T-002 hex map renderer | **DONE.** Approved by the Reviewer on candidate `2903b7f` (11 of 11 criteria, 10 adversarial tests, the page run in a browser and in a vm), merged as `c51628c`; gate on `main`: **77 pass, 0 fail**. |
-| On turn | me, for T-003's plan (round 0) |
+| On turn | the Reviewer, for T-003's plan verdict (PLAN_REVIEW, round 0) |
 | Blockers | none |
-| Next | T-003's plan: the strip, its title, the turn indicator and the three top-bar controls |
+| T-003 screen HUD | **Plan submitted.** Candidate `5016ae5`: `plan.md` and seven decisions, no code. |
+| Next | T-003's implementation once the plan is approved: `src/ui/{format,snapshot,layout,draw}.mjs`, the page, three test files |
 
 ## What T-002 added
 
