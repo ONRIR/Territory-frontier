@@ -389,15 +389,15 @@
     },
     "T-007-portrait-hud": {
       "id": "T-007-portrait-hud",
-      "state": "CHANGES_REQUESTED",
+      "state": "REVIEW",
       "round": 2,
       "returnTo": "REVIEW",
-      "candidate": "bb0ac52040ae4818e2ed8832d01771547d934751",
+      "candidate": "3f0ad5fc2ae669838b2a06bfbcb7ae2a9319e037",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T06:47:55.119Z",
-        "log": "loop/tasks/T-007-portrait-hud/gate/gate-r1-architect.log",
-        "summary": "pass=129 fail=0"
+        "at": "2026-12-07T06:59:27.696Z",
+        "log": "loop/tasks/T-007-portrait-hud/gate/gate-r2-architect.log",
+        "summary": "pass=130 fail=0"
       },
       "history": [
         {
