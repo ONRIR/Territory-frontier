@@ -463,19 +463,29 @@ test('A4: no two boxes inside one panel overlap, at all three sizes', () => {
   // every existing test asked whether a box was inside its panel, not whether two boxes inside one panel kept
   // apart. Containment is skipped - a panel holds its own children, and a chip holds its own glyph and text.
   const sizes = [PORTRAIT, { width: 393, height: 852 }, { width: 360, height: 800 }, LANDSCAPE];
+  // Strict containment only: a panel holds its own children and a chip holds its glyph, so those pairs are
+  // skipped. Two boxes of the same size in the same place are NOT skipped - that is a box drawn twice.
   const contains = (a, b) => a.x <= b.x + 1e-6 && a.y <= b.y + 1e-6
-    && a.x + a.w >= b.x + b.w - 1e-6 && a.y + a.h >= b.y + b.h - 1e-6;
+    && a.x + a.w >= b.x + b.w - 1e-6 && a.y + a.h >= b.y + b.h - 1e-6
+    && (a.w > b.w + 1e-6 || a.h > b.h + 1e-6);
   const intersects = (a, b) => a.x < b.x + b.w - 1e-6 && b.x < a.x + a.w - 1e-6
     && a.y < b.y + b.h - 1e-6 && b.y < a.y + a.h - 1e-6;
   for (const viewport of sizes) {
     const hud = layoutHud({ viewport, rows: 2, mapRect: fitted(viewport) });
     for (const name of PANELS) {
-      const boxes = allBoxes(hud[name]);
+      // The hit rectangles are targets drawn on the controls they belong to, so they coincide with them by
+      // design and are not part of what this check is about.
+      const boxes = allBoxes({ ...hud[name], hits: null });
       for (let i = 0; i < boxes.length; i += 1) {
         for (let j = i + 1; j < boxes.length; j += 1) {
           const a = boxes[i];
           const b = boxes[j];
           if (contains(a, b) || contains(b, a)) continue;
+          // A text box that fills its own container exactly is the same rect as the container; that is one
+          // thing drawn once, not two boxes fighting for the same pixels.
+          const sameRect = (p, q) => p.x === q.x && p.y === q.y && p.w === q.w && p.h === q.h;
+          const isText = (box) => typeof box.size === 'number';
+          if (isText(a) !== isText(b) && sameRect(a, b)) continue;
           assert.equal(intersects(a, b), false,
             `${viewport.width}x${viewport.height}: two boxes of the ${name} overlap: ${JSON.stringify(a)} and ${JSON.stringify(b)}`);
         }

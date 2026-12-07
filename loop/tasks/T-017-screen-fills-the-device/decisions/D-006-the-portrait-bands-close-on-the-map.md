@@ -50,10 +50,17 @@ it has (at 393x852 they sit at +16, +68, +120 and +172 from its inner top, a 52 
 a fixed 24) and its two button rows anchor to its bottom edge. The toast sizes to the two lines it draws (40 px)
 and sits on the band's bottom edge instead of stretching to fill the column.
 
-**What it costs:** the right column now has 51.5 px between the leaderboard's bottom (208) and the toast's top
-(259.5) at 393x852, which is page background inside the top band. T-003's A2 requires 90% of the top band to be
-covered by chrome and measures 87.8% with the toast at its content height. That is open with the operator, not
-settled here.
+**What it costs, and what bounds it:** the right column now has page background between the leaderboard's bottom
+(208) and the toast's top - 55.8 px at 393x852 and 40.5 px at 360x800 - and T-003's A2 measures the top band at
+87.8% rather than its 90%. The operator ruled on 19:27 that this is a deliberate footer (the nations list at the top
+of the column, the turn status at its bottom, the space between them the column's own spacing) and required the gap
+to be bounded rather than the percentage lowered on its own: hud-layout's A2 asserts the gap is at most 56 px at
+393x852 and at most 41 px at 360x800, and lowers the top band's coverage floor to 87% alongside that bound. A future
+change that grows the gap fails the test; it cannot ride the lower percentage.
+
+**The band overlaps nothing in portrait.** In landscape the band is the map's own rectangle, which the map fills
+under the chrome, so overlap there is intended; the tests say so where they permit it and assert positively that a
+portrait band intersects no panel.
 
 **Why not grow the bottom row, or the panels:** a minimap at the board's aspect ratio would be 140x219 with a
 stretched preview, and growing the card, rail and leaderboard to 347 puts the empty space inside three panels

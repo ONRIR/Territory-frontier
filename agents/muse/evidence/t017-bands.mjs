@@ -63,6 +63,9 @@ for (const viewport of SIZES) {
     polygons += 1;
     for (const pair of match[1].trim().split(/\s+/)) ys.push(Number(pair.split(',')[1]));
   }
-  console.log(`   drawn map       ${polygons} polygons, y ${Math.min(...ys).toFixed(1)}..${Math.max(...ys).toFixed(1)} (rect ${mapRect.y.toFixed(1)}..${(mapRect.y + mapRect.h).toFixed(1)})`);
+  // The scene is moved by the layout's offset, so the polygons carry the fit's coordinates and are DRAWN at the
+  // offset ones. Compared against where the map is actually drawn, not against the fit.
+  const drawnTop = mapRect.y + hud.mapOffset.y;
+  console.log(`   drawn map       ${polygons} polygons, y ${(Math.min(...ys) + hud.mapOffset.y).toFixed(1)}..${(Math.max(...ys) + hud.mapOffset.y).toFixed(1)} (drawn rect ${drawnTop.toFixed(1)}..${(drawnTop + mapRect.h).toFixed(1)})`);
   console.log(`   clip paths      ${(svg.match(/clipPath|clip-path/g) ?? []).length} in the drawing`);
 }

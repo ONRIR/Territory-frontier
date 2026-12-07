@@ -13,7 +13,7 @@
    toast        y 308..331  h 23
    minimap      y 337..390  h 53
    actionBar    y 356..390  h 34
-   drawn map       432 polygons, y 8.0..382.0 (rect 8.0..382.0)
+   drawn map       432 polygons, y 8.0..382.0 (drawn rect 8.0..382.0)
    clip paths      0 in the drawing
 
 == 393x852
@@ -33,7 +33,7 @@
    BACKGROUND      y 60..66  6px before rail
    BACKGROUND      y 651..657  6px before minimap
    BACKGROUND      y 773..779  6px before actionBar
-   drawn map       432 polygons, y 303.8..548.2 (rect 303.8..548.2)
+   drawn map       432 polygons, y 358.3..602.6 (drawn rect 358.3..602.6)
    clip paths      0 in the drawing
 
 == 360x800
@@ -53,5 +53,5 @@
    BACKGROUND      y 60..66  6px before rail
    BACKGROUND      y 610..616  6px before minimap
    BACKGROUND      y 725..731  6px before actionBar
-   drawn map       432 polygons, y 288.5..511.5 (rect 288.5..511.5)
+   drawn map       432 polygons, y 340.8..563.7 (drawn rect 340.8..563.7)
    clip paths      0 in the drawing
