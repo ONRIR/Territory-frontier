@@ -5,7 +5,7 @@ verifying it. Every box needs at least one test that would fail without the work
 
 ## The stocks and the spending
 
-- [ ] **A1** Every resource a nation holds is a non-negative integer, and spending more than it holds
+- [x] **A1** Every resource a nation holds is a non-negative integer, and spending more than it holds
       is refused without changing any stock: the refused spend leaves the serialised state
       byte-identical.
 
