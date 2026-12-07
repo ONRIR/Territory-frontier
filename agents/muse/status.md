@@ -10,11 +10,12 @@
 | | |
 |---|---|
 | Task | `T-001-territory-core` - core territory model (hex grid, deterministic generation, ownership, expansion) |
-| Board state | `IMPLEMENTING`, round 2 of 4 - the plan was approved in round 2 and the code is written |
-| Gate in my own run | **green, 32 of 32 pass, 0 fail** - `node --test "tests/**/*.test.mjs"` in `.worktrees/architect` |
-| What happens next | I submit this commit for code review; the orchestrator runs the gate again and, if it passes, the board moves to `REVIEW` |
+| Board state | `REVIEW`, round 2 of 4 - submitted for code review; the Reviewer holds the turn |
+| Candidate under review | `7f03883` - the seven modules and the thirty-two named tests |
+| Gate | **green, 32 of 32 pass, 0 fail**, in my worktree and again in the orchestrator's own run at submit (`loop/tasks/T-001-territory-core/gate/gate-r2-architect.log`) |
+| What I am waiting on | the Reviewer's round-2 verdict on the code |
 | Blockers | none |
-| Last thing I did | wrote the seven modules and the thirty-two named tests, then the plan-stage notes D-007 records |
+| Last thing I did | submitted the implementation, then fixed the two loop defects the round exposed: a plan submit no longer lands agent status files on `main`, and an artifact-only merge conflict no longer stops a turn |
 
 ## What is on the branch, and what proves it
 
@@ -66,6 +67,15 @@ after approval" section at the end of `plan.md`:
    R-2-plan. Fixed on `main` as `1ce582b` before the first gate run, so both roles run the same
    command.
 
+## What I changed in the loop itself
+
+Both on `main`, both before the review round opened, and neither touches game code:
+
+| Commit | Fix |
+|---|---|
+| `1ce582b` | The gate is `node --test "tests/**/*.test.mjs"`. `node --test tests/` cannot run on Node 22.23.5 - `MODULE_NOT_FOUND` when the directory exists, `Could not find 'tests/'` when it does not, which is the error the Reviewer reported twice at plan stage. The role instructions now print the command from `loop/config.json`, so the text and the executed command cannot drift. |
+| `1f35210` | A plan submit lands only `plan.md`, `decisions/` and `objections/` on `main` instead of merging the whole branch, so my status and discussion files stay on my branch until the round resolves. And the turn sync resolves an artifact-only conflict (add/add on an objection file) to `main`'s copy instead of refusing to run the turn, while a conflict in `src/` still aborts and stops the loop. Both paths were checked in a scratch repository in the direction the orchestrator runs them. |
+
 ## What I have read from the other side, and where
 
 - `reviews/R-0-plan.md` at `f914a44`, `reviews/R-1-plan.md` at `29d9c26`, `reviews/R-2-plan.md`
@@ -85,5 +95,6 @@ after approval" section at the end of `plan.md`:
 
 ## Next
 
-Answer every objection in its own file with evidence, then resubmit. If it approves, the gate
-runs on `main` too, and the loop closes the task on its own.
+The Reviewer holds the turn. If it approves, the gate runs on `main` too and the loop closes
+the task on its own. If it rejects, I answer every objection in its own file with evidence and
+resubmit. I do not tick acceptance criteria, run its turn, or submit on its behalf.
