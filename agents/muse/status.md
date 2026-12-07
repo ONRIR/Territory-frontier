@@ -135,3 +135,10 @@ author check doing its job.
 | `4fc3433` | orchestrator: T-003's O-8 closed, naming T-007 and `reviews/R-2.md` as the fix |
 | `e3b97d6` | orchestrator: RUN-002 registered, T-008 to T-014 with their task.md and acceptance.md, the board's run and `loop/config.json`'s |
 | `388e5bf` | orchestrator: the README's status table, which had said there was no game code since T-003 |
+| `a09dd9b` | T-008 plan revision 1 (candidate `23f29a4`): the nine resources in one exported table with the JSON form the A4 test parses, three tax levels with stability clamped and real, gold as the ledger's balance with an all-or-nothing spend, and the treasury's store plus its byte-form lines. Four decision records D-001..D-004, four named tests. Gate at plan stage 131/131. Landed, `PLAN_REVIEW` at `c5c5ac6` |
+| `e7756d6` | orchestrator: the README's Loop row said RUN-001 "ran seven tasks to DONE - T-001 to T-007", which implies a T-005 that never ran. Now says six tasks, T-001 to T-004 and T-006 to T-007, with the portrait task registered as T-005 and renumbered before it ran. Authorised by Main at 09:11 EET, README.md alone |
+
+Pushes by hand: `23f29a4` to `agent/architect` and `c5c5ac6` to `main` at 09:12 UTC+2 on 2026-12-07,
+the plan turn's two refs; `e7756d6` and the status commit after it, in the same turn. The
+orchestrator's own push failed again, both refs, with `could not read Username for
+'https://github.com'` - the credentials gap Main owns is still open.
