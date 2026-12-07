@@ -858,9 +858,22 @@
           "role": "reviewer",
           "state": "REVIEW",
           "round": 2
+        },
+        {
+          "at": "2026-12-07T10:40:30.652Z",
+          "event": "review-base",
+          "base": "471111bf4a0a7ffef4426937f14b7901b3abe8b5",
+          "candidate": "f6f8077445504952c90500f588e0cb7dcf760524"
+        },
+        {
+          "at": "2026-12-07T10:40:30.657Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 2
         }
       ],
-      "reviewBase": "7ce4f5894209fbad081bc859cccba96c4efd5015"
+      "reviewBase": "471111bf4a0a7ffef4426937f14b7901b3abe8b5"
     },
     "T-013-ai-nation": {
       "id": "T-013-ai-nation",
