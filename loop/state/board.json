@@ -1360,7 +1360,7 @@
       "candidate": null,
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T20:20:43.996Z",
+        "at": "2026-12-07T20:32:11.746Z",
         "log": "loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-r0-architect.log",
         "summary": "pass=297 fail=0"
       },
