@@ -579,11 +579,16 @@
     },
     "T-009-buildings": {
       "id": "T-009-buildings",
-      "state": "IMPLEMENTING",
+      "state": "REVIEW",
       "round": 0,
       "returnTo": null,
-      "candidate": "153c88c36ac8422385443106b97d9054ec321d08",
-      "gate": null,
+      "candidate": "cd5b69ec3b79eab6e80b03a59c0d6c077e935590",
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-07T08:26:20.076Z",
+        "log": "loop/tasks/T-009-buildings/gate/gate-r0-architect.log",
+        "summary": "pass=141 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-07T07:10:25.000Z",
