@@ -506,8 +506,16 @@
           "role": "architect",
           "state": "PLAN",
           "round": 0
+        },
+        {
+          "at": "2026-12-07T07:16:57.609Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 0
         }
-      ]
+      ],
+      "reviewBase": null
     },
     "T-009-buildings": {
       "id": "T-009-buildings",
