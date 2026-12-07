@@ -49,7 +49,9 @@ The files this section rests on:
   Realme 10, and the measured facts we already have are that canvas at 4,000 land units is 14.56 ms a frame (46.9
   fps) and SVG at 4,000 is 10.7 fps in the density experiment. A GPU pipeline is the right end state for large counts
   and the wrong first step: it does not fix a per-frame sort, and it costs the owner a second rendering path to
-  maintain and to test.
+  maintain and to test. The same cuts the other way, and section 4b carries the number: at 16,000 a step is 25.26 ms
+  and `buildScene` 69.80 ms, so a faster engine does not rescue the drawing either, and neither half is the priority
+  on its own.
 
 ## 2. Territorial.io, from behaviour only
 
@@ -149,9 +151,10 @@ visible set rebuilt), and the front band (already incremental).
    map. Risk: medium to high - a protocol, a serialisation or shared arrays, and headless tests across the boundary.
    Worth doing after 1 to 3 and after the measurement says the step is the cost.
 
-The order to start: 1, then 2, then 3, with the measurement running alongside and deciding 4 to 6. None of these
-changes the ownership unit, and none of them is the smoothing question: they make the same ownership cheaper to read.
-**The measured numbers arrived after this ordering was written and change it: see section 4a.**
+None of these changes the ownership unit, and none of them is the smoothing question: they make the same ownership
+cheaper to read. **There is no sequence in this section any more.** The measured numbers arrived after it was written,
+the Reviewer then took the sequence apart with those numbers and with the code, and the ordering that stands is in
+section 4b. What is above is the reasoning behind the items, not their order.
 
 ## 4a. What the measured stages say, and what they change here
 
@@ -204,7 +207,37 @@ split decides whether item 3 or the renderer comes next, and it is the single nu
 
 **The revised order.** 1, then the `buildScene` split, then either 3 or the renderer on that split, then typed arrays,
 then the worker. The worker stays last and the numbers strengthen the reason: it would move 33 ms of settlement off the
-main thread without removing any of it, and item 1 removes it.
+main thread without removing any of it, and item 1 removes it. **This order is itself superseded by section 4b**, which
+is the one that stands.
+
+## 4b. The Reviewer's attack, accepted
+
+The Reviewer took the ordering apart with these numbers and with the code, and Main accepted the result. This is the
+ordering that stands, with each correction stated rather than folded in quietly.
+
+- **Item 1 is confirmed, and stronger than section 4a put it.** The settlement - the `default` branch of
+  `applyCommand` into `stepEconomy`, `nationYield`, `tilesOf`, `ownedTiles` - is 93% of a step at 4,000 and half of it
+  at 16,000 and 32,000. It starts.
+- **Item 2 is deferred, and the figure that dropped it is withdrawn.** 0.001 ms for an expansion command cannot be
+  right while `expansionCost` takes a `Math.min` over every owned tile: that row is empty of meaning rather than
+  evidence that expansion is cheap. A successful expansion has to be measured at 16,000 and at 32,000 before the
+  frontier set is judged at all; until then it sits behind whatever wins.
+- **`counts()` leaves the reasoning.** It is a dead function in `src/` - nothing calls it - so its 0.016 to 0.658 ms is
+  not on a hot path. What it was carrying, that a full scan grows with the map, is carried by the settlement, which
+  does the same scan and is measured on the path the game takes.
+- **Typed arrays are a precondition, not a speed claim.** Item 5's real justification is that packed tiles are what
+  make a worker boundary cheap. As a speed item on its own it has no measurement behind it, and it is not sold as one
+  here.
+- **The two halves are one problem, and the number is the sum.** At 16,000 a step is 25.26 ms and `buildScene` is
+  69.80 ms: **95 ms before the browser parses, lays out or paints anything**. A faster engine does not rescue the
+  drawing and a faster drawing does not rescue the engine. Section 1 said only the first half; this is both.
+- **The order that stands.** Item 1. Then one measurement run that both splits the redraw and re-measures expansion
+  properly. Then item 3 or item 4 on the basis of that split. Item 2 behind whichever of those wins. Item 5 after the
+  per-tile byte count is measured. The worker last.
+- **The figures above are quoted from a message, not from the tree.** Main's condition on acting on this order, and it
+  is right: the measuring task agent commits the script and its output the way the border-corner table is committed,
+  and this section cites that file. Until then the ordering is provisional, and it is the only ordering in this
+  document - sections 4 and 4a no longer carry one.
 
 ## 5. Numbers I do not have
 

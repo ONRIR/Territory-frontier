@@ -957,6 +957,19 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:03 EET",
       "note": "Main at 22:03 EET on 2026-12-07, ordering the stale records brought to the current reality: README.md, docs/design/README.md, agents/instinct/status.md and agents/muse/status.md carried old numbers (236 tests, T-016 in review, T-017 unfinished) that mislead any reader. Done here for README.md and agents/muse/status.md: the loop row now says T-008 to T-017a are DONE with T-017a merged at 295/295 and T-017b live, the test count is 297 (measured at A-058), the Next row carries the operator's order, and the Architect's right-now table collapses the stale T-012 and T-014 rows into one DONE row and records T-017a as DONE with its gate. Not done in this commit, and still owed: docs/design/README.md and agents/instinct/status.md. No src/, no tests/.\n"
+    },
+    {
+      "id": "A-064",
+      "kind": "record",
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "docs/design/study-2026-12-07-where-the-cost-goes.md",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:12 EET",
+      "note": "Main at 22:12 EET on 2026-12-07, accepting the Reviewer's attack on the study's ordering, which was made with the measured numbers and from the code: item 1 confirmed and stronger (the settlement is 93% of a step at 4,000, half at 16,000 and 32,000); item 2 deferred because 0.001 ms for an expansion command cannot be right while expansionCost takes a Math.min over every owned tile, so a successful expansion must be measured at 16,000 and 32,000 first; counts() removed from the reasoning as a dead function in src; the study's internal contradiction fixed, since section 5 said the redraw split decides the order while section 4 closed with a sequence; typed arrays restated as a precondition for the worker rather than a speed claim; and the two halves stated as one number, 25.26 + 69.80 = 95 ms at 16,000 before parse, layout and paint. The order that stands is recorded in a new section 4b, and Main's record condition is written into it: the figures are quoted from a message, so the measuring agent must commit the script and its output in the tree the way the border-corner table was committed before anyone acts on the order. No code.\n"
     }
   ]
 }
