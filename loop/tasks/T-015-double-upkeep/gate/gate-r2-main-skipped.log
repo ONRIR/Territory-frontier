@@ -1,0 +1,7 @@
+skipped: the merged tree differs from the gated tree only in paths the gate cannot be affected by
+gated tree:  81f0b08ebbec3b1af2361e539bbc33c4e3e5a60e  (reviewer worktree HEAD, gated as pass=236 fail=0 in loop/tasks/T-015-double-upkeep/gate/gate-r2-reviewer.log)
+merged tree: 2cf057c268849fe0b2b0463e4643e498b9a96f15  (main after the merge of 75b5d7a8a7)
+differing paths:
+  loop/state/board.json
+  loop/state/locks.json
+every one of them is under loop/state/ or is a gate log; anything else would have run the gate again

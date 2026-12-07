@@ -1073,14 +1073,14 @@
     },
     "T-015-double-upkeep": {
       "id": "T-015-double-upkeep",
-      "state": "REVIEW",
+      "state": "DONE",
       "round": 2,
       "returnTo": "REVIEW",
       "candidate": "732b8fbf3c01640441729379562a76df22da948a",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T15:30:14.325Z",
-        "log": "loop/tasks/T-015-double-upkeep/gate/gate-r2-architect.log",
+        "at": "2026-12-07T15:33:26.007Z",
+        "log": "loop/tasks/T-015-double-upkeep/gate/gate-r2-main-skipped.log",
         "summary": "pass=236 fail=0"
       },
       "history": [
@@ -1157,7 +1157,8 @@
           "round": 2
         }
       ],
-      "reviewBase": "bc8a8a7cb7d6dc20dc39e108f43e27e3f904858d"
+      "reviewBase": "bc8a8a7cb7d6dc20dc39e108f43e27e3f904858d",
+      "mergedSha": "e067147cd3597e9fbc3628cdc95954f329822ed4"
     },
     "T-016-a4-checks-every-box": {
       "id": "T-016-a4-checks-every-box",
