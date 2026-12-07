@@ -166,6 +166,19 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 14:40 EET",
       "note": "A-011's strict tree equality almost never held, because the orchestrator writes a board commit after the reviewer syncs. A-012 replaces it with a whitelist and no judgement: skip the integration gate only when every differing path is under loop/state/ or is a gate log; anything else runs both gates; a difference that cannot be computed is never a skip. The log prints both tree hashes and the full differing path list."
+    },
+    {
+      "id": "A-013",
+      "kind": "protected-path change",
+      "paths": [
+        "loop/orchestrator.mjs",
+        "tests/unit/orchestrator-revise.test.mjs"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 13:50 EET, the verb's own authorisation",
+      "note": "A defect in the revise verb found on its first live use: it compared the architect's worktree against the candidate, so a branch that had merged the integration branch reported the orchestrator's own loop/state files as the architect's changes and the scope check refused a legitimate plan correction. It now compares against the integration branch, the same rule submit uses, with a test that merges main into the branch before revising."
     }
   ]
 }
