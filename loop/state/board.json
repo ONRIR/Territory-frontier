@@ -1240,14 +1240,14 @@
     },
     "T-017-screen-fills-the-device": {
       "id": "T-017-screen-fills-the-device",
-      "state": "REVIEW",
+      "state": "DONE",
       "round": 0,
       "returnTo": null,
       "candidate": "2bcf053b89cb201798e7479fcade94ceaef5bb62",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T17:57:55.283Z",
-        "log": "loop/tasks/T-017-screen-fills-the-device/gate/gate-r0-architect.log",
+        "at": "2026-12-07T18:05:19.442Z",
+        "log": "loop/tasks/T-017-screen-fills-the-device/gate/gate-r0-main-skipped.log",
         "summary": "pass=273 fail=0"
       },
       "history": [
@@ -1299,7 +1299,8 @@
           "branchHead": "a14356bccfae70178059a69ed653238572245eaa"
         }
       ],
-      "reviewBase": "a14356bccfae70178059a69ed653238572245eaa"
+      "reviewBase": "a14356bccfae70178059a69ed653238572245eaa",
+      "mergedSha": "e85cda39d9720758dc376ceaed3f379b7ab2771a"
     },
     "T-018-churn-and-stalemate": {
       "id": "T-018-churn-and-stalemate",

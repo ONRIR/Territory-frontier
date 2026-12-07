@@ -550,3 +550,12 @@ Known item, recorded and not fixed in this round: in landscape the panels sit ov
 The turn counter, the end-turn control and every time control are still in the page, and the palette is unchanged; both belong to the visual stage.
 
 Gate at this tip: PASS pass=273 fail=0, log loop/tasks/T-017-screen-fills-the-device/gate/gate-r0-architect.log, run at 2bcf053.
+
+## Turn - reviewer - T-017-screen-fills-the-device - REVIEW -> DONE
+Round: 0 / 4
+Commit: ff8bde8c22
+Gate: PASS pass=273 fail=0 (loop/tasks/T-017-screen-fills-the-device/gate/gate-r0-reviewer.log) | main: PASS pass=273 fail=0 (same tree as the reviewer gated, not run twice)
+Verdict: APPROVE
+Files: M loop/tasks/T-017-screen-fills-the-device/acceptance.md, M loop/tasks/T-017-screen-fills-the-device/objections/O-1-mountscreen-draws-and-the-page-draws-again.md, M loop/tasks/T-017-screen-fills-the-device/objections/O-2-the-fixed-map-overflows-the-viewport-by-the-scrollbar.md, A loop/tasks/T-017-screen-fills-the-device/reviews/R-0.md
+
+R-0 APPROVE at 2bcf053b89: gate 273/273/0 in 99.4s run by me on the candidate content; all five criteria met and ticked; the five operator items answered per item (gap bounded at 56/41 with the coverage floor at 87%, portrait band positively non-overlapping, fallback at 320x568 with 390x844 as the banded control, overlay group found by its own name, chevrons dropped below 393 with A4 proved to bite); O-1 and O-2 resolved with the tests that prove them; attribution spoofed five ways and the author field is not consulted.
