@@ -381,8 +381,10 @@ Three items, and they are the whole list:
 - **The expansion-versus-apply reconciliation**, on one state, one operation and one warmup: 94 commands at 0.746 ms is
   70.1 ms against a 28.55 ms apply row.
 
-**Every governing number in this document and the open items are also kept in `scripts/bench/NEXT.md`**, so the next
-round starts from that file rather than from messages.
+**Every governing number in this document and the open items are also kept in `scripts/bench/NEXT.md`** by the
+measurement agent, so the next round starts from that file rather than from messages. **That file is not in this tree
+yet** at the time of writing; it lands under `scripts/bench/` when it arrives, and until then this document is the
+record.
 
 ## 6. What this document does not do
 

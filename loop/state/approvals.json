@@ -1181,6 +1181,19 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:23 EET",
       "note": "Main at 22:23 EET on 2026-12-07, with the final split, and the instruction that this is the version that holds and the top is not to be rewritten again unless a measurement contradicts it. Applied: 4b now carries the complete table - at 4,096 cells (decide 6,126 ms) nationYield 4,103.2 ms over 4,955 calls at 67.0%, nationUpkeep 1,069.9 ms over 4,956 calls at 17.5%, ownedTiles 1,555.0 ms nested inside both, step calls 272.2 ms at 4.4%, enemyTiles 2.0 ms in a single call at 0.03%, settlement 84.4%, about 11% unattributed; at 8,000 cells (decide 19,096 ms) nationYield 13,075.6 ms over 7,708 calls at 68.5%, nationUpkeep 3,351.5 ms at 17.5%, ownedTiles 4,811.3 ms nested, step calls 976.5 ms at 5.1%, settlement 86% - with the overlap stated plainly so nobody adds the columns, and the non-overlapping reading written as settlement 84-86%, steps 4-5%, remainder 9-11%. The two consequences are stated: enemyTiles is one call and 2 ms, so the gapTo and enemy-distance concern does not appear in the wall time at these sizes and is dropped from the suspected terms rather than kept as a maybe; and the fix order is settlement out of the per-candidate loop first (about 4,955 runs per decide, only changing on an accepted order), memoize ownedTiles second (nested inside settlement, so not additive), the step-per-attempt idea third, with the build affordability bug above all three because it is correctness, not cost. Section 5 is reduced to the three remaining open items - the zoom answer, ten reps or a GC-free run on the apply rows, and the expansion-versus-apply reconciliation - and points at scripts/bench/NEXT.md as the file the next round starts from. NEXT.md itself had not reached this agent at the time of the commit and is not in the tree; the pointer is recorded and the file is owed.\n"
+    },
+    {
+      "id": "A-082",
+      "kind": "record",
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "docs/design/study-2026-12-07-where-the-cost-goes.md",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:23 EET",
+      "note": "Follow-through on A-081: the study pointed at scripts/bench/NEXT.md, which had not reached this agent and is not in the tree, so the sentence now says so - the file is written by the measurement agent, it is not in this tree yet, it lands under scripts/bench/ when it arrives, and until then this document is the record. Recorded rather than leaving a pointer to a file that does not exist; when the file arrives it lands in an orchestrator commit with its own approvals entry and this sentence comes out. Study only.\n"
     }
   ]
 }
