@@ -238,7 +238,7 @@
       "commit": "the commit that carries this entry",
       "approvedBy": "Main, in conversation, on the owner's delegation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 15:46 EET",
-      "note": "A1's second sentence could not be met: every step advances the turn (T-011's A2), so 'byte-identical to the one before it' is impossible and the test was stripping the turn before comparing (O-13). Main asked the owner to confirm a replacement and the owner delegated the wording to the engineer ('اسأل المهندس') at 15:46. Main's instruction is to decide the clause, land it, and record the decision with the delegation attributed. The clause now reads 'the command is refused, nothing is placed, and the drawn screen is unchanged apart from the turn the step advances'. D-007 records the wording, the delegation and the reason. The A1 box is left unticked for the reviewer, whose act a tick is."
+      "note": "A1's second sentence could not be met: every step advances the turn (T-011's A2), so 'byte-identical to the one before it' is impossible and the test was stripping the turn before comparing (O-13). Main asked the owner to confirm a replacement and the owner delegated the wording to the engineer ('\u0627\u0633\u0623\u0644 \u0627\u0644\u0645\u0647\u0646\u062f\u0633') at 15:46. Main's instruction is to decide the clause, land it, and record the decision with the delegation attributed. The clause now reads 'the command is refused, nothing is placed, and the drawn screen is unchanged apart from the turn the step advances'. D-007 records the wording, the delegation and the reason. The A1 box is left unticked for the reviewer, whose act a tick is."
     },
     {
       "id": "A-018",
@@ -570,6 +570,19 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 19:09 EET",
       "note": "Main's order at 19:09 EET on 2026-12-07, after a red integration branch shipped for nine minutes (6326b8b to 7f19a13): \"make sure the orchestrator runs the full gate on main as part of the round, not only on the worktree, and that a red main stops the round before anything else lands.\" Implemented in cmdSubmit's architect code branch, before the round's own worktree gate and before anything is merged: runGate(ROOT, ...) runs the full gate on the integration checkout under the label gate-r<round>-main, which is the label the reviewer's turn already looks for, so a main that has not moved is gated once and its log reused rather than paid for twice. A red main refuses the submit with the log path and the summary, records an integration-red event on the board, commits the state, and lands nothing; the message says the integration branch is the operator's to fix because a failing test there is an orchestrator: commit and not a role's. Proved so far: node --check clean, all four orchestrator test files green (14 tests), and the branch is exercised by every architect submit, which is how its log will be produced on the next one. Not proved yet, and stated rather than implied: the refusal branch itself has no test, because no fixture in tests/unit builds an architect submit at all - building that fixture is a task of its own, and until it exists this change is proved by running it, not by a test that fails without it. No src/ or tests/ file is in this commit.\n"
+    },
+    {
+      "id": "A-041",
+      "kind": "record",
+      "paths": [
+        "docs/design/direction-2026-12-07-the-feel-of-the-two-games.md",
+        "loop/state/approvals.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 19:34 EET",
+      "note": "Main's order at 19:34 EET on 2026-12-07: the landscape overlap measured during T-017 is a known item for the drawing stage, recorded with its numbers and with the two candidate answers, and no choice made now. Prose only, one subsection at the end of the direction document's visual-direction section: the panel rects, the hex counts (90 of 432 touched, 17 entirely hidden, 6 under the card and 11 under the action bar), a line that T-017 did not cause it, the pointer to agents/muse/evidence/t017-landscape-unchanged.txt, and the two candidates left open for the visual stage. No src/ or tests/ file is in this commit."
     }
   ]
 }

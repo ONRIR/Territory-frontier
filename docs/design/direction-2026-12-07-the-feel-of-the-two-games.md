@@ -174,3 +174,34 @@ Two consequences for the record, neither of them acted on here:
   re-baselined criteria and the measured numbers as they were.
 - **Nothing visual is built now.** T-017 is the task in flight, and every task before the visual stage keeps drawing
   in the palette that exists.
+
+### Known item for the drawing stage: in landscape the panels sit over the board
+
+Measured on the round that closed the portrait void (T-017, 7 December 2026), at 844x390, where the map is drawn
+at x 133.4..710.5 and y 8..382 - 577.1 by 374.0, 65.57% of the viewport:
+
+| panel | its rect | hexes it touches | hexes entirely under it |
+| --- | --- | --- | --- |
+| card | y 292..390, x 0..186 | 12 | 6 |
+| action bar | y 356..390, x 275..570 | 26 | 11 |
+| toast | y 308..331, x 675..844 | 4 | 0 |
+| strip | y 0..30, full width | 48 | 0 |
+| minimap, leaderboard, rail | - | 0 | 0 |
+
+90 of the board's 432 hexes touch a panel and 17 are completely hidden, 6 under the card and 11 under the action
+bar. That is the overlay model T-003 built - the map fills the device and the chrome floats on it - and T-017 did
+not cause it: agents/muse/evidence/t017-landscape-unchanged.txt prints every landscape panel rect and the map's
+drawn rect against the round's base commit and against its tip, identical to four decimal places.
+
+It is recorded here because it costs the owner's own goal: the whole world at a glance is why the board is never
+cropped, and a nation's home hex can sit under the action bar. Two candidate answers, neither chosen here and
+neither built:
+
+- **Fit the map to the free area rather than to the viewport.** The map would shrink to the rectangle the panels
+  leave in landscape and grow back in portrait, which keeps every hex visible at the cost of a smaller board and a
+  fit that changes with the chrome rather than with the screen.
+- **Make the panels collapsible in landscape.** The chrome would fold to its labels on a tap and the board would be
+  whole when it is folded, which keeps the map's size and makes the player ask for the board instead of seeing it.
+
+The visual stage decides this with the rest of the chrome, because both answers change what the player sees first
+and neither is a layout constant.
