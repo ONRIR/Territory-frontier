@@ -1215,6 +1215,20 @@
           "event": "task-registered"
         }
       ]
+    },
+    "T-020-one-function-owns-the-income": {
+      "id": "T-020-one-function-owns-the-income",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T15:33:55.992Z",
+          "event": "task-registered"
+        }
+      ]
     }
   }
 }
