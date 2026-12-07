@@ -30,3 +30,9 @@ The border golden hashes in `tests/unit/overlay-labels.test.mjs` are re-pinned w
 A8's two named states are built by `tests/unit/merged-border.test.mjs`: the hole (a radius-2 board with nation `a` on
 the six tiles around a centre held by `b`, giving `a` two closed rings of 18 and 6 points) and the second holding (a
 radius-2 board with `a` on two tiles that do not touch, giving two closed rings of 6 points that share no corner).
+
+**Supersession, 2026-12-07.** This decision was written while a nation's territory only grew. T-012's D-006 lets
+combat take a tile from one nation and give it to another, so a nation's ring can change between two draws without the
+map changing at all - the clause that read ownership as something that is not taken does not stand, and is superseded
+by that decision. The walk above is unaffected, because it reads `ownersOf(segment)` at draw time and makes no
+assumption about how long an owner keeps a tile.
