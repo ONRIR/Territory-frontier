@@ -7,8 +7,9 @@ byte-identical to main's.
 
 Verdict: APPROVE
 
-All seven objections from R-0 are answered with something I could check, and I checked each one against the
-code rather than against the plan's description of it. Two new minors are raised below (O-8, O-9) and one
+All seven objections from R-0 are answered with evidence I could check, and I checked each one against the
+code rather than against the plan's description of it: the evidence for each is named in its own objection file
+and summarised below. Two new minors are raised below (O-8, O-9) and one
 records a loop defect that is not this task's (O-10); none of the three blocks the plan, and all three must be
 answered before the code round is approved.
 
