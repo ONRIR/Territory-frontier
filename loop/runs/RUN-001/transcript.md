@@ -264,3 +264,12 @@ Gate: n/a (plan stage) | landed: loop/tasks/T-004-map-overlays/plan.md, loop/tas
 Files: M agents/muse/status.md, A loop/tasks/T-004-map-overlays/decisions/D-001-the-lattice-edge.md, A loop/tasks/T-004-map-overlays/decisions/D-002-label-placement.md, A loop/tasks/T-004-map-overlays/decisions/D-003-water-a-nation-holds.md, A loop/tasks/T-004-map-overlays/decisions/D-004-icon-counts-and-choice.md, A loop/tasks/T-004-map-overlays/decisions/D-005-culling.md, A loop/tasks/T-004-map-overlays/decisions/D-006-marks-are-our-own.md, A loop/tasks/T-004-map-overlays/decisions/D-007-one-value-two-places.md, A loop/tasks/T-004-map-overlays/plan.md
 
 T-004 plan round 0: borders on lattice edges drawn once, one label per nation inside its territory, unit icons by a seeded rule and culled with the map; two new render modules and one additive change to the screen. Five criteria mapped to five named tests, seven decisions.
+
+## Turn - reviewer - T-004-map-overlays - PLAN_REVIEW -> CHANGES_REQUESTED
+Round: 1 / 4
+Commit: 1ba5b3a0c0
+Gate: not run
+Verdict: REJECT
+Files: A loop/tasks/T-004-map-overlays/objections/O-1-the-plan-changes-t-003s-hud.md, A loop/tasks/T-004-map-overlays/objections/O-2-a2-at-a-zoomed-camera.md, A loop/tasks/T-004-map-overlays/objections/O-3-shared-coastal-water.md, A loop/tasks/T-004-map-overlays/reviews/R-0-plan.md
+
+R-0-plan: REJECT. Three objections: O-1 (major) the plan changes T-003's src/ui/draw.mjs and src/ui/screen.mjs, which task.md puts out of scope, and its own Not-doing says it does not; O-2 (major) A2's one-label-per-nation cannot hold at a zoomed-in camera under D-002's containment rule, and the plan does not say which requirement gives; O-3 (minor) a water tile on two nations' coasts has no stated owner for its sea icons. A3 as clarified at 5019f6c is accepted as a clarification, not a loosening.
