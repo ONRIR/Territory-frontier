@@ -19,6 +19,7 @@ import { dirname, join } from 'node:path';
 import {
   OBJECTION_FILE, REVIEWER_FIELDS, REVIEWER_REFUSAL,
   changedReviewerFields, objectionFieldChanges, parseReviewerFields, refusesReviewerFieldEdits,
+  objectionStrayFields, strayReviewerFields,
 } from '../../loop/lib/objection-guard.mjs';
 
 const FILE = 'loop/tasks/T-003-screen-hud/objections/O-5-a6-hit-rectangles-may-overlap.md';
@@ -110,4 +111,39 @@ test('the guard looks at objections only, and at real file contents from two com
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+/**
+ * The hole T-012's plan round 2 opened: a reviewer-owned field appended in the body, under a heading
+ * the header comparison never reads.
+ */
+test('a Status line written in the body of an objection is refused, even when the header is untouched', () => {
+  const header = 'Status: OPEN\nRaised by: reviewer\nSeverity: major\n';
+  const before = `# O-1\n\n${header}\n## Reason\n\nsomething\n`;
+  const after = `# O-1\n\n${header}\n## Reason\n\nsomething\n\n## Resolution\n\nStatus: RESOLVED\n`;
+  assert.deepEqual(strayReviewerFields(after), ['status: RESOLVED']);
+  assert.deepEqual(strayReviewerFields(before), []);
+
+  const entries = [{ file: 'loop/tasks/T-012-land-combat/objections/O-1-x.md', before, after }];
+  assert.deepEqual(objectionFieldChanges(entries), [], 'the header did not change');
+  const strayed = objectionStrayFields(entries);
+  assert.equal(strayed.length, 1);
+  assert.deepEqual(strayed[0].stray, ['status: RESOLVED'], 'the body copy is what is refused');
+});
+
+test('an answer with no reviewer field in it still passes, and a body that already carried one is not a new claim', () => {
+  const header = 'Status: OPEN\nRaised by: reviewer\nSeverity: major\n';
+  const before = `# O-1\n\n${header}\n## Reason\n\nsomething\n`;
+  const answer = `${before}\n## Architect response\n\nAccepted. D-007 now classifies the destination first.\n`;
+  assert.deepEqual(strayReviewerFields(answer), []);
+  const clean = [{ file: 'loop/tasks/T-012-land-combat/objections/O-1-x.md', before, after: answer }];
+  assert.deepEqual(objectionFieldChanges(clean), []);
+  assert.deepEqual(objectionStrayFields(clean), []);
+
+  // A body field that was already there at the base is not this turn's claim.
+  const withStray = `${before}\n## Resolution\n\nStatus: RESOLVED\n`;
+  const stillStray = `${withStray}\nmore prose\n`;
+  const carried = [{ file: 'loop/tasks/T-012-land-combat/objections/O-1-x.md', before: withStray, after: stillStray }];
+  assert.deepEqual(objectionFieldChanges(carried), []);
+  assert.deepEqual(objectionStrayFields(carried), []);
 });
