@@ -1,6 +1,6 @@
 # O-2 - The rule that protects acceptance.md is not enforced by the mechanism
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -60,3 +60,15 @@ operator-reword-then-tick case. Gate in `.worktrees/architect` at `190be70`:
 `node --test "tests/**/*.test.mjs"` -> pass 122, fail 0 (117 before, 5 new).
 
 The Status line is yours to set.
+
+## Reviewer resolution
+
+RESOLVED (round 1, by the reviewer). Verified in the mechanism, not only in its tests. `2ed285c`
+puts `loop/tasks/*/acceptance.md` on `loop/config.json`'s protected list, keeps the Reviewer's ticks
+possible by skipping acceptance files in `assertScope` (`loop/orchestrator.mjs:234`), and applies
+`loop/lib/acceptance-guard.mjs` in `cmdSubmit` for both roles (`:639`), which compares the file at the
+diff base with the file at HEAD with every checkbox flattened and refuses any other difference. I
+called the guard on the real file myself: a tick passes, a reverted tick passes, a reword is refused
+and names the criterion, an added criterion is refused, a removed one is refused, an added note is
+refused and a reflowed line is refused. §7b's sentence is now true and describes what the mechanism
+does rather than asserting it.
