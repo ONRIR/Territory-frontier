@@ -211,3 +211,150 @@ test('A5: a resize redraws the arrangement, back and forth, with no setting and 
   win.fire('resize');
   assert.equal(page.writes, 3, 'a resize drew after destroy');
 });
+
+/* ---------------------------------------------------------------------------------------------------------
+ * A2, and A4's containment half: the drawing, walked with its groups' translates, at each of the three sizes.
+ *
+ * T-016's adversarial file owns this walk, and `tests/adversarial/` is the reviewer's to write, so the same
+ * algorithm is restated here rather than imported: a `<g transform="translate(x y)">` stack, a panel named by
+ * `data-panel` on the group, and every rect and string placed by adding the stack's offsets. Same rules, so the
+ * two files cannot disagree about what "inside its panel" means.
+ * ------------------------------------------------------------------------------------------------------ */
+
+const PANELS = ['strip', 'card', 'leaderboard', 'actionBar', 'rail', 'minimap', 'toast'];
+
+const inside = (inner, outer) => inner.x >= outer.x - 0.01 && inner.y >= outer.y - 0.01
+  && inner.x + inner.w <= outer.x + outer.w + 0.01 && inner.y + inner.h <= outer.y + outer.h + 0.01;
+const overlaps = (a, b) => a.x < b.x + b.w - 0.01 && b.x < a.x + a.w - 0.01
+  && a.y < b.y + b.h - 0.01 && b.y < a.y + a.h - 0.01;
+const at = (b) => `x=${b.x} y=${b.y} w=${b.w} h=${b.h}`;
+
+function walk(svg) {
+  const tag = /<g\b([^>]*)>|<\/g>|<rect\b([^>]*)\/>|<text\b([^>]*)>([^<]*)<\/text>/g;
+  const stack = [{ attrs: '', dx: 0, dy: 0 }];
+  const rects = [];
+  const texts = [];
+  let m;
+  while ((m = tag.exec(svg))) {
+    const top = stack[stack.length - 1];
+    if (m[0] === '</g>') {
+      stack.pop();
+      assert.ok(stack.length > 0, 'the drawing closes a group that was never opened');
+      continue;
+    }
+    if (m[1] !== undefined) {
+      let dx = top.dx;
+      let dy = top.dy;
+      const found = /transform="([^"]*)"/.exec(m[1]);
+      if (found) {
+        const moved = /^translate\(\s*(-?[\d.]+)\s*[,\s]\s*(-?[\d.]+)\s*\)$/.exec(found[1].trim());
+        assert.ok(moved, `this file cannot place the transform "${found[1]}"`);
+        dx += Number(moved[1]);
+        dy += Number(moved[2]);
+      }
+      stack.push({ attrs: m[1], dx, dy });
+      continue;
+    }
+    if (m[2] !== undefined) {
+      const raw = { x: num(m[2], 'x'), y: num(m[2], 'y'), w: num(m[2], 'width'), h: num(m[2], 'height') };
+      rects.push({ attrs: m[2], box: { x: raw.x + top.dx, y: raw.y + top.dy, w: raw.w, h: raw.h }, stack: stack.slice(1) });
+      continue;
+    }
+    const size = num(m[3], 'font-size');
+    texts.push({
+      content: m[4],
+      box: { x: num(m[3], 'x') + top.dx, y: num(m[3], 'y') + top.dy - size, w: num(m[3], 'textLength') ?? 0, h: size },
+      stack: stack.slice(1),
+    });
+  }
+  assert.equal(stack.length, 1, 'the drawing leaves a group open');
+  return { rects, texts };
+}
+
+/** The panel's own background rect: the one that carries `data-panel` and not `data-hit`. */
+function panelBoxes(walked) {
+  const found = new Map();
+  for (const rect of walked.rects) {
+    if (!/data-panel="/.test(rect.attrs) || /data-hit="/.test(rect.attrs)) continue;
+    found.set(/data-panel="([^"]+)"/.exec(rect.attrs)[1], rect.box);
+  }
+  return found;
+}
+
+/** Which panel an element sits in, by the innermost group that names one. */
+function panelOf(element) {
+  for (let i = element.stack.length - 1; i >= 0; i -= 1) {
+    const named = /data-panel="([^"]+)"/.exec(element.stack[i].attrs);
+    if (named) return named[1];
+  }
+  return null;
+}
+
+for (const size of SIZES) {
+  const where = `${size.width}x${size.height}`;
+
+  test(`A2 (${where}): every panel is inside the viewport, no two overlap, and nothing is drawn outside its panel`, () => {
+    const walked = walk(demoScreen({ state: demoState(), viewport: size }).svg);
+    const panels = panelBoxes(walked);
+    assert.deepEqual([...panels.keys()].sort(), [...PANELS].sort(), 'the drawing does not carry all seven panels');
+    const screen = { x: 0, y: 0, w: size.width, h: size.height };
+    for (const [name, box] of panels) {
+      assert.ok(box.w > 0 && box.h > 0, `the ${name} panel has no area: ${at(box)}`);
+      assert.ok(inside(box, screen), `the ${name} panel is drawn outside the viewport: ${at(box)} is not inside ${at(screen)}`);
+    }
+    const names = [...panels.keys()];
+    for (let i = 0; i < names.length; i += 1) {
+      for (let j = i + 1; j < names.length; j += 1) {
+        assert.equal(overlaps(panels.get(names[i]), panels.get(names[j])), false,
+          `the ${names[i]} and ${names[j]} panels overlap: ${at(panels.get(names[i]))} against ${at(panels.get(names[j]))}`);
+      }
+    }
+
+    let rects = 0;
+    for (const rect of walked.rects) {
+      const panel = panelOf(rect);
+      if (panel === null) continue;
+      assert.ok(inside(rect.box, panels.get(panel)),
+        `a rect in the ${panel} panel is drawn outside it: ${at(rect.box)} is not inside ${at(panels.get(panel))}`);
+      rects += 1;
+    }
+    assert.ok(rects >= 20, `only ${rects} rects sit in panels, which is too few for this walk to have checked anything`);
+
+    let strings = 0;
+    for (const entry of walked.texts) {
+      const panel = panelOf(entry);
+      if (panel === null) {
+        // The overlay draws the nations' names over the map, outside every panel by design (T-004's layer).
+        assert.ok(entry.stack.some((group) => /data-overlay/.test(group.attrs)),
+          `"${entry.content}" is drawn outside every panel and outside the overlay`);
+        continue;
+      }
+      assert.ok(inside(entry.box, panels.get(panel)),
+        `"${entry.content}" is drawn outside the ${panel} panel: ${at(entry.box)} is not inside ${at(panels.get(panel))}`);
+      strings += 1;
+    }
+    assert.ok(strings >= 40, `only ${strings} strings sit in panels, which is too few for this walk to have checked anything`);
+  });
+
+  test(`A4 (${where}): the build control's hit rectangle is inside its own panel and inside the viewport`, () => {
+    const drawn = demoScreen({ state: demoState(), viewport: size });
+    const walked = walk(drawn.svg);
+    const panels = panelBoxes(walked);
+    const build = walked.rects.find((rect) => /data-hit="build-city"/.test(rect.attrs));
+    assert.ok(build, 'the drawing carries no build-city hit rectangle');
+    const named = /data-panel="([^"]+)"/.exec(build.attrs);
+    assert.ok(named, 'the build hit rectangle does not name its panel');
+    assert.ok(panels.has(named[1]), `the build hit rectangle names the panel ${named[1]}, which is not drawn`);
+    assert.ok(inside(build.box, panels.get(named[1])),
+      `the build hit rectangle is drawn outside the ${named[1]} panel: ${at(build.box)} is not inside ${at(panels.get(named[1]))}`);
+    assert.ok(inside(build.box, { x: 0, y: 0, w: size.width, h: size.height }),
+      `the build hit rectangle is outside the viewport: ${at(build.box)}`);
+    // The drawn rectangle is the control the screen dispatches, not a second rectangle that looks like it.
+    const control = drawn.controls.find((entry) => entry.id === 'build-city');
+    assert.ok(control, 'the screen carries no build-city control');
+    assert.equal(control.rect.w, build.box.w, 'the drawn hit rectangle is not the width of the control');
+    assert.equal(control.rect.h, build.box.h, 'the drawn hit rectangle is not the height of the control');
+    assert.ok(Math.abs(control.rect.x - build.box.x) < 0.01 && Math.abs(control.rect.y - build.box.y) < 0.01,
+      `the drawn hit rectangle is at ${at(build.box)}, the control at x=${control.rect.x} y=${control.rect.y}`);
+  });
+}
