@@ -92,15 +92,15 @@
     },
     "T-002-hex-map-renderer": {
       "id": "T-002-hex-map-renderer",
-      "state": "REVIEW",
+      "state": "DONE",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
       "candidate": "2903b7f91dbe60496ac9d10ccdf0a01843ec9b83",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T04:43:10.663Z",
-        "log": "loop/tasks/T-002-hex-map-renderer/gate/gate-r1-architect.log",
-        "summary": "pass=67 fail=0"
+        "at": "2026-12-07T04:47:16.672Z",
+        "log": "loop/tasks/T-002-hex-map-renderer/gate/gate-r1-main.log",
+        "summary": "pass=77 fail=0"
       },
       "history": [
         {
@@ -156,7 +156,8 @@
           "round": 1
         }
       ],
-      "reviewBase": "0cef7a0a48d2b4b5dc166ba950406390bcacd764"
+      "reviewBase": "0cef7a0a48d2b4b5dc166ba950406390bcacd764",
+      "mergedSha": "c51628cdc329e6dc0f004ac131cb42816ca0a15b"
     },
     "T-003-screen-hud": {
       "id": "T-003-screen-hud",
