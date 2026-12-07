@@ -130,12 +130,48 @@ visible set rebuilt), and the front band (already incremental).
 
 ## 4. Where to start
 
-The ranking is **section 4b**, rebuilt on the measured row and reordered by the Reviewer. An earlier version of this
+**The top item is section 4-0**, and it is not a cost fix: it is the correctness defect that makes 1,120 build
+attempts fail. Read it first. The rest of the ranking is **section 4b**, rebuilt on the measured row and reordered by the
+Reviewer. An earlier version of this
 section carried its own list, written before any number existed, and it opened with maintained per-nation sets and
 said "start here". That list is withdrawn rather than kept beside the measured one: two rankings in one document invite
 the reader to follow the wrong one. What survives from it is the reasoning about the worker above, and two structural
 answers the measurement did not change - the maintained sets are shared groundwork (4b item 2), and the renderer choice
 stays a measurement subject to the zoom decision (4b item 4).
+
+## 4-0. The top of the study: the build loop cannot succeed, and the reason is not cost
+
+This is the first thing to fix, and it is a correctness defect rather than a performance one. **Every one of the 1,120
+build attempts fails on purpose**, and the code says why.
+
+`build` has five rejections in order, `buildings.mjs:139-160`: type, ownership, the tile already holds a building, level,
+then spend. The AI skips the third itself through `held`; the type and level are valid; the tile is owned by the nation.
+**So the only possible failure is `spend`, and `spend` leads to `canAfford` on `stocksOf.gold` - the actual current
+balance.** The AI's own check is `canPay(cost) = balance - cost + gross - upkeep >= 0`, which **counts income that has
+not reached the treasury**. The AI authorises on expected income, the engine charges the current balance, so the AI says
+yes and `spend` refuses, every time. **That is the 1,120.**
+
+Two more defects in the same loop:
+
+- **`canPay` does not depend on the tile at all**, so the `if (!canPay(cheapest.cost)) break;` inside the loop is dead:
+  true for the first tile means true for every tile, the break never fires, and the loop is **guaranteed to walk every
+  owned tile** as soon as the first build fails.
+- **`scratch.buildings.entries()` is called inside the loop per tile**, allocating and sorting on every iteration.
+
+**The fix is three lines:** the cost check moves once, before the loop; it uses the engine's own verdict, `canAfford` on
+`stocksOf`, not a net expected formula; and `entries()` is hoisted out of the loop. No API change, no test change, and it
+turns 1,120 attempts into at most one. **None of it is written here.**
+
+**The rule that goes with it, and it outlives this fix: the AI may not compute affordability itself. It may only ask the
+engine's verdict.** This is the O-5 defect class again - a number computed by one function while the thing that spends
+uses another - and a third affordability calculation would spread it rather than fix it.
+
+**Internal consistency the Reviewer checked:** 1,120 = 1,077 + 43, and 156 = 113 + 43, because range 3 runs before
+range 4, so the build loop sees the ownership as it stands after the expansion. That is not a counter error.
+
+**With this, the build item disappears rather than improving.** What remains on the AI side is the expansion side - 44
+attempts and 348 `ownedTiles` calls per accepted expand - and the general idea of estimating an order's outcome without
+a full step per attempt (section 4d).
 
 ## 4a. Three parts, measured separately
 
@@ -206,9 +242,9 @@ stay cheap: **the cost is what each attempt does before it is rejected, not the 
 once per candidate. That is the ~69% plus the 25%. Memoizing `ownedTiles` alone is no longer a separate item; it is part
 of this one.
 
-2. **The build pre-check**, which keeps rejected candidates from reaching `settlement` at all - a placement and cost
-   test before `tryOn`, from the loop at `ai.mjs:273-277`, and not hand-written acceptance logic inside `ai.mjs` (the
-   prohibition in section 4d).
+2. **The build loop's three-line fix** (section 4-0): the cost check moved once before the loop, using the engine's own
+   `canAfford` on `stocksOf` instead of a net expected formula, and `entries()` hoisted out. It removes 1,120 failing
+   attempts, and it is a correctness fix before it is a speed fix.
 3. **The frontier with the nearest distance computed once**, and **maintained per-nation sets** (`ai.mjs:179`, `:245`,
    `:268`, `:273`, `:292`, `:322`) - the structural versions, kept as the route if the cheaper ones do not land.
    `expansionCost` keeps its signature: it is called from two places in `src` and 18 sites across the two test files that
@@ -261,8 +297,9 @@ number is the attempt count and the work per attempt, not the step price.**
 14,952 over 94 expands, **53 per expand**. The candidates grow **1.6x** while the cells grow **9.5x**, which is why the
 measured exponent is 1.31 rather than 2, and why the formula needs no calibration - only one counter.
 
-**Input that has since arrived:** the attempts split by type and their wall time, in section 4e. What is still
-missing is the split of the ~69% between `settlement` inside `canPay`, `gapTo` and `enemyTiles`.
+**Input that has since arrived:** the attempts split by type and their wall time, in section 4e, and the reason the
+build attempts fail, in section 4-0. What is still missing is the split of the ~69% between `settlement` inside
+`canPay`, `gapTo` and `enemyTiles`.
 
 **Layer one, no new API at all.** Stop using `accepted()` as a search loop. The 26 attempts per order come from loops
 that try until something succeeds: range 4 walking every owned tile until a build succeeds (`ai.mjs:273-277`), range 5
@@ -309,10 +346,10 @@ owned cell, and **none is ever accepted**. Expand attempts stay at 44 to 50.
 - **The expand side does not grow at all**: 44 attempts and 44 `canExpand` calls at both sizes. The `expansionCost`
   path is not where the attempts go, so the per-candidate cost model is right and its total was attributed to the wrong
   loop.
-- **The term that grows 7.2x from 432 to 4,096 cells is a loop of build attempts that all fail**, and what it costs
-  is the work each attempt does before rejection - `settlement` and `ownedTiles` per candidate, not the step. The fix has
-  two parts and they are items 1 and 2 in section 4b: lift that work out of the candidate loop, and keep candidates from
-  reaching it with a pre-check before `tryOn`. **Not a cache, and nothing written here.**
+- **The term that grows 7.2x from 432 to 4,096 cells is a loop of build attempts that all fail, and section 4-0 says
+  why: the AI authorises on expected income while the engine charges the current balance.** The fix is three lines in
+  that loop, not a cache and not a pre-check - and what each attempt costs before rejection is attacked separately by
+  item 1 in section 4b.
 
 **The step-per-attempt framing stays correct and is now located:** 26 attempts per accepted order, almost all of them
 build - and the steps themselves are only about 5% of the call. **Memoizing `ownedTiles` is a quarter and is part of the

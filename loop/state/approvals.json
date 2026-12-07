@@ -1155,6 +1155,19 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:21 EET",
       "note": "Follow-through on A-078, keeping the document consistent with the wall-time split rather than leaving the superseded 74.5% in three other places. Applied: section 4d's framing now says 26 attempts per accepted order with about 95% of the call being what those attempts do before rejection (a quarter in ownedTiles, about two thirds in settlement and gapTo) while the 1,164 steps are about 5%, so halving the step price saves about 2.5% and the governing number is the attempt count and the work per attempt; the 'missing input' line records that the per-type split and wall time have since arrived in 4e and that what is still missing is the split of the ~69% between settlement inside canPay, gapTo and enemyTiles; layer one's saving is described as most of the work the attempts do before rejection rather than most of the 74.5%; the missing list leads with the split of the unattributed ~69%; and the decide-per-nation-or-per-tick entry is updated to the two measured calls, 63.7 s and 94.5 s, against the 158.2 s the three-part row reports. Study only.\n"
+    },
+    {
+      "id": "A-080",
+      "kind": "record",
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "docs/design/study-2026-12-07-where-the-cost-goes.md",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:22 EET",
+      "note": "Main at 22:22 EET on 2026-12-07, with the Reviewer's code finding for why every build attempt fails, to be recorded as the top of the study. Applied as new section 4-0, placed before everything else: build has five rejections in order at buildings.mjs:139-160 (type, ownership, already holds a building, level, spend); the AI skips the third through held, type and level are valid and the tile is owned by the nation, so the only possible failure is spend, which leads to canAfford on stocksOf.gold, the actual current balance, while the AI's own canPay(cost) = balance - cost + gross - upkeep counts income that has not reached the treasury - so the AI authorises on expected income, the engine charges the current balance, and spend refuses every time; that is the 1,120. Two further defects recorded: canPay does not depend on the tile, so the break inside the loop is dead and the loop is guaranteed to walk every owned tile once the first build fails, and scratch.buildings.entries() is called inside the loop per tile, allocating and sorting each time. The three-line fix is recorded as a plan and written nowhere: cost check moved once before the loop, using the engine's own canAfford on stocksOf rather than a net expected formula, and entries() hoisted out - no API change, no test change, 1,120 attempts to at most one. The rule is recorded as outliving the fix: the AI may not compute affordability itself, it may only ask the engine's verdict, because this is the O-5 defect class again and a third affordability calculation would spread it. The internal consistency the Reviewer checked is recorded (1,120 = 1,077 + 43 and 156 = 113 + 43 because range 3 runs before range 4). Consequence recorded: the build item disappears rather than improving, and what remains on the AI side is the expansion side (44 attempts, 348 ownedTiles calls per accepted expand) plus the general step-per-attempt idea. Section 4 now points at 4-0 as the top item, 4b item 2 becomes the three-line fix, and 4e's bullet cites 4-0 for the reason the attempts fail. Study only.\n"
     }
   ]
 }
