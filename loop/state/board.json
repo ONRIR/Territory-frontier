@@ -410,6 +410,13 @@
           "at": "2026-12-07T05:47:00.000Z",
           "event": "renamed",
           "note": "T-005-portrait-hud -> T-007-portrait-hud at the operator's direction, so T-006-label-overlap runs first"
+        },
+        {
+          "at": "2026-12-07T06:17:05.683Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "PLAN",
+          "round": 0
         }
       ]
     }
