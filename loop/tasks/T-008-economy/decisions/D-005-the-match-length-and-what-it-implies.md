@@ -1,68 +1,85 @@
-# D-005 - The match length, the step, and the budget T-009 and T-012 inherit
+# D-005 - The match model, and the budgets T-009 and T-012 inherit
 
-Added in the code round on Main's instruction (2026-12-07, 09:59 EET): the balance target comes from
-the design document, not from a figure this task picks, and the tasks that price buildings and units
-inherit it instead of inventing their own.
+Revision 2, 2026-12-07. Revision 1 took the match length from the design document's 25-minute line and
+was wrong: the owner corrected the target the same day, and the rule now lives in the repository's own
+design decisions rather than in this record.
 
-**The target, and where it is written.** The design document puts a quick match at about 25 minutes:
+**The rule has one home: `docs/design/decisions.md` D-004.** It is dated 2026-12-07, it is the owner's
+own terms, and it supersedes the design document's section 12.5 line ("longest quick-match duration: 25
+minutes targeted") and section 11's "15-25 minutes targeted" badge, because he owns the design. This
+record does not restate the rule; it derives from it, and T-009 and T-012 read the same decision.
 
-- section 12.5, its starting-numbers table, last row: `أقصى مدة مباراة سريعة | 25 دقيقة مستهدفة` -
-  "longest quick-match duration: 25 minutes targeted" (line 1703 of `docs/design/game-design.md`);
-- section 11, the Classic Battle Royale mode: the badge reads `15–25 دقيقة مستهدفًا`, "15-25 minutes
-  targeted" (line 1588), which is the same figure as a band: a short match runs 15, a long one 25.
+## What the win condition means in our terms
 
-(Main's message called this section 17; section 17 is the roadmap. The 25 minutes is 12.5's line, and
-11's badge is the range around it. Both are cited above so the source is the document's own line.)
+D-004: a match ends when one player or team **controls the whole map**, or by a **peace vote**; a 1v1
+can end in minutes on a **surrender**; there is **no fixed match time**.
 
-**The step, which the document does not fix.** A match is a number of steps only once a step has a
-length, and the document gives the match length, not the step's. The step is therefore a stated design
-value here: **a step is 30 seconds of real time**, so a 25-minute match is **50 steps** and the short
-end of the band is 30. T-011's engine counts steps and nothing in it may assume a step is a second
-(Main's constraint when RUN-002 was approved), so this number lives in a record rather than in a
-constant the engine reads.
+- **"Controls the whole map"** is a question the state can answer at any step: every tile that has an
+  owner belongs to the same nation, and that nation owns at least one tile. Equivalently, every other
+  nation owns none. It is a predicate over ownership, not over time, and it is cheap: the engine
+  already knows each nation's count.
+- **A surrender** is a command from the losing player, not a rule. It is not modelled yet: T-011's step
+  engine owns the map-control check, and the command that ends a match early lands with the screen that
+  offers it. Until then, a match ends on the predicate.
+- **A peace vote** is a command too, and it needs the players' agreement, so it belongs with the
+  multiplayer work rather than with this build. Recorded here so that no later task reads D-004 and
+  assumes a timer exists somewhere.
 
-**What the opening position can afford, step by step.** From D-001's measurement of the demo map's p1
-(40 tiles, 222 population, gold upkeep 23) at D-002's rates:
+## The length, and the step
 
-| Tax level | Gold a step | Over 50 steps | First 40-gold building |
-|---|---:|---:|---|
-| low | +16 | +800 | step 3 |
-| medium | +47 | +2,350 | step 1 |
-| high | +81 | +4,050 | step 1 |
+D-004: a typical match is **8 to 10 minutes**, a 1v1 can end in minutes, a balanced game can run 15 or
+more. The document gives match lengths and not step lengths, so the step is a stated design value in
+this build: **30 seconds of real time**, which makes a typical match **16 to 20 steps**. Nothing in the
+simulation may assume a match ends at a fixed step; the step count is a measurement of the balance, not
+a rule the engine reads.
 
-So the opening position is playable on all three levels: a player who wants stability takes the low
-level and waits two steps for the first building, a player who wants to build takes the medium level
-and can build immediately, and the high level buys speed at fifteen points of stability. Over a whole
-match the difference between the levels is 800 against 4,050 gold, which is the trade section 7.4
-describes rather than a rounding.
+## The pace, measured
 
-**The split, and the two budgets that follow from it.** A match's income has to cover buildings, an
-army, expansion and the upkeep of what is already held. The record proposes the split rather than
-leaving it to each task: **about half of the surplus to buildings, about a third to units, the rest to
-expansion and reserve.**
+What a nation can cover, using the repository's own rules - `expansionCost` (base 10, terrain and
+distance factors), T-001's ledger, D-001's yields and D-002's medium level, on `demoWorld`'s map (seed
+7, 24x18, **400 land tiles** of 432). Each step: earn the net gold, then take the cheapest adjacent
+unowned tiles while the gold lasts. That is the fastest a nation can expand, because it spends nothing
+on buildings or units.
 
-- **T-009 (buildings):** a building costs **40 to 150 gold**, and the **first building costs no more
-  than 40** - which D-001 already asked for and the table above shows the medium level meets in its
-  first step. Half of the medium level's 2,350 is 1,175, which is eight to twelve buildings across a
-  match at those prices, and a building programme that has to choose between them rather than buy
-  everything.
-- **T-012 (land units):** a land unit costs **40 to 80 gold**. A first real army of four units is
-  160 to 320 gold: the medium level's surplus covers it in four to seven steps on its own, or by about
-  step 15 once buildings are taking half. So **the first real army should be possible by step 7 to 15
-  at the medium level and by step 10 to 20 at the low level**, and T-012's prices should keep it there.
-  An army fielded earlier than that has to have skipped its buildings, which is a choice rather than a
-  shortcut.
+| Start | Gold reserve | Tiles after step 1 | Total control at step |
+|---|---:|---:|---:|
+| 1 tile | 0 | 2 | 14 |
+| 1 tile | 100 | 33 | 10 |
+| 40 tiles | 0 | 75 | 8 |
+| 40 tiles | 100 | 105 | 7 |
 
-**Why this does not need the rates changed.** D-002's rates already sit inside the target: at the
-medium level the opening position earns 2,350 gold over a 50-step match, which is the scale the two
-budgets above need, and the low level's 800 is a real but constrained game rather than a broken one.
-Had the numbers come out at, say, 200 over a match, the rates would have had to move; they did not.
+So expansion alone finishes inside the target, with room to spare: the surplus is what a player spends
+on buildings and units, and a match that lasts 16 to 20 steps is one where **both** players are also
+building and fighting rather than racing for tiles. The compounding is the loop: every tile adds
+population, so income rises with territory, which is why the pace accelerates (2, 4, 8, 15, 23, 37
+tiles at the start of the first six steps from one tile) rather than crawling.
 
-**What the food side says.** Food is not the constraint on the opening position: 57 food a step against
-23 upkeep, and food has no second use until T-010's supply system gives it one. That is T-010's budget
-to spend, and this record notes it rather than pre-empting it.
+## The budgets, derived against 16 to 20 steps
 
-**Growth is the loop.** Expanding doubles a nation's yield while its upkeep does not double (D-001: 40
-tiles and 222 people cost 23, 80 tiles and 444 people cost 45), so a nation that expands compounds its
-surplus. That is the acceleration a 25-minute match needs, and it is why the first-building budget can
-be small without the match stalling.
+The opening position is D-001's measurement (40 tiles, 222 population, gold upkeep 23, surplus
+**+16 / +47 / +81** a step at low / medium / high). Against a 16-to-20-step match:
+
+- **T-009 (buildings): a first building at no more than 30 gold, and buildings at 30 to 120.** At the
+  medium level the first is affordable in step 1 (47 a step) and at the low level in step 2 (32 by then);
+  a player buying three to five across a match spends 90 to 600, which is a fraction of what it earns
+  and enough to be a real choice. The 40-gold figure revision 1 gave T-009 is lowered to 30, because
+  inside 16 to 20 steps a 40-gold first building eats a whole early step at the low level.
+- **T-012 (land units): 25 to 50 gold a unit, and a first army of four at 100 to 200 gold.** At the
+  medium level four units at 25 are affordable by **step 3** and at 50 by **step 5**; at the low level
+  four at 25 by **step 7**. Either way the first army is inside the first third of the match, which is
+  what "early enough to matter" has to mean when the whole match is 16 steps.
+- **The tension is the point.** Expansion, buildings and units all draw on one purse, and the pace table
+  shows expansion compounds while buildings do not. A player who builds first and expands second loses
+  the map race; a player who expands and never builds has no army when the borders meet. That is the
+  decision the owner's model asks the player to make each step, and these prices are set so it is a
+  decision rather than a formality.
+- **The low level is a real but poorer game**, and this record says so rather than hiding it: at +16 a
+  step it reaches four units at step 7 against the medium level's step 3, so a low-tax player is
+  choosing stability now for a slower army. If the owner wants the low level to be viable defensively
+  as well, the lever is D-002's rates or these unit prices, and that is a balance pass, not this task.
+
+## What food does
+
+Food is not the constraint on the opening position (57 a step against 23 upkeep) and has no second use
+until T-010's supply system gives it one. T-010 inherits that headroom and this record does not
+pre-empt it.
