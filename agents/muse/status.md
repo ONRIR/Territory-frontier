@@ -931,3 +931,22 @@ T-017's plan is approved and before T-017's code starts, or after T-017 lands if
 would put T-017's renders at risk, say so and it waits. T-017 first, always. He takes the cost to the owner before
 anything in `src/` moves.
 
+
+## 18:37 EET - The owner's answers recorded (A-029)
+
+Recorded, on Main's order, as one orchestrator commit `94da239`:
+
+- the direction document gains the game shell he described (menu, accounts, lobby, modes, map selection, settings,
+  leaderboards, friends, achievements, news, tutorial, match history, spectator, credits) as project vision and not
+  work, and the frame for every future task - freedom over the shape of the solution and never over the goal, his
+  success test (a player who knows the two games knows how to play immediately, then finds the depth), and
+  `demo/index.html` as the primary run-and-test build for the whole of development;
+- `docs/design/decisions.md` gains D-005: no map editor, on his own sentence, with the contradiction left open
+  because the documents he forwarded still list one in section 17 and the roadmap. Nothing is built either way;
+- T-021's requester notes gain the six further contents the document must carry (files touched, systems preserved,
+  how each stage is tested, the rollback plan, the risk and phone-performance estimate, local versus server) and his
+  four questions it must survive (are the calculations sane, is the movement implementable, will it give the feel,
+  would any decision force a rebuild).
+
+One correction for the record: the ruling says 57 test files; `find tests -name '*.test.mjs' | wc -l` measures
+**52**. The plan will use the measured number with the command beside it.
