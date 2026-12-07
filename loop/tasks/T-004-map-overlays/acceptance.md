@@ -19,9 +19,9 @@ after verifying it. Every box needs at least one test that would fail without th
 ## Unit icons
 
 - [ ] **A3** Land, sea and air icons are placed on tiles their nation owns - sea icons only on
-      water that nation holds, land and air icons only on its land - by a deterministic rule: the
-      same map and ownership produce the same placements, and a different seed produces different
-      placements.
+      water on that nation's coast (a water tile with at least one neighbour the nation owns),
+      land and air icons only on its land - by a deterministic rule: the same map and ownership
+      produce the same placements, and a different seed produces different placements.
 - [ ] **A4** Icons are culled with the map: an icon whose tile is outside the camera's visible
       rectangle is not drawn, and the drawn icon set equals the visible subset of the full set.
 
@@ -31,3 +31,13 @@ after verifying it. Every box needs at least one test that would fail without th
       from reference no remote URL, no base64 data, no font file and no image file; every mark is
       drawn from path data defined in this repository; and the page is still byte-identical to
       what `demo/build.mjs` produces.
+
+## Clarifications
+
+- **A3**, 2026-12-07, at the operator's direction: "water that nation holds" is read as water on
+  that nation's coast. The model refuses to give a player a water tile - `ownership.claim` and
+  `ownership.setStart` both reject one - and `src/core/` is out of scope for this task, so the
+  original wording could not be met at all: it would have produced a screen with no sea icons on
+  it, which is the failure where every test passes and the owner sees nothing. The clarification
+  makes the criterion say what it measures. Whether that is a clarification or a loosening is the
+  Reviewer's call, not the Architect's.
