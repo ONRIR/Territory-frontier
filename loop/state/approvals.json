@@ -1263,6 +1263,20 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:28 EET",
       "note": "Main at 22:28 EET on 2026-12-07: register the resource-bar task, because the owner set the order himself at 22:06 - record and protocol correction, then the resource bar, then T-017b - so registering it carries out an order he already gave rather than a decision of the architect's or Main's. Registered as T-025-the-resource-bar in an orchestrator commit, with loop/tasks/T-025-the-resource-bar/task.md and acceptance.md in the house format and the board entry at PLAN, round 0, one task-registered event like every other registered task. The owner's condition is attached in the registry entry and in the task document: it does not start before the record and protocol correction is closed, and step 0 is now down to agents/instinct/status.md, the Reviewer's own record, which is stale - so the entry says what it is waiting on rather than leaving the task looking startable. The acceptance criteria are the A-086 text carried into acceptance.md with the source table as the criterion, the mutation form instead of a stub seam, the absent-delta rule derived from RESOURCE_TABLE at test time, the no-id-outside-RESOURCES scan, and readability judged by render and by eye. The entry also records the overlap with T-017b's task.md item 6, which this task takes over and which is withdrawn when T-017b's plan is written so the two cannot both be built and drift.\n"
+    },
+    {
+      "id": "A-088",
+      "kind": "record",
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "loop/tasks/T-025-the-resource-bar/task.md",
+        "loop/state/board.json",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:33 EET",
+      "note": "Main at 22:33 EET on 2026-12-07: the Reviewer confirmed the cherry-pick of its status file with its own checks and its own gate run at c7cabf0 - ancestor true, the file byte-identical between 1dff4b3 and c7cabf0, the stat single-file with authorship kept, and 297/297 in 54.3 s run by itself - so step 0 is closed from both sides and it has dropped its duplicate wake. Applied: T-025's task document section that read 'what this task is waiting on' now reads 'Status: startable', stating that the record and protocol correction is closed on main at c7cabf0, that the Reviewer confirmed it with the ancestor check, the byte-identical comparison and its own gate run, and that the owner's condition is therefore satisfied with the task second in his order; and the board gained an 'unblocked' history event recording the same, appended rather than rewriting the registration event, because the board's history is a record of what happened in order. Next piece of work is T-017b's plan with its item 6 removed, since T-025 owns that change.\n"
     }
   ]
 }

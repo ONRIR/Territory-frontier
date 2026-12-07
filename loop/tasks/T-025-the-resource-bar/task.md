@@ -6,12 +6,12 @@ owner's decision is what the registration carries out.
 **Depends on:** the record and protocol correction (step 0) being closed. **Position: second in the owner's order,
 ahead of T-017b.**
 
-## What this task is waiting on
+## Status: startable
 
-It does not start before step 0 is closed. **Step 0 is down to one item: `agents/instinct/status.md`, the Reviewer's own
-record, which is stale.** The other step-0 items - the record corrections, the protocol rule, the evidence scripts and
-the approvals ledger - are landed. So this task is registered and not startable, and it becomes startable when the
-Reviewer's status file is brought to current reality.
+**The record and protocol correction is closed on `main` at `c7cabf0`**, the Reviewer's `agents/instinct/status.md`
+brought to current reality and confirmed by the Reviewer itself (ancestor check, byte-identical file, its own 297/297
+gate run). The owner's condition - that this task does not start before that correction - is therefore satisfied, and
+the task is **startable**, second in his order.
 
 ## Why this task exists
 
