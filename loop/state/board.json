@@ -1053,9 +1053,22 @@
           "role": "architect",
           "state": "CHANGES_REQUESTED",
           "round": 2
+        },
+        {
+          "at": "2026-12-07T13:49:44.842Z",
+          "event": "review-base",
+          "base": "f2f99135eab2aacbe2812b791401fbd8d74f7507",
+          "candidate": "e4bd2083bc8c48acdfca0a17d35fc2fcfb6efcf1"
+        },
+        {
+          "at": "2026-12-07T13:49:44.846Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 2
         }
       ],
-      "reviewBase": "1b6c7031bf5a73be85bf9d20910a01298a98b4de"
+      "reviewBase": "f2f99135eab2aacbe2812b791401fbd8d74f7507"
     },
     "T-015-double-upkeep": {
       "id": "T-015-double-upkeep",
