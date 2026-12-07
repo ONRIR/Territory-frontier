@@ -763,15 +763,22 @@
     },
     "T-012-land-combat": {
       "id": "T-012-land-combat",
-      "state": "PLAN",
+      "state": "PLAN_REVIEW",
       "round": 0,
       "returnTo": null,
-      "candidate": null,
+      "candidate": "7a4b46ae2d5059e1b0b295950edd496c425bb209",
       "gate": null,
       "history": [
         {
           "at": "2026-12-07T07:10:25.000Z",
           "event": "task-registered"
+        },
+        {
+          "at": "2026-12-07T09:09:59.450Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "PLAN",
+          "round": 0
         }
       ]
     },

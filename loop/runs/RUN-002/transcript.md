@@ -189,3 +189,11 @@ Verdict: APPROVE
 Files: M loop/tasks/T-011-step-engine/acceptance.md, A loop/tasks/T-011-step-engine/reviews/R-1.md
 
 APPROVE. A1-A4 verified: gate 157 pass 0 fail on my machine, nine mutations each fail the test that pins them (tick, second end-step, idle settlement twice, mapController, same-object return, tick-line position, duplicate unit key, build line round-trip), my own probes reproduce determinism, the three-line refusal diff, log round-trip and replay equality, and mapController on four states. D-007 met. Four notes, no objections: D-006's round-trip property fails for a gapped log serializeLog accepts; parseCommandLine drops trailing tokens; D-003's outcome table names upkeep the code does not return; D-003's third outcome is a guard the current rates cannot reach. See loop/tasks/T-011-step-engine/reviews/R-1.md.
+
+## Turn - architect - T-012-land-combat - PLAN -> PLAN_REVIEW
+Round: 0 / 4
+Commit: 7a4b46ae2d
+Gate: n/a (plan stage) | landed: loop/tasks/T-012-land-combat/plan.md, loop/tasks/T-012-land-combat/decisions
+Files: A loop/tasks/T-012-land-combat/decisions/D-001-the-eight-unit-types.md, A loop/tasks/T-012-land-combat/decisions/D-002-the-power-formula-in-integers.md, A loop/tasks/T-012-land-combat/decisions/D-003-terrain-factors.md, A loop/tasks/T-012-land-combat/decisions/D-004-supply-in-a-fight.md, A loop/tasks/T-012-land-combat/decisions/D-005-experience-points-levels-and-the-byte-form.md, A loop/tasks/T-012-land-combat/decisions/D-006-resolution-loss-and-capture.md, A loop/tasks/T-012-land-combat/decisions/D-007-recruit-and-move.md, A loop/tasks/T-012-land-combat/decisions/D-008-the-balance-argument.md, A loop/tasks/T-012-land-combat/plan.md
+
+Plan for land army and combat: the eight unit types priced inside T-008's 25-to-50 band, P as a product of four integers (B, T from T-001's difficulty, S from T-010's supplyAt less the army's own draw, E from section 4.3's thresholds), proportional casualties, capture at range 1 and bombardment beyond it, recruit and move with their refusals in order, and D-008's three worked fights that A3 will assert.
