@@ -1,0 +1,33 @@
+# O-5 - A6's non-overlap clause lost its test in revision 1
+
+Status: OPEN
+Raised by: reviewer
+Round: 1
+Target: plan
+Severity: major
+
+Reason: A6 asks for each entry to have "a hit rectangle that lies inside its own panel **and
+overlaps no other hit rectangle**". Round 0's A6 test asserted both halves: "every hit rectangle
+inside its own panel and overlapping no other hit rectangle". Revision 1's test keeps the first
+half and drops the second - the test name ends at "every hit rectangle sits inside its own panel",
+and the Architect's response quotes it that way - and nothing else in the plan covers it. A11
+compares the three strip controls with each other, the next-turn controls and the chips; A9
+compares the title with the first chip; A10 checks the next-turn hits sit inside the strip. None of
+them looks at the card's five build buttons, the action bar's five entries or the rail's five
+buttons against each other.
+
+So the revision that was supposed to make A6 provable made half of it unprovable. Five build
+buttons drawn on top of one another pass every test in this plan, and that is a defect the owner
+would see on the first tap that hit the wrong button.
+
+Evidence: `acceptance.md` A6, quoted above. `plan.md`, the `hud-content` A6 bullet ("the card
+shows its five fields and its five build buttons as drawn text, and every hit rectangle sits inside
+its own panel"), and the acceptance mapping's A6 row. `grep -n overlap plan.md` returns A1, A3, A9
+and A11 only.
+
+Proposed fix: put the clause back in the A6 test's name and body - "every hit rectangle sits inside
+its own panel and no two hit rectangles intersect" - and assert it pairwise across every hit the
+layout returns (card build buttons, card fields, action bar entries, rail buttons), not only
+against the panel. Keep the drawn-text assertions and the negative case. If a hit rectangle is
+allowed to overlap a panel it does not belong to (a button's tap area crossing the panel edge),
+say so explicitly, because A6's words are "inside its own panel".

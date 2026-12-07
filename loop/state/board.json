@@ -162,9 +162,9 @@
     "T-003-screen-hud": {
       "id": "T-003-screen-hud",
       "state": "CHANGES_REQUESTED",
-      "round": 1,
+      "round": 2,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "5016ae5ff5ead308ad780459af9b4e3c60128c50",
+      "candidate": "1fd9e03e744acbd994c0dcdf9557eac27168361a",
       "gate": null,
       "history": [
         {
@@ -190,6 +190,13 @@
           "event": "turn-started",
           "role": "architect",
           "state": "CHANGES_REQUESTED",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T05:08:35.484Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
           "round": 1
         }
       ],
