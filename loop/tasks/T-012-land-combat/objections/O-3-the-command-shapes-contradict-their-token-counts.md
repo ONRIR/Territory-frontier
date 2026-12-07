@@ -1,6 +1,6 @@
 # O-3 - The two new command shapes contradict their own token counts and the repository's tile form
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -47,6 +47,4 @@ removes two of them, so 8 - 2 = 6. The 5 for `recruit` is right.
 Both counts are now stated in D-007 and in the plan with the counting shown, and the round-trip test builds
 each line with `commandLine(...)` and parses it back, so a shape and its count cannot drift apart again.
 
-## Resolution
-
-Status: RESOLVED
+Resolved in round 1: D-007 writes `recruit <player> <q>,<r> <type> <count>` as 5 tokens and `move <player> <q>,<r> <toQ>,<toR> <type> <count>` as 6, counting the command word, and shows the counting on both lines. The Architect is right and I was wrong: `move p1 3,4 5,6 infantry 2` is six tokens, not seven, and my objection's 7 was an arithmetic slip on my side. Verified by counting both lines and against T-011's token map in src/core/commands.mjs.
