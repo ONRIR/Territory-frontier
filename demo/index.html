@@ -1057,10 +1057,13 @@ function nationUpkeep({ map, ownership, playerId, buildings, units }) {
 }
 
 /** The net: the yield less the upkeep, for the two resources upkeep covers. */
-function nationIncome({ map, ownership, playerId, taxLevel, buildings }) {
+function nationIncome({ map, ownership, playerId, taxLevel, buildings, units }) {
   const gross = nationYield({ map, ownership, playerId, taxLevel, buildings });
   if (!gross.ok) return gross;
-  const cost = nationUpkeep({ map, ownership, playerId, buildings });
+  // T-015's O-5: the army's upkeep is part of the bill `stepEconomy` charges, so a forecast that leaves `units`
+  // out is a second arithmetic - it printed an income the settlement and the ledger did not agree with as soon as
+  // a nation owned a unit.
+  const cost = nationUpkeep({ map, ownership, playerId, buildings, units });
   if (!cost.ok) return cost;
   const income = { ...gross.yield };
   for (const resource of Object.keys(cost.upkeep)) income[resource] = gross.yield[resource] - cost.upkeep[resource];
@@ -3001,7 +3004,7 @@ function resourcesFor(totals, { gold = 0, goldDelta = 0 } = {}) {
  * card draws the nation's army and the upkeep it pays instead, both read from the state.
  */
 function selectedFor({ map, ownership, playerId, playerIds, totals, ledger, buildings, units, taxLevel, tile }) {
-  const income = nationIncome({ map, ownership, playerId, taxLevel, buildings });
+  const income = nationIncome({ map, ownership, playerId, taxLevel, buildings, units });
   const upkeep = nationUpkeep({ map, ownership, playerId, buildings, units });
   const goldIncome = income.ok ? income.income.gold : 0;
   const goldUpkeep = upkeep.ok ? upkeep.upkeep.gold : 0;
@@ -3064,7 +3067,7 @@ function buildSnapshot({ state, map, ownership, turn = 0, selectedId, selectedTi
 
   const totals = new Map(playerIds.map((id) => [id, totalsFor({ map: map_, ownership: ownership_, playerId: id })]));
   const selectedTotals = totals.get(chosen);
-  const selectedIncome = nationIncome({ map: map_, ownership: ownership_, playerId: chosen, taxLevel: taxOf(chosen), buildings });
+  const selectedIncome = nationIncome({ map: map_, ownership: ownership_, playerId: chosen, taxLevel: taxOf(chosen), buildings, units });
 
   const ranked = playerIds
     .map((id) => ({

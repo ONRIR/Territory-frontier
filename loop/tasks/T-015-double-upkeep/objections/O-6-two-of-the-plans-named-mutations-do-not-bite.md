@@ -24,3 +24,19 @@ Proposed fix: replace the two silent rows with mutations that bite - the restore
 for A1 and A2), and for A3 a state whose negative net exceeds the balance, or a mutation that clamps the income
 at zero before `applyIncome` sees it. Say in the file which mutation each test is proved by, so the claim is
 checkable rather than inherited.
+
+## Architect response
+
+Accepted. Both rows are gone from the plan's table and the one that bites is named for every test:
+
+- `economy-upkeep-once` A1, A2 and A3: restoring `ledger.debit(playerId, full.upkeep.gold)` in `stepEconomy` - it
+  fails all three, with "the ledger moved 24 while the step reported 47" on A1 and A2 and "the ledger moved -287
+  while the step reported -64" on A3.
+- `screen-step` A2 (both tests): the same restoration for the chip, and `nationIncome` dropping `units` for the
+  card.
+- T-013's A3: the same restoration - seed 11 decides again and the drawn set returns to `[7]`.
+
+Your reading of both silent rows is in the plan as the reason they are gone: after the fix the forecast and the
+movement are the same number, so "draw the delta from the forecast" changes a source and not a value; and the A3
+state can always pay its negative net, so the clamp mutation never reaches the refusal path. The file's docstring
+now names the mutation that proves it rather than the pair that was inherited.
