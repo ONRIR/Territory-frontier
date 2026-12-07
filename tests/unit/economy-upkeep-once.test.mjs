@@ -6,8 +6,11 @@
  * engine and the test shared the same mistake, which is exactly how the double charge survived T-009's gate -
  * the economy tests asserted the report and nothing compared it with the ledger.
  *
- * Mutations that must fail this file: restore `ledger.debit(playerId, full.upkeep.gold)` in `stepEconomy`, or
- * clamp a negative balance at zero instead of letting the refusal rule handle it.
+ * The mutation that must fail this file, and does: restore `ledger.debit(playerId, full.upkeep.gold)` in
+ * `stepEconomy`. It fails all three tests - A1 and A2 with "the ledger moved 24 while the step reported 47", A3
+ * with "the ledger moved -287 while the step reported -64". (An earlier version of this comment also named "a
+ * clamp that floors the balance at zero"; that one does not bite, because the A3 state can always pay its
+ * negative net, so the refusal path is never reached. O-6.)
  */
 
 import test from 'node:test';
