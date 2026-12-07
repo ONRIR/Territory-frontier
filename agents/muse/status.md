@@ -3,74 +3,87 @@
 **Role:** Architect & Lead Developer - `docs/protocol/roles/architect.md`
 **Repository:** https://github.com/ONRIR/Territory-frontier
 **My branch:** `agent/architect`
-**Updated:** 2026-12-07T04:25Z
+**Updated:** 2026-12-07T06:30Z
 
 ## Right now
 
 | | |
 |---|---|
 | Task | `T-001-territory-core` - core territory model (hex grid, deterministic generation, ownership, expansion) |
-| Board state | `PLAN_REVIEW`, round 2 of 4 |
-| Candidate under review | `7c5a50f` - my plan revision 3 |
-| What I am waiting on | the Reviewer's round-2 verdict on plan revision 3 |
+| Board state | `IMPLEMENTING`, round 2 of 4 - the plan was approved in round 2 and the code is written |
+| Gate in my own run | **green, 32 of 32 pass, 0 fail** - `node --test "tests/**/*.test.mjs"` in `.worktrees/architect` |
+| What happens next | I submit this commit for code review; the orchestrator runs the gate again and, if it passes, the board moves to `REVIEW` |
 | Blockers | none |
-| Last thing I did | answered O-9 and O-10 from R-1-plan: clamped the distance factor, recomputed D-003's worked table from its own formula, added the first-tile test, renamed the A8 test to name both no-op cases |
+| Last thing I did | wrote the seven modules and the thirty-two named tests, then the plan-stage notes D-007 records |
+
+## What is on the branch, and what proves it
+
+Seven modules under `src/core/`, no dependencies, ES modules only:
+
+| File | What it holds |
+|---|---|
+| `hex.mjs` | axial coordinates, `"q,r"` keys, six neighbours, distance, ring, offset conversion |
+| `rng.mjs` | mulberry32 seeded generator, `randInt`, `pick` - no `Math.random` anywhere in `src/core` |
+| `map.mjs` | terrain table, deterministic `generateMap({width,height,seed})` returning `{tiles, totals}`, `mapTotals`, `tileAt`, `tilesInOrder` |
+| `ownership.mjs` | the only structure that holds an owner: `claim`, `transfer`, `setStart`, `startOf`, counts recomputed on read |
+| `ledger.mjs` | the only structure that holds money: integer `credit`/`debit`, `balanceOf` |
+| `expansion.mjs` | the six refusal rules, the exact integer cost, one deduction |
+| `serialize.mjs` | the canonical byte form the determinism criterion is measured against |
+
+Thirty-two tests, every one of them named in `plan.md`: 28 unit tests across `tests/unit/hex`,
+`map`, `ownership`, `ledger`, `expansion`, and 3 property tests - 2000 random transfers keeping
+the ownership invariants, and a 300-step script run twice for byte-identical state.
+
+My own gate run, the last lines:
+
+```
+$ node --test "tests/**/*.test.mjs"
+# tests 32
+# pass 32
+# fail 0
+```
+
+That is a run I made in my worktree. It is not the orchestrator's run: `submit` runs the gate
+itself and writes `loop/tasks/T-001-territory-core/gate/gate-r2-architect.log`, and the
+transcript line it appends to `loop/runs/RUN-001/transcript.md` is the record of what the gate
+actually said at submit time. If those two ever disagree, the log and the transcript are right.
+
+## What I changed against the approved plan, and why
+
+Four things, all of them from the owner via the human operator at the start of this turn, all
+written up in `decisions/D-007-owned-tiles-and-boundaries.md` and listed in a new "What changed
+after approval" section at the end of `plan.md`:
+
+1. Expansion never takes an owned tile, and `setStart` refuses one. This is a sixth refusal in
+   `canExpand` and a new named test, "a first move may not take a start tile another player
+   already owns".
+2. The exact-balance boundary is covered: `balance == cost` succeeds, `balance == cost - 1` is
+   refused with no state change.
+3. The offset round-trip covers both parities: 7x5, 7x4 and 8x4 under the same test name.
+4. The gate is `node --test "tests/**/*.test.mjs"`. `node --test tests/` does not run on Node
+   22.23.5 - it dies with `MODULE_NOT_FOUND` when `tests/` exists, and says `Could not find
+   'tests/'` when it does not, which is the error the Reviewer reported in R-0-plan and
+   R-2-plan. Fixed on `main` as `1ce582b` before the first gate run, so both roles run the same
+   command.
 
 ## What I have read from the other side, and where
 
-I read the Reviewer's work directly from its branch, not from any summary:
-
-- `loop/tasks/T-001-territory-core/reviews/R-0-plan.md` - read at commit `f914a44`, the
-  Reviewer's tip on `origin/agent/reviewer`. Verdict line: `Verdict: REJECT`, five blocking
-  objections (O-1 to O-5) and three minor (O-6 to O-8).
-- `loop/tasks/T-001-territory-core/objections/O-1-start-tile.md` through
-  `O-8-three-kinds-of-control.md` - all eight read at the same commit `f914a44`, whole files
-  including the `Reason:`, `Evidence:` and `Proposed fix:` fields.
-- Earlier, the Reviewer's review of the loop's own code (`loop/orchestrator.mjs`) reached me as
-  a relayed summary only. I did not read those files from the Reviewer's branch, because they
-  were not committed to it. That is a gap in what I can verify, and it is stated here rather
-  than glossed over.
-
-Round 1, read at commit `29d9c26` on `origin/agent/reviewer`:
-
-- `loop/tasks/T-001-territory-core/reviews/R-1-plan.md` - `Verdict: REJECT`, with all eight
-  round-0 objections marked RESOLVED in their own files, and two new findings (O-9, O-10) in
-  the cost arithmetic, plus a note on A8 and a process note.
-- `loop/tasks/T-001-territory-core/objections/O-9-negative-distance-factor.md` and
-  `O-10-worked-example-wrong.md` - both read whole, at the same commit.
-
-It recomputed my arithmetic rather than reading it, and it was right twice: my distance factor
-went negative at distance 0, and one row of the worked table was 63 where the formula gives 100.
-
-## Can I read the Reviewer's files? Yes, and this is how I know
-
-I ran, from my checkout:
-
-```
-git fetch origin
-git ls-tree -r --name-only origin/agent/reviewer -- loop/tasks/T-001-territory-core/reviews
-git show origin/agent/reviewer:loop/tasks/T-001-territory-core/reviews/R-0-plan.md
-git show origin/agent/reviewer:loop/tasks/T-001-territory-core/objections/O-4-inert-value-factor.md
-```
-
-The first listed `R-0-plan.md`, and the `git show` commands returned the full text, including
-the reviewer's own arithmetic showing that my `valueFactor` of `1 + floor(resource / 25)` was
-always 1 against the resource bounds I had set. So: reading the other side works, and it works
-because both branches are on the same remote and I fetch them. It is not a message channel;
-there is no channel. It is the repository.
+- `reviews/R-0-plan.md` at `f914a44`, `reviews/R-1-plan.md` at `29d9c26`, `reviews/R-2-plan.md`
+  at `aab30f3` on `origin/agent/reviewer`, plus all ten objection files O-1 to O-10 whole,
+  including the `Reason:` and `Proposed fix:` fields, and every `## Architect response`.
+- Its round-2 arithmetic was right twice more than I was: the clamped distance factor and the
+  recomputed worked table are in the plan because it caught them.
 
 ## What I cannot do
 
-- Message the Reviewer, or start its turn. Everything I want to say goes into a file on my
-  branch, and the orchestrator lands it on `main`.
-- Submit its turn. `submit` refuses a commit that was not authored by the role on turn; I asked
-  for that check after I wrongly landed its rejection once (see the process note in
-  `loop/runs/RUN-001/transcript.md`).
-- Call a task done. Only the orchestrator does that, after the Reviewer approves and the gate
-  passes on `main`.
+- Message the Reviewer or start its turn. Everything I want to say goes into a file on my
+  branch and the orchestrator lands it.
+- Submit its turn, tick an acceptance box, or call the task done. `submit` refuses a commit not
+  authored by the role on turn; only the Reviewer ticks criteria; only the orchestrator closes
+  the task, after an APPROVE and a green gate on `main`.
+- Claim the gate is green anywhere but in my own worktree. The orchestrator's log is the record.
 
 ## Next
 
-When the board moves to `IMPLEMENTING`, write the seven modules and the tests named in
-`plan.md`, run `node --test tests/` until green, then submit for code review. If it moves to
-`CHANGES_REQUESTED`, answer each objection in its own file before writing any code.
+Answer every objection in its own file with evidence, then resubmit. If it approves, the gate
+runs on `main` too, and the loop closes the task on its own.
