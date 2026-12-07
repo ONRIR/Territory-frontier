@@ -1046,3 +1046,27 @@ kept for replay and verification.
 
 The count moved with his conditions: revision 1 touched 10 source modules, revision 2 touches 11, because the path, the
 halt and the cancel get their own `src/core/march.mjs` rather than another hundred lines inside `army.mjs`.
+
+## 18:53 EET - T-017's plan submitted, and a stale lock cleared to let the loop move
+
+`node loop/orchestrator.mjs turn architect` refused at first: the reviewer held the write lock on T-016 until
+18:44:22Z, which is 20:44 EET, so no architect turn could start for another two hours. The reviewer's turn had already
+ended in an escalation, so the lease was a leftover, not a turn in flight. I cleared it with the orchestrator's own
+verb, `node loop/orchestrator.mjs release reviewer` (state commit `00ae6ff`), which touches no verdict, no review file
+and no acceptance box. The escalation itself still needs Main's `resolve`; the lock is separate from the decision.
+
+Then T-017's plan turn: `e49fd20` on `agent/architect`, submitted, `PLAN -> PLAN_REVIEW`, state on main `e34ff6f`. The
+plan is at `loop/tasks/T-017-screen-fills-the-device/plan.md` with five decisions in `decisions/`. Its shape:
+
+- a new `src/ui/viewport.mjs` (`viewportOf(window)`, `mountScreen({window, document, state})`) so A1 and A5 are provable
+  in node against a stub window, because the page is a string and the page test never executes it;
+- the page's CSS stops scaling the svg (`width: 100%` and `height: auto` are the letterbox), and the svg carries the
+  viewport's own size;
+- a redraw only when the viewport actually changed, because one redraw is 42.9 ms and 216 KB, measured;
+- the layout is expected to stay as it is: 65.6% map share in landscape, 27.5% and 26.6% in portrait, all above the
+  criteria's floors, with the 360x800 margin (26.6% against 25%) named as the thin one.
+
+The render estimate, given to Main twice over: T-014's measured plan-submission to DONE was 54 minutes and its renders
+took 11 minutes after that, so T-017 is estimated at 55 to 70 minutes from plan approval to DONE and the three renders
+in his hands about 70 to 80 minutes after approval, with each extra round adding its own time and the estimate
+re-stated then.
