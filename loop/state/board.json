@@ -331,6 +331,20 @@
           "event": "task-registered"
         }
       ]
+    },
+    "T-006-label-overlap": {
+      "id": "T-006-label-overlap",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T05:44:00.000Z",
+          "event": "task-registered"
+        }
+      ]
     }
   }
 }
