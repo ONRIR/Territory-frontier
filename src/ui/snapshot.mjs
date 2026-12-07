@@ -1,0 +1,192 @@
+/**
+ * The numbers the chrome shows, derived from the map (A4, A5, A6).
+ *
+ * D-004, stated here as well as in the decision file because this is where the next person reads
+ * the numbers: **every value and every delta is a function of the tiles a player owns, and every
+ * delta is a per-turn production estimate, not a measurement of the past.** There is no turn
+ * history in the model yet, so nothing here can say what a resource did last turn; it says what
+ * the same tiles would produce per turn. The economy task owns the real numbers and replaces the
+ * table below. Two fields on the nation card, manpower and stability, are **PLACEHOLDER** and
+ * marked so for the same reason: a placeholder that is declared is a debt, one that is not is a
+ * lie.
+ *
+ * Deterministic throughout: no clock, no random, no locale. The same `{ map, ownership, turn }`
+ * is the same snapshot, which is what A7's byte-identity needs.
+ */
+
+import { key, neighborsOnGrid } from '../core/hex.mjs';
+import { playerColor } from '../render/palette.mjs';
+
+/** The six resources the strip carries, in the order it draws them (A4). */
+export const RESOURCES = Object.freeze([
+  Object.freeze({ id: 'population', label: 'POPULATION' }),
+  Object.freeze({ id: 'money', label: 'MONEY' }),
+  Object.freeze({ id: 'power', label: 'POWER' }),
+  Object.freeze({ id: 'tanks', label: 'TANKS' }),
+  Object.freeze({ id: 'ships', label: 'SHIPS' }),
+  Object.freeze({ id: 'planes', label: 'PLANES' }),
+]);
+
+/** D-009: a fixed table, so a name is the same on every call. Unknown ids fall back to the id. */
+export const NATION_NAMES = Object.freeze({
+  p1: 'AURORA',
+  p2: 'BASTION',
+  p3: 'CITADEL',
+  p4: 'DELTA',
+  p5: 'EMBER',
+  p6: 'FOUNDRY',
+  p7: 'GRANITE',
+  p8: 'HARBOR',
+});
+
+/** The card's five build buttons: the first five of the design document's seven (D-008). */
+export const BUILD_BUTTONS = Object.freeze([
+  Object.freeze({ id: 'city', label: 'CITY' }),
+  Object.freeze({ id: 'factory', label: 'FACTORY' }),
+  Object.freeze({ id: 'port', label: 'PORT' }),
+  Object.freeze({ id: 'defense-post', label: 'DEFENSE POST' }),
+  Object.freeze({ id: 'missile-silo', label: 'MISSILE SILO' }),
+]);
+
+/** The action bar, in the order it draws them. */
+export const ACTION_ENTRIES = Object.freeze([
+  Object.freeze({ id: 'attack', label: 'ATTACK' }),
+  Object.freeze({ id: 'expand', label: 'EXPAND' }),
+  Object.freeze({ id: 'fortify', label: 'FORTIFY' }),
+  Object.freeze({ id: 'supply', label: 'SUPPLY' }),
+  Object.freeze({ id: 'retreat', label: 'RETREAT' }),
+]);
+
+/** The left rail, in the order it draws them. */
+export const RAIL_BUTTONS = Object.freeze([
+  Object.freeze({ id: 'map', label: 'MAP' }),
+  Object.freeze({ id: 'army', label: 'ARMY' }),
+  Object.freeze({ id: 'navy', label: 'NAVY' }),
+  Object.freeze({ id: 'build', label: 'BUILD' }),
+  Object.freeze({ id: 'stats', label: 'STATS' }),
+]);
+
+/** A nation's display name: the table, or the id upper-cased as the documented fallback. */
+export function nationName(playerId) {
+  const id = String(playerId);
+  return NATION_NAMES[id] ?? id.toUpperCase();
+}
+
+function tileOf(map, tile) {
+  return map.tiles.get(key(tile.q, tile.r));
+}
+
+/** An owned tile touches water when any on-grid neighbour is water (D-004, the ships row). */
+function touchesWater(map, tile) {
+  for (const n of neighborsOnGrid(tile.q, tile.r, map.width, map.height)) {
+    const other = map.tiles.get(key(n.q, n.r));
+    if (other && other.terrain === 'water') return true;
+  }
+  return false;
+}
+
+/**
+ * The six resources, one row each: what it is, how its value is derived, how its per-turn delta
+ * is derived. Every row reads only `tile.population`, `tile.resource`, `tile.terrain` and the
+ * tiles' neighbours, so nothing here depends on anything but the map and who owns what.
+ */
+function totalsFor({ map, ownership, playerId }) {
+  const owned = ownership.ownedTiles(playerId).map((t) => tileOf(map, t)).filter(Boolean);
+  let population = 0;
+  let resource = 0;
+  let mountains = 0;
+  let mountainResource = 0;
+  let power = 0;
+  let ships = 0;
+  for (const tile of owned) {
+    population += tile.population;
+    resource += tile.resource;
+    if (tile.terrain === 'mountains') {
+      mountains += 1;
+      mountainResource += tile.resource;
+    }
+    if (tile.terrain === 'mountains' || tile.terrain === 'forest') power += 1;
+    if (touchesWater(map, tile)) ships += 1;
+  }
+  return { tiles: owned.length, population, resource, mountains, mountainResource, power, ships };
+}
+
+const floor = Math.floor;
+
+/** The six chips' numbers. Value and delta per row of the table in D-004. */
+function resourcesFor(totals) {
+  const byId = {
+    population: { value: totals.population, delta: floor(totals.population / 20) },
+    money: { value: totals.resource, delta: floor(totals.resource / 10) },
+    power: { value: totals.power, delta: totals.mountains },
+    tanks: { value: floor(totals.population / 2500), delta: floor(totals.population / 20000) },
+    ships: { value: totals.ships, delta: totals.ships },
+    planes: { value: floor(totals.mountainResource / 2), delta: floor(totals.mountains / 2) },
+  };
+  return RESOURCES.map((resource) => ({
+    id: resource.id,
+    label: resource.label,
+    value: byId[resource.id].value,
+    delta: byId[resource.id].delta,
+  }));
+}
+
+/** D-008's shape, one derivation per field, with the two placeholders named as such. */
+function selectedFor({ map, ownership, playerId, playerIds, totals }) {
+  return {
+    id: playerId,
+    name: nationName(playerId),
+    color: playerColor(playerId, playerIds),
+    population: totals.population,
+    incomePerTurn: floor(totals.resource / 10),
+    // PLACEHOLDER: the model has no manpower. The economy task owns it.
+    manpower: floor(totals.population / 4),
+    // PLACEHOLDER: the model has no stability. The economy task owns it.
+    stability: 50 + Math.min(20, floor(totals.tiles / 5)),
+  };
+}
+
+/**
+ * `{ map, ownership, turn, selectedId }` to the data every panel draws.
+ *
+ * `selectedId` defaults to the first player id in sorted order, so a caller that has not chosen a
+ * nation yet still gets a card that describes a nation on the map rather than nothing.
+ */
+export function buildSnapshot({ map, ownership, turn = 0, selectedId } = {}) {
+  if (!map || !map.tiles) throw new Error('a snapshot needs a map');
+  if (!ownership) throw new Error('a snapshot needs an ownership');
+  if (!Number.isInteger(turn)) throw new Error(`a snapshot needs an integer turn, got ${turn}`);
+
+  const playerIds = [...new Set(ownership.entries().map(([, owner]) => owner))].sort();
+  if (!playerIds.length) throw new Error('a snapshot needs at least one player who owns a tile');
+  const chosen = selectedId === undefined ? playerIds[0] : String(selectedId);
+  if (!playerIds.includes(chosen)) {
+    throw new Error(`a snapshot cannot select ${chosen}; the map has ${playerIds.join(', ')}`);
+  }
+
+  const totals = new Map(playerIds.map((id) => [id, totalsFor({ map, ownership, playerId: id })]));
+  const selectedTotals = totals.get(chosen);
+
+  const ranked = playerIds
+    .map((id) => ({
+      id,
+      name: nationName(id),
+      color: playerColor(id, playerIds),
+      // D-009: the two numbers the snapshot already derives, added; ties broken by id.
+      value: totals.get(id).population + totals.get(id).resource,
+    }))
+    .sort((a, b) => (b.value - a.value) || a.id.localeCompare(b.id))
+    .map((nation, index) => ({ ...nation, rank: index + 1 }));
+
+  return {
+    turn,
+    resources: resourcesFor(selectedTotals),
+    nations: ranked,
+    selected: selectedFor({ map, ownership, playerId: chosen, playerIds, totals: selectedTotals }),
+    toast: {
+      id: 'turn-toast',
+      title: `TURN ${turn}`,
+      detail: `${ranked.length} NATIONS IN PLAY`,
+    },
+  };
+}

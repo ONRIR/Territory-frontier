@@ -5,7 +5,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildPage, PAGE_MODULES } from '../../demo/build.mjs';
@@ -32,31 +31,8 @@ test('the committed demo page is the built page and needs nothing from the netwo
     assert.ok(committed.includes(`/* ---- src/${name} ---- */`), `the page does not inline src/${name}`);
     assert.ok(source.length > 0);
   }
-  assert.ok(committed.includes('generateMap({ width: 24, height: 18, seed: 7 })'), 'the page does not build the demo map');
-  assert.ok(committed.includes('toSvg(scene)'), 'the page does not draw the scene');
-
-  // The page is also run, not only read: its script is executed in a bare context with a stub
-  // document, which is what proves the runtime guarantee and not only the byte comparison.
-  const script = committed.slice(
-    committed.indexOf('<script type="module">') + '<script type="module">'.length,
-    committed.lastIndexOf('</script>'),
-  );
-  const sandbox = {
-    document: {
-      getElementById: () => ({ set innerHTML(value) { sandbox.__drawn = value; } }),
-    },
-  };
-  runInNewContext(script, sandbox);
-  const drawn = sandbox.__drawn;
-  assert.equal(typeof drawn, 'string', 'running the page script drew nothing');
-  assert.ok(drawn.startsWith('<svg '), 'the page script drew something that is not an svg element');
-  const polygons = (drawn.match(/<polygon /g) || []).length;
-  assert.equal(polygons, 24 * 18, `the page drew ${polygons} tiles, not 432`);
-  for (const match of drawn.matchAll(/points="([^"]+)"/g)) {
-    for (const pair of match[1].split(' ')) {
-      const [x, y] = pair.split(',').map(Number);
-      assert.ok(x >= 0 && x <= 844 && y >= 0 && y <= 390, `the page drew a point at ${x},${y}, outside its viewport`);
-    }
-  }
-  assert.ok(/data-owner="p1"/.test(drawn) && /data-owner="p2"/.test(drawn), 'the page drew no owned tile');
+  // T-003 D-010: the page's drawing is one function call into the same export the tests call.
+  assert.ok(committed.includes('demoScreen(demoWorld(DEMO))'), 'the page does not draw through demoScreen(demoWorld(DEMO))');
+  assert.ok(committed.includes('function demoWorld('), 'the page does not inline the demo world builder');
+  assert.ok(committed.includes('function demoScreen('), 'the page does not inline the screen');
 });

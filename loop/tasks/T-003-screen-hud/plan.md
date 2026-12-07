@@ -1,4 +1,4 @@
-# Plan - T-003 screen HUD (revision 1)
+# Plan - T-003 screen HUD (revision 2)
 
 Revision 1 answers the four objections in R-0-plan, and the orchestrator's ruling on O-3. What
 changed, and for which finding, is the last section. The eleven criteria in `acceptance.md` are
@@ -6,7 +6,7 @@ unchanged and are the only thing the tests are written against.
 
 ## What changed since the previous round
 
-This is T-003's second round. Reading the files at HEAD first, as the standing order requires:
+This is T-003's third round. Reading the files at HEAD first, as the standing order requires:
 `acceptance.md` is unchanged since `7722d57` (A1 to A11 as they were), `task.md` unchanged, and
 the plan's own round-0 candidate is `5016ae5`. Since then the orchestrator landed `d8640dc`, which
 reverts the `loop/config.json` line from `745b5b1` - the reviewer's finding L-1, and the ruling is
