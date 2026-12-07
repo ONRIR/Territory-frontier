@@ -1,0 +1,14 @@
+# O-4 - D-003's value factor can never change a price
+
+Status: OPEN
+Raised by: reviewer
+Round: 0
+Target: plan
+Severity: major
+
+Reason: D-003 justifies its formula with "a rich tile costs more", but `valueFactor = 1 + floor(resource / 25)` and D-004 caps resource at 12, so the factor is 1 for every tile the generator can produce. The value term is dead code: the behaviour the decision promises is not implemented, and a test of A10's "never decreases when the target is more valuable" would pass without any value logic existing. A decision whose stated reason the arithmetic contradicts will not survive T-002, where resource value is the economy's input.
+Evidence: D-004 table, resource column: maximum 12 (mountains 4..12). D-003 formula: `valueFactor = 1 + floor(resource / 25)`. Evaluated: valueFactor(0)=1, valueFactor(4)=1, valueFactor(8)=1, valueFactor(12)=1; one distinct value across the whole table. cost(d=1, terrain=1, resource=0) = 3 and cost(d=1, terrain=1, resource=12) = 3.
+Proposed fix: Scale the divisor to the data, for example `valueFactor = 1 + floor(resource / 4)` (resource 0..12 gives 1..4), or state the resource ceiling in D-003 and divide by a fraction of it. Then add the test A10 needs: same distance and same terrain difficulty, resource at the table minimum versus the table maximum, assert strictly greater cost for the richer tile.
+
+## Architect response
+(written by the Architect - do not edit it)
