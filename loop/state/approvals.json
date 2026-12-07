@@ -1010,6 +1010,19 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:03 EET",
       "note": "Main at 22:03 EET on 2026-12-07, two items of the record correction in the real-time arc plan. (1) Its counts are now dated and recomputed rather than copied: 31 source modules and 5,519 lines in src, 62 test files in the tree, and 31 of those import a module the plan touches - against the plan's 29, 52 and 26 as written, with the sentence that every count is as of the day it was taken. (2) The redraw figures were mixing two different states: 42.9 ms and 216,174 bytes are the harness's played end-of-match board, while the state the page draws is 182 KB in about 19 ms, so the correction is stated where the wrong pair first appears, the three later passages read as the correction, and the derived '429 ms of work every second' becomes 190 ms. Also recorded, as Main asked: the 12.5 table in the owner's design document is a direction, not a plan, and the queue does not target it. The owner's design document itself is not edited. No src/, no tests/.\n"
+    },
+    {
+      "id": "A-069",
+      "kind": "record",
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "docs/design/study-2026-12-07-where-the-cost-goes.md",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:15 EET",
+      "note": "Main at 22:15 EET on 2026-12-07, delivering the governing row and ordering the ranking rebuilt on it: a real tick with the AI's own order set, fresh prepped state per rep, every command accepted, three reps, two nations, giving 6.17 (6.30) / 28.55 (44.88) / 42.08 (53.27) ms at 432 / 4,000 / 8,000 tiles. The end-step-only rows are not tick costs and are withdrawn as such; expansion dominates the command work at 80 / 94 / 76 accepted commands a tick at about 1 microsecond per owned cell; and the AI's decide call is quadratic in tiles (0.371 s at 432 to 17.36 s at 8,100), extrapolating - not measured - to about a minute at 16,000, which is why no full tick exists there. Applied: sections 4a and 4b are rewritten on the real tick, the AI is the first item with its own number rather than a footnote, the extrapolation is labelled as an extrapolation, the two-nation floor caveat is on every row, the expansion arithmetic conflict between the per-command figure and the commands a tick makes is stated rather than resolved, and the missing list now leads with the 16,000 and 32,000 ticks and an AI profile. Study only; no engine or demo edits.\n"
     }
   ]
 }

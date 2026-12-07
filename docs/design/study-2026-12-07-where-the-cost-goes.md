@@ -156,92 +156,89 @@ cheaper to read. **There is no sequence in this section any more.** The measured
 the Reviewer then took the sequence apart with those numbers and with the code, and the ordering that stands is in
 section 4b. What is above is the reasoning behind the items, not their order.
 
-## 4a. The measurement round, corrected
+## 4a. The real tick, and the AI
 
-The first round of stage numbers was withdrawn by the measuring task agent: the state was reused across sizes and the
-budget was spent, so commands were being refused. Every row below replaces a withdrawn one, and every conclusion built
-on a withdrawn row is withdrawn with it - including the 95.06 ms sum and the 10.5 fps that came from it (section 4b).
+The governing row, from the measuring task agent: a real tick with the AI's own order set, a fresh prepped state per
+rep, every command accepted, three reps, **two nations**. Median, worst in brackets:
 
-End-tick command, twice per tick, a fresh state each time. Median, worst in brackets:
+| | 432 | 4,000 | 8,000 |
+| --- | --- | --- | --- |
+| full tick (ms) | 6.17 (6.30) | 28.55 (44.88) | 42.08 (53.27) |
 
-| | 432 | 4,000 | 8,000 | 16,000 | 32,000 |
+**The end-step-only rows of the previous round are not tick costs and are withdrawn as tick costs.** 1.60 / 9.31 /
+16.07 / 17.00 / 67.70 ms measured a settlement, and a tick is not a settlement: in the real tick expansion dominates the
+command work, with **80, 94 and 76 accepted expand commands per tick** at the three sizes, each priced at about 1
+microsecond per owned cell. The expansion term therefore grows as owned cells times expands per tick, not as map size.
+
+The larger finding is not in the six items this study ranks at all:
+
+| tiles | 432 | 1,024 | 2,025 | 4,096 | 8,100 |
 | --- | --- | --- | --- | --- | --- |
-| end-tick command (ms) | 1.60 (7.09) | 9.31 (13.36) | 16.07 (21.29) | 17.00 (58.06) | 67.70 (69.30) |
+| AI decide call (s) | 0.371 | 1.008 | 2.112 | 6.169 | 17.36 |
 
-Cells read by that command: **904 at a 432-cell map, 8,392 at a 4,000-cell map.** It walks the whole map, twice a tick.
+**The AI's decide call is quadratic in tiles.** Doubling the tile count roughly quadruples the time. **Extrapolated,
+not measured:** about a minute at 16,000 tiles and several minutes at 32,000. That extrapolation is also why there are
+no 16,000 or 32,000 full ticks in the table above - the run does not get through a tick - so those two rows are absent
+rather than slow.
 
-One successful expansion command, against the cells the nation owns: 0.133 ms at 113 owned, 0.365 at 1,049, 0.746 at
-2,092, 2.975 at 4,193, 8.754 at 8,349. Linear in owned cells, about **1 microsecond per owned cell**.
+Above 8,000 tiles the AI decides the answer before the drawing or the settlement does.
 
-`buildScene`: 4.09 / 7.82 / 9.52 / 16.29 / 48.39 ms, with **150 / 1,107 / 2,563 / 4,293 / 10,044 visible cells** and
-0.0037 to 0.0048 ms per visible cell. The sort is **under 1%** of it.
+## 4b. The ranking, rebuilt on the real tick
 
-**What this changes in the study.**
+**Independent of tick pacing, in this order:**
 
-- **Item 1 stands, and the mechanism is now counted rather than argued.** The settlement walks the map - 8,392 cells
-  for a 4,000-cell map - twice a tick, and it is the end-tick command that the numbers now measure directly.
-- **Item 2 comes back, with a number.** A successful expansion is linear in owned cells at about 1 microsecond each,
-  8.754 ms at 8,349 owned. The 0.001 ms row was refused commands, exactly as the Reviewer argued, so the frontier set
-  has a measured cost to remove rather than no cost at all.
-- **Item 3's justification is measured out.** The repeated `entries()` / `ownedTiles` / `tilesInOrder` calls it was
-  going to remove are under 1% of the redraw. Item 4 moves ahead of it on the drawing side, and item 3 drops to last
-  among the drawing items. The view model was a reasonable guess about where a redraw's time goes; it was wrong.
-- **The 16,000 row is anomalous and nothing may be derived from it.** It costs half its neighbours' per-cell rate and
-  its mean is 17.00 against a worst of 58.06. The 69.80 ms `buildScene` figure and the 2.76 ratio that went with it
-  were both read off that row: **both are withdrawn** until the row is re-run or explained.
-- **Redraw cost is a function of visible cells, not of map size.** That is a condition on every redraw number here, not
-  an absolute verdict, and the visible-cell count at the zoom the game is actually played at is not yet measured.
-- **There is no game loop in the code.** `demo/index.html` calls `step()` once: no `requestAnimationFrame`, no
-  interval. The design says a step is 30 seconds, and T-021 is what makes it real time, so whether a tick ever has to
-  fit a frame budget is an open design decision and not a measured fact.
-
-## 4b. The ranking, split by what it depends on
-
-The Reviewer's ruling, accepted by Main. The ranking is stated in two parts, because one part is not knowable yet.
-
-**Independent of tick pacing, and in this order:**
-
-1. **The settlement: maintained per-nation tile sets and counts (item 1).** The end-tick command walks the whole map,
-   twice a tick, and the map walk is what the numbers measure.
-2. **The frontier set for expansion (item 2).** About 1 microsecond per owned cell, 8.754 ms for one successful
-   expansion at 8,349 owned cells.
-3. **The per-cell polygon work in the draw path, and the renderer behind it (item 4).** Costed per visible cell at
-   0.0037 to 0.0048 ms, and the visible-cell count is the input.
-4. **Item 3, the view model, last among the drawing items.** What it removes is under 1% of a redraw.
-5. **Typed arrays (item 5), after the per-tile byte count is measured** - and stated for what it is: a precondition
-   for the worker, not a speed claim.
-6. **The worker last.**
+1. **The AI's decide call.** 17.36 s at 8,100 tiles, quadratic, and larger than everything else in the table by two
+   orders of magnitude. It is first not because it is the cheapest thing to fix but because above 8,000 tiles nothing
+   else can be measured until it moves. It is also the item with the least behind it: this study read `ai.mjs` as a
+   *scan* problem (whole-map sorts per call, six times a turn) and the measurement says the cost is worse than a scan,
+   so the fix is not designed yet and the next step on this item is a profile of the 17.36 s rather than a proposal.
+2. **The expansion term.** About 1 microsecond per owned cell per accepted command, with 76 to 94 accepted commands a
+   tick. The frontier set (item 2 of the old list) is what removes the per-command scan, and it now has a number behind
+   it. **One conflict, stated:** 94 accepted expands at 4,000, each measured at about 0.365 ms for a nation owning
+   roughly a thousand cells, would be 34 ms on its own - more than the 28.55 ms tick. Either the per-command figure does
+   not transfer to the tick's state or the owned count inside the tick is much smaller. I cannot settle it from these
+   rows and it needs one line from the measuring agent.
+3. **The settlement.** The end-tick command still walks the whole map, twice a tick (8,392 cells for a 4,000-cell map),
+   so the maintained per-nation tile sets and counts remain a real item - but it is no longer the first one: on the
+   end-step-only rows it was the whole of a step, and in a real tick it is one term among several.
+4. **The per-cell polygon work in the draw path, and the renderer behind it.** Costed per visible cell at 0.0037 to
+   0.0048 ms; the visible-cell count is the input, and it is not yet measured at the zoom the game is played at.
+5. **The view model (the old item 3), last among the drawing items.** What it removes - the repeated `entries()` /
+   `ownedTiles` / `tilesInOrder` calls - is under 1% of a redraw. It was a reasonable guess about where a redraw's time
+   goes, and it was wrong.
+6. **Typed arrays, after the per-tile byte count is measured**, and stated for what it is: a precondition for the
+   worker, not a speed claim.
+7. **The worker last.**
 
 **Dependent on tick pacing, and therefore an input to the T-021 document rather than an ordering here:**
 
-- If the tick keeps its own rhythm, the binding constraint is the tick's own period and the redraw has the frame
+- A real tick at 8,000 tiles already costs 42 ms with two nations and no drawing. If T-021 makes the tick per-frame,
+  the budget is 16.7 ms and no drawing fix rescues it. If the tick keeps its own rhythm, the redraw has the frame
   budget to itself.
-- If T-021 makes the tick per-frame, the budget is 16.7 ms and the settlement and the redraw compete for it.
-- **The 95.06 ms sum, and the 10.5 fps derived from it, are withdrawn permanently.** They added a tick to a frame on
-  the assumption of one tick per frame, which nothing in the code does. Cost per tick and cost per redraw are
-  published separately, and a sum exists only if T-021 makes the tick per-frame.
+- **The 95.06 ms sum, and the 10.5 fps derived from it, stay withdrawn permanently.** They added a tick to a frame on
+  the assumption of one tick per frame, which nothing in the code does. Cost per tick and cost per redraw are published
+  separately.
 
-**Every step number above is a floor for one nation.** The settlement sweeps per nation, so each figure is one
-nation's settlement, twice a tick. The nation count, the owned cells and the ownership distribution belong beside each
-number; they are not yet recorded for all of them.
+**Every number above is a floor for two nations.** The settlement and the AI both sweep per nation, so a match with
+more nations pays more; the state behind each row - nation count, owned cells, ownership distribution - belongs beside
+the number and is not recorded for all of them yet.
 
 ## 5. Numbers I do not have
 
-Named so nobody reads a guess as a measurement. These supersede the five this section carried before the corrected
-round.
-
-- The corrected full-step and empty-step rows, which the withdrawn round did not produce.
-- A worst-case column for expansion, not only a median.
-- Expansion commands per tick: how many successful expansions a real tick actually makes.
-- The nation count, owned cells and ownership distribution beside every number, since the settlement sweeps per nation.
-- The visible-cell count at the zoom the game is actually played at, which is what a redraw costs against.
-- The split of a redraw between the per-cell polygon work, the string build, and the browser's parse, layout and paint.
+- 16,000 and 32,000 full ticks. They are missing because the AI's decide call does not finish a tick there, not because
+  they were skipped.
+- A profile of the AI's 17.36 s: which part of the decide call is quadratic, so the fix can be designed instead of
+  guessed.
+- The reconciliation of the expansion arithmetic in 4b, item 2: the per-command figure against the commands a tick
+  actually makes.
+- The owned cells, nation count and ownership distribution behind every number.
+- A worst-case column for expansion, and a corrected empty-step row on the real tick's state.
+- The visible-cell count at the zoom the game is actually played at.
 - Bytes per tile for our state, measured rather than estimated from field counts.
-- The owner's device at the top counts, for either cost.
+- The owner's device at the top counts.
 
-The measuring task agent owns all of them. This document's ordering in section 4b does not depend on their values; the
-choice inside item 3 to 5 does, which is why they are ordered as they are.
-
+The measuring task agent owns all of them, and the order in section 4b does not depend on their values except inside
+items 4 to 6.
 
 ## 6. What this document does not do
 
