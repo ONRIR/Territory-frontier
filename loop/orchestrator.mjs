@@ -496,7 +496,27 @@ function cmdTurn(role) {
   }
   git(['checkout', '-q', branch], wt);
   const sync = git(['merge', '--no-edit', INTEGRATION], wt, { allowFail: true });
-  if (sync.failed) die(`Refused: could not sync ${branch} with ${INTEGRATION}:\n${sync.out}\nResolve it by hand; the orchestrator will not run a turn on a conflicted worktree.`);
+  if (sync.failed) {
+    // Two branches that both add the same artifact (an objection file, a plan section) conflict
+    // add/add on every round, even when the content is identical. Main is the reviewed truth for
+    // artifacts, so take main's copy of those paths and leave the role's own work alone. A
+    // conflict anywhere else is still fatal: that is code, and a human has to look at it.
+    const unmerged = git(['diff', '--name-only', '--diff-filter=U'], wt, { allowFail: true });
+    const files = (typeof unmerged === 'string' ? unmerged : '').trim().split('\n').filter(Boolean);
+    const artifact = /^loop\/tasks\/[^/]+\/(plan\.md|decisions\/|objections\/|reviews\/|acceptance\.md)/;
+    const hard = files.filter((f) => !artifact.test(f) && !f.startsWith('agents/'));
+    if (!files.length || hard.length) {
+      git(['merge', '--abort'], wt, { allowFail: true });
+      die(`Refused: could not sync ${branch} with ${INTEGRATION}:\n${sync.out}\n` +
+        `Resolve it by hand; the orchestrator will not run a turn on a conflicted worktree.`);
+    }
+    for (const f of files) git(['checkout', '--theirs', '--', f], wt, { allowFail: true });
+    git(['add', '--', ...files], wt);
+    const done = git(['-c', 'user.name=orchestrator', '-c', 'user.email=orchestrator@territory-frontier.local',
+      'commit', '-q', '--no-edit'], wt, { allowFail: true });
+    if (done.failed) die(`Refused: could not finish the artifact-only sync merge of ${INTEGRATION} into ${branch}:\n${done.out}`);
+    console.log(`sync: ${INTEGRATION} merged into ${branch}; ${files.length} artifact conflict(s) resolved to ${INTEGRATION}'s copy: ${files.join(', ')}`);
+  }
 
   if (role === 'reviewer' && task.state === 'REVIEW' && task.candidate) {
     const c = git(['merge', '--no-edit', '-m', `loop: sync candidate ${task.candidate.slice(0, 10)} into the review worktree`, task.candidate], wt, { allowFail: true });
@@ -578,8 +598,12 @@ function cmdSubmit(role, opts) {
       task.state = 'PLAN_REVIEW';
       task.candidate = head;
       gateNote = 'n/a (plan stage)';
-      const m = git(['merge', '--no-ff', '-m', `loop(${task.id}): plan submitted (round ${task.round})\n\n${message}`, head], ROOT, { allowFail: true });
-      if (m.failed) die(`Refused: could not merge the plan into ${INTEGRATION}:\n${m.out}`);
+      const landed = landPaths(head, [
+        `loop/tasks/${task.id}/plan.md`,
+        `loop/tasks/${task.id}/decisions`,
+        `loop/tasks/${task.id}/objections`,
+      ], `loop(${task.id}): plan submitted (round ${task.round})\n\n${message}`);
+      gateNote += ` | landed: ${landed.join(', ') || 'nothing new'}`;
     } else {
       const tests = files.filter((f) => f.file.startsWith('tests/') && f.status !== 'D');
       if (!tests.length) die('Refused: no test file changed. Code does not leave IMPLEMENTING without tests.');
@@ -712,6 +736,30 @@ function cmdSubmit(role, opts) {
 }
 
 /** Copy only the reviewer's shared artifacts onto main - never rejected code. */
+/**
+ * Land only the named paths from a commit onto the integration branch, without merging the branch.
+ *
+ * The plan stage used to merge the whole Architect branch, which put agent status and discussion
+ * files on main before anyone had reviewed them, and left every later round to reconcile them.
+ * A plan submit lands its artifacts (plan.md, decisions/, objections/); agent status and
+ * discussion stay on the role's branch until the round resolves and the branch is merged.
+ * Returns the paths actually landed.
+ */
+function landPaths(head, paths, message) {
+  const landed = [];
+  for (const p of paths) {
+    if (git(['cat-file', '-e', `${head}:${p}`], ROOT, { allowFail: true }).failed) continue;
+    const r = git(['checkout', head, '--', p], ROOT, { allowFail: true });
+    if (r.failed) die(`Refused: could not copy ${p} from ${head.slice(0, 10)} onto ${INTEGRATION}:\n${r.out}`);
+    landed.push(p);
+  }
+  if (!landed.length) return landed;
+  if (!git(['diff', '--cached', '--name-only'], ROOT).trim()) return landed;
+  git(['-c', 'user.name=orchestrator', '-c', 'user.email=orchestrator@territory-frontier.local',
+    'commit', '-q', '-m', message], ROOT);
+  return landed;
+}
+
 function landReviewOnly(task, reviewerHead) {
   for (const p of [`loop/tasks/${task.id}/reviews`, `loop/tasks/${task.id}/objections`]) {
     const exists = !git(['cat-file', '-e', `${reviewerHead}:${p}`], ROOT, { allowFail: true }).failed;

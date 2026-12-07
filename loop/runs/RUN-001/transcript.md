@@ -73,3 +73,20 @@ Verdict: APPROVE
 Files: A agents/discussion/round-2-instinct.md, A agents/instinct/status.md, M loop/tasks/T-001-territory-core/objections/O-10-worked-example-wrong.md, M loop/tasks/T-001-territory-core/objections/O-9-negative-distance-factor.md, A loop/tasks/T-001-territory-core/reviews/R-2-plan.md
 
 Round 2 plan review: APPROVE. O-9 is fixed in the formula (distanceFactor = 1 + 2*max(0, distance-1)) with a distance-0 row and a named first-tile test mapped to A10 and A11; O-10 is fixed, all eleven worked rows recomputed from the constants with no mismatches; A8 now names both no-op cases. All ten objections closed by me with the proof line in each file. One note for the implementation, not an objection: assert cost growth over distance >= 1, since the clamp makes 0 and 1 equal by design. Plan revision 3 is implementable as written: seven modules, money in one ledger, ownership separate from an immutable map, a defined byte form for A12, and a start-tile rule testable from both sides. Next turn: the code and the named tests.
+
+## Turn - architect - T-001-territory-core - IMPLEMENTING -> REVIEW
+Round: 2 / 4
+Commit: 7f0388338e
+Gate: PASS pass=32 fail=0 (loop/tasks/T-001-territory-core/gate/gate-r2-architect.log)
+Files: M agents/muse/status.md, A loop/tasks/T-001-territory-core/decisions/D-007-owned-tiles-and-boundaries.md, M loop/tasks/T-001-territory-core/plan.md, A src/core/expansion.mjs, A src/core/hex.mjs, A src/core/ledger.mjs, A src/core/map.mjs, A src/core/ownership.mjs, A src/core/rng.mjs, A src/core/serialize.mjs, A tests/property/determinism.test.mjs, A tests/property/ownership-invariants.test.mjs, A tests/unit/expansion.test.mjs, A tests/unit/hex.test.mjs, A tests/unit/ledger.test.mjs, A tests/unit/map.test.mjs, A tests/unit/ownership.test.mjs
+
+Implementation of plan revision 3: the seven core modules (hex, rng, map, ownership, ledger, expansion, serialize) and the thirty-two tests named in the plan. Gate in my worktree: 32 pass, 0 fail. D-007 records the four owner-directed changes: expansion never takes an owned tile and setStart refuses one (new named test), the exact-balance and cost-minus-one boundaries, both parities of the offset round-trip, and the gate command fix on main (1ce582b).
+
+## Turn - reviewer - T-001-territory-core - REVIEW -> CHANGES_REQUESTED
+Round: 3 / 4
+Commit: 05b2c3e9f4
+Gate: last gate: PASS pass=32 fail=0
+Verdict: REJECT
+Files: M loop/tasks/T-001-territory-core/acceptance.md, A loop/tasks/T-001-territory-core/objections/O-11-start-tile-can-be-moved.md, A loop/tasks/T-001-territory-core/reviews/R-2.md, A loop/tasks/T-001-territory-core/reviews/confirmation-R-2-plan.md, A tests/adversarial/expansion-boundaries.test.mjs, A tests/adversarial/hex-reference.test.mjs, A tests/adversarial/map-boundaries.test.mjs, A tests/adversarial/ownership-invariants.test.mjs, A tests/adversarial/serialize-order.test.mjs
+
+R-2 code review: REJECT. My own gate: 50 tests, 50 pass, 0 fail (the 32 named tests plus 18 adversarial tests of mine in tests/adversarial/). One blocking objection, O-11: setStart lets the same player move their start tile to any unowned tile, so a player who owns nothing can relocate their start and take their first expansion anywhere; the plan's A9 test promises 'set once' and only tests another player's claim. A1-A8 and A10-A12 ticked, A9 unticked.

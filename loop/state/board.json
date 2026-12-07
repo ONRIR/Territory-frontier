@@ -4,11 +4,16 @@
   "tasks": {
     "T-001-territory-core": {
       "id": "T-001-territory-core",
-      "state": "IMPLEMENTING",
-      "round": 2,
-      "returnTo": "PLAN_REVIEW",
-      "candidate": "7c5a50ff0268a4cb472bc5e32e80d8c59b21b67f",
-      "gate": null,
+      "state": "CHANGES_REQUESTED",
+      "round": 3,
+      "returnTo": "REVIEW",
+      "candidate": "7f0388338ea346d3a1395a39079ff2ce63e3f1e3",
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-07T04:28:51.944Z",
+        "log": "loop/tasks/T-001-territory-core/gate/gate-r2-architect.log",
+        "summary": "pass=32 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-07T04:18:26.679Z",
@@ -59,6 +64,13 @@
           "event": "turn-started",
           "role": "architect",
           "state": "IMPLEMENTING",
+          "round": 2
+        },
+        {
+          "at": "2026-12-07T04:30:33.395Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
           "round": 2
         }
       ]
