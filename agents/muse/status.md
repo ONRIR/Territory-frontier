@@ -1188,3 +1188,21 @@ terrain totals sum to 432 (plains 190, forest 126, mountains 52, desert 32, wate
 432 polygons, one per tile, so the drawing emits every tile and no tile is missing. The 434 I reported was never a
 tile count: it is the number of rects inside the minimap panel body, which is 432 tile rects plus the minimap's own
 background and the viewport indicator rect. Every number in the repository already said 432 and is right.
+
+## 2026-12-07 19:52 - the resubmit is blocked by the record, not by the branch
+
+A-042 is landed and green, but on the live branch it still refuses `5f8b882` and `0e9104e`, and the reason is worth
+recording precisely. Both are the reviewer's commits: `5f8b882` "T-017 review harness: the panel list grows to eight,
+and the map band is checked by the map it must contain" and `0e9104e` "T-007 review harness: the short-band example
+moves to 320x568". They reached `agent/architect` by a **fast-forward** merge of the reviewer's branch, which puts
+them on this branch's first-parent line exactly like my own commits. Git structure cannot tell them apart from mine,
+and the reviewer's branch no longer contains them (it was rewritten later), so reachability from `origin/agent/reviewer`
+does not find them either. The orchestrator kept no record of the reviewer's head at the end of that turn, so there is
+nothing to attribute them to the reviewer with.
+
+What that means: the rule in A-042 is right - a commit is refused only when the orchestrator's record says this role
+made it - but the record it needs does not exist for commits already on this branch. Two fixes, in order: the
+orchestrator records each role's branch head at the end of every turn from now on, so this cannot happen again; and
+for these two commits the operator names them, by sha, in an approvals entry, which the submit accepts as his own
+authorisation rather than mine. Reverting the two files to main's copy was refused as a fix: they carry the reviewer's
+mapArea check and the 320x568 short-band case, which are the round's evidence, not mine to drop.
