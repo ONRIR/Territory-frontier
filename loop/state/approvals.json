@@ -1063,6 +1063,19 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:16 EET",
       "note": "Main at 22:16 EET on 2026-12-07, two messages. First: the measurement scripts and their output exist in repo layout and are to land under scripts/bench/ with the gate, with results.md cited beside every number in the study, which clears the condition the study itself named; and the per-nation floor caveat is refuted for the settle scan (8,392 / 8,392 / 8,400 / 8,416 reads at 1 / 2 / 4 / 8 nations at fixed 56% total ownership) and must come out while the nation count and ownership distribution stay recorded. Second: the Reviewer located the mechanism at ai.mjs:242-262, a for(;;) loop running once per accepted expansion (76 to 94 a tick), each iteration sorting the whole map and then, for every unowned land cell, calling neighbors().some(), expansionCost and gapTo - so tick cost is about expands x candidates x (owned + enemy), which is about 750 million distance computations at 4,000 cells and 6.4 million at 432, matching 6.169 s and 0.371 s with one formula; the nearest-distance-once frontier therefore moves ahead of the maintained-sets item, item 1 stays as shared groundwork, the preferred route changes no API (expansionCost is called from two places in src and 18 test sites that prove D-003's cost rule), and range 5 at :295-312 is recorded as the same family that returns once range 3 is fixed. Applied in full. Study and bench scripts only: no engine or demo edit.\n"
+    },
+    {
+      "id": "A-073",
+      "kind": "record",
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "docs/design/study-2026-12-07-where-the-cost-goes.md",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:17 EET",
+      "note": "Main at 22:17 EET on 2026-12-07, after the Reviewer verified A-068 to A-071 as records only. Applied: 4c now presents the two accounts of the decide cost as the two sides of one loop (range 3 is a for(;;) at ai.mjs:242 stopping at :262 on rejected candidates, so its iterations are the accepted expansions; per candidate expansionCost through ownedTiles, canPay through settlement, nationUpkeep and nationYield with a string key per cell, gapTo spreading every enemy cell; after the choice accepted leads to tryOn and a real step() which repeats ownedTiles and expansionCost), with the arithmetic of accepted expansions x candidates x (owned x 2 + enemy) giving about 6.4 million operations at 432 and 750 million at 4,000 for the measured 0.371 s and 6.169 s. The candidate first item is now memoizing inside decide - lifting settlement() and ownedTiles() out of the candidate loop because they change only when an order is accepted, and computing the enemy distance field once per iteration - a few lines in ai.mjs with no engine API change and no test change, with the condition stated plainly: if it brings 6.169 s to tens of milliseconds the structural items are not needed for the AI, and the order becomes memoize, then measure, then decide whether the maintained sets are worth their price; nothing implemented, the measurement agent's counters decide. The frontier and maintained-sets items stay, renumbered and re-priced as the structural route if memoization falls short. Also corrected: the draw column is 9.5 / 1.96 / 1.19 microseconds per visible cell at 432 / 4,000 / 8,000, and the withdrawn 16,000 row at 69.80 ms was 4.4 microseconds per cell, more anomalous than previously stated; the 2.76 ratio stays withdrawn. Study only.\n"
     }
   ]
 }

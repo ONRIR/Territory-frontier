@@ -188,25 +188,31 @@ exceed the 30 seconds the design allows for a step before anything is applied.
 The Reviewer's order, accepted by Main. It leads with the AI, because a list that orders 28 ms and leaves 6 seconds is a
 defect whatever the numbers say.
 
-1. **The AI's expansion search: a frontier with the nearest distance computed once** (`src/core/ai.mjs:242-262`). This
-   is the change that pays. Section 4c gives the mechanism and the arithmetic behind both measured points. The route
-   that is preferred changes no API: compute the frontier and the nearest distance **inside the AI**, once per call,
-   and leave `expansionCost` alone. `expansionCost` is called from two places in `src` and from 18 sites across
-   `tests/unit/expansion.test.mjs` and `tests/adversarial/expansion-boundaries.test.mjs`, which are the two files that
-   prove D-003's cost rule. The loop pays the price, not the function, so this route has the same return with no test
-   churn, and the signature does not change in this round.
-2. **Maintained per-nation sets instead of a rescan and a resort** (`ai.mjs:179`, `:245`, `:268`, `:273`, `:292`,
-   `:322`). About 17 ms at 16,000 cells, so it is not the item that pays most - it stays because it is shared
-   groundwork for the loops above and beside it, and because it removes the whole-map sort from the per-candidate path.
-3. **The same family in range 5** (`ai.mjs:295-312`): 64 iterations, each over targets, each calling `nationUpkeep`,
+1. **Memoize inside `decide` - the candidate first item, with a condition on it.** Lift `settlement()` and
+   `ownedTiles()` out of the candidate loop, since they only change when an order is accepted, and compute the enemy
+   distance field once per iteration instead of once per candidate. A few lines inside `ai.mjs`: no engine API change,
+   no test change, because the loop pays and not the function. **The condition, stated plainly: if memoization brings
+   6.169 s down to tens of milliseconds, then the structural items 2 and 3 are not needed for the AI at all, and the
+   order becomes memoize, then measure, then decide whether the maintained sets are still worth their price.** Nothing
+   is implemented on this page; the counters the measurement agent is running decide whether the condition holds.
+2. **The frontier with the nearest distance computed once** (`ai.mjs:242-262`). The structural version of the same
+   saving, and the one to keep if memoization does not reach tens of milliseconds. Preferred route changes no API: the
+   frontier and the nearest distance are computed inside the AI, once per call, and `expansionCost` keeps its
+   signature - it is called from two places in `src` and 18 sites across `tests/unit/expansion.test.mjs` and
+   `tests/adversarial/expansion-boundaries.test.mjs`, the two files that prove D-003's cost rule.
+3. **Maintained per-nation sets instead of a rescan and a resort** (`ai.mjs:179`, `:245`, `:268`, `:273`, `:292`,
+   `:322`). About 17 ms at 16,000 cells. Shared groundwork, and the first thing to re-price once item 1 is measured.
+4. **The same family in range 5** (`ai.mjs:295-312`): 64 iterations, each over targets, each calling `nationUpkeep`,
    which walks every owned cell of the nation. Not dominant now. **It returns once range 3 is fixed**, and it is
    recorded here so it is not rediscovered later.
-4. **The per-cell polygon work in the draw path, and the renderer behind it** - subject to the zoom decision, because
-   the cost is per visible cell and the played zoom is what sets the count.
-5. **The view model.** Last among the drawing items: what it removes is under 1% of a redraw.
-6. **Typed arrays**, after the per-tile byte count is measured, stated as a precondition for the worker rather than a
+5. **The per-cell polygon work in the draw path, and the renderer behind it** - subject to the zoom decision, because
+   the cost is per visible cell and the played zoom is what sets the count. The measured draw column is 9.5 / 1.96 /
+   1.19 microseconds per visible cell at 432 / 4,000 / 8,000, so per-cell cost falls with size too; the withdrawn
+   16,000 row at 69.80 ms was 4.4 microseconds per cell, more anomalous than this document previously said.
+6. **The view model.** Last among the drawing items: what it removes is under 1% of a redraw.
+7. **Typed arrays**, after the per-tile byte count is measured, stated as a precondition for the worker rather than a
    speed claim.
-7. **The worker**, last.
+8. **The worker**, last.
 
 **Dependent on tick pacing, and therefore an input to the T-021 document:**
 
@@ -221,33 +227,27 @@ row; and the reconciliation of the expansion commands with the apply row, on one
 The in-tick cost is the AI search, not the engine's `expand()`, which explains part of the gap and not all of it: 94
 commands at 0.746 ms is still 70.1 ms against a 28.55 ms apply row, so neither figure is published as a share of a tick.
 
-## 4c. The mechanism, and the arithmetic that explains both numbers
+## 4c. One loop, and the arithmetic that explains both numbers
 
-`src/core/ai.mjs:242-262`, range 3, is a `for(;;)` loop that runs **once per accepted expansion** - 76 to 94 times a
-tick. Each iteration:
+`src/core/ai.mjs:242-262`, range 3, is a `for(;;)` loop that stops at `:262` when `accepted()` rejects a candidate, so
+**its iterations are the accepted expansions** - 76 to 94 a tick. The two accounts of the decide cost given earlier in
+this document are the two sides of that one loop, not rivals:
 
-- calls `tilesInOrder(scratch.map)`, a full sort allocating a new array (`:245`);
-- and then, **for every unowned land cell**, calls `neighbors().some()` on string keys, `expansionCost` - which copies
-  and filters every owned cell and spreads `Math.min` over them - and `gapTo(tile, enemies)`, which spreads every enemy
-  cell.
+- **per candidate**, inside the loop: `expansionCost`, which sorts and filters through `ownedTiles`, then `canPay`
+  leading to `settlement`, `nationUpkeep` and `nationYield` over every owned cell with a string key per cell, and
+  `gapTo`, which spreads every enemy cell;
+- **after the choice**, still inside the loop: `accepted` leads to `tryOn` and a real `step()`, which calls `expand`,
+  `canExpand`, `ownedTiles` again and `expansionCost` again.
 
-So the tick cost is roughly **expands x candidates x (owned + enemy cells)**. The arithmetic against the two measured
-points:
+So the tick cost is roughly **accepted expansions x candidates x (owned x 2 + enemy cells)**: about **6.4 million**
+operations at 432 cells and about **750 million** at 4,000, which is the same formula producing the measured **0.371 s**
+and **6.169 s**. **The cause is not a slow engine and not the map representation.** It is recomputing, per accepted
+expansion, work that only changes when an order is accepted, and a nearest distance from every candidate over every
+enemy cell when one field would answer for all of them.
 
-- at 4,000 cells with two nations: 94 x about 2,000 x about 4,000 is about **750 million** distance computations, and
-  the measured decide call is **6.169 s**;
-- at 432 cells: 80 x about 200 x about 400 is about **6.4 million**, and the measured decide call is **0.371 s**.
-
-One formula, both numbers, no free parameter. **The cause is therefore not a slow engine and not the map
-representation.** It is recomputing the nearest distance from every candidate over every owned cell and every enemy
-cell, once per accepted expansion, when one pass would answer the question for all candidates at once.
-
-Two limits on what this section claims. The formula is a reading of the loop checked by arithmetic against two measured
-points, not a profile: the internal breakdown in item 1 of section 4b is what would make it a measurement, and until it
-exists the mechanism is the best-supported explanation rather than a proven one. And the other whole-map work in the
-decide call - `ownedTiles()` at `:179`, `:273`, `:292`, `:293` and `:322`, `enemyTiles` at `:177`, `settlement()` per
-affordability question at `:163`, `cloneState` at `:135` - is real and is what item 2 removes, but it is not what makes
-the call take seconds.
+The limit on this section: it is a reading of the loop checked by arithmetic against two measured points, not a profile.
+The internal breakdown would make it a measurement, and the counters the measurement agent is running are what decide
+whether item 1's condition in section 4b holds.
 
 ## 5. Numbers I do not have
 
