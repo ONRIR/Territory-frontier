@@ -739,3 +739,20 @@ and lands before any renderer task builds on the A4 pattern.
 
 Board: T-014 DONE, **T-015 PLAN and my turn**, T-016 PLAN queued.
 
+## 2026-12-07 16:14 - T-015's plan submitted: PLAN_REVIEW round 0/4
+
+The double charge is one duplicate debit. `economy.mjs:390` debits `full.upkeep.gold`; `economy.mjs:394` then
+reports an income already net of it, and `applyIncome` credits that net, so gold moves by gross less twice the
+upkeep while the settlement reports gross less once - 24 against 47 on the demo state. D-001 keeps the income's
+meaning (its own comment and T-009's D-005 both say net) and removes the debit: one arithmetic path, and the
+ledger moves by exactly what the step reports. The refused branch is untouched. D-002 states the invariant
+against the step's own reported income rather than a recomputed formula, which is how the double charge survived
+T-009's gate, and builds the upkeep-exceeds-income state in the test with the state itself asserted first. D-003
+is T-014's A2 alarm firing: the "movement and settlement differ" assertion flips to "they are one number", which
+is T-015's A2. The zero-movement fallback stays T-016's.
+
+The only `ledger.debit` calls in `src/` are spend (322), applyIncome's negative path (350), expansion's payment
+(65) and the upkeep debit (390) this task removes.
+
+Board: T-015 PLAN_REVIEW 0/4, turn reviewer. State on main `521fa9b`, pushed.
+
