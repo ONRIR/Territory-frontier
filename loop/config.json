@@ -72,7 +72,8 @@
     "loop/runs/**",
     ".github/**",
     ".gitignore",
-    "loop/tasks/*/task.md"
+    "loop/tasks/*/task.md",
+    "loop/tasks/*/acceptance.md"
   ],
   "escalation": {
     "requiresHumanFor": [

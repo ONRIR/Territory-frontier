@@ -216,8 +216,17 @@ the board's history - it is never passed off as a normal transition.
 ## 7b. The operator grants: task registration
 
 `loop/tasks/*/task.md` and `acceptance.md` are the requester's, not either role's: a role that
-could write its own acceptance criteria could write itself an easy task, so both paths are
-protected and `submit` refuses them for both roles. That is the rule, and it holds.
+could write its own acceptance criteria could write itself an easy task, so both paths are on
+`loop/config.json`'s protected list. `submit` refuses `task.md` outright, for both roles. For
+`acceptance.md` it refuses everything except the Reviewer's tick: `loop/lib/acceptance-guard.mjs`
+compares the file at the diff base with the file at HEAD with every checkbox flattened to empty, so
+a box going from empty to ticked passes, while a reworded criterion, an added or removed one, a
+moved one, an edited note and a reflowed line are each refused for either role. A wording change is
+an `orchestrator:` commit, which lands on the integration branch and so sits inside the diff base:
+it never appears in a role's diff at all. That is the rule, and the mechanism now enforces it
+rather than the protected list alone saying so. The Reviewer raised the gap between that sentence
+and the mechanism as O-2 on T-006; this paragraph is the fix, and
+`tests/unit/acceptance-guard.test.mjs` is the proof.
 
 The grants that exist are recorded here so they are visible rather than looking like a scope
 leak. On 2026-12-07 the operator granted the Architect the write to
