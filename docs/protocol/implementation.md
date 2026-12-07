@@ -184,11 +184,11 @@ protected and `submit` refuses them for both roles. That is the rule, and it hol
 
 One exception exists, and it is recorded here so it is visible rather than looking like a scope
 leak. On 2026-12-07 the operator granted the Architect the write to
-`loop/tasks/T-003-screen-hud/task.md` and `loop/tasks/T-003-screen-hud/acceptance.md`, so the loop
-could start its own next task from the owner's mockup without waiting for a human to type the
-task note. The grant is:
+`loop/tasks/T-003-screen-hud/{task.md,acceptance.md}` and
+`loop/tasks/T-004-map-overlays/{task.md,acceptance.md}`, so the loop could start its own next
+tasks from the owner's mockup without waiting for a human to type the task notes. The grant is:
 
-- **specific** - those two paths, that one task id, nothing else;
+- **specific** - those paths, those two task ids, nothing else;
 - **one-way** - it does not extend to any later task, and a new task needs a new grant;
 - **content-neutral** - the operator reviewed the eight criteria before granting it, and the
   Reviewer still verifies every one of them independently, so the grant moves who types the

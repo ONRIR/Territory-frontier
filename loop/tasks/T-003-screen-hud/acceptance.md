@@ -35,3 +35,13 @@ after verifying it. Every box needs at least one test that would fail without th
 - [ ] **A8** Nothing remote and nothing copied: the built page and every source file it is built
       from reference no remote URL, no base64 data, no font file and no image file, and the page
       is still byte-identical to what `demo/build.mjs` produces.
+
+## The strip's own controls (added at the operator's direction, 2026-12-07)
+
+- [ ] **A9** The top strip carries the game's title at its left edge, inside the strip, and the
+      title does not overlap the first resource chip.
+- [ ] **A10** The top strip carries the turn indicator: the current turn number and exactly two
+      next-turn controls, each with its own hit rectangle inside the strip.
+- [ ] **A11** The three top-bar controls - Research, Diplomacy and More - each carry a label and
+      a hit rectangle inside the strip, and none of them overlaps another control, a next-turn
+      control or a resource chip.

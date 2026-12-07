@@ -12,6 +12,10 @@ leaderboard of the top eight nations, a left icon rail, a bottom action bar, a m
 selected-nation card and an event toast - at 844x390 landscape, in the proportions of the
 mockup, drawn entirely by our own code.
 
+The nation card is **text and glyphs only**: no photograph, no portrait, no emblem image. The
+mockup shows a photo in that card and this build will not have one, and that difference is
+expected rather than a defect - there is no artwork in this repository by rule.
+
 ## What "design like this" means, and what it does not
 
 Take the layout, the hierarchy and the information density. Do not take the artwork. No
@@ -33,6 +37,9 @@ The mockup, measured at 1440x810, is the source of the proportions this task is 
 
 ## In scope
 
+0. **The strip's own controls**: the game title at the left of the top strip, the turn number
+   with its two next-turn controls, and the three controls Research, Diplomacy and More - each
+   with a hit rectangle, and none of them overlapping another element of the strip.
 1. **A screen snapshot** (`src/ui/snapshot.mjs`): the data the chrome needs - six resources with
    a value and a signed delta, the turn number, up to eight ranked nations, the selected nation's
    card, and one toast - plus a builder that derives a snapshot from `{map, ownership}` so the
