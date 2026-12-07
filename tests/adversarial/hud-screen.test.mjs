@@ -15,7 +15,8 @@ import { fileURLToPath } from 'node:url';
 
 import { generateMap, tilesInOrder } from '../../src/core/map.mjs';
 import { createOwnership } from '../../src/core/ownership.mjs';
-import { layoutHud } from '../../src/ui/layout.mjs';
+import { fittedMapRect, layoutHud, MIN_TYPE } from '../../src/ui/layout.mjs';
+import { fitCamera } from '../../src/render/camera.mjs';
 import { drawHud } from '../../src/ui/draw.mjs';
 import { formatDelta, formatValue } from '../../src/ui/format.mjs';
 import { buildSnapshot } from '../../src/ui/snapshot.mjs';
@@ -146,4 +147,77 @@ test('A8: the page the owner opens is the build output, and it draws when a brow
   assert.equal(/fetch\(/.test(page), false, 'the page contains a fetch');
   const screen = demoScreen({ ...demoWorld(DEMO), viewport: DEMO.viewport });
   assert.ok(page.includes(screen.slice(0, 200)) || page.includes('demoScreen'), 'the page does not draw through demoScreen');
+});
+
+/* ------------------------------------------------------------------------ T-007: the banded path
+ *
+ * The unit tests measure the arrangement; this measures it from outside, in the file the Architect
+ * cannot edit. Every box a panel lays out has to be inside that panel - not only every panel inside
+ * the viewport - at the sizes where the banded arrangement is used, and at the sizes where it is not
+ * the layout has to be T-003's.
+ */
+
+/** Every box in a laid-out panel, wherever it sits in the panel's own tree. */
+function boxesIn(node, out = []) {
+  if (!node || typeof node !== 'object') return out;
+  if (['x', 'y', 'w', 'h'].every((field) => typeof node[field] === 'number')) out.push(node);
+  for (const value of Object.values(node)) {
+    if (value && typeof value === 'object') boxesIn(value, out);
+  }
+  return out;
+}
+
+test('T-007 A1/A2/A3: the banded portrait lays every box inside its own panel, and a short band falls back', () => {
+  const world = demoWorld(DEMO);
+  for (const viewport of [{ width: 390, height: 844 }, { width: 412, height: 915 }]) {
+    const camera = fitCamera(world.map, viewport, DEMO.padding);
+    const mapRect = fittedMapRect({ map: world.map, camera, viewport });
+    for (const rows of [2, 8]) {
+      const hud = layoutHud({ viewport, rows, mapRect });
+      const label = `${viewport.width}x${viewport.height} with ${rows} rows`;
+      // The banded arrangement is the one this task added: the leaderboard sits in the right column.
+      assert.equal(hud.panels.leaderboard.x, viewport.width - hud.panels.leaderboard.w,
+        `${label}: the banded arrangement is not in use`);
+      const names = Object.keys(hud.panels);
+      for (const name of names) {
+        const panel = hud.panels[name];
+        assert.ok(panel.x >= 0 && panel.y >= 0 && right(panel) <= viewport.width && bottom(panel) <= viewport.height,
+          `${label}: ${name} leaves the viewport: ${JSON.stringify(panel)}`);
+        for (const box of boxesIn(hud[name])) {
+          const within = box.x >= panel.x - 1e-6 && box.y >= panel.y - 1e-6
+            && box.x + box.w <= panel.x + panel.w + 1e-6 && box.y + box.h <= panel.y + panel.h + 1e-6;
+          assert.ok(within, `${label}: a box of the ${name} leaves its panel: ${JSON.stringify(box)}`);
+          if (box.size !== undefined) assert.ok(box.size >= MIN_TYPE, `${label}: a ${name} box is ${box.size}px`);
+        }
+      }
+      for (let i = 0; i < names.length; i += 1) {
+        for (let j = i + 1; j < names.length; j += 1) {
+          assert.equal(hit(hud.panels[names[i]], hud.panels[names[j]]), false,
+            `${label}: ${names[i]} intersects ${names[j]}`);
+        }
+      }
+      for (let i = 0; i < hud.hits.length; i += 1) {
+        for (let j = i + 1; j < hud.hits.length; j += 1) {
+          assert.equal(hit(hud.hits[i], hud.hits[j]), false, `${label}: ${hud.hits[i].id} intersects ${hud.hits[j].id}`);
+        }
+      }
+    }
+  }
+  // A band too short for the panels' contents falls back to T-003's arrangement rather than clipping.
+  for (const viewport of [{ width: 375, height: 667 }, { width: 320, height: 568 }]) {
+    const camera = fitCamera(world.map, viewport, DEMO.padding);
+    const mapRect = fittedMapRect({ map: world.map, camera, viewport });
+    const hud = layoutHud({ viewport, rows: 2, mapRect });
+    const plain = layoutHud({ viewport, rows: 2 });
+    assert.deepEqual(hud.panels, plain.panels,
+      `${viewport.width}x${viewport.height}: a short band did not fall back to T-003's arrangement`);
+    for (const name of Object.keys(hud.panels)) {
+      const panel = hud.panels[name];
+      for (const box of boxesIn(hud[name])) {
+        const within = box.x >= panel.x - 1e-6 && box.y >= panel.y - 1e-6
+          && box.x + box.w <= panel.x + panel.w + 1e-6 && box.y + box.h <= panel.y + panel.h + 1e-6;
+        assert.ok(within, `${viewport.width}x${viewport.height}: a box of the ${name} leaves its panel`);
+      }
+    }
+  }
 });

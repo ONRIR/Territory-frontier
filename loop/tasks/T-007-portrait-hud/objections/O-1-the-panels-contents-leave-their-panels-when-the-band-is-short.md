@@ -1,6 +1,6 @@
 # O-1 - The panels' contents leave their panels when the band is short
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: code
