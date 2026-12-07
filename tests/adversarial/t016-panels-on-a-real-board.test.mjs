@@ -16,7 +16,7 @@ import { demoScreen, demoState } from '../../src/ui/screen.mjs';
 import { formatDelta } from '../../src/ui/format.mjs';
 
 const VIEWPORTS = [{ width: 390, height: 844 }, { width: 844, height: 390 }];
-const PANELS = ['strip', 'card', 'leaderboard', 'actionBar', 'rail', 'minimap', 'toast'];
+const PANELS = ['mapArea', 'strip', 'card', 'leaderboard', 'actionBar', 'rail', 'minimap', 'toast'];
 
 const num = (attrs, name) => {
   const found = new RegExp(`\\b${name}="([^"]*)"`).exec(attrs);
@@ -54,10 +54,11 @@ function richState() {
  * cannot place an element must fail rather than check it against the wrong box.
  */
 function walk(svg) {
-  const tagRe = /<g\b([^>]*)>|<\/g>|<rect\b([^>]*)\/>|<text\b([^>]*)>([^<]*)<\/text>/g;
+  const tagRe = /<g\b([^>]*)>|<\/g>|<rect\b([^>]*)\/>|<text\b([^>]*)>([^<]*)<\/text>|<polygon\b([^>]*)\/>/g;
   const stack = [{ attrs: '', dx: 0, dy: 0 }];
   const rects = [];
   const texts = [];
+  const polygons = [];
   const groups = [];
   let m;
   while ((m = tagRe.exec(svg))) {
@@ -86,6 +87,12 @@ function walk(svg) {
       rects.push({ attrs: m[2], raw, box: { x: raw.x + top.dx, y: raw.y + top.dy, w: raw.w, h: raw.h }, stack: stack.slice(1) });
       continue;
     }
+    if (m[5] !== undefined) {
+      const pts = [...(/points="([^"]*)"/.exec(m[5])?.[1] ?? '').matchAll(/(-?[\d.]+),(-?[\d.]+)/g)]
+        .map((p) => ({ x: Number(p[1]) + top.dx, y: Number(p[2]) + top.dy }));
+      polygons.push({ attrs: m[5], points: pts, stack: stack.slice(1) });
+      continue;
+    }
     const size = num(m[3], 'font-size');
     texts.push({
       content: m[4],
@@ -95,7 +102,7 @@ function walk(svg) {
     });
   }
   assert.equal(stack.length, 1, 'the drawing leaves a group open');
-  return { rects, texts, groups };
+  return { rects, texts, polygons, groups };
 }
 
 /** The panel's own background rect: the one that carries `data-panel` and not `data-hit`. */
@@ -124,7 +131,7 @@ for (const viewport of VIEWPORTS) {
     const svg = demoScreen({ state: richState(), viewport }).svg;
     const walked = walk(svg);
     const panels = panelBoxes(walked);
-    assert.deepEqual([...panels.keys()].sort(), [...PANELS].sort(), 'the board does not draw all seven panels');
+    assert.deepEqual([...panels.keys()].sort(), [...PANELS].sort(), 'the board does not draw all eight panels');
 
     const counts = new Map();
     for (const rect of walked.rects) {
@@ -161,7 +168,26 @@ for (const viewport of VIEWPORTS) {
       const panel = panelOf(entry);
       if (panel) perPanel.set(panel, (perPanel.get(panel) ?? 0) + 1);
     }
-    for (const name of PANELS) assert.ok((perPanel.get(name) ?? 0) > 0, `the ${name} panel drew no strings`);
+    for (const name of PANELS) {
+      if (name === 'mapArea') {
+        // T-017: the band is the one panel whose content is the drawing itself - the map, not text - so it is
+        // checked by what it has to contain rather than by a string. Its frame has to hold every tile the
+        // drawing paints, or the frame is a rectangle behind a map that spills past it.
+        const band = panels.get('mapArea');
+        const tiles = walked.polygons;
+        assert.ok(tiles.length > 300, `the drawing paints ${tiles.length} tiles, too few to be the map`);
+        for (const tile of tiles) {
+          assert.ok(tile.points.length >= 3, 'a tile is not a polygon');
+          for (const point of tile.points) {
+            assert.ok(point.x >= band.x - 0.01 && point.x <= band.x + band.w + 0.01
+              && point.y >= band.y - 0.01 && point.y <= band.y + band.h + 0.01,
+              `a map tile at ${point.x},${point.y} is drawn outside the map band ${at(band)}`);
+          }
+        }
+        continue;
+      }
+      assert.ok((perPanel.get(name) ?? 0) > 0, `the ${name} panel drew no strings`);
+    }
   });
 
   test(`T-016 (${where}): every rect in the drawing is a panel box, a hit, the screen, or part of the overlay`, () => {
