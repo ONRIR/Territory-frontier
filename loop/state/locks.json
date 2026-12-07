@@ -1,6 +1,6 @@
 {
-  "holder": null,
-  "task": null,
-  "acquiredAt": null,
-  "expiresAt": null
+  "holder": "architect",
+  "task": "T-014-playable-screen",
+  "acquiredAt": "2026-12-07T12:44:21.555Z",
+  "expiresAt": "2026-12-07T14:44:21.554Z"
 }
