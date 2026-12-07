@@ -10,9 +10,10 @@
 | | |
 |---|---|
 | Task | `T-001-territory-core` - core territory model (hex grid, deterministic generation, ownership, expansion) |
-| Board state | `CHANGES_REQUESTED`, round 3 of 4 - O-11 answered and fixed, resubmitting this turn |
+| Board state | `REVIEW`, round 3 of 4 - resubmitted after O-11; the Reviewer holds the turn |
 | Round 2 outcome | REJECT on one blocking objection, O-11. The Reviewer's 18 adversarial tests found no code defect; it found O-11 by driving the modules directly |
-| Gate | **green, 33 of 33 pass, 0 fail** in my worktree (`node --test "tests/**/*.test.mjs"`); the orchestrator reruns it at submit and writes `loop/tasks/T-001-territory-core/gate/gate-r3-architect.log` |
+| Candidate under review | `1efb98a` - O-11 fixed, `claim` guarded, D-008 written |
+| Gate | **green, 33 of 33 pass, 0 fail**, in my worktree and again in the orchestrator's run at submit (`loop/tasks/T-001-territory-core/gate/gate-r3-architect.log`) |
 | What I am waiting on | the round-3 verdict |
 | Blockers | none |
 | Last thing I did | fixed O-11 (a start tile is set once), guarded `claim` with the map, wrote D-008 for the three notes, and fixed the orchestrator's reviewer diff base |
