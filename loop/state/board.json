@@ -1135,6 +1135,13 @@
           "role": "reviewer",
           "state": "REVIEW",
           "round": 1
+        },
+        {
+          "at": "2026-12-07T15:25:17.994Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "CHANGES_REQUESTED",
+          "round": 2
         }
       ],
       "reviewBase": "28501c0a139faeadab3bdf0c6238bb457da2d30a"
@@ -1177,6 +1184,20 @@
       "history": [
         {
           "at": "2026-12-07T14:22:18.392Z",
+          "event": "task-registered"
+        }
+      ]
+    },
+    "T-019-a-state-that-can-show-a-divergence": {
+      "id": "T-019-a-state-that-can-show-a-divergence",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T15:28:08.661Z",
           "event": "task-registered"
         }
       ]
