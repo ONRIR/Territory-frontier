@@ -1,6 +1,6 @@
 # O-4 - A2's treasury text does not exist on the screen and the plan does not add one
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -20,3 +20,5 @@ Proposed fix: state which drawn text is the treasury (a strip chip or a card fie
 `state.ledger.balanceOf(playerId)`, then assert A2's delta against the settlement's own outcome rather than
 "the income": one step credits income and charges upkeep, so the honest assertion is the delta the settlement
 reported.
+
+Resolved in revision 3: D-005 makes the strip's money chip the treasury, reading `state.ledger.balanceOf(playerId)`, and A2 asserts the drawn value moves by `outcome.income.gold` from the settlement, which `src/core/economy.mjs:394` already nets of upkeep. My probe on `demoWorld(DEMO)`: `nationIncome` at medium tax returns gold 47, so a step moves the treasury by a number the settlement reported rather than one the test recomputes. The delta printed beside the value is O-9.

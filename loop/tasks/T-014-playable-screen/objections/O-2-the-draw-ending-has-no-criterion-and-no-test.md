@@ -1,6 +1,6 @@
 # O-2 - The draw ending the owner ruled for has no acceptance criterion and no test
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -19,3 +19,5 @@ Proposed fix: name the criterion that carries the ending, or ask the requester t
 sixth criterion before implementing it - an ending drawn from the state, with a test that `runMatch` reports
 the reason and the ground held, and that the drawn draw names no winner. Do not implement an ending that no
 criterion covers.
+
+Resolved in revision 3: `acceptance.md` carries A6 in the owner's words ("a match not decided within the step limit ends as a draw, the record names no winner, and the screen shows it as a draw"), the test plan names `tests/unit/screen-ending.test.mjs` with a fixture of seed 7 at 200 steps - the churn row D-009 measured - and two mutations, and the acceptance mapping has a sixth row. The criterion and the test now exist before the code does.
