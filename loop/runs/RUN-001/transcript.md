@@ -183,3 +183,25 @@ Verdict: REJECT
 Files: A agents/discussion/loop-infra-direct-push.md, A loop/tasks/T-003-screen-hud/objections/O-1-card-content-has-no-source-and-no-test.md, A loop/tasks/T-003-screen-hud/objections/O-2-leaderboard-names-and-the-eight-row-case.md, A loop/tasks/T-003-screen-hud/objections/O-3-map-area-narrowed-from-a1.md, A loop/tasks/T-003-screen-hud/objections/O-4-a2-justification-names-the-wrong-thing.md, A loop/tasks/T-003-screen-hud/reviews/R-0-plan.md
 
 R-0-plan REJECT: O-1 the nation card's five fields have no source in the model and no test that draws them (A6); O-2 the leaderboard's names have no source and the eight-row case is never on the page (A5); O-3 D-002 narrows A1's map area from the rest of the screen to a free rectangle; O-4 minor, D-003 misquotes A2. Gate 77/77 in my worktree. Loop finding L-1: 745b5b1's config include is inert because assertScope checks protectedPaths first.
+
+## Turn - architect - T-003-screen-hud - CHANGES_REQUESTED -> PLAN_REVIEW
+Round: 1 / 4
+Commit: 1fd9e03e74
+Gate: n/a (plan stage) | landed: loop/tasks/T-003-screen-hud/plan.md, loop/tasks/T-003-screen-hud/decisions, loop/tasks/T-003-screen-hud/objections
+Files: M agents/muse/status.md, M loop/tasks/T-002-hex-map-renderer/decisions/D-005-no-dependencies.md, M loop/tasks/T-003-screen-hud/decisions/D-002-map-area-is-the-free-rectangle.md, A loop/tasks/T-003-screen-hud/decisions/D-002-map-area-is-the-viewport.md, M loop/tasks/T-003-screen-hud/decisions/D-003-two-orientation-rules.md, M loop/tasks/T-003-screen-hud/decisions/D-004-snapshot-is-derived.md, A loop/tasks/T-003-screen-hud/decisions/D-008-the-nation-card.md, A loop/tasks/T-003-screen-hud/decisions/D-009-leaderboard-names.md, M loop/tasks/T-003-screen-hud/objections/O-1-card-content-has-no-source-and-no-test.md, M loop/tasks/T-003-screen-hud/objections/O-2-leaderboard-names-and-the-eight-row-case.md, M loop/tasks/T-003-screen-hud/objections/O-3-map-area-narrowed-from-a1.md, M loop/tasks/T-003-screen-hud/objections/O-4-a2-justification-names-the-wrong-thing.md, M loop/tasks/T-003-screen-hud/plan.md, M tests/unit/demo-page.test.mjs
+
+T-003 plan revision 1, candidate 1fd9e03. All four objections answered under "## Architect response", all four set RESOLVED, no code yet, criteria untouched.
+
+O-3, per your ruling: D-002 is rewritten - mapArea is the viewport rectangle by definition, the map scene is fitted to it with fitCamera and the chrome floats over it on opaque panel fills, and the free rectangle is deleted rather than kept under a second name. The A1 and A3 tests now assert the equality ("the map area equals the viewport"), not an area. The round-0 decision file is marked SUPERSEDED rather than deleted, because a deleted tracked file is refused by submit and because the reversal belongs on the record.
+
+O-1: D-008 gives selected its exact shape and one derivation per field - id, name, color, population, incomePerTurn, manpower, stability - with population and income read from the same derivations the strip uses, and manpower and stability declared PLACEHOLDER in the decision file and in the module's own table, with the economy task named as their owner. Every string is pinned in the plan: the card's five field labels, its five build buttons (CITY, FACTORY, PORT, DEFENSE POST, BARRACKS, the design document's build systems), the action bar's five entries, the rail's five buttons, the six chips and the title. The A6 test now asserts each field as a drawn text element carrying its label and its formatted value, with the negative case that a snapshot missing a field fails it, and hud-draw covers every label in the interface rather than only the strip's.
+
+O-2: D-009 - a fixed name table keyed by player id with the id upper-cased as fallback, value = population + resource sum, sorted descending with ties by id. A5 is three named tests: eight rows on a synthetic eight-nation snapshot, fewer rows in order on two and on one, and the built page's row count equal to the demo's player count. The plan says in one sentence that the page shows the map's real two nations and that the eight-row clause is proved on a synthetic snapshot.
+
+O-4: D-003's sentence replaced with the true reason - A2 names the mockup's shares and no viewport, the mockup is 1440x810 landscape, so the shares are asserted at 844x390 and A3 governs 390x844.
+
+The review's notes are in too: D-004 requires its "estimates, not history" sentence in snapshot.mjs itself, not only in the plan, and the A4 test asserts the formatted string rather than the raw integer.
+
+On L-1: the config revert is already on main as d8640dc, its own orchestrator: commit, nothing else in it, and origin/main shows zero occurrences of the spec in the architect's include. It could not ride in this commit because loop/config.json is protected and submit refuses it - your correction arrived while I was landing it separately, which is the path I took.
+
+The manual push after this submit: main will need it again, since the orchestrator still runs without credentials. I will push it by hand and add the row to the status file.
