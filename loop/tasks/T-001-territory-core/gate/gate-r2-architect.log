@@ -1,0 +1,205 @@
+$ node --test tests/**/*.test.mjs    (cwd: /tmp/tf/.worktrees/architect)
+
+TAP version 13
+# Subtest: the same seed and script produce byte-identical state
+ok 1 - the same seed and script produce byte-identical state
+  ---
+  duration_ms: 18.106623
+  type: 'test'
+  ...
+# Subtest: a one-step difference produces a different state
+ok 2 - a one-step difference produces a different state
+  ---
+  duration_ms: 6.950015
+  type: 'test'
+  ...
+# Subtest: after 2000 random transfers the counts equal the tiles
+ok 3 - after 2000 random transfers the counts equal the tiles
+  ---
+  duration_ms: 16.035688
+  type: 'test'
+  ...
+# Subtest: a non-adjacent tile is refused with a reason
+ok 4 - a non-adjacent tile is refused with a reason
+  ---
+  duration_ms: 1.183859
+  type: 'test'
+  ...
+# Subtest: a player with no tiles may expand only onto its start tile
+ok 5 - a player with no tiles may expand only onto its start tile
+  ---
+  duration_ms: 0.354725
+  type: 'test'
+  ...
+# Subtest: a player with no start tile can never expand
+ok 6 - a player with no start tile can never expand
+  ---
+  duration_ms: 0.248948
+  type: 'test'
+  ...
+# Subtest: water is refused for land expansion
+ok 7 - water is refused for land expansion
+  ---
+  duration_ms: 0.182661
+  type: 'test'
+  ...
+# Subtest: the first tile costs a positive integer
+ok 8 - the first tile costs a positive integer
+  ---
+  duration_ms: 0.245637
+  type: 'test'
+  ...
+# Subtest: cost grows with distance
+ok 9 - cost grows with distance
+  ---
+  duration_ms: 0.2313
+  type: 'test'
+  ...
+# Subtest: cost grows with terrain difficulty
+ok 10 - cost grows with terrain difficulty
+  ---
+  duration_ms: 0.207377
+  type: 'test'
+  ...
+# Subtest: a richer tile costs more at the same distance and terrain
+ok 11 - a richer tile costs more at the same distance and terrain
+  ---
+  duration_ms: 0.110485
+  type: 'test'
+  ...
+# Subtest: expanding deducts exactly the quoted cost
+ok 12 - expanding deducts exactly the quoted cost
+  ---
+  duration_ms: 0.486031
+  type: 'test'
+  ...
+# Subtest: a first move may not take a start tile another player already owns
+ok 13 - a first move may not take a start tile another player already owns
+  ---
+  duration_ms: 6.543052
+  type: 'test'
+  ...
+# Subtest: an unaffordable expansion changes nothing
+ok 14 - an unaffordable expansion changes nothing
+  ---
+  duration_ms: 0.410811
+  type: 'test'
+  ...
+# Subtest: six neighbours are distinct and at distance one
+ok 15 - six neighbours are distinct and at distance one
+  ---
+  duration_ms: 0.720822
+  type: 'test'
+  ...
+# Subtest: the neighbour relation is symmetric
+ok 16 - the neighbour relation is symmetric
+  ---
+  duration_ms: 3.771106
+  type: 'test'
+  ...
+# Subtest: distance identities: zero to itself, one to a neighbour, symmetric
+ok 17 - distance identities: zero to itself, one to a neighbour, symmetric
+  ---
+  duration_ms: 3.475738
+  type: 'test'
+  ...
+# Subtest: triangle inequality over a sampled map
+ok 18 - triangle inequality over a sampled map
+  ---
+  duration_ms: 3.855184
+  type: 'test'
+  ...
+# Subtest: ring has 6r tiles at distance r
+ok 19 - ring has 6r tiles at distance r
+  ---
+  duration_ms: 1.912832
+  type: 'test'
+  ...
+# Subtest: offset round-trip on a 7 by 5 map
+ok 20 - offset round-trip on a 7 by 5 map
+  ---
+  duration_ms: 1.098762
+  type: 'test'
+  ...
+# Subtest: credit and debit are exact integers
+ok 21 - credit and debit are exact integers
+  ---
+  duration_ms: 6.258953
+  type: 'test'
+  ...
+# Subtest: debit beyond the balance is refused and changes nothing
+ok 22 - debit beyond the balance is refused and changes nothing
+  ---
+  duration_ms: 0.317584
+  type: 'test'
+  ...
+# Subtest: same seed produces the same map
+ok 23 - same seed produces the same map
+  ---
+  duration_ms: 4.094182
+  type: 'test'
+  ...
+# Subtest: different seeds produce different maps
+ok 24 - different seeds produce different maps
+  ---
+  duration_ms: 1.077826
+  type: 'test'
+  ...
+# Subtest: terrains come from the six design types
+ok 25 - terrains come from the six design types
+  ---
+  duration_ms: 5.584642
+  type: 'test'
+  ...
+# Subtest: every map larger than a few tiles has more than one terrain
+ok 26 - every map larger than a few tiles has more than one terrain
+  ---
+  duration_ms: 14.254901
+  type: 'test'
+  ...
+# Subtest: population and resources are integers within bounds
+ok 27 - population and resources are integers within bounds
+  ---
+  duration_ms: 3.199172
+  type: 'test'
+  ...
+# Subtest: totals equal the sum over every tile, overall and per terrain
+ok 28 - totals equal the sum over every tile, overall and per terrain
+  ---
+  duration_ms: 2.511052
+  type: 'test'
+  ...
+# Subtest: counts match the tiles
+ok 29 - counts match the tiles
+  ---
+  duration_ms: 2.955696
+  type: 'test'
+  ...
+# Subtest: a no-op transfer changes nothing (unowned tile, and own tile)
+ok 30 - a no-op transfer changes nothing (unowned tile, and own tile)
+  ---
+  duration_ms: 1.328231
+  type: 'test'
+  ...
+# Subtest: transfer from a player who does not own the tile is refused
+ok 31 - transfer from a player who does not own the tile is refused
+  ---
+  duration_ms: 0.536122
+  type: 'test'
+  ...
+# Subtest: a start tile can be set once, and is refused if another player claimed it
+ok 32 - a start tile can be set once, and is refused if another player claimed it
+  ---
+  duration_ms: 0.54541
+  type: 'test'
+  ...
+1..32
+# tests 32
+# suites 0
+# pass 32
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 405.306633
+
