@@ -255,6 +255,20 @@
           "event": "task-registered"
         }
       ]
+    },
+    "T-005-portrait-hud": {
+      "id": "T-005-portrait-hud",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T05:26:47.062Z",
+          "event": "task-registered"
+        }
+      ]
     }
   }
 }
