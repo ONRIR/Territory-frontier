@@ -320,17 +320,32 @@
     },
     "T-006-label-overlap": {
       "id": "T-006-label-overlap",
-      "state": "PLAN",
-      "round": 0,
-      "returnTo": null,
-      "candidate": null,
+      "state": "CHANGES_REQUESTED",
+      "round": 1,
+      "returnTo": "PLAN_REVIEW",
+      "candidate": "0e2bd6ce2478c694cda26f3e51b386ee70f84fb5",
       "gate": null,
       "history": [
         {
           "at": "2026-12-07T05:44:00.000Z",
           "event": "task-registered"
+        },
+        {
+          "at": "2026-12-07T05:47:06.931Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "PLAN",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T05:53:09.089Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 0
         }
-      ]
+      ],
+      "reviewBase": null
     },
     "T-007-portrait-hud": {
       "id": "T-007-portrait-hud",

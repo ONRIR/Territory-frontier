@@ -58,6 +58,7 @@ const CFG = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
 // The gate command as the roles are told to run it, derived from the config so the two can
 // never drift. A glob is quoted: the shell must not expand it before node sees it.
 import { refusesReviewerFieldEdits, objectionFieldChanges, OBJECTION_FILE, REVIEWER_REFUSAL } from './lib/objection-guard.mjs';
+import { refusesCriterionEdits, acceptanceFileChanges, ACCEPTANCE_FILE, ACCEPTANCE_REFUSAL } from './lib/acceptance-guard.mjs';
 
 const GATE_CMD = [CFG.gate.command, ...CFG.gate.args]
   .map((part) => (part.includes('*') ? `"${part}"` : part))
@@ -226,6 +227,11 @@ function assertScope(role, files) {
   const { include, exclude } = CFG.roles[role];
   const bad = [];
   for (const { file } of files) {
+    // O-2: acceptance.md is protected, but the Reviewer has to be able to tick a box in it, so it
+    // is not refused here. Its criterion text is compared in cmdSubmit instead, and a box going
+    // from empty to ticked is the only change either role may make. Every other protected path is
+    // refused outright.
+    if (ACCEPTANCE_FILE.test(file)) continue;
     if (inAny(CFG.protectedPaths, file)) bad.push(`${file}   (protected path - nobody but the orchestrator writes it)`);
     else if (inAny(exclude, file)) bad.push(`${file}   (excluded for ${role})`);
     else if (!inAny(include, file)) bad.push(`${file}   (outside the ${role} write scope)`);
@@ -623,6 +629,31 @@ function cmdSubmit(role, opts) {
       die(`Refused: ${role} may not change what the Reviewer owns in an objection:\n`
         + changed.map((entry) => `  ${entry.file}   (${entry.fields.join(', ')})`).join('\n')
         + `\n\n${REVIEWER_REFUSAL}. Answer under "## Architect response" and leave the header alone.`);
+    }
+  }
+
+  // O-2: acceptance.md's words are the requester's, and a tick is the only change a role may make.
+  // The criteria are parsed out of the diff base and HEAD and compared, so a reword, an addition,
+  // a removal or a reordering is refused for both roles while a box flipping passes. A wording
+  // change is an orchestrator: commit, which is inside the diff base and so never in a role's diff.
+  if (refusesCriterionEdits(role)) {
+    const entries = files
+      .filter((f) => ACCEPTANCE_FILE.test(f.file))
+      .map((f) => {
+        const base = git(['show', `${diffBase}:${f.file}`], wt, { allowFail: true });
+        const head = git(['show', `HEAD:${f.file}`], wt, { allowFail: true });
+        return {
+          file: f.file,
+          before: typeof base === 'string' ? base : '',
+          after: typeof head === 'string' ? head : '',
+        };
+      });
+    const changed = acceptanceFileChanges(entries);
+    if (changed.length) {
+      die(`Refused: ${role} may not change the words of acceptance criteria:\n`
+        + changed.map((entry) => `  ${entry.file}   (${entry.summary})`).join('\n')
+        + `\n\n${ACCEPTANCE_REFUSAL}. Ticking a box is the one change this file takes from a role;`
+        + ` a wording change is an orchestrator: commit, which the operator lands.`);
     }
   }
 

@@ -1,6 +1,6 @@
 # O-4 - The label test's title promises the name, and nothing asserts it
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: plan
@@ -44,3 +44,7 @@ two places cannot print different words without a failing test.
 The seam you pointed at is also closed by construction rather than by a test: `screen.mjs` passes
 `nationName` itself as `nameOf`, so there is one table and the overlay has no second one to drift
 from.
+
+Closed 2026-12-07 by the operator, as bookkeeping: `reviews/R-1.md` records the closure with its
+evidence, and the Status line had not been updated to match it. This is the operator tidying the
+record, not a role closing its own finding.
