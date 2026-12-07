@@ -645,8 +645,11 @@ function cmdRevise(role, opts) {
       + `Only the ${role} can revise the ${role}'s own submission.`);
   }
 
-  const files = changedFiles(wt, task.candidate);
-  if (!files.length) die(`Refused: nothing changed since the candidate ${task.candidate.slice(0, 10)}.`);
+  // The diff base is the integration branch, not the candidate: a plan is landed on main when it is
+  // submitted, and the branch carries main's state commits too, so comparing against the candidate would
+  // report the orchestrator's own state files as the architect's changes. Same rule as submit's.
+  const files = changedFiles(wt, INTEGRATION);
+  if (!files.length) die(`Refused: nothing changed since ${INTEGRATION}. A revision has to change something.`);
   assertScope(role, files);
   assertNotDestructive(files);
 

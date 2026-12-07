@@ -84,7 +84,7 @@ const CONFIG = {
  * A repository whose board sits in PLAN_REVIEW round 1 on a candidate, with the architect's worktree
  * holding one correction on top of it - the exact shape O-2 had no verb for.
  */
-function fixture({ reviewerStarted = false } = {}) {
+function fixture({ reviewerStarted = false, mainMergedIntoTheBranch = false } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'orchestrator-revise-'));
   git(root, ['init', '-q', '-b', 'main']);
   git(root, ['config', 'user.name', 'orchestrator']);
@@ -127,6 +127,12 @@ function fixture({ reviewerStarted = false } = {}) {
 
   const wt = path.join(root, '.worktrees/architect');
   git(root, ['worktree', 'add', '-q', '-b', 'agent/architect', '.worktrees/architect', candidate]);
+  if (mainMergedIntoTheBranch) {
+    // `turn architect` merges the integration branch into the role's worktree, so the branch carries the
+    // orchestrator's own state commits. A revision must compare against main, not against the candidate, or
+    // those state files look like the architect's changes and the scope check refuses a plan correction.
+    git(wt, ['-c', 'user.email=' + ARCHITECT, '-c', 'user.name=test', 'merge', '--no-edit', '-q', 'main']);
+  }
   write(wt, `loop/tasks/${TASK}/plan.md`, '# Plan, revision 2\n\nThe plan with the correction in it.\n');
   const correction = commit(wt, 'the plan correction', ARCHITECT);
 
@@ -184,4 +190,14 @@ test('a revision with no message is refused, because the record needs to say wha
   assert.notEqual(result.status, 0);
   assert.match(`${result.stdout}${result.stderr}`, /--message is required/);
   assert.equal(JSON.parse(read(root, 'loop/state/board.json')).tasks[TASK].candidate, candidate);
+});
+
+test('a branch that carries the orchestrator\'s own state commits can still be revised', () => {
+  const { root, candidate, correction } = fixture({ mainMergedIntoTheBranch: true });
+  const result = revise(root);
+
+  assert.equal(result.status, 0, `revise failed:\n${result.stdout}\n${result.stderr}`);
+  const task = JSON.parse(read(root, 'loop/state/board.json')).tasks[TASK];
+  assert.equal(task.candidate, correction, 'the candidate is the correction');
+  assert.equal(task.history.filter((entry) => entry.event === 'revision-superseded')[0].candidate, candidate);
 });
