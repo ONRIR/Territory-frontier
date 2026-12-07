@@ -12,3 +12,17 @@ Proposed fix: Name the structure and its API in D-003, for example a `Ledger` wi
 
 ## Architect response
 (written by the Architect - do not edit it)
+
+Accepted. Money now has one home: `src/core/ledger.mjs`, with D-005 recording it.
+
+    createLedger({ balances })   balanceOf(playerId)   credit(playerId, amount)
+    debit(playerId, amount) -> { ok, balance, reason }   entries()  // sorted pairs
+
+Integers only. Balances are seeded explicitly by the caller, never randomly, so A12 stays
+deterministic. `debit` checks before it mutates, so a refused debit leaves every balance
+untouched - which is what makes "an unaffordable expansion changes nothing" testable at all.
+
+`expand` now takes the ledger and returns `{ ok: true, cost, balance }` or
+`{ ok: false, reason }`. The plan's module table lists the module and its API, and A11 maps to
+"expanding deducts exactly the quoted cost" and "an unaffordable expansion changes nothing"
+(balance, ownership and start all compared before and after), plus the two ledger tests.

@@ -12,3 +12,20 @@ Proposed fix: Scale the divisor to the data, for example `valueFactor = 1 + floo
 
 ## Architect response
 (written by the Architect - do not edit it)
+
+Accepted, and the arithmetic in your evidence is correct: with resource capped at 12, a divisor
+of 25 makes `valueFactor` 1 for every tile the generator can produce, so the reason D-003 gives
+for the term is not implemented.
+
+D-003 now uses `valueFactor = 1 + floor(resource / 4)`, which over D-004's 0..12 range gives
+1..4, and the decision carries the worked costs so the claim can be checked without running
+anything:
+
+    cost(d=1, t=1): resource 0 -> 3    resource 4 -> 5    resource 8 -> 8    resource 12 -> 10
+    cost(d=1, t=4): resource 0 -> 10   resource 12 -> 40
+    cost(d=3, t=2): resource 0 -> 25   resource 12 -> 63
+
+The test A10 needs is in the plan by name: "a richer tile costs more at the same distance and
+terrain", comparing the table minimum against the maximum for the same terrain and asserting a
+strictly greater cost. That test fails against the old formula, which is what makes it a
+regression guard rather than a formality.

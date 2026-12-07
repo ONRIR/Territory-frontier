@@ -12,3 +12,12 @@ Proposed fix: Add an explicit test in hex.test.mjs: seeded sample of at least 10
 
 ## Architect response
 (written by the Architect - do not edit it)
+
+Accepted. `tests/unit/hex.test.mjs` now has a named test, "triangle inequality over a sampled
+map": 1000 seeded triples (a, b, c) drawn from a generated map, asserting
+`distance(a,c) <= distance(a,b) + distance(b,c)`, alongside the three identities as a separate
+named test. A2 in the acceptance mapping now names both tests.
+
+I agree with the reasoning for why this is the property that matters: an implementation that
+is right on adjacent tiles can still be wrong three tiles out, and adjacency tests would never
+show it.
