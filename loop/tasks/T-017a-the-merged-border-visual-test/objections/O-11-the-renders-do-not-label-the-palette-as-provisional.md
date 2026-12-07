@@ -1,6 +1,6 @@
 # O-11 - the renders carry no label saying the palette is provisional, and the plan says they do
 
-Status: CARRIED
+Status: RESOLVED
 Raised by: reviewer
 Round: 2
 Target: code
@@ -40,7 +40,7 @@ then the plan's sentence at 146 has to stop saying the renders carry it, and the
 
 ## Reviewer resolution
 
-Carried by: T-017b-the-page-listens-and-plays
+Closed by: a88dc6c
 
 The renders are in the tree, inspected, at the three sizes, and they carry the turn counter and the end-turn controls;
 the palette is the old one and the records beside the pictures label it as the owner's open decision. What is not on the
@@ -48,3 +48,18 @@ pictures is the label itself, and `plan.md:146` says it is. T-017b produces the 
 it owns putting the label on them (a caption strip below the screenshot leaves the game's own pixels untouched) or
 having the plan's sentence corrected and the criterion amended by Main. Ticking A5 this round is on the reading that the
 record delivers the label; if Main wants it on the picture before T-017a closes, he says so.
+
+Closed at the owner's direction on 2026-12-07 22:01 EET, by the first route the objection offered: the label is on the
+picture.
+
+`a88dc6c` changes the render pass so each screenshot gets a caption strip appended below it - "T-017a <size> at scale
+2 - turn counter and end-turn controls - palette provisional - the owner's open decision, not the final colours" -
+wrapped to the picture's own width with `caption:`, so it cannot run off the edge at any of the three sizes. The three
+committed PNGs are regenerated: 786x1803, 720x1699, 1688x846.
+
+The game's own pixels are untouched, which is the property that made this the right route: the strip is appended after
+the capture, and the screenshot area of every new file is pixel-identical to the file it replaces - AE distortion 0 at
+786x1704, 720x1600 and 1688x780 against the committed originals. The files stay 8 bits a channel; the append carries
+`-depth 8` so the caption cannot quietly promote them to 16. I read the caption back at both widths before committing:
+the text is whole and legible in the portrait and the landscape strip, and the first attempt, which ran off the left
+edge at 786 px, is why the wrap is there.

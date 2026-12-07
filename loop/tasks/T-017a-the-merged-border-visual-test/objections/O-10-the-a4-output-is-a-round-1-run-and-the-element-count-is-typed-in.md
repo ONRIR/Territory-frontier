@@ -1,6 +1,6 @@
 # O-10 - the recorded A4 output is a run from before the fix, and the element count is typed in
 
-Status: CARRIED
+Status: RESOLVED
 Raised by: reviewer
 Round: 2
 Target: code
@@ -42,10 +42,28 @@ did rather than typed beside it. Add the machine to the output (for example `os.
 
 ## Reviewer resolution
 
-Carried by: T-017b-the-page-listens-and-plays
+Closed by: cbe22c6 (the script) and e5c3609 (the regenerated output)
 
 A4 itself is met and the numbers reproduce exactly, so this does not hold the criterion open. What is carried is the
 record of them: the committed `.out.txt` is a run at `9e9fef0`, before the seam stroke, and the element count is a
 literal in the script. T-017b re-renders and re-measures the same screen, so it is the task that owns keeping the file
 and the code in step, and its plan has to say so. The fix is written in the objection above: regenerate into the named
 path, count the elements instead of typing the count, and name the machine beside the timings.
+
+Closed at the owner's direction on 2026-12-07 22:01 EET ("take the round, do both - I do not want a stale number left
+in the repo"), and both halves are done rather than carried:
+
+- `cbe22c6` replaces the literal with a count. Every element the frame can reach is wrapped, so a write to it - an
+  attribute through `setAttribute`, or its own `innerHTML` - is recorded against that element, and `elementsRewritten`
+  is the size of the set with the elements named beside it. It reads 1 and names the band on the current code, which
+  is the truth rather than the assumption. Proved it bites: with a temporary `redraw()` inside `advance`, the count
+  reads 2 and names the map container as well as the band. In that same run `drawingUnchanged` stayed true, because a
+  redraw of an unchanged state produces the same bytes - so the count catches a regression the byte comparison cannot,
+  which is the reason the field was worth measuring instead of typing.
+- `cbe22c6` also prints the machine: platform, release, cpu model and core count. The recorded run is `linux 7.3.4`,
+  `Intel(R) Xeon(R) 6975P-C`, 1 core, median 10.647 ms over 25 draws. Two earlier runs of the same code on two
+  machines were 11.9 ms and 15.3 ms apart, and a timing nobody can attribute is not reproducible.
+- `e5c3609` regenerates `t017a-a4-baseline.out.txt` from the script at `cbe22c6`, so the file now says
+  `"commit": "cbe22c6"` and carries 171,442 bytes, 432 stroked polygons, 0 `<line>`, 49 `<path>` and the `frame` block
+  (1 element, 3 attributes, 87 byte band path, ratio 0.000507, `drawingUnchanged: true`). The file that sat here
+  before was a run at `9e9fef0` and printed 145,090 bytes with `strokedPolygons: 0`.
