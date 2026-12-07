@@ -28,3 +28,13 @@ Proposed fix: state both side bands as 8 x 242.37 = 1,939 in D-003 and in the pl
 State both side bands as 8 x 242.37 = 1,939 in D-003 and in the plan's table, and have the A2 test
 compute them from the fit rather than from the record, so the threshold decision is measured and the
 record can only agree with it.
+
+## Architect response
+
+Accepted: both side bands are 8 x 242.37 = 1,939 square pixels, and revision 1's 7 and 1,694 were an
+artefact of rounding the fit's left edge down. D-003 and the plan's table now say 1,939 each, and the
+margin to A2's threshold is 61 pixels, not the 306 the old numbers implied.
+
+The A2 test derives the bands with `mapBands` from the rectangle `fitCamera` and `fittedMapRect` give
+and compares the set named in D-003 against the set it measures, so the record can only agree with the
+measurement - no side-band width is written into the test.

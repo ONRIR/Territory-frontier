@@ -6,10 +6,14 @@ Bands named: bottom
 covered by chrome to the 90% A2 asks for, and it is left that way deliberately. It is the only band
 named here.
 
-**Measured.** The band is 390x300 - 117,000 square pixels - between the map's lower edge at 543 and
-the bottom of the screen. The minimap and the action bar cover 39,460 of it, 33.7%. The left and
-right bands (1,694 and 1,936 square pixels) are under A2's 2000-pixel threshold and are not counted;
-the top band is 93.3% covered and is not named.
+**Measured.** The band is 390 x 300.82 - 117,318 square pixels - between the map's lower edge and the
+bottom of the screen. The minimap and the action bar cover 39,460 of it, 33.6%. The two side bands
+are 8 x 242.37 = 1,939 square pixels each, both under A2's 2000-pixel threshold, so neither is a band
+A2 counts; the margin is 61 pixels. The top band is 94.7% covered and is not named.
+
+These numbers come from the fit, not from this record: the A2 test derives the bands with
+`mapBands` from the rectangle `fitCamera` and `fittedMapRect` give, and compares the set named on the
+line above with the set it measures.
 
 **Why it is left open rather than filled.** Three reasons, in the order they decided it:
 
