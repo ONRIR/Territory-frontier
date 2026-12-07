@@ -974,7 +974,7 @@
     },
     "T-014-playable-screen": {
       "id": "T-014-playable-screen",
-      "state": "PLAN_REVIEW",
+      "state": "IMPLEMENTING",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
       "candidate": "05a91c1f2cf9913fbdf1252558c15e63e3bf33ef",
