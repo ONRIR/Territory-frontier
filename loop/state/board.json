@@ -224,9 +224,22 @@
           "role": "architect",
           "state": "IMPLEMENTING",
           "round": 2
+        },
+        {
+          "at": "2026-12-07T05:24:43.403Z",
+          "event": "review-base",
+          "base": "de05b946b7f79c02427aff991a2bc09d47adf94a",
+          "candidate": "52512ea71c0dde18cb050fc297a1a731b9573919"
+        },
+        {
+          "at": "2026-12-07T05:24:43.406Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 2
         }
       ],
-      "reviewBase": null
+      "reviewBase": "de05b946b7f79c02427aff991a2bc09d47adf94a"
     },
     "T-004-map-overlays": {
       "id": "T-004-map-overlays",
