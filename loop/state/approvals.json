@@ -391,6 +391,48 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 18:29 EET",
       "note": "Main's second order: register the owner's arc as tasks that sort after T-017b, in the owner's own order - the movement, combat and expansion feel first (T-021), then the extra layers (T-022: air, naval, occupation and administration), then drawing on the map (T-023). The ids sort after T-017b as asked. T-021 and T-022 are plans and costs with no src/ or tests/ change: Main's third order is that the real-time arc is a plan and nothing else, and no engine rewrite begins until he has read the plan and the owner has seen what it costs. T-016's review and T-017 do not yield to the arc."
+    },
+    {
+      "id": "A-028",
+      "kind": "record",
+      "paths": [
+        "loop/tasks/T-021-the-feel-of-the-two-games/acceptance.md",
+        "docs/design/direction-2026-12-07-the-feel-of-the-two-games.md",
+        "loop/state/approvals.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 18:33 EET",
+      "note": "Main's word on two protected-file changes, as one commit touching only these files. (1) T-021 gains A5: the plan answers the seven questions he set, in his order, each with its counted cost where it applies, and A5 passing authorises no code - the plan is approved by no one until he has read it and the owner has seen the cost. (2) The direction document gains the owner's reopen clause in his own terms: hex stays and it is not settled for ever; if the movement tests turn up a fundamental problem the grid is reopened by him, not by the implementer, when he sees the movement working. No date, and no test invented as the trigger."
+    },
+    {
+      "id": "A-029",
+      "kind": "record",
+      "paths": [
+        "docs/design/direction-2026-12-07-the-feel-of-the-two-games.md",
+        "docs/design/decisions.md",
+        "loop/tasks/T-021-the-feel-of-the-two-games/requester-notes-2026-12-07.md",
+        "loop/state/approvals.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 18:37 EET",
+      "note": "Main's order to record the owner's written answers. (1) The direction document gains the game shell he described as project vision and not work, and the frame for every future task: freedom over the shape of the solution and never over the goal, his success test (a player who knows the two games knows how to play immediately and then finds the depth), and demo/index.html as the primary run-and-test build as a standing constraint. (2) decisions.md gains D-005: no map editor, on his own sentence, with the contradiction left open because the documents he forwarded still list one in section 17 and the roadmap - nothing is built either way until he confirms. (3) T-021's requester notes gain the six further contents his document must carry and his four questions it must survive."
+    },
+    {
+      "id": "A-030",
+      "kind": "record",
+      "paths": [
+        "docs/design/decisions.md",
+        "loop/state/approvals.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 18:40 EET",
+      "note": "Main relayed the owner's confirmation that every decision is confirmed, and the last one is closed: the map editor is cancelled outright, the development side makes the maps and the player only chooses. D-005's open contradiction is therefore settled rather than left open, and the note is closed. The design document's section 17 and roadmap keep listing an editor and stay as the owner wrote them; those lines are history under the same rule D-004 applied to the document's 25-minute figure. No editor is built, and no work is done to remove one that does not exist."
     }
   ]
 }

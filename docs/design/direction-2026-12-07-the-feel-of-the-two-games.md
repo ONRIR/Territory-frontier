@@ -52,6 +52,28 @@ He asked directly whether the grid should be thrown away for squares or fine lan
 3. **Hex is the better grid for fronts.** Six neighbours, no diagonal ambiguity: a front line is a line, not a
    staircase with corners that behave differently from their edges.
 
+### The grid is not a decision for ever
+
+In the owner's own terms, as relayed: the grid stays, and it is not settled for ever - if the movement tests turn up
+a fundamental problem, the grid is reopened **by him, not by the implementer**, and when he sees the movement working
+rather than at a date set in advance. No test is named here as the trigger, and none should be invented: the trigger
+is his judgement when he sees the movement working.
+
+## The game shell he described: project vision, not work for now
+
+Main menu, accounts and guest play, profile, multiplayer lobby, game modes, map selection, settings,
+leaderboards, friends, achievements, news, tutorial, match history, spectator, credits. Recorded here as the shape of
+the finished project, in his order: engine first. None of it is scheduled, and none of it is a task yet.
+
+## The frame for every task after this one
+
+- **Freedom over the shape of the solution, never over the goal.** A better UI, a better way to draw the map, a
+  better way to move troops are all welcome. Drifting into an RPG, a city builder or a slow strategy game is not.
+- **His test of success:** a player who knows the two games knows how to play immediately, and then discovers the
+  extra depth.
+- **`demo/index.html` stays the primary run-and-test build for the whole of development.** A standing constraint,
+  not a preference.
+
 ## What this document is not
 
 It is not a plan, and it authorises no code. The arc is registered as tasks that sort after T-017b, in his order:

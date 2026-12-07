@@ -931,3 +931,72 @@ T-017's plan is approved and before T-017's code starts, or after T-017 lands if
 would put T-017's renders at risk, say so and it waits. T-017 first, always. He takes the cost to the owner before
 anything in `src/` moves.
 
+
+## 18:37 EET - The owner's answers recorded (A-029)
+
+Recorded, on Main's order, as one orchestrator commit `94da239`:
+
+- the direction document gains the game shell he described (menu, accounts, lobby, modes, map selection, settings,
+  leaderboards, friends, achievements, news, tutorial, match history, spectator, credits) as project vision and not
+  work, and the frame for every future task - freedom over the shape of the solution and never over the goal, his
+  success test (a player who knows the two games knows how to play immediately, then finds the depth), and
+  `demo/index.html` as the primary run-and-test build for the whole of development;
+- `docs/design/decisions.md` gains D-005: no map editor, on his own sentence, with the contradiction left open
+  because the documents he forwarded still list one in section 17 and the roadmap. Nothing is built either way;
+- T-021's requester notes gain the six further contents the document must carry (files touched, systems preserved,
+  how each stage is tested, the rollback plan, the risk and phone-performance estimate, local versus server) and his
+  four questions it must survive (are the calculations sane, is the movement implementable, will it give the feel,
+  would any decision force a rebuild).
+
+One correction for the record: the ruling says 57 test files; `find tests -name '*.test.mjs' | wc -l` measures
+**52**. The plan will use the measured number with the command beside it.
+
+## 18:45 EET - The T-021 plan drafted, out of band, as a document and not as a task advance
+
+Main's order at 18:40: T-016 is in the reviewer's hands, so write the T-021 document now rather than waiting for the
+gap after T-017's plan. If the reviewer hands T-016 back, the document is dropped and those objections come first.
+The owner judges the document on three levels - whether the proposed engine can do movement, combat and real time;
+whether the result moves us toward the feel of the two games; whether it keeps hex, the existing systems and local
+play on the phone - and on his own rule that a plan looking good on paper is not approval, so every stage in it is
+written to be tested and reversible.
+
+Where it is: `agents/muse/plan-t021-2026-12-07.md`. It carries its own measurements, and each one is a command in
+the document:
+
+- `agents/muse/evidence/t021-share-and-clock.mjs` plays the harness's own match (seed 7, 40 steps), measures the
+  clock, the share and the growth arithmetic, and draws tick 12 at 393x852. Its run is kept beside it as
+  `t021-share-and-clock.out.txt`.
+- `agents/muse/evidence/t021-criteria.mjs` lists the 14 re-baselined criteria, checks each name against its
+  `acceptance.md`, and prints the 42 criteria in those eight files as the denominator. Its run is kept as
+  `t021-criteria.out.txt`.
+
+It is deliberately **not** at `loop/tasks/T-021-the-feel-of-the-two-games/plan.md`, for two mechanical reasons: the
+loop's plan round diffs against main, so a plan.md already on main would make that submit an empty diff; and a commit
+on `agent/architect` now would ride into T-016's candidate, because `submit` takes HEAD of the branch. When T-021's
+plan round comes, `plan.md` is written from this document.
+
+The numbers a stranger needs, all measured today: the change touches 10 source modules (9 existing and one new,
+`src/core/clock.mjs`); 26 of the 52 test files import one of them and the other 26 must pass unchanged, which is the
+proof the hex systems are untouched; 14 existing criteria would be re-baselined, of 42 in the eight files that own
+them; and one full screen redraw costs 42.9 ms and 216,174 bytes at 393x852, against 3.65 ms for a whole step of 44
+commands. The drawing is the expensive half of the arc, not the simulation.
+
+Also recorded: A-030 closes D-005. The map editor is settled cancelled on the owner's own confirmation, the
+development side makes the maps, and the design document's section 17 stays as he wrote it, history under the same
+rule D-004 applied to the document's 25-minute figure.
+
+## 18:44 EET - Two notes from Main on the T-021 document, and the standard they set
+
+He read it and put it in front of the owner: the four decisions in plain Arabic, the tick-12 state as the picture,
+the link, and both corrections (52 test files measured, and the drawing being the expensive half of the arc). He told
+the owner that approval is not a start, in the owner's own terms.
+
+The two notes, which are standing for the work after this:
+
+1. **The demonstration is the standard from here.** A claim about what the player sees gets a picture of the player's
+   own screen, not a table. T-022 and every task after it follows that.
+2. **Name the irreversible change out loud.** He called the sentence that names the log format as the one change that
+   cannot be undone the honesty the document needed, and asked for that standard to be kept in T-022.
+
+Position unchanged: T-016 is with the reviewer, then T-017's renders, and nothing in the arc moves until the owner's
+word arrives.
