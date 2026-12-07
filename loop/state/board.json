@@ -1073,7 +1073,7 @@
     },
     "T-015-double-upkeep": {
       "id": "T-015-double-upkeep",
-      "state": "PLAN_REVIEW",
+      "state": "IMPLEMENTING",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
       "candidate": "08553c262c59ef42dff840434c843c71a8c9e70d",
