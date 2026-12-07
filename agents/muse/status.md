@@ -1206,3 +1206,14 @@ orchestrator records each role's branch head at the end of every turn from now o
 for these two commits the operator names them, by sha, in an approvals entry, which the submit accepts as his own
 authorisation rather than mine. Reverting the two files to main's copy was refused as a fix: they carry the reviewer's
 mapArea check and the 320x568 short-band case, which are the round's evidence, not mine to drop.
+
+## 2026-12-07 19:54 - the check now passes the reviewer's commits and refuses two of mine
+
+A-045 (0599776) landed: the two authorised shas are attributed to the reviewer, and every turn now ends by recording
+the branch tip it ended at. The resubmit then refused `tests/adversarial/t016-panels-on-a-real-board.test.mjs` for two
+commits that are genuinely mine: `0c3f059` added 58 lines to t016 and 5 to render-culling-output during the code round,
+and `f47e5e2` removed exactly those 58 and 5 ("the adversarial files go back to the reviewer"). The net is zero:
+HEAD's t016 is byte-identical to the reviewer's `5f8b882` version, so the tree carries only the reviewer's content and
+none of mine. The check is behaving exactly as specified (a commit touching the path, made by the architect, is
+refused); the open question is whether it should judge the net content instead of every commit in the range, and that
+is the operator's to rule.
