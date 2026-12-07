@@ -36,16 +36,20 @@ role, position and supply separates the two outcomes.
 - Attacker, 40 infantry: B = 240, S = 25, E = 100. `P = 240 x 100 x 25 x 100 = 60,000,000`.
 - Defender, 6 infantry: `P = 54,144,000`.
 
-The forty win. Section 4.2 says numerical superiority should not *always* be enough, so there must exist a
-ratio at which it is: four to one on plains, against a supplied veteran line, is that ratio.
+The forty win, by 1.108x. Section 4.2 says numerical superiority should not *always* be enough, so there
+must exist a ratio at which it is: forty against six - 6.67 to one - on plains, against a supplied veteran
+line, is that ratio.
 
 ## Why the supply floor is 25 and not 10
 
 The floor is the single number that decides whether supply is a factor or a trump card. With a floor of
-10, forty unsupplied infantry score 24,000,000 and lose to six defenders - a 6.7x headcount beaten by
+10, forty unsupplied infantry score 24,000,000 and lose to six defenders - a 6.67x headcount beaten by
 supply alone, which contradicts "should not always be enough" in the other direction: it would make
-numbers *never* enough. At 25 the three fights above hold together: supply swings a fight by up to 3.8x
-(94 against 25), which is decisive at equal numbers and still beatable at four to one.
+numbers *never* enough. The floor the arithmetic actually requires is **23**: the attacker's B x T x E is
+240 x 100 x 100 = 2,400,000, and 54,144,000 / 2,400,000 = 22.56, so 22 loses (52,800,000) and 23 wins
+(55,200,000). 25 is chosen one above that boundary for its margin, 60,000,000 / 54,144,000 = 1.108x. At 25
+supply swings a fight by up to 4x (100 against 25), 3.8x in the fight worked above, which is decisive at
+equal numbers and still beatable at 6.67 to one.
 
 ## What this record is not
 

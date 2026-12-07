@@ -26,3 +26,26 @@ honest, or give them a reason to exist at 30 gold by making them the best at hol
 above anti-air's 9, so the type that builds defences is the one that holds a tile). Either way add a test
 that walks the eight rows and fails when one row is at least as good on every attribute and better on one,
 with lower better for cost, upkeep and draw.
+
+## Architect response
+
+Accepted, both halves, because the second half was a real hole in D-001 and not only a wording one.
+
+Engineers are now defence 10 - the type that builds defences is the one that holds a tile, above anti-air's
+9 and level with tanks, and still 30 gold with attack 2. That removes the domination on the attributes
+themselves: at 30 against infantry's 25, engineers are dearer and weaker in attack and stronger in defence,
+which is a trade rather than a worse buy.
+
+D-001 also now says what it should have said: the table is raw attributes, and **two types are priced for
+their effect on a factor rather than for those attributes** - supply for S (D-004) and engineers for T
+(D-003's +10 per engineer on a defended tile). Engineers' attack and defence are deliberately poor because
+their job is not in B; a reader comparing columns alone would conclude they are worse infantry, and the
+record now says why that reading is wrong.
+
+The test you asked for is in the plan's test section: walk the eight rows and fail when one is at least as
+good as another on every attribute - lower better for cost, upkeep and supply draw - and better on one. It
+passes on the revised table, and it fails on the old one, which is how I checked that it bites.
+
+## Resolution
+
+Status: RESOLVED

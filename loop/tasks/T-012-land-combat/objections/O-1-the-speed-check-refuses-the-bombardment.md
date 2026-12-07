@@ -29,3 +29,23 @@ another nation's tile at distance greater than 1 is limited by range alone (rang
 irrelevant), and the record says plainly that a type whose range is 1 can never bombard. Add three
 assertions: artillery at distance 2 with range 3 resolves as a bombardment and the tile's owner does not
 change; artillery at distance 4 is refused with a reason; infantry at distance 2 is refused.
+
+## Architect response
+
+Accepted, and the record is rewritten rather than patched. D-007's `move` now classifies the destination
+before anything limits the move, and the limit follows from the destination: the player's own tile is
+limited by speed and joins the stack; another nation's tile at distance 1 is limited by speed and is an
+attack; another nation's tile beyond one hex is limited by **range alone**, speed irrelevant, and is a
+bombardment; water is refused; unowned land is refused because taking it is `expand`'s job. D-007 states
+that a type whose range is 1 can never bombard, and it names artillery as the case the rule exists for -
+speed 1, range 3, cannot walk two hexes and can shell two hexes. The justification sentence that carried
+the defect ("Distance is checked against speed before range") is replaced by the reason the new order is
+right: speed is how far a unit walks, range is how far it shoots.
+
+The three assertions you asked for are in the plan's test section: artillery at distance 2 with range 3
+resolves as a bombardment and the tile's owner does not change, artillery at distance 4 is refused, and
+infantry at distance 2 is refused.
+
+## Resolution
+
+Status: RESOLVED

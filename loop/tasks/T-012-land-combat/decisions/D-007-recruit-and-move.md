@@ -12,9 +12,14 @@ comes from" and the map is immutable, so population cannot be debited.
 ## Decision
 
 ```
-recruit <player> <q> <r> <type> <count>      expand 3, upgrade 3, build 5 -> recruit 6
-move <player> <q> <r> <toQ> <toR> <type> <count>   move 7
+recruit <player> <q>,<r> <type> <count>                    recruit 5
+move <player> <q>,<r> <toQ>,<toR> <type> <count>            move 6
 ```
+
+The tile is one token, the way every other command in the repository writes it - `expand p1 3,4` is three
+tokens and `build p1 3,4 warehouse 2` is five, both counting the command word - so `move p1 3,4 5,6
+infantry 2` is six and `recruit p1 3,4 infantry 2` is five. Both counts include the command word, which is
+how T-011's token map counts.
 
 **`recruit` refusals, in this order**: malformed token count; unknown type; non-positive or non-integer
 count; the tile is not on the map or is water; the player does not own the tile; the tile's population
@@ -23,11 +28,20 @@ immutable so it is a ceiling, not a debit); the player cannot pay `cost x count`
 all-or-nothing spend. The first failing check refuses and nothing is written.
 
 **`move` refusals, in this order**: malformed token count; unknown type; non-positive count; either tile
-off the map; the source tile is not the player's or holds fewer than `count` of that type; the distance
-exceeds the type's speed; the destination is unowned land (that is `expand`'s job) ; the destination is
-water. A move to the player's own tile joins the stack there. A move to another nation's tile at distance
-1 is an attack resolved by D-006; at distance greater than 1 it is a bombardment and the type's range must
-cover the distance, otherwise the move is refused.
+off the map; the source tile is not the player's or holds fewer than `count` of that type; **the
+destination classified first** - water is refused, unowned land is refused because taking it is
+`expand`'s job; and then the limit that governs the move that destination implies:
+
+| Destination | Limit | Resolves as |
+|---|---|---|
+| the player's own tile | distance <= speed | the units join the stack |
+| another nation's tile at distance 1 | distance <= speed | an attack (D-006) |
+| another nation's tile beyond 1 hex | distance <= range, speed irrelevant | a bombardment (D-006) |
+| water | refused | - |
+| unowned land | refused | `expand`'s job |
+
+A type whose range is 1 can never bombard. Artillery is the case the rule exists for: speed 1, range 3, so
+it cannot walk two hexes but it can shell two hexes.
 
 ## Why
 
@@ -40,8 +54,9 @@ cover the distance, otherwise the move is refused.
   ceiling keeps the army tied to the ground that feeds it without inventing a mutation T-001 forbids.
 - **Unowned land is `expand`'s.** Allowing a move onto neutral ground would give the player two ways to
   take a tile with different rules, and `expand` already has the cost and the adjacency.
-- **Distance is checked against speed before range**, so an artillery that cannot reach is refused
-  rather than silently firing at range 1.
+- **The destination decides which limit applies**, because speed and range answer different questions:
+  speed is how far a unit can walk, range is how far it can shoot. Checking speed first refused every
+  bombardment artillery exists for, which R-0-plan caught as O-1.
 
 ## Consequences
 

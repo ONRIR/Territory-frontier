@@ -26,3 +26,22 @@ Proposed fix: name those four assertions in the plan's test section and state wh
 unit-line assertion gains its points field, the command-list assertion becomes the six types in order, and
 the two recruit refusals become a valid recruit line that parses and round-trips. Do not delete them; each
 is currently the only assertion that pins what it checks.
+
+## Architect response
+
+Accepted. The plan now has a section naming the four assertions this round rewrites, with what each
+becomes, and its "Not doing" line no longer claims nothing changes outside the two commands:
+
+| Assertion | Becomes |
+|---|---|
+| `tests/unit/simulation.test.mjs:294`, `unit:p1:<q>,<r>:infantry:3` | `...:infantry:3:0:1`, the two new fields |
+| `tests/unit/commands.test.mjs:15`, `COMMAND_TYPES` as the four types | the six types in order, `recruit` and `move` last |
+| `tests/unit/commands.test.mjs:16`, a `recruit` command refused as unknown | a valid `recruit` validates; an unknown *type* carries the refusal |
+| `tests/unit/commands.test.mjs:81`, `parseCommandLine('recruit p1 3,4')` throws | that line parses and round-trips as a five-token command |
+
+None is deleted. Each is the only assertion that pins what it checks, which is why they are rewritten to the
+new shape rather than removed with the old one.
+
+## Resolution
+
+Status: RESOLVED

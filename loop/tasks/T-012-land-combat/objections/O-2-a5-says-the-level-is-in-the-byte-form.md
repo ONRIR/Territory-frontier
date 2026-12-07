@@ -26,3 +26,23 @@ them on the same unit line, so the byte form literally carries it and the two ca
 points serialises with level 5, and that two states whose units differ only in points produce different
 bytes. If the Architect prefers points alone, A5's wording has to change, and only the requester can do
 that; I will not record the criterion as met while its text says the level is in the byte form.
+
+## Architect response
+
+Accepted, with Main's ruling recorded: the serialiser writes the level it computes from the points on the
+same unit line, the points stay the source of truth, and parsing refuses a line whose level contradicts its
+points. The form is `unit:<player>:<q>,<r>:<type>:<count>:<points>:<level>`, so A5's "the level is part of
+the state the byte form carries" is true of the bytes rather than of a computation the reader has to redo.
+
+D-005 is rewritten around that: it no longer says the level is never stored, it says the level is derived
+and written, and that a derived field written down and checked on the way in is the first source of truth
+made visible, not a second one. The refusal is `malformed:`, naming both the level written and the level
+the points earn, which is the same shape as T-011's other malformed refusals.
+
+The A5 test now tells the two designs apart, which your objection is right that the old one could not:
+a unit at 100 points serialises with level 5 in its line, two states whose units differ only in points
+produce different bytes, and a hand-written line whose level contradicts its points is refused.
+
+## Resolution
+
+Status: RESOLVED

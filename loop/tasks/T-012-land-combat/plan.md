@@ -1,6 +1,14 @@
 # T-012 plan - land army and combat: eight unit types, and a fight that is not a headcount
 
-Revision 1, 2026-12-07. Fifth task of RUN-002, and the largest. Candidate worktree `.worktrees/architect`.
+Revision 2, 2026-12-07. Fifth task of RUN-002, and the largest. Candidate worktree `.worktrees/architect`.
+
+Revision 2 answers R-0-plan's six objections in the record each one names: the `move` order now classifies
+the destination before it limits distance (D-007), the byte form carries the level beside the points and the
+parser refuses a contradiction (D-005), the two command shapes use the repository's one-token tile and their
+counts are 5 and 6 (D-007), the balance sentences state the ratio and the floor their own arithmetic gives
+(D-008, D-004, D-005, D-001), engineers are no longer dominated by infantry (D-001), and the four existing
+assertions this round rewrites are named below. Beyond engineers' defence column, no table changed and none
+of the three fights did: the reviewer recomputed them and they held.
 
 ## What the task asks for
 
@@ -61,7 +69,9 @@ draw 120 and fight at the floor, while six infantry with a supply unit draw noth
 `1 + min(4, floor(points / 25))`, so the document's 0, 25, 50, 75 and 100 are the level boundaries. The
 factor is 100, 110, 120, 135, 150 per cent - section 12.2 says experience must not grant an exaggerated
 edge, and 1.5x at the top is the smallest number that is still worth four won fights. A won fight gives
-each surviving record +25 points, capped at 100.
+each surviving record +25 points, capped at 100. The byte form carries both the points and the level the
+serialiser computes from them, and the parser refuses a line whose level contradicts its points, so A5's
+"the level is part of the state the byte form carries" is true and the two cannot disagree.
 
 **6. Resolution, loss and capture** (D-006). The attacker wins strictly (`P_a > P_d`); a tie holds the
 tile for the defender, which is what "defences are strong but can be out-planned" (12.2) has to mean at
@@ -70,21 +80,28 @@ which is a rout for a mismatch and a bloodbath for a close fight; the loser's re
 tile are removed entirely. A won fight at range 1 transfers the tile; a won fight at range greater than
 1 is a bombardment - the losses apply and no tile changes hands.
 
-**7. The two commands** (D-007). `recruit` and `move` join T-011's list with their rules: recruiting
-costs gold through the economy's all-or-nothing spend and is capped by the tile's population, because
-the economy's own note says "T-012 says where a recruited man comes from" and the map is immutable, so
-population is a ceiling rather than a debit. Moving goes to a tile the nation owns (the units join the
-stack) or to a tile another nation owns (a fight), never to unowned land - that is `expand`'s job.
+**7. The two commands** (D-007). `recruit <player> <q>,<r> <type> <count>` and
+`move <player> <q>,<r> <toQ>,<toR> <type> <count>` join T-011's list, with the tile written the way every
+other command writes it - one `q,r` token - so their token counts are **5 and 6**, the same counting
+`expand`'s 3 and `build`'s 5 use. Recruiting costs gold through the economy's all-or-nothing spend and is
+capped by the tile's population, because the economy's own note says "T-012 says where a recruited man
+comes from" and the map is immutable, so population is a ceiling rather than a debit. A move classifies its
+destination before anything limits it: the nation's own tile is a stack join limited by speed, another
+nation's tile at distance 1 is an attack limited by speed, another nation's tile beyond one hex is a
+bombardment limited by range alone, unowned land is refused because that is `expand`'s job, and water is
+refused. A type whose range is 1 can never bombard.
 
-**8. The byte form** (D-005). The unit line grows one field: `unit:<player>:<q>,<r>:<type>:<count>:<points>`.
-T-011's D-005 said T-012 owns what a unit is, and A5 requires the level to be in the byte form; this is
-the one change the form takes, it is stated in the record, and the duplicate-key rule is unchanged.
+**8. The byte form** (D-005). The unit line grows two fields:
+`unit:<player>:<q>,<r>:<type>:<count>:<points>:<level>`. T-011's D-005 said T-012 owns what a unit is, and
+A5 requires the level to be in the byte form; the serialiser writes the level it computes from the points,
+the points stay the only stored fact, and the parser refuses a line whose level contradicts its points. The
+duplicate-key rule is unchanged, and the key stays player, tile and type - the level is not part of it.
 
 ## Decisions
 
 | Id | Decision |
 |---|---|
-| D-001 | The eight types and their eight attributes, the cost band, and the two types whose special effect has no system yet. |
+| D-001 | The eight types and their eight attributes, the cost band, the two types priced for their effect on a factor rather than their attributes, and the two whose special effect has no system yet. |
 | D-002 | The formula in integers: what B is per side, why the comparison is a product with no division, and what P is not. |
 | D-003 | Terrain factors derived from the difficulty the map already carries, the engineer's addition, and water refused. |
 | D-004 | S per side, the army's own supply draw, and the supply unit's contribution. |
@@ -109,10 +126,29 @@ the one change the form takes, it is stated in the record, and the duplicate-key
 - **A4**: a won fight transfers the tile and removes the loser's units; a lost fight leaves the owner and
   both stacks as they were except for the attacker's losses; a tie holds the tile for the defender.
 - **A5**: a unit that wins gains +25 points and levels at the document's boundaries, never passes level
-  5, and the level is in the byte form - two states differing only in a unit's points differ in the bytes.
+  5, and the level is in the byte form - the bytes of a 100-point unit read level 5, two states differing
+  only in a unit's points differ in the bytes, and a hand-written line whose level contradicts its points is
+  refused rather than trusted.
+- **The domination test** (O-5): walk the eight rows and fail when one is at least as good as another on
+  every attribute - lower better for cost, upkeep and supply draw - and better on one.
+- **The bombardment assertions** (O-1): artillery at distance 2 with range 3 resolves as a bombardment and
+  the tile's owner does not change; artillery at distance 4 is refused; infantry at distance 2 is refused.
 
 Plus `tests/unit/commands.test.mjs`: `recruit` and `move` validate, round-trip through the log's text
-form, and appear in `COMMAND_TYPES`.
+form, and appear in `COMMAND_TYPES` - each line built with `commandLine(...)` and parsed back, so a shape and
+its token count cannot drift apart again.
+
+## Four existing assertions this round rewrites
+
+Not new tests - assertions that pin the four-command world and the unit line without experience. Each is
+rewritten to the new shape and none is deleted, because each is the only assertion that pins what it checks:
+
+| Assertion | Becomes |
+|---|---|
+| `tests/unit/simulation.test.mjs:294`, `unit:p1:<q>,<r>:infantry:3` | the same line with its two new fields, `...:infantry:3:0:1` |
+| `tests/unit/commands.test.mjs:15`, `COMMAND_TYPES` is the four types in order | the six types in order: `expand`, `build`, `upgrade`, `end-step`, `recruit`, `move` |
+| `tests/unit/commands.test.mjs:16`, a `recruit` command is refused as unknown | a valid `recruit` command validates, and an unknown *type* is what the refusal test uses |
+| `tests/unit/commands.test.mjs:81`, `parseCommandLine('recruit p1 3,4')` throws `/not a command line/` | that line parses and round-trips as a five-token command |
 
 ## Acceptance mapping
 
@@ -133,7 +169,9 @@ form, and appear in `COMMAND_TYPES`.
 - **A number invented rather than argued.** Every table in this plan cites where its number comes from -
   T-008's budget, T-001's difficulty, section 4.3's thresholds - and D-001 to D-005 each say so.
 - **A unit type with no effect.** Recon's vision and anti-air's aircraft do not exist yet; D-001 says so
-  instead of pretending their values model them.
+  instead of pretending their values model them. Engineers and supply are the two types whose value is in a
+  factor rather than in their attributes - T and S - and D-001 states that rather than leaving the table to
+  imply engineers are a worse infantry.
 - **A fight that depends on iteration order.** Resolution sums over records; the plan sorts by player,
   tile, type and points before summing so two states with the same units in a different order fight the
   same way, and a test builds the same fight with the records shuffled.
@@ -146,4 +184,5 @@ form, and appear in `COMMAND_TYPES`.
 
 No ships, aircraft or missiles (RUN-003), no diplomacy, no building combat effects, no fog of war, no
 rendering, no wall-clock timing. Nothing changes in the economy, buildings, supply or step engine except
-the two commands joining the list and the optional `units` argument on `nationUpkeep`.
+the two commands joining the list and the optional `units` argument on `nationUpkeep`. Four existing
+assertions do change - the four in the table above - because this round changes the shapes they pin.

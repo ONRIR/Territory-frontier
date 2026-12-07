@@ -18,8 +18,8 @@ prices the casualties, and section 12.2 says defences are strong but can be out-
   the attacker. On a win at range greater than 1 the tile's owner does **not** change: it is a
   bombardment, the losses stand, and the tile is not taken by gunfire.
 - **Defender wins or ties** (`P_a <= P_d`): the attacker's records keep their survivor count by the same
-  formula, the defender's records keep theirs, ownership does not change, and the defender's records
-  on the tile stay.
+  formula and stay on the tile they attacked from - they never appear on the contested tile, which is the
+  defender's - the defender's records keep theirs, and ownership does not change.
 - **The winner gains experience**: every surviving record of the winning side gets +25 points (D-005).
 - **Order**: P is computed for both sides from the state before any write; losses are computed for both;
   only then is the state mutated, in one pass, ordered by player, tile, type and points so the result
