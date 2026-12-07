@@ -1,6 +1,6 @@
 # O-1 - The layout is not given the band it arranges into
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
