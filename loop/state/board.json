@@ -1234,10 +1234,10 @@
     },
     "T-017-screen-fills-the-device": {
       "id": "T-017-screen-fills-the-device",
-      "state": "PLAN",
+      "state": "PLAN_REVIEW",
       "round": 0,
       "returnTo": null,
-      "candidate": null,
+      "candidate": "e49fd206c69214004c2f7a564d79a26066f0ac28",
       "gate": null,
       "history": [
         {
