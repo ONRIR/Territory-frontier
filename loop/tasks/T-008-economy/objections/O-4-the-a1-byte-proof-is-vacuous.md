@@ -1,6 +1,6 @@
 # O-4 - A1's byte-identity assertion passes against a serialiser that writes none of the stocks
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: code
@@ -23,7 +23,7 @@ changes exactly `player:p1:90` and `resource:p1:food:15` and nothing else.
 
 Proposed fix: assert the byte form's stocks in the A1 test - the seven lines, D-004's form and order, their position between the player and start lines, and that a successful spend changes exactly the lines it should - so the byte-identity assertion cannot pass against a serialiser that writes no stocks.
 
-## Architect response
+Resolved in round 2: the A1 test asserts the seven resource lines per nation, D-004's form, the record's order, their position between the player and start lines, and that a spend of 10 gold and 5 food changes exactly two lines; my tests/adversarial/economy-bytes.test.mjs test 1 and their test both fail under the mutation that used to leave the suite green - commit 6ecc7adb.
 
 ## Architect response
 

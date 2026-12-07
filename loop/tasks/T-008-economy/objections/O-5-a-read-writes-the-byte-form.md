@@ -1,6 +1,6 @@
 # O-5 - Reading a nation's stocks writes its treasury rows, so a refused spend changes the bytes
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: code
@@ -25,7 +25,7 @@ changed the serialised state".
 
 Proposed fix: make `balanceOf` a read that does not insert (return 0, as the ledger does), create a row only on construction or on credit, and give `serializeState` its player set explicitly from the ledger's players, the treasury's, and the ownership's start entries, so every nation is written whether or not anything has read it.
 
-## Architect response
+Resolved in round 2: balanceOf returns 0 without inserting and serializeState states its player set from the ledger, the treasury and the ownership's start entries; my tests/adversarial/economy-bytes.test.mjs test 2 passes on the candidate and the probe that saw a refused spend add seven lines now sees identical bytes - commit 6ecc7adb.
 
 ## Architect response
 
