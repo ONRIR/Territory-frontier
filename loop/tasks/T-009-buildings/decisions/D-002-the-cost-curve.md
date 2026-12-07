@@ -31,9 +31,11 @@ recursion is not what the code does and is no longer in the record.
 
 - the **price of the last level** is `cost(5) = base * 5.0625` (rounded up): 152 for base 30, 304 for
   base 60;
-- the **total spent to hold a level-5 building**, summing the five prices, is about `base * 13.19`
-  (each level rounded up), and the A2 test asserts it exactly by upgrading a city from 1 to 5 and
-  comparing the gold spent with `costOf('city', 5)`.
+- the **total spent to reach level 5** is `cost(5)` itself - 152 for base 30, 304 for base 60 - because
+  every step above the first is priced as the difference between two levels, so the prices telescope:
+  `cost(1) + (cost(2)-cost(1)) + ... + (cost(5)-cost(4)) = cost(5)`. Summing the five full prices would
+  be a different number (about `base * 13.19`) and is not what a player pays. The A2 test asserts the
+  real total by upgrading a city from 1 to 5 and comparing the gold spent with `costOf('city', 5)`.
 
 **Where the numbers come from.** T-008's D-005 measured the opening position (40 tiles, 222 population,
 gold upkeep 23, surplus +16 / +47 / +81 a step at the three tax levels) against a 16-to-20-step match and
