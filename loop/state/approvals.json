@@ -1142,6 +1142,19 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:21 EET",
       "note": "Main at 22:21 EET on 2026-12-07, with the wall-time split by type, which corrects the section written minutes earlier. Applied: 4b is now measured by type - at 4,096 the expand steps are 11.9 ms and the build steps 262.4 ms, 4.6% of 6,018 ms, with ownedTiles 1,617.2 ms or 26.9%; at 8,000, 26.4 ms and 991.1 ms, 5.3% of 19,228 ms, with ownedTiles 4,872.6 ms or 25.3% - and the earlier reading that 74.5% was the 1,164 step calls is corrected in place: the steps together are about 5%, and the remaining ~69% sits inside decide outside both the steps and ownedTiles (settlement through canPay via nationYield and nationUpkeep, gapTo, enemyTiles) and is recorded as unattributed, with the Reviewer's account pointing there rather than a guess being offered. Build attempts are recorded as one per owned cell - 156 / 1,120 / 2,141 at 432 / 4,096 / 8,000, or 1.38 / 1.04 / 1.02 per owned cell, none ever accepted, with expand attempts flat at 44 to 50 - so the build cost grows with owned cells while its step calls stay cheap, and the cost is what each attempt does before rejection. First item is now the Reviewer's original suggestion with a measurement behind it: lift settlement() and ownedTiles() out of the per-candidate loop and compute the enemy distance field once per iteration, which is the ~69% plus the 25%; memoizing ownedTiles alone is no longer a separate item but part of it. Second is the build pre-check, keeping rejected candidates from reaching settlement at all, under the same prohibition. The 16,000 row is added as three parts: decide 158.2 s a tick (63.7 plus 94.5, two separate calls), apply 102.57 ms median and 109.34 worst over 3 reps as a floor because only 62 of 94 commands were accepted when two independently generated order sets collided, and draw buildScene 16.29 ms with 34.51 worst at 4,293 of 16,000 cells drawn at fit camera. 32,000 stays missing with its reason: 4 to 6 minutes of decide per nation, 8 to 12 minutes for a two-nation tick, no half rows. Study only.\n"
+    },
+    {
+      "id": "A-079",
+      "kind": "record",
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "docs/design/study-2026-12-07-where-the-cost-goes.md",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:21 EET",
+      "note": "Follow-through on A-078, keeping the document consistent with the wall-time split rather than leaving the superseded 74.5% in three other places. Applied: section 4d's framing now says 26 attempts per accepted order with about 95% of the call being what those attempts do before rejection (a quarter in ownedTiles, about two thirds in settlement and gapTo) while the 1,164 steps are about 5%, so halving the step price saves about 2.5% and the governing number is the attempt count and the work per attempt; the 'missing input' line records that the per-type split and wall time have since arrived in 4e and that what is still missing is the split of the ~69% between settlement inside canPay, gapTo and enemyTiles; layer one's saving is described as most of the work the attempts do before rejection rather than most of the 74.5%; the missing list leads with the split of the unattributed ~69%; and the decide-per-nation-or-per-tick entry is updated to the two measured calls, 63.7 s and 94.5 s, against the 158.2 s the three-part row reports. Study only.\n"
     }
   ]
 }

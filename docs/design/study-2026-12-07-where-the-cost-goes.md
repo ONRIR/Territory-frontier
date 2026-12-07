@@ -252,21 +252,23 @@ shape that loop sits inside** - how an order's outcome stops needing a full engi
 item, because the numbers point at one loop, not at the idea in the abstract.
 
 **The problem is not that a step is expensive. It is that the AI uses the engine as a search tool.** 1,164
-single-command steps for 44 accepted orders is **26 attempts per accepted order**, and those attempts are 74.5% of the
-call. Halving the price of a step still leaves about 2.3 s, so **the governing number is the attempt count, not the
-step price.**
+single-command steps for 44 accepted orders is **26 attempts per accepted order**. What those attempts do before
+rejection is about **95%** of the call - a quarter in `ownedTiles` and about two thirds in `settlement` and `gapTo` -
+while the 1,164 steps themselves are about **5%**. Halving the price of a step saves about 2.5%, so **the governing
+number is the attempt count and the work per attempt, not the step price.**
 
 **Frontier growth, measured.** At 441 cells: 8,432 `ownedTiles` calls over 87 expands, **97 per expand**. At 4,096:
 14,952 over 94 expands, **53 per expand**. The candidates grow **1.6x** while the cells grow **9.5x**, which is why the
 measured exponent is 1.31 rather than 2, and why the formula needs no calibration - only one counter.
 
-**Missing input before any fix:** the 1,164 attempts distributed by order type, with per-type time.
+**Input that has since arrived:** the attempts split by type and their wall time, in section 4e. What is still
+missing is the split of the ~69% between `settlement` inside `canPay`, `gapTo` and `enemyTiles`.
 
 **Layer one, no new API at all.** Stop using `accepted()` as a search loop. The 26 attempts per order come from loops
 that try until something succeeds: range 4 walking every owned tile until a build succeeds (`ai.mjs:273-277`), range 5
 with 64 iterations times 3 targets (`:295-307`), and range 2 bisecting a count. Replace each loop with one judgement
 per candidate and a single `accepted()` on the winner, which takes the 1,164 attempts to roughly 50-80 and removes most
-of the 74.5%.
+of the work those attempts do before rejection.
 
 **Layer two, only if still needed: extract guards.** `expand` already costs zero, because `canExpand` is exported and
 checks without mutating. `build` and `upgrade` need a `canBuild` extracted out of `build` - one implementation with two
@@ -322,10 +324,10 @@ test that the guard and the implementation return the same verdict and that chan
 
 ## 5. Numbers I do not have
 
-- **The split of the 74.5%**: how much of the 4,557 ms is the 1,164 `step()` calls and how much is `settlement` inside
-  `canPay` and `gapTo`. They were not timed separately, and the first fix depends on which dominates.
-- **Whether `decide` runs per nation or per tick.** At 16,000 the measured call is 63.664 s for one nation, so this is
-  the difference between about 64 s and about 127 s a tick.
+- **The split of the unattributed ~69%**: how much is `settlement` inside `canPay`, how much `gapTo`, how much
+  `enemyTiles`. They were not timed separately, and the first item depends on which dominates.
+- **Whether `decide` runs per nation or per tick.** At 16,000 the two measured calls are 63.7 s and 94.5 s, so this is
+  the difference between about 64 s and the 158.2 s a tick the three-part row reports.
 - A stable apply row: ten reps or a GC-free run at 4,000.
 - The reconciliation of the expansion commands with the apply row, on one state, one operation, one warmup: 94
   commands at 0.746 ms is 70.1 ms against a 28.55 ms apply row, and the in-tick cost is the AI search, not `expand()`.
