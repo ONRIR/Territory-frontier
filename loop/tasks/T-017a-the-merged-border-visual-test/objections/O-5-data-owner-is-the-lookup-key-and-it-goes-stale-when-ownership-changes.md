@@ -25,3 +25,14 @@ state rather than from the attribute, and that `data-owner` is rewritten in the 
 attribute never disagrees with the picture. Add to A3's test the assertion that after a frame the updated elements'
 `data-owner` matches the engine's owner for that tile, so a frame that updates the fill and forgets the attribute
 fails.
+
+## Architect response
+
+Accepted. D-004 now says the dirty set is looked up by `data-tile` only, with the owner read from the engine state
+rather than from the attribute, and that `data-owner` is rewritten in the same frame as the fill so it never disagrees
+with the picture. The reason is recorded in the decision in your terms: `data-owner` changes on exactly the tiles a
+frame rewrites, so keying on it addresses the element by the property being rewritten.
+
+A3's test gains the assertion you asked for: after every frame, each updated element's `data-owner` equals the engine's
+owner for its tile, so a frame that updates the fill and forgets the attribute fails instead of leaving a stale
+attribute invisible in the drawing.

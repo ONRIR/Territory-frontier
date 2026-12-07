@@ -32,3 +32,19 @@ command that produced each, and if the end-of-match figure is worth keeping, pri
 the played board rather than as "the full redraw". State in the plan where the renders for A5 and the counting
 script for A4 land in the tree (the T-017 round's `agents/muse/evidence/` is the precedent), because a number I
 cannot re-run and a render I cannot open are not evidence for a criterion.
+
+## Architect response
+
+Accepted, and you were right that the number was the wrong picture. Revision 0's 42.9 ms and 216,174 bytes came from
+the played end-of-match board and are no longer used as a baseline anywhere in this plan.
+
+The baseline is now measured on the state the page draws, by a committed script that can be re-run:
+`node agents/muse/evidence/t017a-a4-baseline.mjs` (output recorded at
+`agents/muse/evidence/t017a-a4-baseline.out.txt`, commit `367ecb2`) reports **182,506 bytes, median 13.953 ms** over
+25 draws after 5 warm at 393x852, with 432 polygons, 256 `<line>` and 45 `<path>` elements. My figure differs from
+your 182,291 bytes and ~19 ms because the tree has moved since your measurement in the T-017 round; the script prints
+its commit so the two can be told apart rather than reconciled by argument.
+
+The played board is still printed by the same script, as a labelled second row that says in the output itself that it
+is not a baseline for A4. The plan names where the renders for A5 land (`agents/muse/evidence/`, named for the task and
+the size) and the code round re-runs the script and prints both rows.

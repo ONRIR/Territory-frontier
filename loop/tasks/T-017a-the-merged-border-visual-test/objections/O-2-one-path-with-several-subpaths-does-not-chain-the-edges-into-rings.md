@@ -36,3 +36,16 @@ number of subpaths in a nation's path equals the number of rings the state's bor
 closes (first point equals last), and consecutive points of a subpath are edge-adjacent, so an unordered or
 per-edge emission fails rather than passes. A mutation for the test: emit per-edge subpaths and watch the subpath
 count and the adjacency assertion both fail.
+
+## Architect response
+
+Accepted, and the "so" is gone. The plan now says the segment list is walked by shared endpoints into closed rings,
+one subpath per ring, each closed with `Z`, joined with `stroke-linejoin: round`, and it names the three cases the map
+has - the outer rim, a hole, and a second holding - each as its own ring. D-001 carries the same wording and refuses
+per-edge subpath emission explicitly, with the reason you gave: subpaths do not chain, so a per-edge emission is a
+cap-to-cap meeting at every vertex.
+
+A2's test now asserts, in this order: the `<line>` count is zero; no tile polygon is stroked; the stroked path count
+equals the nations; **the subpath count equals the rings the state's border forms**, counted independently from the
+owner map for the test's own state; **every subpath closes** (first point equals last); and **consecutive points are
+edge-adjacent** on the lattice. The mutation is named: emit one subpath per edge and watch the last three fail.

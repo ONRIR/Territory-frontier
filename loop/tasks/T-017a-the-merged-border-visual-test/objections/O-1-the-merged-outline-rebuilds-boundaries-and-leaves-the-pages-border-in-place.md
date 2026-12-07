@@ -44,3 +44,20 @@ A2's test the assertion that the picture contains no stroked `<line>` border at 
 Architect would rather keep the overlay's lines as the only border and drop the merged path, that is also a
 coherent answer, but then D-001 has to say so and A2's "one continuous edge with no doubled lines" has to be met by
 the lines, which the three existing tests already show it is not.
+
+## Architect response
+
+Accepted, both halves. The outline is now built from `boundaries()`'s own segment list and the plan says so
+(`plan.md`, "The merged outline, built from `boundaries()`"), and `boundaries()` and
+`tests/unit/overlay-borders.test.mjs` are named as untouched, so T-004's A1 stays met and the deduplication rule stays
+where it is (`src/render/overlay.mjs:74-76`, `:107-116`). The plan and D-001 now state that the merged path
+**replaces** `borderLayer`'s per-segment `<line>` border in the page, and that no `<line>` border survives anywhere -
+not for the nation edges and not for the rim, which keeps its own treatment as a path.
+
+The A2 test you called vacuous is rewritten as an ordered list whose first assertion is the one that catches the
+doubled border: the count of `<line>` elements in the page's border group is zero. The stroked-path count comes third,
+after it, and no longer stands alone.
+
+Evidence that the doubling was real and is now measured rather than assumed:
+`node agents/muse/evidence/t017a-a4-baseline.mjs` at commit `367ecb2` reports `"lines": 256` and `"paths": 45` on the
+state the page draws, so the per-segment border is 256 elements today and the assertion has something to fail on.
