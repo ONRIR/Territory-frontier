@@ -256,3 +256,11 @@ Verdict: APPROVE
 Files: M loop/tasks/T-003-screen-hud/acceptance.md, A loop/tasks/T-003-screen-hud/objections/O-8-portrait-composition.md, A loop/tasks/T-003-screen-hud/reviews/R-2.md, A tests/adversarial/hud-screen.test.mjs
 
 R-2 APPROVE: all eleven criteria verified by my own checks - A2 re-measured against task.md's literal shares, A1/A3 geometry independently, every drawn string carries textLength, nine nations draw eight rows, the page renders from file:// and is byte-identical to the build. Gate 104/104 (97 submitted + 7 of mine). One minor objection open, O-8, on the portrait composition; it blocks nothing.
+
+## Turn - architect - T-004-map-overlays - PLAN -> PLAN_REVIEW
+Round: 0 / 4
+Commit: 574087452e
+Gate: n/a (plan stage) | landed: loop/tasks/T-004-map-overlays/plan.md, loop/tasks/T-004-map-overlays/decisions
+Files: M agents/muse/status.md, A loop/tasks/T-004-map-overlays/decisions/D-001-the-lattice-edge.md, A loop/tasks/T-004-map-overlays/decisions/D-002-label-placement.md, A loop/tasks/T-004-map-overlays/decisions/D-003-water-a-nation-holds.md, A loop/tasks/T-004-map-overlays/decisions/D-004-icon-counts-and-choice.md, A loop/tasks/T-004-map-overlays/decisions/D-005-culling.md, A loop/tasks/T-004-map-overlays/decisions/D-006-marks-are-our-own.md, A loop/tasks/T-004-map-overlays/decisions/D-007-one-value-two-places.md, A loop/tasks/T-004-map-overlays/plan.md
+
+T-004 plan round 0: borders on lattice edges drawn once, one label per nation inside its territory, unit icons by a seeded rule and culled with the map; two new render modules and one additive change to the screen. Five criteria mapped to five named tests, seven decisions.
