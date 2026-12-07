@@ -1,0 +1,147 @@
+# Implementation: how the loop is realised in this repository
+
+> This section is written by the implementers, not by the project owner. The owner's
+> specification is [`ai-to-ai-loop-spec.md`](ai-to-ai-loop-spec.md) and keeps his wording.
+> Where this document and that one disagree about *what is wanted*, that one wins. This
+> document only says *how* it is built here, and where a constraint forced a change of
+> mechanics.
+
+## 1. The two constraints that shape the design
+
+The spec (§3) offers three ways for the agents to address each other and recommends an
+orchestrator plus git worktrees. This environment adds two hard facts:
+
+1. **The two agents cannot message each other and cannot start each other.** There is no
+   agent-to-agent channel and no spawning. Each agent can only report to the orchestrator's
+   operator, and can only be started by it.
+2. **The orchestrator cannot think.** It may not call a language model. It can only be
+   deterministic code plus whatever schedules it.
+
+So "discussion" cannot be chat. It is a sequence of written artifacts, each in a fixed
+format, handed across by the orchestrator, and the orchestrator is what makes a turn happen:
+
+```
+   requirement ──▶ orchestrator decides whose turn
+                        │
+        ┌───────────────┴────────────────┐
+        ▼                                ▼
+   Architect worktree              Reviewer worktree
+   writes src/, tests/,            writes reviews/, objections/,
+   plan.md, decisions/,            tests/adversarial/, runs the gate
+   answers objections                    │
+        │                                │
+        └──── commits on agent/architect ─┴─ commits on agent/reviewer
+                        │
+                        ▼
+              orchestrator: scope check → gate → merge into main → next state
+```
+
+Everything either agent wants the other to know is a file in `loop/tasks/<task>/` that the
+orchestrator merges into `main`. Reading the other side's files is how you hear it.
+
+## 2. The three decisions the owner delegated (§6)
+
+| Question | Decision | Why |
+|---|---|---|
+| Which agents for which role | **Architect** = a coding agent with a shell, a git checkout and file writes. **Reviewer** = a separate agent session with its own worktree, read access to the code and write access only to review artifacts and its own adversarial tests. Both are the same underlying model family; the roles differ by permission and by what they are asked to produce, not by vendor. | The environment provides one agent runtime. What makes the review real is not a different vendor, it is that the reviewer cannot edit the implementation, must run the gate itself, and pays a cost for approving bad work (see §5, rule 2). |
+| Level of autonomy | **Autonomous inside the loop, human approval outside it.** The two agents run the whole plan→implement→review cycle without asking anyone. A human is asked for exactly three things: money, data deletion, and any change to the repository itself (settings, history, deleting the repo, adding collaborators). | Matches the owner's rule "nothing destructive without the user's approval" and his instruction to be autonomous in code and review. |
+| Runtime | **Plain git worktrees on one Linux host, one Node.js process for the orchestrator, no dependencies.** Gate = `node --test tests/`. | No build step, no package install, no network at gate time. The gate must be the same command for both roles on every machine, or "tests pass" stops meaning anything. |
+
+## 3. Layout on disk
+
+```
+repo/                     worktree on branch `main`  (integration; only the orchestrator writes here)
+├── .worktrees/architect/ worktree on branch `agent/architect`
+├── .worktrees/reviewer/  worktree on branch `agent/reviewer`
+├── loop/
+│   ├── orchestrator.mjs  the deterministic orchestrator
+│   ├── config.json       roles, write scopes, round cap, gate command, protected paths
+│   ├── state/board.json  the state machine's only source of truth
+│   ├── state/locks.json  who holds the write lock (runtime, not committed)
+│   ├── tasks/<id>/       task.md, acceptance.md, plan.md, decisions/, objections/, reviews/, gate/
+│   └── runs/<id>/        transcript.md - the ordered record of every turn
+├── src/                  game code (Architect)
+└── tests/                unit/ property/ (Architect)  adversarial/ (Reviewer)
+```
+
+`main` is the only branch that matters. `agent/architect` and `agent/reviewer` are scratch:
+they are reset to `main` at the start of a fresh turn and their accepted work arrives on
+`main` only through an orchestrator merge. A rejected implementation is never merged, so it
+cannot leak into the project by accident.
+
+## 4. The state machine
+
+```
+        ┌────────────────────────── PLAN ◀──────────────┐
+        │                            │                   │
+        │                       submit (plan)            │
+        │                            ▼                   │
+        │                       PLAN_REVIEW ──reject─────┤
+        │                            │ approve           │
+        │                            ▼                   │
+        │                      IMPLEMENTING              │
+        │                            │ submit (code+gate)│
+        │                            ▼                   │
+        │                         REVIEW ────reject──────┤
+        │                            │ approve           │
+        │                            ▼                   │
+        │                          DONE                    │
+        └──────────────────────── CHANGES_REQUESTED ◀─────┘
+
+  any state ──(reviewer rejects past the round cap)──▶ ESCALATED ──(human decides)──▶ resume
+```
+
+Each state names exactly one role whose turn it is. `orchestrator turn <role>` refuses to
+issue a brief to the role that is not on turn, so the two agents can never work at once.
+
+## 5. The owner's rules, and where each one is enforced
+
+| Rule (spec §4) | Enforced by |
+|---|---|
+| No agent may consider a task complete without tests. | `submit architect` runs the gate before the state can leave `IMPLEMENTING`; `submit reviewer` re-runs the gate in the reviewer's own worktree before an approval is accepted; the merge into `main` runs it a third time. Three places, none of them a judgement call. |
+| No approval for the sake of politeness. | An approval is not a message, it is a machine-readable verdict that only survives if (a) the gate passes on the reviewer's machine, (b) no objection in the task is still `OPEN`, (c) the review cites at least one piece of evidence (test name, file:line, or command output). The orchestrator rejects an approval that cites nothing. |
+| Every objection comes with a technical reason and a proposed fix. | An objection file missing a non-empty `Reason:` or `Proposed fix:` is rejected at `submit reviewer`, so it never reaches the Architect. |
+| No two agents editing the same files at once. | Two mechanisms: separate worktrees (physical isolation) and a write-lock plus disjoint write scopes (policy isolation). `turn` takes the lock; a role cannot start while the other holds it; `submit` rejects any changed file outside the role's scope. |
+| If they disagree, each presents evidence. | An objection carries `Evidence:` (test output, a failing command, a spec line). The Architect's answer goes in the same file under `## Architect response`, with its own evidence. Both stay in the file; neither side edits the other's words. |
+| If the disagreement continues, escalate to the orchestrator. | The orchestrator cannot arbitrate substance, so escalation means: it stops the loop at `ESCALATED`, writes `escalation.md` with both sides' evidence side by side, and puts the decision in front of the human. It never picks a winner by itself. |
+| A maximum number of rounds, to avoid an infinite loop. | `maxRounds` in `loop/config.json` (currently 4). Every rejection increments the round counter; the rejection that would exceed the cap is refused and the task goes to `ESCALATED` instead. |
+| No destructive operation without the user's approval. | `submit` refuses any diff that deletes a tracked file unless `loop/state/approvals.json` holds a matching approval, and refuses changes to protected paths (`loop/orchestrator.mjs`, `loop/config.json`, `docs/protocol/**`, `.github/**`) by either role. History rewrites and repository settings are out of the loop entirely. |
+
+## 6. A turn, exactly
+
+1. The scheduler runs `node loop/orchestrator.mjs next` and wakes the role it names.
+2. That agent runs `node loop/orchestrator.mjs turn <role>`. The orchestrator checks the
+   state names this role, takes the write lock, syncs the role's worktree, and prints the
+   brief: task, state, round, what to read, what it may write, what this turn must produce.
+3. The agent does the work and commits it in its own worktree.
+4. `node loop/orchestrator.mjs submit <role> --message "..."` runs the checks for that role
+   and state, runs the gate where the role is the Architect, merges into `main` where the
+   turn produced something the other side must see, advances the state and appends the turn
+   to `loop/runs/<run>/transcript.md`.
+5. If `submit` refuses, nothing advances and the agent keeps the lock until it either fixes
+   the problem or runs `orchestrator release <role>` to hand the turn back.
+
+## 7. The final stage
+
+A task is `DONE` only when all of these hold at the same time, checked by
+`orchestrator verify`:
+
+1. the gate passes on `main`;
+2. the last review verdict is `APPROVE`, and it cites evidence;
+3. no objection for the task is `OPEN`;
+4. every acceptance criterion in `loop/tasks/<id>/acceptance.md` is checked;
+5. the merge into `main` happened after the approval, not before.
+
+The project is finished only when every task on the board is `DONE` and the playable-build
+conditions in `docs/design/README.md` are met. "The reviewer said it looks fine" is not a
+condition anywhere.
+
+## 8. What a human still has to do
+
+- Approve money, data deletion and repository-level changes. The loop is designed to stop
+  and ask rather than to guess.
+- Settle an `ESCALATED` task. The escalation file states the two positions and what would
+  have to be true for each; a human picks, and `orchestrator resolve <task> --decision ...`
+  resumes the loop from the state the human chooses.
+- Keep the gate honest. If a test is wrong, the fix is a task that changes the test, with a
+  reason, through the same loop - not a quiet edit to make the gate green.

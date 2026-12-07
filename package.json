@@ -1,0 +1,11 @@
+{
+  "name": "territory-frontier",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Real-time grand strategy for the web, built by an Architect agent and an independent Reviewer/QA agent.",
+  "scripts": {
+    "test": "node --test tests/"
+  },
+  "engines": { "node": ">=20" }
+}

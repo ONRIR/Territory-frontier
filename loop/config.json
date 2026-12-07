@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "integrationBranch": "main",
+  "run": "RUN-001",
+  "maxRounds": 4,
+  "gate": {
+    "command": "node",
+    "args": ["--test", "tests/"],
+    "timeoutSeconds": 300
+  },
+  "roles": {
+    "architect": {
+      "display": "Architect & Lead Developer",
+      "branch": "agent/architect",
+      "worktree": ".worktrees/architect",
+      "states": ["PLAN", "IMPLEMENTING", "CHANGES_REQUESTED"],
+      "include": [
+        "src/**",
+        "tests/unit/**",
+        "tests/property/**",
+        "loop/tasks/*/plan.md",
+        "loop/tasks/*/decisions/**",
+        "loop/tasks/*/objections/**"
+      ],
+      "exclude": ["tests/adversarial/**"]
+    },
+    "reviewer": {
+      "display": "Reviewer & QA Engineer",
+      "branch": "agent/reviewer",
+      "worktree": ".worktrees/reviewer",
+      "states": ["PLAN_REVIEW", "REVIEW"],
+      "include": [
+        "tests/adversarial/**",
+        "loop/tasks/*/reviews/**",
+        "loop/tasks/*/objections/**",
+        "loop/tasks/*/decisions/**"
+      ],
+      "exclude": ["src/**", "tests/unit/**", "tests/property/**"]
+    }
+  },
+  "protectedPaths": [
+    "docs/**",
+    "README.md",
+    "AGENTS.md",
+    "package.json",
+    "loop/orchestrator.mjs",
+    "loop/config.json",
+    "loop/state/**",
+    "loop/runs/**",
+    ".github/**",
+    ".gitignore",
+    "loop/tasks/*/task.md",
+    "loop/tasks/*/acceptance.md"
+  ],
+  "escalation": {
+    "requiresHumanFor": ["money", "data-deletion", "repository-change"]
+  }
+}

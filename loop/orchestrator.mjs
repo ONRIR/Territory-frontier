@@ -1,0 +1,675 @@
+#!/usr/bin/env node
+/**
+ * loop/orchestrator.mjs - deterministic orchestrator for the two-agent development loop.
+ *
+ * No intelligence, no model calls. It owns the worktrees, decides whose turn it is, takes
+ * the write lock, enforces the write scopes and the no-deletion rule, runs the test gate,
+ * enforces the round cap, and writes the state machine and the transcript.
+ *
+ *   PLAN              architect   plan + decision records
+ *   PLAN_REVIEW       reviewer    review the plan, approve or object
+ *   IMPLEMENTING      architect   code + tests
+ *   REVIEW            reviewer    run the gate, review, approve or reject
+ *   CHANGES_REQUESTED architect   answer the objections and fix
+ *   DONE              -           merged, gate green on main, criteria checked
+ *   ESCALATED         -           round cap or a decision the code cannot make; a human acts
+ */
+
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, '..');
+const CONFIG_PATH = path.join(HERE, 'config.json');
+const STATE_DIR = path.join(HERE, 'state');
+const BOARD_PATH = path.join(STATE_DIR, 'board.json');
+const LOCKS_PATH = path.join(STATE_DIR, 'locks.json');
+const APPROVALS_PATH = path.join(STATE_DIR, 'approvals.json');
+const TASKS_DIR = path.join(HERE, 'tasks');
+
+const CFG = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
+const ROLE_NAMES = Object.keys(CFG.roles);
+const INTEGRATION = CFG.integrationBranch;
+const LOCK_MINUTES = 120;
+
+class Refusal extends Error {}
+const die = (m) => { throw new Refusal(m); };
+
+function git(args, cwd = ROOT, opts = {}) {
+  try {
+    return execFileSync('git', args, {
+      cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
+      stdio: opts.inherit ? 'inherit' : ['ignore', 'pipe', 'pipe'],
+    });
+  } catch (err) {
+    const out = `${err.stdout || ''}${err.stderr || ''}`.trim();
+    if (opts.allowFail) return { failed: true, out };
+    die(`git ${args.join(' ')} failed in ${cwd}:\n${out}`);
+  }
+}
+
+const nowIso = () => new Date().toISOString();
+const readJson = (p, fb) => (fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : fb);
+const writeJson = (p, v) => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, JSON.stringify(v, null, 2) + '\n'); };
+const readText = (p) => (fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null);
+
+function globMatch(pattern, file) {
+  const rx = pattern.split('/').map((seg) => {
+    if (seg === '**') return '\u0000';
+    if (seg === '*') return '[^/]*';
+    return seg.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*');
+  }).join('/').replace(/\u0000/g, '(?:.*)').replace(/\/\(\?:\.\*\)$/g, '(?:/.*)?');
+  return new RegExp(`^${rx}$`).test(file);
+}
+const inAny = (patterns, file) => patterns.some((p) => globMatch(p, file));
+
+/* ------------------------------------------------------------------ board */
+
+function loadBoard() {
+  const board = readJson(BOARD_PATH, { version: 1, run: CFG.run, tasks: {} });
+  let changed = false;
+  if (fs.existsSync(TASKS_DIR)) {
+    for (const e of fs.readdirSync(TASKS_DIR, { withFileTypes: true })) {
+      if (!e.isDirectory()) continue;
+      if (!board.tasks[e.name] && fs.existsSync(path.join(TASKS_DIR, e.name, 'task.md'))) {
+        board.tasks[e.name] = { id: e.name, state: 'PLAN', round: 0, returnTo: null, candidate: null, gate: null, history: [{ at: nowIso(), event: 'task-registered' }] };
+        changed = true;
+      }
+    }
+  }
+  if (changed) writeJson(BOARD_PATH, board);
+  return board;
+}
+const saveBoard = (b) => writeJson(BOARD_PATH, b);
+const taskDir = (id) => path.join(TASKS_DIR, id);
+const roleOwner = (state) => ROLE_NAMES.find((r) => CFG.roles[r].states.includes(state)) || null;
+
+function activeTask(board) {
+  const ids = Object.keys(board.tasks).sort();
+  const live = ids.find((id) => !['DONE', 'ESCALATED'].includes(board.tasks[id].state));
+  if (!live) {
+    die(ids.length === 0
+      ? 'No tasks on the board. Add loop/tasks/<id>/task.md and acceptance.md first.'
+      : 'Every task is DONE or ESCALATED. Add the next task, or settle the escalated one with `orchestrator resolve`.');
+  }
+  return board.tasks[live];
+}
+
+/* ------------------------------------------------------------------ locks */
+
+const loadLocks = () => readJson(LOCKS_PATH, { holder: null, task: null, acquiredAt: null, expiresAt: null });
+const lockHeld = (l) => !!l.holder && new Date(l.expiresAt).getTime() > Date.now();
+const releaseLockQuiet = (role) => {
+  const l = loadLocks();
+  if (l.holder === role) writeJson(LOCKS_PATH, { holder: null, task: null, acquiredAt: null, expiresAt: null });
+};
+
+/* ------------------------------------------------------------------- gate */
+
+function runGate(cwd, taskId, label) {
+  const { command, args, timeoutSeconds } = CFG.gate;
+  const started = Date.now();
+  let out = '';
+  let ok = true;
+  try {
+    out = execFileSync(command, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: (timeoutSeconds || 300) * 1000, maxBuffer: 32 * 1024 * 1024 });
+  } catch (err) {
+    ok = false;
+    out = `${err.stdout || ''}${err.stderr || ''}`;
+  }
+  const logDir = path.join(taskDir(taskId), 'gate');
+  fs.mkdirSync(logDir, { recursive: true });
+  const logPath = path.join(logDir, `${label}.log`);
+  fs.writeFileSync(logPath, `$ ${command} ${args.join(' ')}    (cwd: ${cwd})\n\n${out}\n`);
+  return { ok, out, ms: Date.now() - started, logRel: path.relative(ROOT, logPath), summary: gateSummary(out) };
+}
+
+function gateSummary(out) {
+  const p = /^# pass (\d+)/m.exec(out);
+  const f = /^# fail (\d+)/m.exec(out);
+  return `pass=${p ? p[1] : '?'} fail=${f ? f[1] : '?'}`;
+}
+
+/* ------------------------------------------------------------- transcript */
+
+function transcriptPath(board) {
+  const dir = path.join(HERE, 'runs', board.run || CFG.run);
+  fs.mkdirSync(dir, { recursive: true });
+  const p = path.join(dir, 'transcript.md');
+  if (!fs.existsSync(p)) {
+    fs.writeFileSync(p, `# Loop transcript - ${board.run || CFG.run}\n\nEvery turn of the two-agent loop, in order, as the orchestrator recorded it.\nArtifacts referenced here live in \`loop/tasks/<task>/\`.\n`);
+  }
+  return p;
+}
+const appendTranscript = (board, lines) => fs.appendFileSync(transcriptPath(board), '\n' + lines.filter((l) => l !== null).join('\n') + '\n');
+
+/* ------------------------------------------------------------------- diff */
+
+function changedFiles(cwd, base) {
+  return git(['diff', '--name-status', `${base}...HEAD`], cwd)
+    .split('\n').filter(Boolean)
+    .map((line) => { const [status, ...rest] = line.split('\t'); return { status: status[0], file: rest.join('\t') }; });
+}
+
+function assertScope(role, files) {
+  const { include, exclude } = CFG.roles[role];
+  const bad = [];
+  for (const { file } of files) {
+    if (inAny(CFG.protectedPaths, file)) bad.push(`${file}   (protected path - nobody but the orchestrator writes it)`);
+    else if (inAny(exclude, file)) bad.push(`${file}   (excluded for ${role})`);
+    else if (!inAny(include, file)) bad.push(`${file}   (outside the ${role} write scope)`);
+  }
+  if (bad.length) {
+    die(`Refused: ${role} may not change these files:\n  ${bad.join('\n  ')}\n\nAllowed: ${include.join(', ')}\nProtected: ${CFG.protectedPaths.join(', ')}`);
+  }
+}
+
+function assertNotDestructive(files) {
+  const deleted = files.filter((f) => f.status === 'D');
+  if (!deleted.length) return;
+  const approvals = readJson(APPROVALS_PATH, { approvals: [] });
+  const ok = new Set(approvals.approvals.flatMap((a) => a.paths));
+  const bad = deleted.map((d) => d.file).filter((f) => !ok.has(f));
+  if (bad.length) {
+    die(`Refused: this turn deletes tracked files, which needs the user's explicit approval:\n  ${bad.join('\n  ')}\n\n` +
+      `Nothing is deleted automatically. Ask the human; if they approve, record it in loop/state/approvals.json.`);
+  }
+}
+
+/* -------------------------------------------------------------- artifacts */
+
+const VERDICT_RX = /^Verdict:\s*(APPROVE|REJECT)\s*$/im;
+const fieldRx = (n) => new RegExp(`^${n}:\\s*(.+)$`, 'im');
+
+function readReview(taskId, round, suffix = '') {
+  const dir = path.join(taskDir(taskId), 'reviews');
+  if (!fs.existsSync(dir)) return null;
+  const names = fs.readdirSync(dir).filter((f) => f.endsWith('.md'))
+    .map((f) => ({ f, m: /^R-(\d+)/.exec(f) }))
+    .filter((x) => x.m && Number(x.m[1]) === round)
+    .map((x) => x.f)
+    .filter((f) => (suffix ? f.includes(suffix) : !f.includes('-plan')));
+  if (!names.length) return null;
+  const file = path.join(dir, names.sort().pop());
+  const text = fs.readFileSync(file, 'utf8');
+  const v = VERDICT_RX.exec(text);
+  return { file: path.relative(ROOT, file), text, verdict: v ? v[1].toUpperCase() : null };
+}
+
+function readObjections(taskId) {
+  const dir = path.join(taskDir(taskId), 'objections');
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir).filter((f) => f.endsWith('.md')).sort().map((f) => {
+    const text = fs.readFileSync(path.join(dir, f), 'utf8');
+    const get = (n) => { const m = fieldRx(n).exec(text); return m ? m[1].trim() : ''; };
+    return {
+      file: `loop/tasks/${taskId}/objections/${f}`,
+      status: (get('Status') || 'UNKNOWN').toUpperCase(),
+      severity: (get('Severity') || 'major').toLowerCase(),
+      reason: get('Reason'), evidence: get('Evidence'), fix: get('Proposed fix'),
+      hasResponse: /^## Architect response/im.test(text),
+    };
+  });
+}
+
+function readAcceptance(taskId) {
+  const text = readText(path.join(taskDir(taskId), 'acceptance.md'));
+  if (!text) return { exists: false, total: 0, checked: 0, unchecked: [] };
+  const boxes = [...text.matchAll(/^\s*-\s*\[( |x|X)\]\s*(.+)$/gm)].map((m) => ({ done: m[1].toLowerCase() === 'x', label: m[2].trim() }));
+  return { exists: true, total: boxes.length, checked: boxes.filter((b) => b.done).length, unchecked: boxes.filter((b) => !b.done).map((b) => b.label) };
+}
+
+const readPlan = (id) => readText(path.join(taskDir(id), 'plan.md'));
+const readTask = (id) => readText(path.join(taskDir(id), 'task.md'));
+
+/* ---------------------------------------------------------------- briefs */
+
+function briefFor(role, task, board) {
+  const cfg = CFG.roles[role];
+  const acc = readAcceptance(task.id);
+  const open = readObjections(task.id).filter((o) => o.status === 'OPEN');
+  const planReview = readReview(task.id, task.round, '-plan');
+  const codeReview = readReview(task.id, task.round);
+  const L = [];
+  L.push(`# Turn brief - ${cfg.display}`);
+  L.push('');
+  L.push(`Task: ${task.id}    State: ${task.state}    Round: ${task.round} / ${CFG.maxRounds}    Run: ${board.run}`);
+  L.push(`Worktree: ${cfg.worktree}   branch: ${cfg.branch}`);
+  L.push('');
+  L.push('## Your write scope');
+  L.push(cfg.include.map((p) => `  - ${p}`).join('\n'));
+  L.push(`  Nothing else. Protected: ${CFG.protectedPaths.join(', ')}`);
+  L.push('');
+  L.push('## The task');
+  L.push((readTask(task.id) || '(missing task.md)').trim());
+  L.push('');
+  L.push('## Acceptance criteria - fixed by the requester, you may not edit them');
+  L.push(acc.exists
+    ? (acc.unchecked.length ? `  ${acc.checked}/${acc.total} checked. Unchecked:\n${acc.unchecked.map((u) => `    [ ] ${u}`).join('\n')}` : `  all ${acc.total} checked`)
+    : '  (missing acceptance.md)');
+  L.push('');
+  L.push('## What this turn must produce');
+
+  const t = task.state;
+  if (t === 'PLAN') {
+    L.push(`  1. loop/tasks/${task.id}/plan.md - understanding, approach, decisions, test plan, acceptance mapping, risks.`);
+    L.push(`  2. One loop/tasks/${task.id}/decisions/D-00N.md per choice a reviewer could dispute.`);
+    L.push('  3. Commit, then: node loop/orchestrator.mjs submit architect --message "..."');
+    L.push('  No code yet. The plan is reviewed before any implementation.');
+  } else if (t === 'PLAN_REVIEW') {
+    L.push('  1. Read plan.md, decisions/, task.md, acceptance.md.');
+    L.push(`  2. loop/tasks/${task.id}/reviews/R-${task.round}-plan.md with "Verdict: APPROVE" or "Verdict: REJECT".`);
+    L.push('  3. If REJECT: one objection file per finding, with Reason / Evidence / Proposed fix.');
+    L.push('  4. Commit, then: node loop/orchestrator.mjs submit reviewer --message "..."');
+  } else if (t === 'IMPLEMENTING' || t === 'CHANGES_REQUESTED') {
+    L.push('  1. Answer every OPEN objection in its own file under "## Architect response", with evidence.');
+    L.push('  2. Write the code and the tests that prove each acceptance criterion.');
+    L.push('  3. node --test tests/ must be green before you submit - submit runs it again.');
+    L.push('  4. Commit, then: node loop/orchestrator.mjs submit architect --message "..."');
+  } else if (t === 'REVIEW') {
+    L.push('  1. Run the gate yourself: node --test tests/. A failing gate is an automatic rejection.');
+    L.push(`  2. Read the diff: git diff ${task.candidate ? task.candidate.slice(0, 10) : INTEGRATION}...HEAD -- src/ tests/`);
+    L.push('  3. Write adversarial tests in tests/adversarial/ that try to break it.');
+    L.push('  4. Check each acceptance criterion against the code.');
+    L.push(`  5. loop/tasks/${task.id}/reviews/R-${task.round}.md with a verdict line and evidence.`);
+    L.push('  6. Commit, then: node loop/orchestrator.mjs submit reviewer --message "..."');
+    L.push('  An APPROVE is refused while any objection is OPEN or the gate fails.');
+  }
+  L.push('');
+  if (open.length) {
+    L.push(`## Open objections (${open.length}) - the priority`);
+    for (const o of open) L.push(`  - ${o.file} [${o.severity}] ${o.reason || '(no reason recorded)'}`);
+    L.push('');
+  }
+  if (t === 'PLAN_REVIEW' && planReview) L.push(`Last plan review: ${planReview.verdict} (${planReview.file})`, '');
+  if (t === 'REVIEW' && codeReview) L.push(`Last review this round: ${codeReview.verdict} (${codeReview.file})`, '');
+  L.push(`Candidate under review: ${task.candidate ? task.candidate.slice(0, 10) : '(none yet)'}`);
+  return L.join('\n');
+}
+
+/* -------------------------------------------------------------- commands */
+
+function cmdInit() {
+  const branchExists = (b) => !git(['rev-parse', '--verify', '--quiet', `refs/heads/${b}`], ROOT, { allowFail: true }).failed;
+  for (const role of ROLE_NAMES) {
+    const { branch, worktree } = CFG.roles[role];
+    const wt = path.join(ROOT, worktree);
+    if (!branchExists(branch)) git(['branch', branch, INTEGRATION]);
+    if (!fs.existsSync(wt)) {
+      fs.mkdirSync(path.dirname(wt), { recursive: true });
+      git(['worktree', 'add', wt, branch]);
+      console.log(`created ${worktree} on ${branch}`);
+    } else console.log(`${worktree} already exists`);
+  }
+  loadBoard();
+  console.log(`board: ${path.relative(ROOT, BOARD_PATH)}`);
+}
+
+function cmdStatus() {
+  const board = loadBoard();
+  const locks = loadLocks();
+  console.log(`Run ${board.run}   integration: ${INTEGRATION}   round cap: ${CFG.maxRounds}`);
+  console.log('');
+  const pad = (s, n) => String(s).padEnd(n);
+  console.log(`${pad('TASK', 10)}${pad('STATE', 20)}${pad('ROUND', 8)}${pad('TURN', 12)}CANDIDATE`);
+  for (const id of Object.keys(board.tasks).sort()) {
+    const t = board.tasks[id];
+    console.log(`${pad(id, 10)}${pad(t.state, 20)}${pad(`${t.round}/${CFG.maxRounds}`, 8)}${pad(roleOwner(t.state) || '-', 12)}${t.candidate ? t.candidate.slice(0, 10) : '-'}`);
+  }
+  console.log('');
+  console.log(`lock: ${lockHeld(locks) ? `${locks.holder} on ${locks.task} until ${locks.expiresAt}` : 'free'}`);
+  const open = Object.values(board.tasks).flatMap((t) => readObjections(t.id).filter((o) => o.status === 'OPEN').map((o) => ({ t: t.id, o })));
+  console.log(`open objections: ${open.length}`);
+  for (const { t, o } of open) console.log(`  ${t}  ${o.file}  [${o.severity}]`);
+  for (const id of Object.keys(board.tasks).sort()) {
+    const acc = readAcceptance(id);
+    console.log(`acceptance ${id}: ${acc.checked}/${acc.total}`);
+  }
+}
+
+function cmdNext() {
+  const board = loadBoard();
+  const task = activeTask(board);
+  const role = roleOwner(task.state);
+  if (!role) {
+    console.log(`role=none task=${task.id} state=${task.state} - a human acts now (loop/tasks/${task.id}/escalation.md)`);
+    return;
+  }
+  console.log(`role=${role} task=${task.id} state=${task.state} round=${task.round}`);
+  console.log(`wake ${role} with: node loop/orchestrator.mjs turn ${role}`);
+}
+
+function cmdTurn(role) {
+  if (!CFG.roles[role]) die(`Unknown role "${role}". Roles: ${ROLE_NAMES.join(', ')}`);
+  const board = loadBoard();
+  const task = activeTask(board);
+  const owner = roleOwner(task.state);
+  if (owner !== role) {
+    die(`Refused: it is not ${role}'s turn.\nTask ${task.id} is ${task.state}; the turn belongs to ${owner || 'nobody (a human decides)'}.`);
+  }
+  const locks = loadLocks();
+  if (lockHeld(locks) && locks.holder !== role) die(`Refused: ${locks.holder} holds the write lock on ${locks.task} until ${locks.expiresAt}. One agent at a time.`);
+
+  const { worktree, branch } = CFG.roles[role];
+  const wt = path.join(ROOT, worktree);
+  if (!fs.existsSync(wt)) die(`Worktree ${worktree} is missing. Run: node loop/orchestrator.mjs init`);
+
+  git(['checkout', '-q', branch], wt);
+  const sync = git(['merge', '--no-edit', INTEGRATION], wt, { allowFail: true });
+  if (sync.failed) die(`Refused: could not sync ${branch} with ${INTEGRATION}:\n${sync.out}\nResolve it by hand; the orchestrator will not run a turn on a conflicted worktree.`);
+
+  if (role === 'reviewer' && task.state === 'REVIEW' && task.candidate) {
+    const c = git(['merge', '--no-edit', '-m', `loop: sync candidate ${task.candidate.slice(0, 10)} into the review worktree`, task.candidate], wt, { allowFail: true });
+    if (c.failed) die(`Refused: could not bring the candidate into ${worktree}:\n${c.out}`);
+  }
+
+  const expiresAt = new Date(Date.now() + LOCK_MINUTES * 60 * 1000).toISOString();
+  writeJson(LOCKS_PATH, { holder: role, task: task.id, acquiredAt: nowIso(), expiresAt });
+  task.history.push({ at: nowIso(), event: 'turn-started', role, state: task.state, round: task.round });
+  saveBoard(board);
+
+  console.log(briefFor(role, task, board));
+  console.log('');
+  console.log('---');
+  console.log(`Lock taken until ${expiresAt}. Work only inside ${worktree}.`);
+}
+
+function cmdRelease(role) {
+  const l = loadLocks();
+  if (l.holder !== role) die(`Refused: ${role} does not hold the lock (holder: ${l.holder || 'none'}).`);
+  writeJson(LOCKS_PATH, { holder: null, task: null, acquiredAt: null, expiresAt: null });
+  console.log(`Lock released by ${role}.`);
+}
+
+function cmdSubmit(role, opts) {
+  if (!CFG.roles[role]) die(`Unknown role "${role}".`);
+  const board = loadBoard();
+  const task = activeTask(board);
+  const owner = roleOwner(task.state);
+  if (owner !== role) die(`Refused: ${role} has nothing to submit; ${task.id} is ${task.state} and belongs to ${owner || 'a human'}.`);
+
+  const message = (opts.message || '').trim();
+  if (!message) die('Refused: --message is required. It is the line the other side and the transcript will read.');
+
+  const { worktree } = CFG.roles[role];
+  const wt = path.join(ROOT, worktree);
+
+  const dirty = git(['status', '--porcelain'], wt).trim();
+  if (dirty) die(`Refused: uncommitted changes in ${worktree}:\n${dirty}\nCommit first - the other side reads commits, not your working directory.`);
+
+  const head = git(['rev-parse', 'HEAD'], wt).trim();
+  const diffBase = role === 'reviewer' && task.candidate ? task.candidate : INTEGRATION;
+  const files = changedFiles(wt, diffBase);
+  if (!files.length) die(`Refused: nothing changed since ${diffBase.slice(0, 10)}. An empty turn is not a turn.`);
+  assertScope(role, files);
+  assertNotDestructive(files);
+
+  const before = task.state;
+  let gateNote = 'not run';
+  let verdictNote = '';
+
+  if (role === 'architect') {
+    if (!readPlan(task.id)) die(`Refused: loop/tasks/${task.id}/plan.md is missing.`);
+
+    const returningToPlan = task.state === 'CHANGES_REQUESTED' && task.returnTo === 'PLAN_REVIEW';
+    if (task.state === 'PLAN' || returningToPlan) {
+      task.state = 'PLAN_REVIEW';
+      task.candidate = head;
+      gateNote = 'n/a (plan stage)';
+      const m = git(['merge', '--no-ff', '-m', `loop(${task.id}): plan submitted (round ${task.round})\n\n${message}`, head], ROOT, { allowFail: true });
+      if (m.failed) die(`Refused: could not merge the plan into ${INTEGRATION}:\n${m.out}`);
+    } else {
+      const tests = files.filter((f) => f.file.startsWith('tests/') && f.status !== 'D');
+      if (!tests.length) die('Refused: no test file changed. Code does not leave IMPLEMENTING without tests.');
+      const unanswered = readObjections(task.id).filter((o) => o.status === 'OPEN' && !o.hasResponse);
+      if (unanswered.length) {
+        die(`Refused: still OPEN with no Architect response:\n  ${unanswered.map((o) => o.file).join('\n  ')}\nAnswer each one under "## Architect response" first.`);
+      }
+      const gate = runGate(wt, task.id, `gate-r${task.round}-architect`);
+      task.gate = { status: gate.ok ? 'PASS' : 'FAIL', at: nowIso(), log: gate.logRel, summary: gate.summary };
+      if (!gate.ok) {
+        saveBoard(board);
+        die(`Refused: the gate fails in your worktree (${gate.logRel}, ${gate.summary}).\nThe task stays in ${task.state}. Fix the code, not the test.\n\n${gate.out.split('\n').slice(-40).join('\n')}`);
+      }
+      gateNote = `PASS ${gate.summary} (${gate.logRel})`;
+      task.candidate = head;
+      task.state = 'REVIEW';
+    }
+  } else {
+    const atPlan = before === 'PLAN_REVIEW';
+    const review = atPlan ? readReview(task.id, task.round, '-plan') : readReview(task.id, task.round);
+    if (!review || !review.verdict) {
+      die(`Refused: no review with a machine-readable verdict for round ${task.round}${atPlan ? ' (plan)' : ''}.\n` +
+        `Expected loop/tasks/${task.id}/reviews/R-${task.round}${atPlan ? '-plan' : ''}.md with a line "Verdict: APPROVE" or "Verdict: REJECT".`);
+    }
+    const objections = readObjections(task.id);
+    const incomplete = objections.filter((o) => !o.reason || !o.fix);
+    if (incomplete.length) {
+      die(`Refused: every objection needs a technical reason and a proposed fix. Incomplete:\n  ${incomplete.map((o) => `${o.file} (Reason ${o.reason ? 'ok' : 'MISSING'}, Proposed fix ${o.fix ? 'ok' : 'MISSING'})`).join('\n  ')}`);
+    }
+    if (!/evidence/i.test(review.text) || review.text.replace(/\s/g, '').length < 150) {
+      die('Refused: the review cites no evidence. Name the tests you ran and what they showed. A verdict without evidence is an opinion.');
+    }
+
+    if (review.verdict === 'APPROVE') {
+      const open = objections.filter((o) => o.status === 'OPEN' && o.severity !== 'minor');
+      if (open.length) die(`Refused: APPROVE while these objections are OPEN:\n  ${open.map((o) => o.file).join('\n  ')}\nClose them, or reject.`);
+
+      const acc = readAcceptance(task.id);
+      if (!acc.exists || acc.total === 0) die(`Refused: loop/tasks/${task.id}/acceptance.md is missing or has no checkboxes.`);
+      if (acc.unchecked.length) {
+        die(`Refused: APPROVE while acceptance criteria are unchecked (${acc.checked}/${acc.total}):\n  ${acc.unchecked.join('\n  ')}\nTick only what you verified yourself.`);
+      }
+
+      if (atPlan) {
+        task.state = 'IMPLEMENTING';
+        gateNote = 'n/a (plan stage)';
+      } else {
+        const gate = runGate(wt, task.id, `gate-r${task.round}-reviewer`);
+        task.gate = { status: gate.ok ? 'PASS' : 'FAIL', at: nowIso(), log: gate.logRel, summary: gate.summary };
+        if (!gate.ok) {
+          saveBoard(board);
+          die(`Refused: the gate fails on your machine (${gate.logRel}, ${gate.summary}). APPROVE is impossible while it does.\n\n${gate.out.split('\n').slice(-40).join('\n')}`);
+        }
+        gateNote = `PASS ${gate.summary} (${gate.logRel})`;
+      }
+      verdictNote = 'APPROVE';
+
+      const m = git(['merge', '--no-ff', '-m', `loop(${task.id}): round ${task.round} approved by reviewer\n\n${message}`, head], ROOT, { allowFail: true });
+      if (m.failed) die(`Refused: the merge into ${INTEGRATION} failed:\n${m.out}\nThe candidate is intact.`);
+
+      if (!atPlan) {
+        const mainGate = runGate(ROOT, task.id, `gate-r${task.round}-main`);
+        task.gate = { status: mainGate.ok ? 'PASS' : 'FAIL', at: nowIso(), log: mainGate.logRel, summary: mainGate.summary };
+        if (!mainGate.ok) {
+          task.state = 'ESCALATED';
+          task.escalation = { reason: 'gate-failed-on-main-after-merge', at: nowIso() };
+          writeEscalation(task, `The gate passed in both worktrees but failed on ${INTEGRATION} after the merge.`);
+          saveBoard(board);
+          commitState(`loop(${task.id}): escalated - gate failed on ${INTEGRATION}`);
+          die(`Gate failed on ${INTEGRATION} after merge (${mainGate.logRel}). Task ESCALATED; a human must look.`);
+        }
+        gateNote += ` | ${INTEGRATION}: PASS ${mainGate.summary}`;
+        task.state = 'DONE';
+        task.mergedSha = git(['rev-parse', 'HEAD'], ROOT).trim();
+      }
+    } else {
+      const blocking = objections.filter((o) => o.status === 'OPEN' && o.severity !== 'minor');
+      if (!blocking.length) {
+        die('Refused: REJECT without a blocking objection. A rejection is an objection with a reason, evidence and a fix. If the findings are minor, approve and note them.');
+      }
+      if (task.round >= CFG.maxRounds) {
+        task.state = 'ESCALATED';
+        task.escalation = { reason: 'round-cap', at: nowIso(), round: task.round };
+        landReviewOnly(task, head);
+        writeEscalation(task, `Round cap reached: ${task.round} of ${CFG.maxRounds} review rounds used and the Reviewer still rejects.`);
+        saveBoard(board);
+        commitState(`loop(${task.id}): escalated - round cap ${CFG.maxRounds}`);
+        appendTranscript(board, [`## Turn - reviewer - ${task.id} - round ${task.round} -> ESCALATED`, 'Round cap reached. Open objections:', ...blocking.map((o) => `- ${o.file}: ${o.reason}`), '', 'Escalated to the human. Nothing merged.']);
+        releaseLockQuiet(role);
+        console.log(`ESCALATED: round cap ${CFG.maxRounds} reached. See loop/tasks/${task.id}/escalation.md`);
+        return;
+      }
+      task.round += 1;
+      task.returnTo = atPlan ? 'PLAN_REVIEW' : 'REVIEW';
+      task.state = 'CHANGES_REQUESTED';
+      verdictNote = 'REJECT';
+      gateNote = task.gate ? `last gate: ${task.gate.status} ${task.gate.summary || ''}` : 'not run';
+      landReviewOnly(task, head);
+    }
+  }
+
+  commitState(`loop(${task.id}): ${before} -> ${task.state} (${role})`);
+  appendTranscript(board, [
+    `## Turn - ${role} - ${task.id} - ${before} -> ${task.state}`,
+    `Round: ${task.round} / ${CFG.maxRounds}`,
+    `Commit: ${head.slice(0, 10)}`,
+    `Gate: ${gateNote}`,
+    verdictNote ? `Verdict: ${verdictNote}` : null,
+    `Files: ${files.map((f) => `${f.status} ${f.file}`).join(', ')}`,
+    '',
+    message,
+  ]);
+  releaseLockQuiet(role);
+
+  console.log(`${role}: ${before} -> ${task.state} (round ${task.round}/${CFG.maxRounds})`);
+  console.log(`gate: ${gateNote}`);
+  if (verdictNote) console.log(`verdict: ${verdictNote}`);
+  const nr = roleOwner(task.state);
+  console.log(nr ? `next turn: ${nr}  ->  node loop/orchestrator.mjs turn ${nr}` : `task ${task.id} is ${task.state}`);
+}
+
+/** Copy only the reviewer's shared artifacts onto main - never rejected code. */
+function landReviewOnly(task, reviewerHead) {
+  for (const p of [`loop/tasks/${task.id}/reviews`, `loop/tasks/${task.id}/objections`]) {
+    const r = git(['checkout', reviewerHead, '--', p], ROOT, { allowFail: true });
+    if (r.failed) die(`Refused: could not copy ${p} onto ${INTEGRATION}:\n${r.out}`);
+  }
+}
+
+function commitState(msg) {
+  git(['add', '-A', 'loop'], ROOT);
+  if (!git(['diff', '--cached', '--name-only'], ROOT).trim()) return;
+  git(['-c', 'user.name=orchestrator', '-c', 'user.email=orchestrator@localhost', 'commit', '-q', '-m', msg], ROOT);
+}
+
+function writeEscalation(task, reason) {
+  const open = readObjections(task.id).filter((o) => o.status === 'OPEN');
+  const body = [
+    `# Escalation - ${task.id}`, '',
+    `At: ${nowIso()}`, `Reason: ${reason}`, `Round: ${task.round} of ${CFG.maxRounds}`, '',
+    'The orchestrator does not arbitrate substance. It stops the loop and puts both positions',
+    'in front of the human, who decides with:', '',
+    '```', `node loop/orchestrator.mjs resolve ${task.id} --decision <STATE> --note "why"`, '```', '',
+    '## Reviewer position', '',
+    ...open.map((o) => `- ${o.file} [${o.severity}]\n  Reason: ${o.reason}\n  Evidence: ${o.evidence}\n  Proposed fix: ${o.fix}`),
+    '', '## Architect position', '',
+    `See loop/tasks/${task.id}/plan.md and the "## Architect response" sections of the objection files.`, '',
+    '## The decision', '',
+    'Force DONE (the human accepts the risk), send it back to CHANGES_REQUESTED with an',
+    'instruction, or reset to PLAN. The note becomes part of the record.',
+  ].join('\n');
+  fs.mkdirSync(taskDir(task.id), { recursive: true });
+  fs.writeFileSync(path.join(taskDir(task.id), 'escalation.md'), body + '\n');
+}
+
+function cmdResolve(taskId, opts) {
+  const board = loadBoard();
+  const task = board.tasks[taskId];
+  if (!task) die(`No such task: ${taskId}`);
+  if (task.state !== 'ESCALATED') die(`Task ${taskId} is ${task.state}, not ESCALATED.`);
+  const decision = String(opts.decision || '').toUpperCase();
+  const allowed = ['DONE', 'CHANGES_REQUESTED', 'PLAN', 'IMPLEMENTING', 'PLAN_REVIEW', 'REVIEW'];
+  if (!allowed.includes(decision)) die(`--decision must be one of: ${allowed.join(', ')}`);
+  if (!opts.note || opts.note === true) die('--note is required: the human reason is part of the record.');
+  const before = task.state;
+  task.state = decision;
+  task.returnTo = decision === 'CHANGES_REQUESTED' ? (task.returnTo || 'REVIEW') : task.returnTo;
+  task.history.push({ at: nowIso(), event: 'human-resolve', decision, note: opts.note });
+  fs.appendFileSync(path.join(taskDir(taskId), 'escalation.md'), `\n## Human decision (${nowIso()})\n${decision}: ${opts.note}\n`);
+  saveBoard(board);
+  commitState(`loop(${taskId}): human resolved ${before} -> ${decision}`);
+  console.log(`${taskId}: ${before} -> ${decision}. Next turn: ${roleOwner(decision) || 'nobody'}.`);
+}
+
+function cmdGate() {
+  const board = loadBoard();
+  const task = activeTask(board);
+  const g = runGate(ROOT, task.id, `gate-manual-${nowIso().replace(/[:.]/g, '-')}`);
+  task.gate = { status: g.ok ? 'PASS' : 'FAIL', at: nowIso(), log: g.logRel, summary: g.summary };
+  saveBoard(board);
+  console.log(`${g.ok ? 'PASS' : 'FAIL'} ${g.summary} -> ${g.logRel}`);
+  if (!g.ok) { console.log(g.out.split('\n').slice(-40).join('\n')); process.exitCode = 1; }
+}
+
+function cmdVerify(taskId) {
+  const board = loadBoard();
+  const task = board.tasks[taskId] || activeTask(board);
+  const problems = [];
+  if (task.state !== 'DONE') problems.push(`state is ${task.state}, not DONE`);
+  const acc = readAcceptance(task.id);
+  if (!acc.exists || acc.unchecked.length) problems.push(`acceptance ${acc.checked}/${acc.total} checked`);
+  const open = readObjections(task.id).filter((o) => o.status === 'OPEN' && o.severity !== 'minor');
+  if (open.length) problems.push(`open objections: ${open.map((o) => o.file).join(', ')}`);
+  if (!task.gate || task.gate.status !== 'PASS') problems.push('no passing gate recorded');
+  const review = readReview(task.id, task.round);
+  if (!review || review.verdict !== 'APPROVE') problems.push('last review is not APPROVE');
+  if (problems.length) {
+    console.log(`NOT DONE - ${task.id}`);
+    for (const p of problems) console.log(`  - ${p}`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log(`DONE - ${task.id}: gate ${task.gate.summary}; review APPROVE; ${acc.checked}/${acc.total} criteria; merged ${String(task.mergedSha || '').slice(0, 10)}`);
+}
+
+/* -------------------------------------------------------------------- main */
+
+function parseArgs(argv) {
+  const opts = { _: [] };
+  for (let i = 0; i < argv.length; i += 1) {
+    const a = argv[i];
+    if (a.startsWith('--')) {
+      const next = argv[i + 1];
+      if (next !== undefined && !next.startsWith('--')) { opts[a.slice(2)] = next; i += 1; } else opts[a.slice(2)] = true;
+    } else opts._.push(a);
+  }
+  return opts;
+}
+
+const [, , cmd, ...rest] = process.argv;
+const opts = parseArgs(rest);
+const arg0 = opts._[0];
+
+try {
+  switch (cmd) {
+    case 'init': cmdInit(); break;
+    case 'status': cmdStatus(); break;
+    case 'next': cmdNext(); break;
+    case 'turn': cmdTurn(arg0); break;
+    case 'submit': cmdSubmit(arg0, opts); break;
+    case 'release': cmdRelease(arg0); break;
+    case 'gate': cmdGate(); break;
+    case 'verify': cmdVerify(arg0); break;
+    case 'resolve': cmdResolve(arg0, opts); break;
+    default:
+      console.log(`orchestrator - deterministic turn scheduler for the two-agent loop
+
+  init                        create the two worktrees and their branches
+  status                      board, lock, open objections, acceptance progress
+  next                        who is due next (for a scheduler)
+  turn <role>                 take the lock, sync the worktree, print the brief
+  submit <role> --message     validate the turn, run the gate, advance the state
+  release <role>              give the turn back without submitting
+  gate                        run the test gate on the integration branch
+  verify [task]               check a task's completion conditions
+  resolve <task> --decision <state> --note <why>   a human settles an escalation
+
+  roles: ${ROLE_NAMES.join(', ')}`);
+  }
+} catch (err) {
+  if (err instanceof Refusal) { console.error(`\n${err.message}\n`); process.exitCode = 2; }
+  else throw err;
+}

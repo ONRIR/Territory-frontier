@@ -1,0 +1,6 @@
+# Agent worktrees (one per role, created by the orchestrator)
+.worktrees/
+# Orchestrator runtime state that is not shared knowledge
+loop/state/locks.json
+loop/state/.tmp/
+node_modules/
