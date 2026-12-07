@@ -139,12 +139,16 @@ The four measured rows, `node --test tests/unit/match-ai-versus-ai.test.mjs`, ze
 | seed | board | outcome | step | reason |
 | --- | --- | --- | --- | --- |
 | 23 | 404 land tiles | decided, p1 | 9 | map control |
-| 5 | 404 land tiles | decided, p1 | 14 | surrender |
-| 11 | 404 land tiles | decided, p1 | 40 | surrender |
+| 5 | 389 land tiles | decided, p1 | 14 | surrender |
+| 11 | 386 land tiles | decided, p1 | 40 | surrender |
 | 7 | the demo map, 400 land tiles | not decided | - | the churn, 257/143 at step 40 |
 
 **Each seed builds its own map as well as its own tie-breaks**: `createState` takes the seed, so these are
-four boards and not four runs on one. The demo map's own seed is 7, and that is the row that churns (O-9).
+four boards and not four runs on one, and each board has its own land count. The demo map's own seed is 7,
+and that is the row that churns (O-9). The board column is measured, not transcribed:
+`node loop/tasks/T-013-ai-nation/evidence/probe-board-tiles.mjs` prints 404 / 389 / 386 / 400 land tiles
+out of 432 on the 24x18 board. The first version of this table carried 404 in all four rows, which is seed
+23's number copied down the column (O-9); this commit replaces it with the four measured numbers.
 
 `acceptance.md` itself is the requester's file and a role may only tick a box in it; recording the
 replacement here is how the record stays readable without editing the criteria. Changing `acceptance.md` to

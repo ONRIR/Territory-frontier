@@ -580,3 +580,28 @@ Its first live use found a defect in itself: it compared the worktree against th
 orchestrator's own state commits (which `turn` merges in) looked like the architect's changes and the scope
 check refused. Fixed on main at `b2f9884` (A-013) to compare against the integration branch, with a test that
 merges main into the branch before revising - it fails with the old base and passes with the fix. Gate 215/215.
+
+## 2026-12-07 14:56 - the four repairs Main ordered at 14:49, and T-013's record corrected
+
+Ordered before anything else lands, after the reviewer's 14:49:03 report. Each one is proved by a run, not by
+a reading.
+
+1. **A4's treasury clause.** `runMatch` recorded gold by filtering the treasury for `'gold'`, which the
+   treasury never holds - gold is the ledger's balance - so `log[n].gold` was `{}` and the assertion iterated
+   nothing. It now records `gold[playerId] = state.ledger.balanceOf(playerId)`, and A4 asserts
+   `Object.keys(entry.gold).length === 2` before its loop. Mutation proof: forcing one step's balance to
+   `balanceOf - 1000` gives `not ok 3 - A4 ... 'p1 gold went negative (-670) at tick 2'`, 4 pass 1 fail;
+   reverted, 5 pass 0 fail.
+2. **O-9's board column.** `node loop/tasks/T-013-ai-nation/evidence/probe-board-tiles.mjs` prints seed 23:
+   404, seed 5: 389, seed 11: 386, seed 7: 400 land tiles of 432. D-008's table carries those four numbers and
+   names the demo map as the 400-tile board.
+3. **The same-tree skip.** A third fixture with no argument asserts the board's gate log ends
+   `gate-r1-main-skipped.log`, its first line starts `skipped:`, both tree hashes appear in it, and no
+   `gate-r1-main.log` was written for the round. Deleting the skip wiring fails it (and test 2) on the log
+   path, so the measurement is that the direction is pinned twice, not once.
+4. **The gate and a dirty tree.** `runGate` refuses before it runs when `git status --porcelain -uall` in the
+   tree is not empty, naming the paths; only `loop/tasks/<id>/gate/` is exempt, because that is the gate's own
+   output. Removing the check fails the new fixture with "the gate is refused".
+5. **T-013's record.** `decisions/D-010-a4s-treasury-clause-was-vacuous-at-approval.md`: the clause was vacuous
+   at approval, the code was right, the test proved nothing, the tick was not earned at the time, and it is
+   pinned now. `acceptance.md` is untouched and T-013 is not reopened.

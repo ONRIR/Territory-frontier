@@ -107,11 +107,11 @@ export function runMatch({ seed = MATCH_SETUP.seed, steps = STEP_LIMIT, setup = 
     const { outcomes } = step({ state, commands: orders });
     for (const outcome of outcomes) if (!outcome.ok) refusals.push(outcome);
     // Each nation's gold as it stands after the step, so a test can assert "never negative at any step"
-    // against the step it happened in rather than against the final state (O-8).
+    // against the step it happened in rather than against the final state. Gold is the LEDGER's balance
+    // (T-008 D-004); the treasury holds resource stocks and has no gold row at all, which is why filtering
+    // the treasury for 'gold' produced an empty map and an assertion that never ran (T-013 O-8, corrected).
     const gold = {};
-    for (const [playerId, resource, amount] of state.treasury.entries()) {
-      if (resource === 'gold') gold[playerId] = amount;
-    }
+    for (const playerId of players) gold[playerId] = state.ledger.balanceOf(playerId);
     log.push({ tick: state.tick, orders: orders.length, outcomes, gold });
     const result = decided(state);
     if (result) return { state, steps: state.tick, result, refusals, log };

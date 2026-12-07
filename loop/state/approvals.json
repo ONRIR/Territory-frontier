@@ -179,6 +179,37 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 13:50 EET, the verb's own authorisation",
       "note": "A defect in the revise verb found on its first live use: it compared the architect's worktree against the candidate, so a branch that had merged the integration branch reported the orchestrator's own loop/state files as the architect's changes and the scope check refused a legitimate plan correction. It now compares against the integration branch, the same rule submit uses, with a test that merges main into the branch before revising."
+    },
+    {
+      "id": "A-014",
+      "kind": "protected-path change",
+      "paths": [
+        "loop/orchestrator.mjs",
+        "tests/unit/orchestrator-gate-skip.test.mjs",
+        "src/core/match.mjs",
+        "tests/unit/match-ai-versus-ai.test.mjs",
+        "loop/tasks/T-013-ai-nation/decisions/D-008-a-nation-that-cannot-come-back.md",
+        "loop/tasks/T-013-ai-nation/decisions/D-010-a4s-treasury-clause-was-vacuous-at-approval.md",
+        "loop/tasks/T-013-ai-nation/evidence/probe-board-tiles.mjs"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 14:49 EET, repeated at 14:54 EET",
+      "note": "Four repairs Main ordered at 14:49 after the reviewer found A4's treasury clause had never executed, plus a dated correction to T-013's record. (1) runMatch records gold[playerId] = state.ledger.balanceOf(playerId) and A4 asserts two balances before its loop, proved by a mutation that forces one step's balance negative and makes A4 fail. (2) D-008's A3 board column now carries the measured 404 / 389 / 386 / 400 land tiles with the probe that prints them, instead of 404 copied down the column. (3) A third gate-skip fixture takes the plain approve and asserts the board's log ends gate-r1-main-skipped.log, its first line starts 'skipped:', both tree hashes appear, and no gate-r1-main.log was written. (4) runGate refuses a worktree with any uncommitted or untracked path before it runs, exempting only the gate's own output directory. (5) D-010 is the dated correction to T-013's acceptance record: the clause was vacuous at approval, the code was right, the test proved nothing, and it is pinned now. Main directed src/ and its unit test to be repaired outside submit because T-014's plan round held the architect's turn; every path is listed here so the exception is visible."
+    },
+    {
+      "id": "A-015",
+      "kind": "protected-path change",
+      "paths": [
+        "loop/tasks/T-014-playable-screen/acceptance.md",
+        "loop/state/board.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 14:54 EET",
+      "note": "Two things Main authorised in his reply to the reviewer's R-0 plan review. (1) A sixth acceptance criterion, worded exactly as he gave it: 'A6: a match not decided within the step limit ends as a draw, the record names no winner, and the screen shows it as a draw.' It carries his 14:45 ruling; the test asserts the drawn draw names no winner. Added unchecked, because nothing has met it yet. (2) O-7: the board's candidate ec459ec9a5 exists in no ref, and 4281081 is the commit the reviewer actually reviewed, so the board names it."
     }
   ]
 }

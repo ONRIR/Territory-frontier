@@ -71,9 +71,11 @@ test('A4 the AI nation grows and never runs a negative treasury', () => {
   const winner = match.result ? match.result.winner : (endsWith.p1 >= endsWith.p2 ? 'p1' : 'p2');
   assert.ok(endsWith[winner] > startedWith[winner], `${winner} did not grow (${startedWith[winner]} -> ${endsWith[winner]})`);
 
-  // The treasury is never negative at any step: the balance recorded with each step, not the final one
-  // read once per step (O-8), so a dip the settlement later covered would fail here.
+  // The treasury is never negative at any step: the ledger balance recorded with each step, not the final
+  // state read once per step. Gold lives on the ledger, not in the treasury - filtering the treasury for a
+  // 'gold' resource matched nothing and made this clause vacuous for a whole task (T-013 O-8, corrected).
   for (const entry of match.log) {
+    assert.equal(Object.keys(entry.gold).length, 2, `tick ${entry.tick} recorded ${Object.keys(entry.gold).length} balances, not 2 - an empty map must never pass this`);
     for (const [playerId, amount] of Object.entries(entry.gold)) {
       assert.ok(amount >= 0, `${playerId} gold went negative (${amount}) at tick ${entry.tick}`);
     }
