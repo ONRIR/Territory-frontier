@@ -175,3 +175,18 @@ names, not at files.
 | O-6 | Exact sizes in the test plan: A3 over a 7 by 5 map with the inequality asserted in the test, A5 over three sizes |
 | O-7 | `serialize.mjs` and D-006: tiles ascending by `q` then `r`, players and balances in sorted order, no `Map` iteration order relied on |
 | O-8 | One sentence added to D-002: `ownerOf` is military control, and political and economic control will be separate structures keyed by the same `"q,r"` |
+
+## What changed after approval
+
+These four changes came from the owner, relayed by the human operator at the start of the
+implementation turn. They are recorded here rather than applied silently, so the Reviewer can
+see the delta against the plan it approved in round 2. The full write-up is D-007.
+
+| Change | What moved |
+|---|---|
+| An owned tile is never taken by expansion; `setStart` refuses an owned tile | `canExpand` gains a sixth refusal, `expand` claims and never transfers, and `tests/unit/expansion.test.mjs` gains the named test "a first move may not take a start tile another player already owns" |
+| The exact-balance boundary is covered | "the first tile costs a positive integer", "expanding deducts exactly the quoted cost" and "an unaffordable expansion changes nothing" now include `balance == cost` and `balance == cost - 1` |
+| Both parities of the offset conversion | "offset round-trip on a 7 by 5 map" now loops 7x5, 7x4 and 8x4, each with `width !== height` asserted |
+| A start tile is set once (O-11) | `setStart` refuses a different tile for a player who already has one; "a start tile can be set once, and is refused if another player claimed it" now covers both halves of its name, with the byte form asserted after the refusal |
+| `claim` guards the map | `claim(tile, playerId, map)` refuses an off-map or water tile when given the map, and `expand` passes it; new test "claim refuses a water or off-map tile when it is given the map" |
+| The gate takes a glob, not a directory | `node --test "tests/**/*.test.mjs"` in `loop/config.json`, the role instructions, the protocol doc and the README; `node --test tests/` dies on Node 22.23.5 (fixed on `main` in `1ce582b`) |
