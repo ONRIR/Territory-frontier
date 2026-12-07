@@ -1033,9 +1033,22 @@
           "role": "architect",
           "state": "IMPLEMENTING",
           "round": 1
+        },
+        {
+          "at": "2026-12-07T13:30:51.062Z",
+          "event": "review-base",
+          "base": "1b6c7031bf5a73be85bf9d20910a01298a98b4de",
+          "candidate": "714f582ee69ac8f5eeae0bf7b94918a28495aaec"
+        },
+        {
+          "at": "2026-12-07T13:30:51.066Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 1
         }
       ],
-      "reviewBase": null
+      "reviewBase": "1b6c7031bf5a73be85bf9d20910a01298a98b4de"
     }
   }
 }
