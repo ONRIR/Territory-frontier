@@ -28,6 +28,22 @@ Every box needs at least one test that would fail without the work.
 
 ## No palette, no layout
 
-- [ ] **A5** No colour, palette, panel, layout or control changes: `PLAYER_COLORS` and the background are
-      untouched, no new geometry is added to the page, and the drawing at a given state differs from today's only
-      in what the interaction itself produces.
+- [ ] **A5** No colour, palette, panel, layout or control changes beyond the two the owner ruled in at 20:31 on
+      2026-12-07: `PLAYER_COLORS` and the background are untouched, and the drawing at a given state differs from
+      today's only in what the interaction itself produces, in the send control (A6) and in the chips and
+      resources (A7).
+
+## The send control, on the main screen
+
+- [ ] **A6** One control on the main screen dispatches the exact-count command: a press on it sends the count the
+      engine's `recruit` or `move` takes, the state changes as the engine says it does, and a refused send leaves
+      the drawing unchanged apart from the turn the step advances and the refusal it reports. It is drawn from the
+      same `controls` list as every other control, so the press path is the one A1 tests, and the test fails when
+      the control is removed.
+
+## The chips tell the truth
+
+- [ ] **A7** `SHIPS` and `PLANES` no longer draw a number for a force the game cannot build - dropped, or drawn
+      with the label that says they are planned - and the resources the settlement actually charges are shown
+      with the numbers the engine reports. A test asserts the chips carry no unit type the engine cannot recruit
+      and that every charged resource appears.

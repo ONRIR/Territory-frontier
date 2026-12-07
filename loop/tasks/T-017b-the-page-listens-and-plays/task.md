@@ -31,12 +31,22 @@ Nothing in the engine needs to change for the page to be playable.
    can be turned off without a revert.
 4. **Proved by a press, not by argument.** The test presses at a rectangle's centre and asserts what happened; it
    must fail when the handler is removed.
+5. **A send control on the main screen.** One control, drawn from the same list as every other control, that
+   dispatches the exact-count `recruit` or `move` command the engine already has. Both of the owner's reference
+   games put a send control on the main screen, no record designed ours, and the owner's ruling of 20:31 on
+   2026-12-07 put it here rather than in the real-time arc: it is not deferred.
+6. **The chips tell the truth about what the game has.** `SHIPS` and `PLANES` draw numbers for forces the game
+   cannot build (`src/ui/snapshot.mjs`, `CHIP_RESOURCES`). They are dropped, or drawn with the label that says
+   they are planned, and the resources the settlement actually charges - food, iron, minerals, oil, energy,
+   uranium, research - are shown where the owner can read them. A display change only: no engine rule moves, and
+   naval and air stay in T-022.
 
 ## Out of scope
 
 - **Any palette or colour change.** `PLAYER_COLORS`, `BACKGROUND` and the panels' colours are untouched. The owner
   has not asked for a palette change, his stated taste elsewhere is strong and dark, and colour is his decision.
-- A new panel, a new control, a new arrangement, zoom, pan or a crop.
+- A new panel, a new arrangement, zoom, pan or a crop. The send control in item 5 and the chip and resource
+  change in item 6 are the only additions this task makes to the page.
 - The economy, the AI, or the renderer's drawing rules.
 - Anything announced to the owner as released before he has tried it on his own phone.
 

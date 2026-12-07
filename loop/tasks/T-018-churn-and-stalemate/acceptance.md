@@ -23,3 +23,10 @@ Every box needs at least one test that would fail without the work.
 
 - [ ] **A4** The same seed twice gives a byte-identical final state, a different seed gives a different match,
       and no command is refused over any measured match.
+
+## Siege and attrition, owned here
+
+- [ ] **A5** The rule this task lands is siege and attrition as the design document describes them - a besieged or
+      cut-off tile or force loses supply and men by the document's own rule - or the plan's argued equivalent, and
+      the record says which. The deferral to RUN-003 is recorded as void and nothing is handed on to a run that
+      does not exist.

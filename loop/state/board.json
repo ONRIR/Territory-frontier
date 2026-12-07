@@ -1476,6 +1476,20 @@
         }
       ],
       "reviewBase": null
+    },
+    "T-024-the-two-languages": {
+      "id": "T-024-the-two-languages",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T18:31:00.000Z",
+          "event": "task-registered"
+        }
+      ]
     }
   }
 }

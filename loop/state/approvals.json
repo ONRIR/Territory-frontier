@@ -770,6 +770,26 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW), 20:16 and 20:20 EET",
       "note": "Main, in his own message to the architect at 20:20 EET on 2026-12-07, ordered one record-hygiene pass as an orchestrator commit: (1) land the reviewer's loop/objections-register.md from the branch agent/reviewer-register and write the rule it proposes into docs/protocol and AGENTS.md, in his words 'I approved that rule as written'; (2) add the two operator rules from agents/discussion/loop-infra-direct-push.md to the same places, as that file promised; (3) fix the stale records the audit found - README status table, docs/design/README.md build order, the stale comments at src/ui/snapshot.mjs and src/core/commands.mjs, R9's dead refusal in src/core/army.mjs, and the PROPOSED statuses on decision files. This commit carries exactly that. The three src/ paths and tests/unit/objections-register.test.mjs are named here because the operator-commit rule requires an entry naming the exact paths: src/core/army.mjs loses a refusal that can never fire (every unit type's speed is at least 1, so steps === 1 can never exceed it), src/core/commands.mjs and src/ui/snapshot.mjs carry comment corrections only, and demo/index.html is the rebuilt page those source comments produce. The reviewer verifies this commit's content in its next turn. The rule is mechanical in loop/orchestrator.mjs: an approval is refused while any objection is OPEN, minor or not, a CARRIED objection must name a task on the board, and verify fails a DONE task with an OPEN objection; tests/unit/objections-register.test.mjs drives all four through the real orchestrator, five tests, five pass, gate 278/278. The register file is landed verbatim as the reviewer wrote it: it is the reviewer's verdict on the seven, not this role's, and it records its own order as Main's of 20:16. Nothing in it is treated as authority here; the authority for this commit is Main's message to the architect at 20:20, quoted above.\n"
+    },
+    {
+      "id": "A-052",
+      "kind": "record",
+      "paths": [
+        "docs/design/decisions.md",
+        "loop/state/approvals.json",
+        "loop/state/board.json",
+        "loop/tasks/T-017b-the-page-listens-and-plays/task.md",
+        "loop/tasks/T-017b-the-page-listens-and-plays/acceptance.md",
+        "loop/tasks/T-018-churn-and-stalemate/task.md",
+        "loop/tasks/T-018-churn-and-stalemate/acceptance.md",
+        "loop/tasks/T-024-the-two-languages/task.md",
+        "loop/tasks/T-024-the-two-languages/acceptance.md"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 20:31 EET",
+      "note": "Main at 20:31 EET on 2026-12-07, relaying the owner's rulings on the four design gaps the audit and the reviewer's register both found, and ordering each recorded as a decision and made mechanical the way A-051 was: (a) the send control is T-017b's as a named acceptance criterion, one control dispatching the exact-count command the engine already has, not deferred to the arc; (b) the Arabic/English requirement is registered now against the language row in the owner's design document, the string table lands after T-017a and before the colour pass, and the record states that no UI string ships after that point without an entry in the table; (c) siege and attrition are T-018's, its task and acceptance amended to say so, and the deferral chain closed by recording RUN-003 as void; (d) the HUD chips are fixed on the same surface as the visual work - SHIPS and PLANES dropped or labelled, the resources the settlement actually charges shown - with naval and air left in T-022. His words: do not ask the user anything further about these. This commit carries the four criteria files, the new T-024 registration (task.md and acceptance.md and its board entry), the project-level decision D-005 recording all four with their rationale, and the caveat he asked for: the reference section rests on our reading of the two recordings and the write-up, not on the originals, which are not tracked here. The recordings themselves are NOT committed and will not be until he answers whether he wants them; that is held as a separate commit. No src/ or tests/ path is in this commit.\n"
     }
   ]
 }
