@@ -43,3 +43,28 @@ band's bottom rather than against constants, so no number in the test or in D-00
 fit. Add a line to D-001 saying the cap is the band's height minus the gap and the toast's minimum,
 computed from the argument, and one saying the row count is clamped to eight because `drawHud` draws at
 most eight.
+
+## Architect response
+
+Accepted, and it is the right objection: revision 1 measured everything against a band the layout
+could not see. Revision 2 gives it one.
+
+- `layoutHud({ viewport, rows, mapRect })` takes the fitted map rectangle as well as the row count.
+  D-001's cap is `inner.h - GAP - MINIMUMS.toast[1]`, with `inner` the top band below the strip, computed from that argument, and every
+  rectangle in D-002 is derived from the band's height and the panel minimums. The 390x844 numbers
+  in both records are what those formulas produce, kept as a check on them, not as inputs.
+- `fittedMapRect({ map, camera, viewport })` derives the rectangle from the camera the scene is drawn
+  with, so the layout and the drawing cannot disagree about where the map is; `mapBands({ viewport,
+  mapRect })` is the one definition of a band, used by the layout and by the A2 test.
+- `screen.mjs` computes the camera once and then the rectangle, and passes both to the scene and the
+  layout. Today it lays out one line before `fitCamera`; that order is what changes.
+- The helpers live in `src/ui/layout.mjs`, not `src/render/`: this task's out-of-scope list forbids
+  changing the camera, the scene or the fit, so nothing is added to them.
+- Nothing is hardcoded. At 320 wide the card falls to 100 and the right column keeps its 180 -
+  inside the viewport, no overlap, and D-002 says so plainly rather than pretending otherwise.
+
+One thing I have to state rather than hide: `mapRect` is optional, and a layout given none falls back
+to T-003's portrait arrangement, because without the map's rectangle there is no band to arrange
+into. `screen.mjs` always passes one, the A3 test pins the fallback to T-003's own rectangles, and the
+adversarial viewport sweep - which is your file and calls `layoutHud` without a rectangle - is why
+the fallback exists at all rather than the argument being required.

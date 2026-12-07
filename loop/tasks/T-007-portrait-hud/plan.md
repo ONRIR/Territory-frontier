@@ -1,26 +1,65 @@
 # T-007 plan - portrait composition: the leaderboard's height and the bands
 
-Revision 1, 2026-12-07. Candidate worktree `.worktrees/architect`.
+Revision 2, 2026-12-07. Revision 1 was rejected on O-1 and O-2; both are answered in their own
+files and both change this plan. Candidate worktree `.worktrees/architect`.
+
+## What changed in revision 2
+
+- **The layout is given the map's rectangle** (O-1). `layoutHud` takes the fitted map rectangle and
+  the row count, `screen.mjs` computes the rectangle once from the same camera the scene is drawn
+  with, and D-001's cap and D-002's rectangles are derived from it. No number in this plan is a
+  390x844 constant any more: the table below is what the formulas produce at that viewport, kept as
+  a check on them, not as an input.
+- **The side bands are both 8 wide** (O-2). They are 8 x 242.37 = 1,939 square pixels each; the
+  revision 1 record had the left one at 7 and 1,694, which a centred fit cannot produce. The A2 test
+  computes them from the fit rather than from this plan.
+
+A1 and A3 were found sound and are not reworked.
 
 ## What the task asks for
 
 T-003's O-8: in portrait the leaderboard reserves the mockup's 30% height and, with two nations,
 leaves about 179 pixels of blank panel, and the chrome does not use the bands the map's contain-fit
-leaves. The camera is not this task's - the map's fitted rectangle stays exactly what T-002's
-`fitViewport` returns - so the work is the HUD's: how tall the leaderboard is, and what sits in the
-bands. Landscape is T-003's and does not move.
+leaves. The camera is not this task's - the map's fitted rectangle stays exactly what T-002's fit
+returns - so the work is the HUD's: how tall the leaderboard is, and what sits in the bands.
+Landscape is T-003's and does not move.
+
+## The interface this needs
+
+Three functions, two of them new and all three in `src/ui/` (`src/render/` is out of scope for this
+task, so nothing is added to the fit or the camera):
+
+- **`fittedMapRect({ map, camera, viewport })`** - the rectangle the map is actually drawn at: the
+  map's bounds at the camera's size, shifted by the same `viewport/2 - camera.center` the scene
+  shifts by. It takes the camera the scene already uses, so the layout and the drawing cannot
+  disagree about where the map is.
+- **`mapBands({ viewport, mapRect })`** - the four bands the map leaves: `top`, `bottom`, `left`,
+  `right`, each a rectangle. The layout arranges into them and the A2 test measures them, from the
+  same function, so there is one definition of a band in the code.
+- **`layoutHud({ viewport, rows, mapRect })`** - `rows` is the number of leaderboard rows to lay out,
+  clamped to 1..8 because `drawHud` draws at most eight; `mapRect` is the fitted rectangle.
+
+`screen.mjs` computes the camera once, derives the rectangle from it, and passes both to the scene
+and the layout. Today it calls `layoutHud` one line before `fitCamera`, which is why the layout
+cannot see the map; that order is what changes.
+
+`mapRect` is optional, and a layout given no rectangle falls back to T-003's portrait arrangement
+(30% leaderboard, card at the bottom) because there is no band to arrange into. `screen.mjs`, the
+only production caller, always passes one, and a test pins the fallback to T-003's own rectangles so
+it cannot drift. The adversarial viewport sweep is not mine to change and calls `layoutHud` without
+a rectangle; the fallback is what keeps it meaningful.
 
 ## What the screen does today, measured
 
-At 390x844 with the demo's padding of 8, `fitViewport` puts the map at x 8, y 300.82, 374 wide and
-242.37 tall. The bands that leaves, and what covers them now:
+At 390x844 with the demo's padding of 8, the camera fits the map to x 8, y 300.82, 374 x 242.37. The
+bands that leaves, and what covers them now:
 
-| Band | Size | Area | Covered today |
+| Band | Size | Area | Covered today, inside the band |
 |---|---|---|---|
-| top | 390x300 | 117,000 | 51.2% (strip 23,400, rail 6,552, leaderboard 29,952) |
-| bottom | 390x300 | 117,000 | 70.5% (card 33,760, action bar 23,360, minimap 16,100, toast 9,180, rail 112) |
-| left | 7x242 | 1,694 | 100% (rail) - under the 2000-pixel threshold, so not a band A2 counts |
-| right | 8x242 | 1,936 | 7.4% - also under the threshold |
+| top | 390 x 300.82 | 117,318 | 51.2% (strip 23,400, rail 6,575, leaderboard 30,056) |
+| bottom | 390 x 300.82 | 117,318 | 70.4% (card 33,760, action bar 23,360, minimap 16,100, toast 9,180, rail 135) |
+| left | 8 x 242.37 | 1,939 | 100% - the rail spans it from top to bottom; under A2's 2000-pixel threshold anyway |
+| right | 8 x 242.37 | 1,939 | 7.5% - the leaderboard's bottom 18.2 pixels reach into it; under the threshold too |
 
 The leaderboard is 253 tall - 30% of 844 - and with two nations its content is 78: a title, two rows
 of 27 and the padding. That is the 175 pixels of blank panel O-8 measured.
@@ -29,16 +68,15 @@ of 27 and the padding. That is the 175 pixels of blank panel O-8 measured.
 
 Three changes, and nothing else.
 
-1. **The leaderboard's height comes from its rows** (D-001). Portrait only: the panel is as tall as
-   its title and its rows need at the natural row height, floored by the 142 `layout.mjs` already
-   declares and capped by what the top band leaves for the toast under it, and the rows share the
-   height that results. `layoutHud` gains one argument, the number of rows, and `screen.mjs` passes
-   the nation count; landscape ignores it and keeps the mockup's share.
-2. **The bands are arranged** (D-002). The nation card and the toast move into the top band, beside
-   the leaderboard, and the card and the leaderboard widen to fill it. The minimap and the action bar
-   stay where T-003 put them. Measured after: the top band is 93.3% covered.
-3. **Nothing about the map changes** (A3). No camera, no fit, no crop, no letterbox: the page draws
-   the same rectangle `fitViewport` returns, and every landscape panel is where T-003 put it.
+1. **The leaderboard's height comes from its rows** (D-001): as tall as its title and rows need at the
+   natural row height, floored by the 142 `layout.mjs` already declares, capped by what the top band
+   leaves for the toast under it, with the rows sharing the height. The cap and the floor are both
+   computed from the band the layout is handed.
+2. **The bands are arranged** (D-002): the nation card and the toast move into the top band beside
+   the leaderboard, and the card and the leaderboard widen to fill it. The minimap and the action
+   bar stay where T-003 put them. Measured after: the top band is 94.7% covered.
+3. **Nothing about the map changes** (A3): no camera, no fit, no crop, no letterbox. The page draws
+   the rectangle `fittedMapRect` returns, and every landscape panel is where T-003 put it.
 
 The bottom band stays open, and D-003 names it with the measurement that says why.
 
@@ -46,24 +84,32 @@ The bottom band stays open, and D-003 names it with the measurement that says wh
 
 | Id | Decision |
 |---|---|
-| D-001 | The leaderboard's portrait height is `clamp(content(rows), 142, cap)`, with rows sharing it. The natural row height is 27 because that is the height at which eight rows fill the mockup's own 30% share (8x27 plus gaps and title is 252, against 253), and 142 is the floor T-003 declares. `cap` is the top band minus the gap and the toast's own minimum, so the two never collide. |
-| D-002 | The top band holds the strip, the rail, the nation card (164 wide), the leaderboard (180 wide) and the toast (180 wide, under the leaderboard); the bottom band keeps the minimap and the action bar where they are. Chosen by measurement: this is the arrangement that gets a band past 90% without growing a panel beyond what its content uses. |
-| D-003 | The bottom band is the one left open, and why - with the alternative arrangement measured and rejected. It carries the machine-readable line the A2 test reads, so the set named and the set uncovered cannot drift apart. |
+| D-001 | The portrait leaderboard's height is `clamp(content(rows), 142, cap)` with the rows sharing it, where `content(n) = 8 + 12 + 2 + 27n + 2(n-1)` and `cap = inner.h - GAP - MINIMUMS.toast[1]` where `inner` is the top band below the strip, both from the band the layout is given, and the row height is `floor((inner.h - 14 - 2*(n-1)) / n)`. `rows` is clamped to 8. |
+| D-002 | The top band holds the strip, the rail, the nation card, the leaderboard and the toast, all sized from the band's own height and the panel minimums; the bottom band keeps the minimap and the action bar. Chosen by measurement against the alternative. |
+| D-003 | The bottom band is the one left open, at 33.6%, with the alternative arrangement measured and rejected. It carries the machine-readable line the A2 test reads. |
 
 ## Test plan
 
 `tests/unit/hud-layout.test.mjs` gains three tests and keeps its existing ones:
 
-- **A1**: at 390x844 with two rows the leaderboard is 142 tall - the floor, and shorter than the
-  mockup's 253 - with no more than one row's worth of empty panel below the last row; with eight
-  rows it is at least eight rows of 20 and at most 253, and the eight row boxes are inside it; at
-  844x390 its rectangle is exactly T-003's, computed from the shares.
-- **A2**: the bands are computed from `fitViewport` at 390x844, and each is measured against the
-  panel rectangles: the top band is covered to at least 90%, the left and right bands are under the
-  2000-pixel threshold, and the set of bands the decision file names - read from D-003's
-  `Bands named:` line - is exactly the set of bands that is not covered.
-- **A3**: at 390x844 the drawn map rectangle, taken from the page's own tile polygons, is the
-  rectangle `fitViewport` returns; at 844x390 every panel rectangle equals what T-003's shares give.
+- **A1**: at 390x844 with two rows the leaderboard is 142 tall - the floor, shorter than the
+  mockup's 253 - with rows of 59 and nothing empty below the last row; with eight rows
+  it is the cap with rows of 20, and the eight row boxes are inside it; at 844x390 its rectangle
+  is exactly T-003's, computed from the shares. Each case passes the fitted rectangle in, derived
+  from `fitCamera`, and asserts the leaderboard's bottom is above the toast's top.
+- **A2**: the bands come from `mapBands` on the rectangle `fitCamera` + `fittedMapRect` give, and
+  each is measured against the panel rectangles: the top band is at least 90% covered, the left and
+  right bands are under the 2000-pixel threshold, the card's and the toast's bottoms are inside the
+  top band, and the set of bands named in D-003 - read from its `Bands named:` line - is exactly the
+  set that is not covered.
+- **A3**: at 390x844 the drawn map rectangle, taken from the page's own tile polygons, equals
+  `fittedMapRect`; at 844x390 every panel rectangle equals what T-003's shares give; and a layout
+  given no rectangle falls back to T-003's portrait rectangles.
+
+Two cases beyond the criteria, both under the same file: at 320x568 the layout is inside the
+viewport, no two panels intersect, and the leaderboard's height is the cap with the toast's 26
+pixels under it; and `layoutLeaderboard`'s row height is the panel's own height divided by the row
+count, so a panel that grew cannot leave a row-sized hole.
 
 `tests/unit/hud-draw.test.mjs` gains the A3 page half: `demoScreen` at both viewports, the map's
 drawn extent compared with the fit, and the HUD's panel fills at the same rectangles the layout
@@ -79,16 +125,20 @@ returns, so the drawing cannot drift from the layout.
 
 ## Risks, and what is done about it
 
-- **A layout that breaks at another viewport.** `layoutHud` is called with a sweep of viewports by
-  `tests/adversarial/hud-screen.test.mjs`, and a height that depends on content can overflow a small
-  one. The cap and the floor are both clamped to the band, and the sweep runs before the submit.
+- **A layout that breaks at another viewport.** Every rectangle is derived from the band and the
+  panel minimums, not from 390x844. The existing sweep measures two viewports, 844x390 and 390x844,
+  and it calls `layoutHud` without a rectangle, so it takes the fallback path; a narrow portrait is
+  covered by a new case at 320x568 in this task's own tests. There the card falls to 100 and the
+  leaderboard's column keeps its 180: inside the viewport and non-overlapping, but below the card's
+  own minimum, and with D-001's cap (87.5) below its floor, so the cap wins. D-002 says plainly that
+  a narrow portrait gets a narrow card and a short leaderboard rather than a broken screen.
 - **A decision file that drifts from the test.** D-003 carries the `Bands named:` line the test
-  parses, so a band named in one and not the other fails the gate rather than passing quietly.
-- **A row count the page never passes.** `layoutHud` keeps a default, and the test asserts the
-  demo's own path passes the nation count, so a page that forgot it would lay out for the wrong
-  number of rows and fail the drawn-rectangle test.
+  parses, so a band named in one and not the other fails the gate.
+- **A caller that forgets the rectangle.** The page is the only production caller and the A3 page
+  test asserts the drawn map is at the fitted rectangle; a page that forgot would draw T-003's
+  layout and fail.
 - **Landscape moving.** Its rectangles are computed by the shares and asserted against T-003's own
-  numbers; the portrait branch is the only one that changes.
+  numbers; only the portrait branch changes.
 
 ## Not doing
 
