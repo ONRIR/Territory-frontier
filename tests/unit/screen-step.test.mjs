@@ -59,8 +59,11 @@ test('A2: one end-step advances the turn by one and the money chip moves by the 
   // print it beside a value it does not describe.
   assert.equal(one(after.svg, 'data-resource="money" data-part="delta"'), formatDelta(movement),
     `the money chip does not print the movement the ledger made (${formatDelta(movement)})`);
-  assert.notEqual(formatDelta(movement), formatDelta(outcome.income.gold),
-    'the movement and the settlement agree, so the delta is no longer measuring anything - re-read D-005 and T-015');
+  // T-015 has landed: the double charge is gone, so the movement and the settlement's reported net are one
+  // number again. T-014's D-005 asked for this line to be re-read the day it happened; D-005's third addendum
+  // records what the re-read found.
+  assert.equal(formatDelta(movement), formatDelta(outcome.income.gold),
+    'the movement and the settlement disagree again - the economy is charging upkeep twice (T-015)');
 
   // With no step to measure, the chip prints the nation's net income as its forecast.
   assert.equal(one(before.svg, 'data-resource="money" data-part="delta"'), formatDelta(outcome.income.gold),
