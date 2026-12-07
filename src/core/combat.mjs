@@ -56,7 +56,9 @@ export function powerOf({ map, ownership, buildings, playerId, tile, units, role
   const stat = role === 'attacker' ? 'attack' : 'defence';
   const B = units.reduce((sum, unit) => sum + unit.count * unitType(unit.type)[stat], 0);
   const engineers = units.reduce((sum, unit) => sum + (unit.type === 'engineers' ? unit.count : 0), 0);
-  const T = terrainFactor(difficulty, role, role === 'defender' ? engineers * ENGINEER_BONUS : 0);
+  // The engineers' contribution is passed for both roles: `terrainFactor` adds it for the defender only,
+  // which is the one place that rule lives, so there is one guard to test rather than two.
+  const T = terrainFactor(difficulty, role, engineers * ENGINEER_BONUS);
   const draw = units.reduce((sum, unit) => sum + unit.count * unitType(unit.type).supply, 0);
   // The units that carry supply: named `haulers` so T-010's scan for a second supply computation does
   // not read a headcount as a supply value.

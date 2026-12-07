@@ -127,7 +127,7 @@ export function recruit(state, command) {
   const paid = spend({ map: state.map, ownership: state.ownership, ledger: state.ledger, treasury: state.treasury, playerId }, { gold: row.cost * count });
   if (!paid.ok) return refuse(paid.reason);
   joinStack(state.units, { playerId, tile, type, count });
-  return { ok: true, type, count, cost: row.cost * count };
+  return { ok: true, unit: type, count, cost: row.cost * count };
 }
 
 /**
@@ -169,7 +169,7 @@ export function move(state, command) {
     const record = state.units.find((unit) => unit.playerId === playerId && unit.q === from.q && unit.r === from.r && unit.type === type);
     joinStack(state.units, { playerId, tile: to, type, count, points: record.points });
     leaveStack(state.units, { playerId, tile: from, type, count });
-    return { ok: true, joined: true, from: key(from.q, from.r), to: key(to.q, to.r), type, count };
+    return { ok: true, joined: true, from: key(from.q, from.r), to: key(to.q, to.r), unit: type, count };
   }
 
   // Another nation's tile.

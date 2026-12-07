@@ -339,3 +339,42 @@ function stock(state, resource) {
   if (resource === 'gold') return state.ledger.balanceOf('p1');
   return state.treasury.balanceOf('p1', resource);
 }
+
+test('O-9: every outcome\'s type is the type of its command, and a recruit names its unit apart from it', () => {
+  const state = createState(SETUP);
+  const ring = (tile) => neighborsOnGrid(tile.q, tile.r, state.map.width, state.map.height)
+    .map((n) => state.map.tiles.get(key(n.q, n.r)))
+    .filter((t) => t && t.terrain !== 'water');
+  const from = ownTile(state, 'p1');
+  const next = ring(from).find((tile) => state.ownership.ownerOf(tile) === null);
+  state.ownership.claim(next, 'p1', state.map);
+  const third = ring(next).find((tile) => state.ownership.ownerOf(tile) === null && key(tile.q, tile.r) !== key(from.q, from.r));
+  state.ownership.claim(third, 'p2', state.map);
+  state.units.push({ playerId: 'p2', q: third.q, r: third.r, type: 'infantry', count: 1, points: 0 });
+
+  const at = (tile) => ({ q: tile.q, r: tile.r });
+  const commands = [
+    { type: 'recruit', playerId: 'p1', tile: at(from), unit: 'infantry', count: 1 },
+    { type: 'move', playerId: 'p1', from: at(from), to: at(next), unit: 'infantry', count: 1 },
+    { type: 'move', playerId: 'p1', from: at(next), to: at(third), unit: 'infantry', count: 1 },
+    { type: 'recruit', playerId: 'p1' }, // malformed: no tile, no unit, no count
+  ];
+  const { outcomes } = step({ state, commands });
+
+  assert.equal(outcomes.length, commands.length);
+  outcomes.forEach((outcome, index) => {
+    assert.equal(outcome.type, commands[index].type, `outcome ${index} reports the type of the command at its index`);
+    assert.equal(outcome.index, index);
+  });
+
+  // The rules' own returns are spread in, and they name the unit rather than reusing `type`.
+  assert.equal(outcomes[0].ok, true);
+  assert.equal(outcomes[0].unit, 'infantry', 'a recruit says which unit it raised');
+  assert.equal(outcomes[1].ok, true);
+  assert.equal(outcomes[1].joined, true);
+  assert.equal(outcomes[1].unit, 'infantry', 'a join says which unit joined');
+  assert.equal(outcomes[2].ok, true);
+  assert.equal(outcomes[2].attacked, true);
+  assert.equal(outcomes[3].ok, false, 'a malformed command is refused');
+  assert.equal(outcomes[3].type, 'recruit', 'a refusal reports its command type too');
+});

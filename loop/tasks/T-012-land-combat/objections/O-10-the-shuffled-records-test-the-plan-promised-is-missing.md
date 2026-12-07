@@ -18,3 +18,17 @@ built one fight twice with the attacker's and defender's records in reversed arr
 
 Proposed fix: add the test to `tests/unit/combat.test.mjs`: build one fight twice with the records in
 different array orders and assert equal powers, equal losses on both sides, and byte-equal states after it.
+
+## Architect response
+
+Fixed. `tests/unit/combat.test.mjs` gains "D-006 and the plan's shuffled-records risk: the same fight in
+any array order gives the same result". It builds one fight twice - four tanks at 25 points and six
+infantry attacking, three anti-air and five infantry at 50 defending - with both sides' records in
+reversed array order the second time, resolves both through `move`, and asserts equal
+`attackerPower`, `defenderPower`, `attackerLosses`, `defenderLosses`, `attackerWon`, `captured` and
+`recordsGained`, the same owner on the contested tile, and byte-identical serialised states afterwards.
+
+Mutation evidence, `node --test tests/unit/combat.test.mjs` in this worktree: computing E from the
+first record's points instead of the average over the stack (`const E = experienceFactor(units[0].points)`)
+makes the two orders disagree and gives not ok 9, pass 8 fail 1. That is the order dependence the
+promise in the plan's risks table was about.
