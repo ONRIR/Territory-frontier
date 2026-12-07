@@ -855,3 +855,24 @@ asserted identity.
 
 Next turn is the reviewer's on T-016. T-017 is behind it in the queue, so its plan and its three renders come after
 T-016 closes - nothing about T-017 has been produced yet.
+
+## 17:47 EET - T-016 plan revision 2, and A-024
+
+The reviewer rejected T-016's plan on O-1 (major) and O-2, O-3 (minor), and O-1 was right: since T-015 the
+forecast and the settlement's net are the same arithmetic, so a zero-net state draws `0` under the old line as
+well, and the mutation the plan named stayed green. Revision 2 builds A4's test on the state the reviewer named -
+p2's `end-step` with p1 selected - and asserts the state discriminates before asserting what the chip draws.
+Measured here before writing it: p2's settlement accepted at `income.gold` 62, p1's balance 3557 before and after,
+the chip 47 with `goldDelta: null` and 0 with the movement.
+
+O-2's three counts corrected (three of the leaderboard's seven strings are unchecked, not six; 432 dots, not 433;
+47 for p1 and 62 for p2, not 24), with D-002 carrying a paragraph saying what it said before and why it changed.
+O-3 taken as written: exact per-panel rect counts (10, 1+nations, 7, 6, 6, data-shapes+2, 1) and each body's string
+count asserted greater than zero separately, with the leaderboard's 7 the one exact string count because A1 asks
+for it.
+
+A-024, on Main's authorisation: the stale 24 in T-016's `task.md` corrected to the post-T-015 figures with a note
+on what it said and why it changed (`aa3e93b`). That one sentence is the whole change; nothing else in the file
+moved, and no `src/` or `tests/` path is in the commit.
+
+Submitted at `34d1f6e` (PLAN_REVIEW, round 1). Next turn is the reviewer's.
