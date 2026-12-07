@@ -307,3 +307,75 @@ queue.
 
 Its balance numbers (80% of the land for a win, the terrain cost table, "since update 36") are an AI summary of fan
 wikis. No rule is built on any of them without checking the source first.
+
+## Reference: how the two games separate the world, the ownership and the picture
+
+Recorded 7 December 2026 from the owner's own write-up: one WhatsApp message, wamid
+`HBgMMjAxMTU0MTg5MTQyFQIAEhggQUMxRDVGNDIwRjJFMzBCNkI5NzU3MUYyMUQzOTVDMTAA`, sent 21:08 EET, 14,259 characters,
+read in full from the message itself rather than from a summary. Filed at the operator's instruction (approvals A-054,
+Main at 21:08). This section is **reference**: it records what the owner wrote, one correction that has to travel with
+it, and the constraint his document does not name. The correction and the constraint are the operator's, not the
+owner's, and the record keeps the two apart. It authorises no change of architecture. T-017a still comes first, and the
+cell density is being tested separately before anything is decided.
+
+### The split he describes
+
+Neither game treats a pixel as a soldier, a cell or an object. Both separate three things:
+
+1. **The simulation** - ownership, army, economy, combat, supply - which is the game's truth.
+2. **The world map** - a high-resolution picture of the terrain and its detail.
+3. **The renderer** - which draws, and does nothing else.
+
+territorial.io keeps an ownership map as a picture and works on it at that resolution. OpenFront draws its map, units
+and effects with a custom WebGL2 renderer, and keeps the detail of the map separate from the rules. Neither one moves
+individual land units: both advance an ownership front (the observation A-049 already records).
+
+### The three options he sets against each other
+
+- **434 hex cells** - what we have. Coarse, cheap, and the lattice is visible at the size of a phone.
+- **4,000+ land units** - a unit per piece of ground. Higher fidelity, a much higher simulation cost.
+- **A hex engine with a finer visible ownership raster** - the hex grid keeps the rules, and the visible ownership is
+  drawn at a resolution finer than the cell. He says this third one is worth trying first, with one condition of his
+  own: if the state's border is really to be free, the visible ownership layer must allow ownership to change at a
+  level finer than a hex, "otherwise we are back to the same problem".
+
+### The correction that goes with it
+
+**Option three is coherent only if the visible raster is derived from the hex grid.** The owner's document does not
+say this; it is the operator's correction to it, and it is the condition the option needs to be an option at all. The moment that layer can change
+ownership on its own it is no longer a picture of the simulation - it is a second simulation, and the two will
+disagree, quietly, on the first frame where they do. The owner's condition is satisfied by deriving the raster from
+the hex ownership with a sub-hex edge - the cell owns the ground, the raster draws where that ownership ends - and not
+by giving the raster rules of its own. This is the same rule the loop already applies to the band: the drawing may
+carry the motion, and it may never carry the truth (T-017a's D-002, D-003).
+
+### The constraint his document does not name
+
+**The renderer is SVG in the DOM today.** 432 cells as SVG polygons is fine - measured at 393x852 on the state the
+page draws, one draw is 145,625 bytes and 8.005 / 11.601 / 23.810 ms over 25 draws
+(`agents/muse/evidence/t017a-a4-baseline.mjs`). Four thousand cells as SVG paths will crawl on the owner's phone, and
+a raster layer finer than a hex is more elements still. **A denser board needs canvas or WebGL first**, and that is
+the real decision, not the cell count: the number of cells is a number, and the drawing technology is what decides
+whether the number can be drawn at all. The density experiment being run now answers the visual question; this
+paragraph is the reason a picture from it is not yet a plan.
+
+### Follow-up: the drawing method before the count
+
+Second message, wamid `HBgMMjAxMTU0MTg5MTQyFQIAEhggQUM3NzFBQzJFRkE3RTFCOEVCNDcxRUQxNjdCN0NDMzEA`, 21:11 EET the same
+evening. It is an AI-drafted document the owner sent on - it contains a suggested reply for him to send and its
+illustrations are AI search links - so this records what it asks for, not its prose.
+
+- **He accepts the correction outright.** The drawing layer is derived from the engine's ownership, and the picture
+  may not show an ownership the engine does not hold.
+- **Solve the drawing method before raising the cell count.** SVG, Canvas 2D and WebGL compared on the same map, at
+  today's 432 cells and at a larger count, measured on his Realme 10, and shown as shape - coasts, borders,
+  expansion, occupation - not only as timings.
+- **The line he wants kept, in his own words:** "the most important thing is that the team does not conflate 'faster
+  drawing' with 'a more detailed world'; they are not the same problem." The same document says that switching SVG to
+  WebGL will not by itself increase the detail of the land: it makes drawing faster, and so opens the way to testing a
+  higher detail later.
+- **His goal, stated plainly:** not drawing 432 cells faster, but knowing whether we can reach a border shape and
+  detail close to territorial.io while the drawing and the simulation still agree.
+
+Nothing is acted on from this. T-017a is still first, and the comparison runs as its own experiment with nothing
+merged from it.

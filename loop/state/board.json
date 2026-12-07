@@ -1424,11 +1424,16 @@
     },
     "T-017a-the-merged-border-visual-test": {
       "id": "T-017a-the-merged-border-visual-test",
-      "state": "IMPLEMENTING",
-      "round": 1,
-      "returnTo": "PLAN_REVIEW",
-      "candidate": "e778c26998bf43761fd1e489566b84bea541772c",
-      "gate": null,
+      "state": "CHANGES_REQUESTED",
+      "round": 2,
+      "returnTo": "REVIEW",
+      "candidate": "6acea0e87d4858e35a6b2c325a2539c5a2e756cf",
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-07T19:33:13.579Z",
+        "log": "loop/tasks/T-017a-the-merged-border-visual-test/gate/gate-r1-architect.log",
+        "summary": "pass=290 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-07T18:07:30.863Z",
@@ -1489,9 +1494,39 @@
           "round": 1,
           "state": "IMPLEMENTING",
           "branchHead": "632c1321c6d6ab2d8859d0230a52628f635c55b7"
+        },
+        {
+          "at": "2026-12-07T19:33:13.593Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 1,
+          "state": "REVIEW",
+          "branchHead": "6acea0e87d4858e35a6b2c325a2539c5a2e756cf"
+        },
+        {
+          "at": "2026-12-07T19:37:20.673Z",
+          "event": "review-base",
+          "base": "c8e4773266b9827988fc043aab5eff174c5e249f",
+          "candidate": "6acea0e87d4858e35a6b2c325a2539c5a2e756cf"
+        },
+        {
+          "at": "2026-12-07T19:37:20.678Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 1,
+          "branchHead": "c8e4773266b9827988fc043aab5eff174c5e249f"
+        },
+        {
+          "at": "2026-12-07T19:40:24.657Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 2,
+          "state": "CHANGES_REQUESTED",
+          "branchHead": "9be1eebfba9721dbd4e1a8f801ef2439409100e9"
         }
       ],
-      "reviewBase": null
+      "reviewBase": "c8e4773266b9827988fc043aab5eff174c5e249f"
     },
     "T-024-the-two-languages": {
       "id": "T-024-the-two-languages",
