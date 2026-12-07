@@ -358,3 +358,24 @@ a raster layer finer than a hex is more elements still. **A denser board needs c
 the real decision, not the cell count: the number of cells is a number, and the drawing technology is what decides
 whether the number can be drawn at all. The density experiment being run now answers the visual question; this
 paragraph is the reason a picture from it is not yet a plan.
+
+### Follow-up: the drawing method before the count
+
+Second message, wamid `HBgMMjAxMTU0MTg5MTQyFQIAEhggQUM3NzFBQzJFRkE3RTFCOEVCNDcxRUQxNjdCN0NDMzEA`, 21:11 EET the same
+evening. It is an AI-drafted document the owner sent on - it contains a suggested reply for him to send and its
+illustrations are AI search links - so this records what it asks for, not its prose.
+
+- **He accepts the correction outright.** The drawing layer is derived from the engine's ownership, and the picture
+  may not show an ownership the engine does not hold.
+- **Solve the drawing method before raising the cell count.** SVG, Canvas 2D and WebGL compared on the same map, at
+  today's 432 cells and at a larger count, measured on his Realme 10, and shown as shape - coasts, borders,
+  expansion, occupation - not only as timings.
+- **The line he wants kept, in his own words:** "the most important thing is that the team does not conflate 'faster
+  drawing' with 'a more detailed world'; they are not the same problem." The same document says that switching SVG to
+  WebGL will not by itself increase the detail of the land: it makes drawing faster, and so opens the way to testing a
+  higher detail later.
+- **His goal, stated plainly:** not drawing 432 cells faster, but knowing whether we can reach a border shape and
+  detail close to territorial.io while the drawing and the simulation still agree.
+
+Nothing is acted on from this. T-017a is still first, and the comparison runs as its own experiment with nothing
+merged from it.
