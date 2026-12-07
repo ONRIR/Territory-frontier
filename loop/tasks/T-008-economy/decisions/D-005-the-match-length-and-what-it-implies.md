@@ -1,8 +1,10 @@
 # D-005 - The match model, and the budgets T-009 and T-012 inherit
 
-Revision 2, 2026-12-07. Revision 1 took the match length from the design document's 25-minute line and
+Revision 3, 2026-12-07. Revision 1 took the match length from the design document's 25-minute line and
 was wrong: the owner corrected the target the same day, and the rule now lives in the repository's own
-design decisions rather than in this record.
+design decisions rather than in this record. Revision 2's pace table did not reproduce - it described a
+method it did not implement, because its 40-tile start was seeded from the richest tiles rather than
+from the opening position - so revision 3 ships the script and states the territory.
 
 **The rule has one home: `docs/design/decisions.md` D-004.** It is dated 2026-12-07, it is the owner's
 own terms, and it supersedes the design document's section 12.5 line ("longest quick-match duration: 25
@@ -36,28 +38,42 @@ a rule the engine reads.
 ## The pace, measured
 
 What a nation can cover, using the repository's own rules - `expansionCost` (base 10, terrain and
-distance factors), T-001's ledger, D-001's yields and D-002's medium level, on `demoWorld`'s map (seed
-7, 24x18, **400 land tiles** of 432). Each step: earn the net gold, then take the cheapest adjacent
-unowned tiles while the gold lasts. That is the fastest a nation can expand, because it spends nothing
-on buildings or units.
+distance factors), T-001's ledger, D-001's yields and D-002's medium level, on the demo map (seed 7,
+24x18, **400 land tiles** of 432). Each step: credit the net gold `nationIncome` reports, then take the
+cheapest adjacent unowned tile the balance covers, until nothing is affordable. That is the fastest a
+nation can expand, because it spends nothing on buildings or units.
+
+**The script ships with this record: `loop/tasks/T-008-economy/evidence/pace.mjs`.** Run it and the
+table below is what it prints. The start territory is stated in the script because revision 2 of this
+record got it wrong: it grew a 40-tile territory from the richest adjacent tiles, which gave that
+territory far more population than the opening position actually has, and its numbers were therefore
+higher than a reader who used the demo's real territory got. A forty-tile start here is the demo map's
+own p1 territory, the 40 tiles and 222 population D-001 measures. Ties - two tiles of equal cost or
+equal population - break in map order, and that is worth a tile or two in a cell, which is the other
+reason the script is in the repository rather than the table being the source.
 
 | Start | Gold reserve | Tiles after step 1 | Total control at step |
 |---|---:|---:|---:|
-| 1 tile | 0 | 2 | 14 |
+| 1 tile (the richest land tile) | 0 | 2 | 14 |
 | 1 tile | 100 | 33 | 10 |
-| 40 tiles | 0 | 75 | 8 |
-| 40 tiles | 100 | 105 | 7 |
+| 40 tiles (the demo's p1 territory) | 0 | 55 | 9 |
+| 40 tiles (the demo's p1 territory) | 100 | 86 | 8 |
 
-So expansion alone finishes inside the target, with room to spare: the surplus is what a player spends
-on buildings and units, and a match that lasts 16 to 20 steps is one where **both** players are also
-building and fighting rather than racing for tiles. The compounding is the loop: every tile adds
-population, so income rises with territory, which is why the pace accelerates (2, 4, 8, 15, 23, 37
-tiles at the start of the first six steps from one tile) rather than crawling.
+So expansion alone finishes inside the target with room to spare: the fastest possible finish is step 8,
+and the slowest of these four is step 14. A match that lasts 16 to 20 steps is therefore one where
+**both** players are also building and fighting rather than racing for tiles - and the fastest races are
+the fragile ones, because a player who spent every coin on tiles has nothing to defend them with when
+T-012's units arrive. The compounding is the loop: every tile adds population, so income rises with
+territory, which is why the pace accelerates rather than crawls (from one tile: 2, 4, 8, 15, 23, 37
+tiles at the end of the first six steps; from the opening position: 55, 80, 118, 175, 255, 318).
 
 ## The budgets, derived against 16 to 20 steps
 
 The opening position is D-001's measurement (40 tiles, 222 population, gold upkeep 23, surplus
 **+16 / +47 / +81** a step at low / medium / high). Against a 16-to-20-step match:
+
+These do not rest on the pace table: they come from D-001's measured opening position, which is why the
+corrected table leaves them where they are. Restated against it so the arithmetic is visible:
 
 - **T-009 (buildings): a first building at no more than 30 gold, and buildings at 30 to 120.** At the
   medium level the first is affordable in step 1 (47 a step) and at the low level in step 2 (32 by then);
