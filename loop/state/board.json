@@ -974,15 +974,15 @@
     },
     "T-014-playable-screen": {
       "id": "T-014-playable-screen",
-      "state": "CHANGES_REQUESTED",
+      "state": "REVIEW",
       "round": 2,
       "returnTo": "REVIEW",
-      "candidate": "714f582ee69ac8f5eeae0bf7b94918a28495aaec",
+      "candidate": "e4bd2083bc8c48acdfca0a17d35fc2fcfb6efcf1",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T13:29:51.801Z",
-        "log": "loop/tasks/T-014-playable-screen/gate/gate-r1-architect.log",
-        "summary": "pass=230 fail=0"
+        "at": "2026-12-07T13:42:26.215Z",
+        "log": "loop/tasks/T-014-playable-screen/gate/gate-r2-architect.log",
+        "summary": "pass=232 fail=0"
       },
       "history": [
         {
