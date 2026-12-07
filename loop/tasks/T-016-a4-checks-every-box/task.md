@@ -25,7 +25,9 @@ so this is about what the test would catch.
 it cannot tell a refused command from an end-step that legitimately netted nothing. A step whose gross equals
 twice the upkeep moves the balance by zero and the chip prints the forecast instead of 0, which is the same
 disagreement between the drawn value and the drawn delta that O-12 was raised for, in a narrower state. On the
-demo state every step moves 24, so the path is not reached today.
+demo state an `end-step` moves p1 by 47 and p2 by 62, so no step nets zero and the path is not reached today.
+(A-024: this said 'every step moves 24'. 24 was the arithmetic while the economy charged the upkeep twice,
+which T-015 removed; the figures are the reviewer's post-T-015 measurement. Nothing else in this file changed.)
 
 ## In scope
 
