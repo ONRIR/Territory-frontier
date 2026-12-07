@@ -254,8 +254,8 @@ function readReview(taskId, round, suffix = '') {
   return { file: path.relative(ROOT, file), text, verdict: v ? v[1].toUpperCase() : null };
 }
 
-function readObjections(taskId) {
-  const dir = path.join(taskDir(taskId), 'objections');
+function readObjections(taskId, baseDir = ROOT) {
+  const dir = path.join(baseDir, 'loop/tasks', taskId, 'objections');
   if (!fs.existsSync(dir)) return [];
   return fs.readdirSync(dir).filter((f) => f.endsWith('.md')).sort().map((f) => {
     const text = fs.readFileSync(path.join(dir, f), 'utf8');
@@ -270,14 +270,14 @@ function readObjections(taskId) {
   });
 }
 
-function readAcceptance(taskId) {
-  const text = readText(path.join(taskDir(taskId), 'acceptance.md'));
+function readAcceptance(taskId, baseDir = ROOT) {
+  const text = readText(path.join(baseDir, 'loop/tasks', taskId, 'acceptance.md'));
   if (!text) return { exists: false, total: 0, checked: 0, unchecked: [] };
   const boxes = [...text.matchAll(/^\s*-\s*\[( |x|X)\]\s*(.+)$/gm)].map((m) => ({ done: m[1].toLowerCase() === 'x', label: m[2].trim() }));
   return { exists: true, total: boxes.length, checked: boxes.filter((b) => b.done).length, unchecked: boxes.filter((b) => !b.done).map((b) => b.label) };
 }
 
-const readPlan = (id) => readText(path.join(taskDir(id), 'plan.md'));
+const readPlan = (id, baseDir = ROOT) => readText(path.join(baseDir, 'loop/tasks', id, 'plan.md'));
 const readTask = (id) => readText(path.join(taskDir(id), 'task.md'));
 
 /* ---------------------------------------------------------------- briefs */
@@ -529,7 +529,7 @@ function cmdSubmit(role, opts) {
   let verdictNote = '';
 
   if (role === 'architect') {
-    if (!readPlan(task.id)) die(`Refused: loop/tasks/${task.id}/plan.md is missing.`);
+    if (!readPlan(task.id, wt)) die(`Refused: loop/tasks/${task.id}/plan.md is missing in your worktree.`);
 
     const returningToPlan = task.state === 'CHANGES_REQUESTED' && task.returnTo === 'PLAN_REVIEW';
     if (task.state === 'PLAN' || returningToPlan) {
@@ -541,7 +541,7 @@ function cmdSubmit(role, opts) {
     } else {
       const tests = files.filter((f) => f.file.startsWith('tests/') && f.status !== 'D');
       if (!tests.length) die('Refused: no test file changed. Code does not leave IMPLEMENTING without tests.');
-      const unanswered = readObjections(task.id).filter((o) => o.status === 'OPEN' && !o.hasResponse);
+      const unanswered = readObjections(task.id, wt).filter((o) => o.status === 'OPEN' && !o.hasResponse);
       if (unanswered.length) {
         die(`Refused: still OPEN with no Architect response:\n  ${unanswered.map((o) => o.file).join('\n  ')}\nAnswer each one under "## Architect response" first.`);
       }
@@ -562,7 +562,7 @@ function cmdSubmit(role, opts) {
       die(`Refused: no review with a machine-readable verdict for round ${task.round}${atPlan ? ' (plan)' : ''}.\n` +
         `Expected loop/tasks/${task.id}/reviews/R-${task.round}${atPlan ? '-plan' : ''}.md with a line "Verdict: APPROVE" or "Verdict: REJECT".`);
     }
-    const objections = readObjections(task.id);
+    const objections = readObjections(task.id, wt);
     const incomplete = objections.filter((o) => !o.reason || !o.fix);
     if (incomplete.length) {
       die(`Refused: every objection needs a technical reason and a proposed fix. Incomplete:\n  ${incomplete.map((o) => `${o.file} (Reason ${o.reason ? 'ok' : 'MISSING'}, Proposed fix ${o.fix ? 'ok' : 'MISSING'})`).join('\n  ')}`);
@@ -575,7 +575,7 @@ function cmdSubmit(role, opts) {
       const open = objections.filter((o) => o.status === 'OPEN' && o.severity !== 'minor');
       if (open.length) die(`Refused: APPROVE while these objections are OPEN:\n  ${open.map((o) => o.file).join('\n  ')}\nClose them, or reject.`);
 
-      const acc = readAcceptance(task.id);
+      const acc = readAcceptance(task.id, wt);
       if (!acc.exists || acc.total === 0) die(`Refused: loop/tasks/${task.id}/acceptance.md is missing or has no checkboxes.`);
       if (acc.unchecked.length) {
         die(`Refused: APPROVE while acceptance criteria are unchecked (${acc.checked}/${acc.total}):\n  ${acc.unchecked.join('\n  ')}\nTick only what you verified yourself.`);
