@@ -92,9 +92,9 @@
     },
     "T-002-hex-map-renderer": {
       "id": "T-002-hex-map-renderer",
-      "state": "PLAN_REVIEW",
-      "round": 0,
-      "returnTo": null,
+      "state": "CHANGES_REQUESTED",
+      "round": 1,
+      "returnTo": "PLAN_REVIEW",
       "candidate": "12d1a0ffe5a2ecca945b2636f3d90c49826b6e23",
       "gate": null,
       "history": [
