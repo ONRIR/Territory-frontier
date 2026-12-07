@@ -218,19 +218,31 @@ document first said.
 
 One decide call per size, one nation, counters on a copy of `src` with the logic untouched:
 
-| term | 4,096 cells | 8,000 cells |
+| term | 4,096 cells (decide 6,126 ms) | 8,000 cells (decide 19,096 ms) |
 | --- | --- | --- |
-| expand steps | 11.9 ms | 26.4 ms |
-| build steps | 262.4 ms | 991.1 ms |
-| **the two together** | **4.6% of 6,018 ms** | **5.3% of 19,228 ms** |
-| `ownedTiles` | **1,617.2 ms, 26.9%** | **4,872.6 ms, 25.3%** |
-| **inside `decide` outside both: `settlement` through `canPay` (`nationYield`, `nationUpkeep`), `gapTo`, `enemyTiles`** | **about 69%, unattributed** | **about 69%, unattributed** |
+| `nationYield` | 4,103.2 ms over 4,955 calls (**67.0%**) | 13,075.6 ms over 7,708 calls (**68.5%**) |
+| `nationUpkeep` | 1,069.9 ms over 4,956 calls (**17.5%**) | 3,351.5 ms (**17.5%**) |
+| `ownedTiles` | 1,555.0 ms, **nested inside both** | 4,811.3 ms, nested |
+| step calls | 272.2 ms (**4.4%**) | 976.5 ms (**5.1%**) |
+| `enemyTiles` | **2.0 ms in a single call (0.03%)** | - |
+| **settlement (`nationYield` + `nationUpkeep`)** | **84.4%** | **86%** |
+| **unattributed** | **about 11%** | **about 9%** |
 
-**A correction, stated as one.** An earlier version of this section read the 74.5% as the 1,164 single-command step
-calls. That is wrong once the attempts are broken out by type: the steps together are about **5%** of the decide call,
-not three quarters. What is left - about **69%** - sits inside `decide` outside both the steps and `ownedTiles`, and it
-has not been timed separately. The Reviewer's account points there, at `settlement` through `canPay` and at `gapTo` and
-`enemyTiles`, and it is recorded here as unattributed rather than guessed at.
+**The columns overlap, and no one should add them.** Both settlement functions call `ownedTiles`, so its time is inside
+their totals, not beside them. **The non-overlapping reading is: settlement 84-86%, steps 4-5%, remainder 9-11%.**
+
+**`gapTo` and the enemy-distance field are not a cost at these sizes.** `enemyTiles` is one call and 2.0 ms, 0.03% of the
+decide. The concern that the nearest-distance scan over enemy cells would matter does not show up in the wall time, and
+it is dropped from the suspected terms rather than kept as a maybe.
+
+**The fix order the numbers support**, with the correctness fix above all of them:
+
+- **First: settlement out of the per-candidate loop.** `nationYield` and `nationUpkeep` run about **4,955 times per
+  decide** and only change when an order is accepted. That is 84-86% of the call.
+- **Second: memoize `ownedTiles`**, which is nested inside settlement, so its saving is part of the same 84-86% rather
+  than additive to it.
+- **Third: the step-per-attempt idea** (section 4d), 4-5% today.
+- **Above all three: the build affordability bug** (section 4-0), because it is a correctness fix, not a cost one.
 
 **The build loop, which is unchanged and now stronger.** Build attempts are **one per owned cell per decide** - 156 at
 432 cells, 1,120 at 4,096, 2,141 at 8,000, or **1.38, 1.04 and 1.02 per owned cell** - and **not one is ever accepted**.
@@ -359,20 +371,18 @@ first item, not an item of its own.**
 `ai.mjs`. `canBuild` is extracted out of `build` and `build` calls it - one implementation, two callers - with a new
 test that the guard and the implementation return the same verdict and that changing the guard alone fails.
 
-## 5. Numbers I do not have
+## 5. What is still open
 
-- **The split of the unattributed ~69%**: how much is `settlement` inside `canPay`, how much `gapTo`, how much
-  `enemyTiles`. They were not timed separately, and the first item depends on which dominates.
-- **Whether `decide` runs per nation or per tick.** At 16,000 the two measured calls are 63.7 s and 94.5 s, so this is
-  the difference between about 64 s and the 158.2 s a tick the three-part row reports.
-- A stable apply row: ten reps or a GC-free run at 4,000.
-- The reconciliation of the expansion commands with the apply row, on one state, one operation, one warmup: 94
-  commands at 0.746 ms is 70.1 ms against a 28.55 ms apply row, and the in-tick cost is the AI search, not `expand()`.
-- 16,000 and 32,000 apply and draw rows, blocked by the decide call rather than by the renderer.
-- The ownership distribution behind each row beyond the 28% claim prep.
-- The visible-cell count at the zoom the game is played at.
-- Bytes per tile, measured rather than estimated.
-- The owner's device at the top counts.
+Three items, and they are the whole list:
+
+- **The zoom answer** - the visible-cell count at the zoom the game is actually played at, which is what the draw column
+  costs against.
+- **Ten reps, or a GC-free run, on the apply rows**, which are three reps today with a worst-to-median ratio of 1.57.
+- **The expansion-versus-apply reconciliation**, on one state, one operation and one warmup: 94 commands at 0.746 ms is
+  70.1 ms against a 28.55 ms apply row.
+
+**Every governing number in this document and the open items are also kept in `scripts/bench/NEXT.md`**, so the next
+round starts from that file rather than from messages.
 
 ## 6. What this document does not do
 
