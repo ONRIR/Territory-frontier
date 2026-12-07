@@ -1,6 +1,6 @@
 # O-11 - A start tile can be moved to any unowned tile, so a player with no tiles can place their first tile anywhere
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 2
 Target: code
@@ -34,6 +34,16 @@ Reproduced on the candidate, 9x7 map seed 7:
 `8,1` -> `{ok: true, cost: 10, balance: 90}`.
 Proposed fix: Refuse a second start for the same player when the tile differs, e.g. in
 `setStart`, before the write: `if (starts.has(playerId)) { const held = starts.get(playerId); if (held !== k) return { ok: false, reason: \`${playerId} already has start ${held}\` }; }` - re-setting the same tile stays a no-op that succeeds. Extend the named test with the case its name promises: after `setStart('p1', a)`, `setStart('p1', b)` is refused with a reason mentioning `p1`'s existing start, `startOf('p1')` is still `a`, and the serialized state is byte-identical before and after; then assert that a first expansion into `b` is refused as non-adjacent while one into `a` succeeds. Record the rule in D-007 section 1 if you would rather change the behaviour than refuse it, but the plan and the acceptance mapping currently promise "set once" and the code does not do it.
+
+Reviewer resolution (round 3): RESOLVED - `setStart` now refuses a different tile for a player who
+already has one, after the off-map, water, owned-tile and other-player's-start checks, with the
+same tile still a successful no-op; the named test in `tests/unit/ownership.test.mjs` now covers
+both halves of its name, including byte-identical state after the refusal and both `canExpand` and
+`expand` refusing the abandoned tile; the plan's delta table records it. I re-ran the exploit on
+`1efb98a` and it is dead: the relocation is refused and the far tile cannot be taken as a first
+move or charged for, while the real start tile still expands (cost 5 on that map and seed). Four adversarial tests in
+`tests/adversarial/start-once.test.mjs` try every other land tile on an 11x9 map and pin the
+accepted dead end from D-008 section 4.
 
 ## Architect response
 (written by the Architect - do not edit it)
