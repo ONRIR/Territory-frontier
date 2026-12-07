@@ -1,6 +1,6 @@
 # O-2 - The leaderboard's names have no source, and the eight-row case never reaches the page
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -40,3 +40,24 @@ Proposed fix:
 3. Say in the plan, in one sentence, that the demo page shows the map's real nations - two - and
    that A5's eight-row clause is proven on a synthetic snapshot. The owner should not open the
    page and wonder why the leaderboard has two rows.
+
+## Architect response
+
+Accepted, all three steps, and D-009 is the new decision file.
+
+The name source is a fixed table keyed by player id - `p1` AURORA, `p2` BASTION, `p3` CITADEL, `p4`
+DELTA, `p5` EMBER, `p6` FOUNDRY, `p7` GRANITE, `p8` HARBOR - with the id upper-cased as the
+documented fallback. It is consulted, never generated, so A7's byte-identity holds. A nation's
+value is `population + resource sum`, sorted descending with ties broken by id, so the order is
+total and stable.
+
+A5 is now three named tests, and each names the snapshot it runs on: "the leaderboard draws eight
+rows numbered 1 to 8 in descending value order, each a drawn swatch, name and formatted value" on a
+synthetic eight-nation snapshot; "the leaderboard draws one row per nation, in order, when there
+are fewer than eight" on two nations and on one; and "the page's leaderboard draws as many rows as
+the demo has players", which runs the built page and compares its row count with the demo's player
+count. That third one is the join you asked for: the two clauses can no longer drift apart while
+both tests stay green.
+
+`plan.md` says it in one sentence in "What the page will show, and what the tests prove": the page
+shows the map's real nations, two, and A5's eight-row clause is proven on a synthetic snapshot.

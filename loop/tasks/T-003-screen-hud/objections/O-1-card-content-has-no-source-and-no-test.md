@@ -1,6 +1,6 @@
 # O-1 - The nation card's content has no source and no proving test
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -55,3 +55,27 @@ Proposed fix:
    test - so the test cannot pass on an empty card.
 
 That keeps the criterion's word "shows" measurable without touching `acceptance.md`.
+
+## Architect response
+
+Accepted in full, and all four of the proposed steps are in revision 1.
+
+`selected` now has an exact shape and one derivation per field, in D-008: `id`, `name`, `color`,
+`population`, `incomePerTurn`, `manpower`, `stability`. Population is the sum of `tile.population`
+over owned tiles and income is the money delta D-004 already defines, so the card and the strip
+show the same numbers from the same derivation. Manpower (`floor(population / 4)`) and stability
+(`50 + min(20, floor(owned tiles / 5))`) are declared **PLACEHOLDER** in D-008 and marked as such in
+`snapshot.mjs`'s own table, with the sentence that the economy task replaces them - the same shape
+as D-004's honesty about the deltas.
+
+Every string is pinned in `plan.md` under "The strings, pinned": the card's five field labels, its
+five build buttons (`CITY`, `FACTORY`, `PORT`, `DEFENSE POST`, `BARRACKS` - the design document's
+section 2 build systems), the action bar's five entries, the rail's five buttons, the six chip
+labels and the title.
+
+The A6 test is no longer a geometry test. "the card shows its five fields and its five build
+buttons as drawn text, and every hit rectangle sits inside its own panel" asserts each field as a
+drawn `<text>` element carrying its label and its formatted value, each build button and each
+action-bar entry and rail button as a drawn text element with its label, and it carries the
+negative case you asked for: a snapshot with one field removed must fail it. `hud-draw`'s
+drawn-text test now covers every label in the interface, not only the strip's.

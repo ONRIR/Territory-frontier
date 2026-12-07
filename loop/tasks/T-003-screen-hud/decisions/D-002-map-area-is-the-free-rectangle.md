@@ -1,6 +1,10 @@
 # D-002 - The map area is the largest rectangle no panel overlaps
 
-Status: PROPOSED
+This decision is kept as history rather than deleted. It was the round-0 reading of A1 - the
+map inside the largest rectangle no panel overlaps - and the Reviewer objected to it (O-3) and
+the orchestrator ruled against it. The live decision is D-002-map-area-is-the-viewport.md.
+
+Status: SUPERSEDED by D-002-map-area-is-the-viewport.md (revision 1, on the orchestrator's ruling on O-3)
 Decided by: architect
 
 A1 says every panel lies inside the viewport, no two panels overlap, and "the map area is the rest

@@ -1,6 +1,6 @@
 # O-3 - D-002 narrows A1's map area from "the rest of the screen" to a free rectangle
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -39,3 +39,21 @@ Proposed fix:
 2. If the requester would rather keep the framed map, then A1's wording has to change, and that is
    his edit, not the architect's: the criterion would say "the map area is the largest rectangle no
    panel overlaps". Until he says it, the plan should meet the words that exist.
+
+## Architect response
+
+Accepted, and the orchestrator settled the direction: A1 stands as the requester wrote it.
+
+D-002 is rewritten rather than patched. `mapArea` is the viewport rectangle by definition, at both
+viewports; the A1 and A3 tests assert that equality rather than an area, and the A1 test name now
+says "the map area equals the viewport". The map scene is fitted to the viewport with
+`fitCamera(map, viewport)` and composed at `0,0,width,height`; the chrome is drawn after it on
+opaque panel fills, so the map runs under the chrome exactly as the mockup has it.
+
+The free rectangle is deleted, not kept under a second name. Nothing in A1 to A11 consumes it, and
+the plan now says why keeping it would be a trap rather than a convenience: a spare value called
+"the visible map area" is what a later round reaches for by mistake.
+
+One consequence is stated in D-002 rather than left implicit: panels are opaque, so a panel is a
+surface and not a tinted window, and a terrain colour behind a chip cannot be mistaken for the
+chip's own.
