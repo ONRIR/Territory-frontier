@@ -369,9 +369,22 @@
           "role": "architect",
           "state": "IMPLEMENTING",
           "round": 1
+        },
+        {
+          "at": "2026-12-07T06:15:42.008Z",
+          "event": "review-base",
+          "base": "f04f80f5d1bbd93c0c5e8516f559b19712b2a2e0",
+          "candidate": "eb7a6d21b71b0af9a61b80d70fdded04ac0c9810"
+        },
+        {
+          "at": "2026-12-07T06:15:42.012Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 1
         }
       ],
-      "reviewBase": null
+      "reviewBase": "f04f80f5d1bbd93c0c5e8516f559b19712b2a2e0"
     },
     "T-007-portrait-hud": {
       "id": "T-007-portrait-hud",
