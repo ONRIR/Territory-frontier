@@ -559,9 +559,22 @@
           "role": "architect",
           "state": "CHANGES_REQUESTED",
           "round": 2
+        },
+        {
+          "at": "2026-12-07T08:12:44.004Z",
+          "event": "review-base",
+          "base": "469744b23d1ac340d887e8a83fd6f3f56397b993",
+          "candidate": "6ecc7adb6658cf298ce22e4173e509a30c6e59df"
+        },
+        {
+          "at": "2026-12-07T08:12:44.007Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 2
         }
       ],
-      "reviewBase": "d0b4075e5256550b4e909d8c07fa50d4d1fdddb8"
+      "reviewBase": "469744b23d1ac340d887e8a83fd6f3f56397b993"
     },
     "T-009-buildings": {
       "id": "T-009-buildings",

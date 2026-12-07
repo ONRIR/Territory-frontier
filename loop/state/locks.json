@@ -1,6 +1,6 @@
 {
-  "holder": null,
-  "task": null,
-  "acquiredAt": null,
-  "expiresAt": null
+  "holder": "reviewer",
+  "task": "T-008-economy",
+  "acquiredAt": "2026-12-07T08:12:44.007Z",
+  "expiresAt": "2026-12-07T10:12:44.007Z"
 }
