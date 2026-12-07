@@ -1364,6 +1364,20 @@
           "event": "task-registered"
         }
       ]
+    },
+    "T-020b-the-mutation-recipe-names-its-failure": {
+      "id": "T-020b-the-mutation-recipe-names-its-failure",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T16:55:50.000Z",
+          "event": "task-registered"
+        }
+      ]
     }
   }
 }

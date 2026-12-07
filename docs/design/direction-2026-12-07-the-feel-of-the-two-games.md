@@ -81,4 +81,33 @@ the movement, combat and expansion feel first; then the extra layers; drawing on
 is **a plan and a cost, and nothing else**, until Main has read the plan and the owner has seen what it costs. No
 engine rewrite begins before that.
 
-Palette and colour stay out of scope throughout: colour is the owner's decision and it is still open.
+Palette and colour stay out of scope throughout, and nothing visual is built before the visual stage. The owner
+has now given his direction for that stage, and it is recorded in the section below: his own words are the
+decision, and only the stage itself is still open.
+
+## The owner's visual direction, and the two layers it splits into
+
+Recorded 7 December 2026. He resolved the apparent clash himself at 18:56 EET: the two descriptions are not in
+competition, because they describe different layers of the same screen.
+
+- **The world is muted.** The terrain, the nation colours and the borders on the map stay pale and muted, which is
+  what `game-design.md` already carries (plains light green, snow pale white and blue, nation colours kept
+  distinguishable). The earlier note that the map keeps pale colours is about this layer, and it stands.
+- **The chrome is dark.** The interface around the map is near-black with dark gold: hex-edged buttons, one unified
+  set of military icons, a resources bar, command buttons, an army-share selector.
+- **No time buttons at all.** No turn counter, no end-turn control, and no play, pause or fast-forward control on the
+  play screen. The game runs on its own, and the income on the resource bar reads per second rather than per turn.
+
+When the visual stage comes, which stays the last stage, the player palette and the terrain palette are
+**re-baselined together** to a muted set, with borders slightly darker than the fills they surround, and the
+interface stays dark. One re-baseline, not two: a border can only be slightly darker than its fill if both are set
+in the same change.
+
+Two consequences for the record, neither of them acted on here:
+
+- **The plan's page loop assumes controls this direction removes.** `plan-2026-12-07-the-real-time-arc.md` revision 2
+  has pause and a speed control in the page loop, and lists "pausing to think" as an exploit it closes. The owner's
+  direction has no time buttons at all, so that part of the plan needs amending. The amendment is with Main, and no
+  part of the plan is edited on the strength of this note alone.
+- **Nothing visual is built now.** T-017 is the task in flight, and every task before the visual stage keeps drawing
+  in the palette that exists.

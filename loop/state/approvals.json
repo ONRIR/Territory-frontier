@@ -463,6 +463,22 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 18:54 EET, after resolving T-016 to DONE",
       "note": "Main's order after the false T-016 escalation, and his authorisation for this change only. (1) A gate run that ends without its summary is not a failing test: it is not a run. `gateOutcome` reads the summary block, a run with no summary is retried once, and if the second attempt is unreadable the submit refuses with the log path instead of recording FAIL and escalating. Proved with the new read-only verb `gate-read` against the three real cases: the truncated gate-r1-main.log now reads INCOMPLETE, the reviewer's gate-r1-reviewer.log reads PASS pass=246 fail=0, and a synthetic failing log reads FAIL. (2) The gate streams into its log as it runs, so a killed run leaves a partial log that names its tree rather than no log at all. (3) The heavy run is split out of the submit: `gate [role]` runs the gate on that role's own worktree under the same label submit looks for, and `runGate` reuses a readable log whose header names the same tree, so no single command has to hold a 95-145 second run inside a 120 second limit. No other behaviour of the orchestrator changes: the same commands, the same states, the same gate command from loop/config.json."
+    },
+    {
+      "id": "A-033",
+      "kind": "record",
+      "paths": [
+        "docs/design/direction-2026-12-07-the-feel-of-the-two-games.md",
+        "loop/state/board.json",
+        "loop/tasks/T-020b-the-mutation-recipe-names-its-failure/task.md",
+        "loop/tasks/T-020b-the-mutation-recipe-names-its-failure/acceptance.md",
+        "loop/state/approvals.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 18:54 and 18:56 EET",
+      "note": "Main's two orders at 18:54 and 18:56 EET on 2026-12-07, after resolving T-016 to DONE. (1) O-4 becomes its own task rather than a fold into the closed T-016, the way O-7 became T-020. It is registered as T-020b-the-mutation-recipe-names-its-failure, which sorts after T-020 and before T-021, with task.md and acceptance.md written from O-4's measured finding: one dropped `</g>` does not reach the unclosed-panel branch, it fails the exact count at 455 rects against 434, and the unclosed branch needs the minimap's `</g>` and the data-hud group's `</g>` dropped together. Its one criterion changes docstring prose only; no assertion, threshold or test body moves. (2) The owner's visual direction is recorded in the direction document as his direction for the visual stage, which stays last. He resolved the apparent clash himself at 18:56: the pale colours are the world (terrain, nation colours, borders) and stand, the near-black with dark gold is the chrome around it, and the visual stage re-baselines the player and terrain palettes together to a muted set with borders slightly darker than their fills. Also recorded there: no time buttons at all, no turn counter, no end-turn and no play, pause or fast-forward on the play screen, with the resource bar's income per second. The note also records, without acting on it, that the plan's page loop has pause and a speed control and needs amending; that amendment is Main's call and no part of the plan is edited here. Nothing visual is built, and no src/ or tests/ file is in this commit.\n"
     }
   ]
 }
