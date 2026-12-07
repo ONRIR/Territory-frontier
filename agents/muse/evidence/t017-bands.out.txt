@@ -1,18 +1,45 @@
-node:internal/modules/run_main:123
-    triggerUncaughtException(
-    ^
 
-Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/tmp/tf/.worktrees/architect/agents/src/render/camera.mjs' imported from /tmp/tf/.worktrees/architect/agents/muse/evidence/t017-bands.mjs
-Did you mean to import "../../../../../src/render/camera.mjs"?
-    at finalizeResolution (node:internal/modules/esm/resolve:275:11)
-    at moduleResolve (node:internal/modules/esm/resolve:865:10)
-    at defaultResolve (node:internal/modules/esm/resolve:989:11)
-    at #cachedDefaultResolve (node:internal/modules/esm/loader:747:20)
-    at ModuleLoader.resolve (node:internal/modules/esm/loader:724:38)
-    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:320:38)
-    at ModuleJob._link (node:internal/modules/esm/module_job:182:49) {
-  code: 'ERR_MODULE_NOT_FOUND',
-  url: 'file:///tmp/tf/.worktrees/architect/agents/src/render/camera.mjs'
-}
+== 844x390
+   map rect        x=133.4 y=8.0 w=577.1 h=374.0 bottom=382.0
+   map share       65.57% of the viewport
+   strip        y 0..30  h 30
+   rail         y 36..286  h 250
+   leaderboard  y 36..153  h 117
+   card         y 292..390  h 98
+   toast        y 308..331  h 23
+   minimap      y 337..390  h 53
+   actionBar    y 356..390  h 34
+   drawn map       432 polygons, y 8.0..382.0 (rect 8.0..382.0)
+   clip paths      0 in the drawing
 
-Node.js v22.23.5
+== 393x852
+   map rect        x=8.0 y=303.8 w=377.0 h=244.3 bottom=548.2
+   map share       27.51% of the viewport
+   strip        y 0..60  h 60
+   rail         y 66..304  h 238
+   card         y 66..304  h 238
+   leaderboard  y 66..208  h 142
+   toast        y 214..304  h 90
+   minimap      y 657..773  h 116
+   actionBar    y 779..852  h 73
+   BACKGROUND      y 60..66  6px before rail
+   BACKGROUND      y 548..657  109px before minimap
+   BACKGROUND      y 773..779  6px before actionBar
+   drawn map       432 polygons, y 303.8..548.2 (rect 303.8..548.2)
+   clip paths      0 in the drawing
+
+== 360x800
+   map rect        x=8.0 y=288.5 w=344.0 h=222.9 bottom=511.5
+   map share       26.63% of the viewport
+   strip        y 0..60  h 60
+   rail         y 66..289  h 223
+   card         y 66..289  h 223
+   leaderboard  y 66..208  h 142
+   toast        y 214..289  h 75
+   minimap      y 616..725  h 109
+   actionBar    y 731..800  h 69
+   BACKGROUND      y 60..66  6px before rail
+   BACKGROUND      y 511..616  105px before minimap
+   BACKGROUND      y 725..731  6px before actionBar
+   drawn map       432 polygons, y 288.5..511.5 (rect 288.5..511.5)
+   clip paths      0 in the drawing

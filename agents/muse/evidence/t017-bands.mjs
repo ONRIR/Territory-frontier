@@ -7,9 +7,9 @@
  * background between two regions is a number here rather than an impression from a screenshot.
  */
 
-import { fitCamera } from '../../src/render/camera.mjs';
-import { fittedMapRect, layoutHud } from '../../src/ui/layout.mjs';
-import { DEMO, demoState, demoScreen } from '../../src/ui/screen.mjs';
+import { fitCamera } from '../../../src/render/camera.mjs';
+import { fittedMapRect, layoutHud } from '../../../src/ui/layout.mjs';
+import { DEMO, demoState, demoScreen } from '../../../src/ui/screen.mjs';
 
 const SIZES = [{ width: 844, height: 390 }, { width: 393, height: 852 }, { width: 360, height: 800 }];
 
