@@ -3022,7 +3022,7 @@ function selectedFor({ map, ownership, playerId, playerIds, totals, ledger, buil
  * `selectedId` defaults to the first player id in sorted order, so a caller that has not chosen a
  * nation yet still gets a card that describes a nation on the map rather than nothing.
  */
-function buildSnapshot({ state, map, ownership, turn = 0, selectedId, selectedTile = null } = {}) {
+function buildSnapshot({ state, map, ownership, turn = 0, selectedId, selectedTile = null, goldDelta = null } = {}) {
   // T-014's D-002: the screen is given a state, and everything it draws comes from it. The old
   // `{ map, ownership, turn }` shape still works for the tests that call the snapshot directly; it gets an
   // empty ledger, no buildings and no units, so its treasury reads 0 and its army 0 rather than inventing them.
@@ -3077,7 +3077,11 @@ function buildSnapshot({ state, map, ownership, turn = 0, selectedId, selectedTi
     turn: turn_,
     resources: resourcesFor(selectedTotals, {
       gold: ledger.balanceOf(chosen),
-      goldDelta: selectedIncome.ok ? selectedIncome.income.gold : 0,
+      // T-014's D-005 as O-12 corrected it: when a step ran, the chip's delta is the movement the ledger
+      // actually made - balance after less balance before - and never the settlement's reported net, which
+      // is one upkeep short until T-015 lands. With no step to measure, the nation's net income stands in,
+      // and T-015 makes the two the same number.
+      goldDelta: goldDelta === null ? (selectedIncome.ok ? selectedIncome.income.gold : 0) : goldDelta,
     }),
     nations: ranked,
     selected: selectedFor({
@@ -3643,11 +3647,14 @@ function layoutHud({ viewport, rows, mapRect } = {}) {
   }
   const { strip, card, leaderboard, actionBar, rail, minimap, toast } = laid;
 
+  // T-014's O-11: every hit carries the panel it belongs to, so the drawing can say which panel a
+  // box is in and A4's test can check the box against that panel's own rectangle instead of the
+  // viewport's edges.
   const hits = [
-    ...strip.hits,
-    ...card.buttons.map((button) => ({ id: `build-${BUILD_BUTTONS[button.slot].id}`, ...button.box })),
-    ...actionBar.entries.map((entry) => ({ id: `action-${ACTION_ENTRIES[entry.slot].id}`, ...entry.box })),
-    ...rail.buttons.map((button) => ({ id: `rail-${RAIL_BUTTONS[button.slot].id}`, ...button.box })),
+    ...strip.hits.map((hit) => ({ ...hit, panel: 'strip' })),
+    ...card.buttons.map((button) => ({ id: `build-${BUILD_BUTTONS[button.slot].id}`, ...button.box, panel: 'card' })),
+    ...actionBar.entries.map((entry) => ({ id: `action-${ACTION_ENTRIES[entry.slot].id}`, ...entry.box, panel: 'actionBar' })),
+    ...rail.buttons.map((button) => ({ id: `rail-${RAIL_BUTTONS[button.slot].id}`, ...button.box, panel: 'rail' })),
   ];
 
   return {
@@ -3966,7 +3973,7 @@ function drawToast({ hud, snapshot }) {
 function drawHits({ hud }) {
   return hud.hits
     .map((hit) => `<rect x="${formatNumber(hit.x)}" y="${formatNumber(hit.y)}" width="${formatNumber(hit.w)}" height="${formatNumber(hit.h)}"`
-      + ` fill="none" stroke="none" data-hit="${esc(hit.id)}"/>`)
+      + ` fill="none" stroke="none" data-hit="${esc(hit.id)}" data-panel="${esc(hit.panel)}"/>`)
     .join('\n');
 }
 
@@ -3994,14 +4001,18 @@ function drawResult({ hud, result }) {
 function drawHud({ hud, snapshot, mapScene } = {}) {
   if (!hud || !hud.panels) throw new Error('drawHud needs a layout');
   if (!snapshot || !Array.isArray(snapshot.resources)) throw new Error('drawHud needs a snapshot');
+  // T-014's O-11: each panel's drawing sits in a `<g data-panel="...">`, so the SVG itself says which
+  // panel a text element belongs to. A4's test reads that, and a box drawn outside its own panel - the
+  // mutation O-11 ran - has nowhere to hide.
+  const group = (name, body) => `<g data-panel="${esc(name)}">\n${body}\n</g>`;
   return [
-    drawStrip({ hud, snapshot }),
-    drawLeaderboard({ hud, snapshot }),
-    drawCard({ hud, snapshot }),
-    drawActionBar({ hud }),
-    drawRail({ hud }),
-    drawMinimap({ hud, mapScene }),
-    drawToast({ hud, snapshot }),
+    group('strip', drawStrip({ hud, snapshot })),
+    group('leaderboard', drawLeaderboard({ hud, snapshot })),
+    group('card', drawCard({ hud, snapshot })),
+    group('actionBar', drawActionBar({ hud })),
+    group('rail', drawRail({ hud })),
+    group('minimap', drawMinimap({ hud, mapScene })),
+    group('toast', drawToast({ hud, snapshot })),
     drawHits({ hud }),
   ].join('\n');
 }
@@ -4218,6 +4229,11 @@ function demoScreen({
   let drawn = before;
   let refused = [];
   let outcomes = [];
+  // T-014's O-12: `step` advances the state it is given in place, so the balance a step starts from has to be
+  // read before it runs. This is the only reading of the past the screen takes, and it exists so the chip's
+  // delta is the movement the ledger actually made.
+  const deltaPlayer = selectedPlayerId(before, selected);
+  const goldBefore = before.ledger.balanceOf(deltaPlayer);
   if (!legacy && Array.isArray(commands) && commands.length > 0) {
     const stepped = step({ state: before, commands });
     drawn = stepped.state;
@@ -4228,7 +4244,13 @@ function demoScreen({
     const { svg } = drawState({ state: drawn, selected, viewport, result: null });
     return svg;
   }
-  const drawnScreen = drawState({ state: drawn, selected, viewport, result });
+  // T-014's O-12: the money chip's delta is the movement this step actually made - the balance it ended at less
+  // the balance it started from - never the settlement's reported net, which is one upkeep short until T-015
+  // lands. The drawn value and the drawn delta therefore describe the same movement. A step that moved no gold
+  // (a refused command with no end-step in it) has no movement to print, so the nation's forecast stands in.
+  const movement = outcomes.length > 0 ? drawn.ledger.balanceOf(deltaPlayer) - goldBefore : 0;
+  const goldDelta = movement === 0 ? null : movement;
+  const drawnScreen = drawState({ state: drawn, selected, viewport, result, goldDelta });
   const { svg, hud } = drawnScreen;
   const playerId = selectedPlayerId(drawn, selected);
   const tile = selectedTile(drawn, playerId, selected);
@@ -4259,13 +4281,13 @@ function selectedTile(state, playerId, selected) {
 }
 
 /** One draw: the snapshot, the layout, the camera, the scene, the overlay and the bytes. */
-function drawState({ state, selected, viewport, result }) {
+function drawState({ state, selected, viewport, result, goldDelta = null }) {
   const map = state.map;
   const ownership = state.ownership;
   const playerId = selectedPlayerId(state, selected);
   const playerIds = [...new Set(ownership.entries().map(([, owner]) => owner))].sort();
   const tile = selectedTile(state, playerId, selected);
-  const snapshot = buildSnapshot({ state, selectedId: playerId, selectedTile: tile });
+  const snapshot = buildSnapshot({ state, selectedId: playerId, selectedTile: tile, goldDelta });
   // T-007 (O-1): the camera is fitted once, the rectangle the map is drawn at is derived from it,
   // and both the scene and the layout are given it. Before this the layout ran one line before
   // `fitCamera` and could not see the bands the fit leaves.

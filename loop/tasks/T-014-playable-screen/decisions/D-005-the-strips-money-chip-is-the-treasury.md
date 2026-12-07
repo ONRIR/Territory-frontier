@@ -47,3 +47,23 @@ enumeration records it as not drawn rather than as a number without a source.
 
 A design that wants the resource sum on screen as its own chip, which would mean a seventh chip or a second
 strip row and an arrangement decision of its own. Nothing in RUN-002 asks for it.
+
+## Correction, round 2 (2026-12-07): the delta is the movement, not the settlement's report
+
+O-12 measured the first version of this decision against the engine and it did not hold. The chip drew the
+ledger's balance as its value and `nationIncome(...).income.gold` as its delta, and on the demo state those two
+numbers describe different movements: one `end-step` reports 47 net gold and moves the balance 24, because
+`stepEconomy` debits the upkeep and then reports an income already net of it. The chip printed +47 beside a
+treasury that had fallen by 24, and A2's test certified the pair.
+
+The operator's ruling at 15:35 is that the chip's delta is the movement the step actually made - the balance it
+ended at less the balance it started from - and the settlement's reported net is not printed beside a value it
+does not describe. `demoScreen` reads the starting balance before it steps (the state is advanced in place), and
+the snapshot takes that measurement as its delta. A step that moved no gold has no movement to print, so the
+nation's forecast stands in, which is what keeps a refused build from changing anything but the turn.
+
+**The engine is still wrong, and this decision does not fix it.** The double charge is registered as T-015 and
+must not be absorbed by the display. Until T-015 lands the settlement's `income.gold` is one upkeep above the
+movement: the card's INCOME/TURN prints that forecast and the chip prints the measurement, and T-015 makes them
+the same number. A2 asserts that the two differ, so the day T-015 lands that assertion is the alarm that says
+D-005 needs re-reading.
