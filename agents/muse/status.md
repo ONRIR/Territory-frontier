@@ -733,7 +733,7 @@ measurement visible on the screen, 3557 to 3677 is 120 over five steps). Both im
 The reviewer left two minors open and the operator ordered both registered as their own task, not folded into
 T-015: `1fe47e0` registers T-016 (A-018). O-14 is A4's blind spot - the panel body is found by the first `</g>`,
 so the leaderboard's seven strings read as four and nothing but strings and hits is checked in any panel, the
-minimap's 434 tiles included, and a map shifted 120 px out of its panel passes. O-15 is the chip's delta
+minimap's 434 rects included (432 tile rects, its own background and the viewport indicator), and a map shifted 120 px out of its panel passes. O-15 is the chip's delta
 fallback decided from the number instead of from whether an accepted end-step ran. T-016 is queued behind T-015
 and lands before any renderer task builds on the A4 pattern.
 
@@ -1166,3 +1166,25 @@ Two orchestrator commits, both Main's orders.
 I also dry-ran the built page at all three sizes before the reviewer's verdict and looked at the pictures: the drawing
 fills the frame in portrait and landscape, no letterbox, no clipped right edge. That is a self-check, not the
 deliverable - the renders I send will be at device scale 2 and inspected as a set.
+
+## 2026-12-07 19:50 - A-042 in the orchestrator, A-043 in the direction document, and the tile count settled
+
+The operator ruled at 19:39 that the submit's scope check is the defect, not the branch: it refused a diff that
+touched `tests/adversarial/**`, when what it must refuse is the architect changing those files. Landed on main as
+`orchestrator: A-042` (7a0c2e2), proved in `tests/unit/orchestrator-scope-attribution.test.mjs`, six tests, both
+directions against a real repository: the reviewer's commit under that path reaching this branch by merge is allowed
+(it carries the architect's author string on purpose), an architect commit under that path is refused with the same
+message it gave before (it carries the reviewer's author string on purpose, and the spoof changes nothing), and a
+path both sides touched stays the architect's. The decision is made from the orchestrator's own record - the branch
+tip it hands a role at the start of a turn, now written to the board as `turn-started.branchHead`, plus reachability
+from the other role's branch or the integration branch - and never from the git author field.
+
+The operator's correction at 19:44 is in the direction document as A-043 (0ad3188): motion smoothness, border shape
+and world detail are three separate things with three different answers, the lattice limits the shape, and the
+merged-outline work delivers clean borders on a coarse lattice and not territorial.io's look.
+
+**The tile count, settled once from the board data.** 24 by 18 is 432 tiles: `demoState().map.tiles.size` is 432, the
+terrain totals sum to 432 (plains 190, forest 126, mountains 52, desert 32, water 32, river 0), and the drawn scene is
+432 polygons, one per tile, so the drawing emits every tile and no tile is missing. The 434 I reported was never a
+tile count: it is the number of rects inside the minimap panel body, which is 432 tile rects plus the minimap's own
+background and the viewport indicator rect. Every number in the repository already said 432 and is right.
