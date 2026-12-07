@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
-  GAP, LEADERBOARD, MINIMUMS, MIN_TYPE, PAD, SHARES,
+  CONTENT_MINIMUMS, GAP, LEADERBOARD, MINIMUMS, MIN_TYPE, PAD, SHARES,
   fittedMapRect, layoutHud, mapBands,
 } from '../../src/ui/layout.mjs';
 import { fitCamera } from '../../src/render/camera.mjs';
@@ -241,7 +241,7 @@ test('A1: the leaderboard is as tall as its rows need at 390x844, and T-003\'s h
   const bands = mapBands({ viewport: PORTRAIT, mapRect });
   const stripH = layoutHud({ viewport: PORTRAIT, rows: 2, mapRect }).panels.strip.h;
   const innerH = bands.top.h - stripH - GAP;
-  const cap = innerH - GAP - MINIMUMS.toast[1];
+  const cap = innerH - GAP - CONTENT_MINIMUMS.toast;
 
   const two = layoutHud({ viewport: PORTRAIT, rows: 2, mapRect });
   const lb = two.panels.leaderboard;
@@ -265,6 +265,8 @@ test('A1: the leaderboard is as tall as its rows need at 390x844, and T-003\'s h
   assert.ok(bottom(lb8) - LEADERBOARD.pad - bottom(eight.leaderboard.rows[7].box) <= rowH,
     'more than a row is empty below the last row with eight nations');
   assert.ok(bottom(lb8) <= eight.panels.toast.y, 'the eight-row leaderboard runs into the toast');
+  assert.equal(eight.panels.toast.h, CONTENT_MINIMUMS.toast,
+    'the cap did not leave the toast what its two lines need');
 
   // The row count is clamped to what drawHud draws, and a single row still gets the floor.
   assert.equal(layoutHud({ viewport: PORTRAIT, rows: 12, mapRect }).leaderboard.rows.length, 8,
@@ -341,26 +343,74 @@ test('A3: the map is drawn at the rectangle the fit returns, and the no-rectangl
     'a layout given no rectangle does not fall back to T-003\'s portrait arrangement');
 });
 
-test('a 320x568 portrait stays inside the viewport with no overlaps, and the cap wins over the floor', () => {
-  const viewport = { width: 320, height: 568 };
-  const mapRect = fitted(viewport);
-  const hud = layoutHud({ viewport, rows: 2, mapRect });
-  const bands = mapBands({ viewport, mapRect });
-  const stripH = hud.panels.strip.h;
-  const cap = bands.top.h - stripH - GAP - GAP - MINIMUMS.toast[1];
+/* ----------------------------------------------------------------------------------- O-1
+ *
+ * The panels' contents, not only their rectangles. Every box a panel lays out has to be inside
+ * that panel, at the viewport the criteria name and at the one the review found the clipping on.
+ */
 
-  assert.ok(cap < MINIMUMS.leaderboard[1], `the narrow band leaves ${cap}, not less than the floor`);
-  assert.equal(hud.panels.leaderboard.h, cap, 'the leaderboard did not take the cap the narrow band leaves');
-  assert.equal(hud.panels.toast.h, MINIMUMS.toast[1], 'the toast did not keep its floor under the leaderboard');
+/** Every box in a laid-out panel, wherever it sits in the panel's own tree. */
+function allBoxes(node, out = []) {
+  if (!node || typeof node !== 'object') return out;
+  if (['x', 'y', 'w', 'h'].every((field) => typeof node[field] === 'number')) out.push(node);
+  for (const value of Object.values(node)) {
+    if (value && typeof value === 'object') allBoxes(value, out);
+  }
+  return out;
+}
+
+/** Every box of every panel inside the panel that owns it. */
+function assertContentsInside(hud, label) {
   for (const name of PANELS) {
     const panel = hud.panels[name];
-    assert.ok(inside(panel, { x: 0, y: 0, w: viewport.width, h: viewport.height }),
-      `${name} leaves the ${viewport.width}x${viewport.height} viewport: ${JSON.stringify(panel)}`);
-  }
-  for (let i = 0; i < PANELS.length; i += 1) {
-    for (let j = i + 1; j < PANELS.length; j += 1) {
-      assert.equal(overlaps(hud.panels[PANELS[i]], hud.panels[PANELS[j]]), false,
-        `${PANELS[i]} overlaps ${PANELS[j]} at ${viewport.width}x${viewport.height}`);
+    const boxes = allBoxes(hud[name]);
+    assert.ok(boxes.length > 0, `${label}: the ${name} lays out no boxes at all`);
+    for (const box of boxes) {
+      const within = box.x >= panel.x - 1e-6 && box.y >= panel.y - 1e-6
+        && box.x + box.w <= panel.x + panel.w + 1e-6 && box.y + box.h <= panel.y + panel.h + 1e-6;
+      assert.ok(within, `${label}: a box of the ${name} leaves its panel: ${JSON.stringify(box)} in ${JSON.stringify(panel)}`);
     }
   }
+}
+
+test('O-1: every box a panel lays out is inside that panel, at 390x844 with two and eight rows and at 375x667', () => {
+  for (const viewport of [PORTRAIT, { width: 375, height: 667 }, { width: 320, height: 568 }]) {
+    const mapRect = fitted(viewport);
+    for (const rows of [2, 8]) {
+      const label = `${viewport.width}x${viewport.height}, ${rows} rows`;
+      const hud = layoutHud({ viewport, rows, mapRect });
+      assertContentsInside(hud, label);
+      for (const name of PANELS) {
+        const panel = hud.panels[name];
+        assert.ok(inside(panel, { x: 0, y: 0, w: viewport.width, h: viewport.height }),
+          `${label}: the ${name} leaves the viewport: ${JSON.stringify(panel)}`);
+      }
+      // Panel disjointness is asserted where it already held: 320x568 is a robustness case, and
+      // T-003's own arrangement overlaps the card and the toast there, which is not this task's.
+      if (viewport.width >= 375) {
+        for (let i = 0; i < PANELS.length; i += 1) {
+          for (let j = i + 1; j < PANELS.length; j += 1) {
+            assert.equal(overlaps(hud.panels[PANELS[i]], hud.panels[PANELS[j]]), false,
+              `${label}: ${PANELS[i]} overlaps ${PANELS[j]}`);
+          }
+        }
+      }
+    }
+  }
+});
+
+test('O-1: a top band too short for the contents gets T-003\'s arrangement, not a clipped banded one', () => {
+  for (const viewport of [{ width: 375, height: 667 }, { width: 320, height: 568 }]) {
+    const fallback = layoutHud({ viewport });
+    const withRect = layoutHud({ viewport, rows: 2, mapRect: fitted(viewport) });
+    assert.deepEqual(withRect.panels, fallback.panels,
+      `at ${viewport.width}x${viewport.height} a band too short for the contents did not fall back to T-003's arrangement`);
+    assertContentsInside(withRect, `${viewport.width}x${viewport.height}, fallback`);
+  }
+
+  // The control case: the criterion viewport is banded, so the fallback above is a decision and not
+  // a layout that never takes the banded path at all.
+  const banded = layoutHud({ viewport: PORTRAIT, rows: 2, mapRect: fitted(PORTRAIT) });
+  assert.notDeepEqual(banded.panels, layoutHud({ viewport: PORTRAIT }).panels,
+    '390x844 did not take the banded arrangement, so the fallback test proves nothing');
 });

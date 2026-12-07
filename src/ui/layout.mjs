@@ -76,6 +76,14 @@ export const MINIMUMS = Object.freeze({
  */
 export const LEADERBOARD = Object.freeze({ pad: 4, title: 12, gap: 2, row: 27, maxRows: 8 });
 
+/**
+ * What a panel's own contents need, where the declared `MINIMUMS` are a design floor rather than a
+ * measurement (O-1). The toast is the one that bites: `layoutToast` draws a 12-pixel title and, 2
+ * below it, a 14-pixel detail line inside 6 pixels of padding top and bottom, so its two lines need
+ * 40 and a 26-pixel toast clips the second one. The cap that leaves the toast its room uses this.
+ */
+export const CONTENT_MINIMUMS = Object.freeze({ toast: 6 + 12 + 2 + 14 + 6 });
+
 /** One strip row: 30 pixels is 7.7% of 390, and two rows are what portrait gives the strip. */
 const ROW_H = 30;
 
@@ -195,6 +203,25 @@ function clampRows(rows) {
   return Math.min(Math.max(n, 1), LEADERBOARD.maxRows);
 }
 
+/** Every box a laid-out panel carries, wherever it sits in the panel's own tree (O-1). */
+function boxesOf(node, out = []) {
+  if (!node || typeof node !== 'object') return out;
+  if (['x', 'y', 'w', 'h'].every((field) => typeof node[field] === 'number')) out.push(node);
+  for (const value of Object.values(node)) {
+    if (value && typeof value === 'object') boxesOf(value, out);
+  }
+  return out;
+}
+
+/** Whether every box a panel lays out is inside that panel (O-1). */
+function contentsFit(panels, laid) {
+  return Object.keys(panels).every((name) => {
+    const panel = panels[name];
+    return boxesOf(laid[name]).every((box) => box.x >= panel.x - 1e-6 && box.y >= panel.y - 1e-6
+      && box.x + box.w <= panel.x + panel.w + 1e-6 && box.y + box.h <= panel.y + panel.h + 1e-6);
+  });
+}
+
 /** The height the leaderboard's title and `rows` rows need at the natural row height (D-001). */
 export function leaderboardContent(rows) {
   const n = clampRows(rows);
@@ -245,7 +272,7 @@ function bandedPortraitPanels({ vw, vh, mapRect, rows }) {
   const rightW = Math.max(MINIMUMS.leaderboard[0], MINIMUMS.toast[0]);
   const innerY = stripH + GAP;
   const innerH = Math.max(0, bands.top.h - innerY);
-  const cap = Math.max(0, innerH - GAP - MINIMUMS.toast[1]);
+  const cap = Math.max(0, innerH - GAP - CONTENT_MINIMUMS.toast);
   const leadH = Math.min(Math.max(leaderboardContent(rows), MINIMUMS.leaderboard[1]), cap);
   const actW = Math.min(Math.max(px(SHARES.actionBar[0] * vw), MINIMUMS.actionBar[0]), vw - GAP * 2);
   const actH = Math.max(px(SHARES.actionBar[1] * vh), MINIMUMS.actionBar[1]);
@@ -464,6 +491,19 @@ function layoutToast({ panel, orientation }) {
   };
 }
 
+/** One pass over the seven panels, from the rectangles to every box inside them. */
+function layoutPanels({ panels, orientation, rows }) {
+  return {
+    strip: layoutStrip({ panel: panels.strip, orientation }),
+    card: layoutCard({ panel: panels.card, orientation }),
+    leaderboard: layoutLeaderboard({ panel: panels.leaderboard, orientation, rows }),
+    actionBar: layoutActionBar({ panel: panels.actionBar, orientation }),
+    rail: layoutRail({ panel: panels.rail, orientation }),
+    minimap: layoutMinimap({ panel: panels.minimap, orientation }),
+    toast: layoutToast({ panel: panels.toast, orientation }),
+  };
+}
+
 /**
  * `{ viewport, rows, mapRect }` to every rectangle the screen uses.
  *
@@ -483,25 +523,22 @@ export function layoutHud({ viewport, rows, mapRect } = {}) {
   const vh = px(viewport.height);
   const orientation = vw >= vh ? 'landscape' : 'portrait';
   const count = clampRows(rows);
-  // Portrait arranges into the bands the fitted map leaves when it is given the rectangle (O-1);
-  // without one there is no band to arrange into, so it falls back to T-003's arrangement, which is
-  // what the adversarial sweep measures.
-  const banded = orientation === 'portrait' && mapRect !== undefined && mapRect !== null;
-  const panels = orientation === 'landscape'
-    ? landscapePanels(vw, vh)
-    : (banded ? bandedPortraitPanels({ vw, vh, mapRect, rows: count }) : portraitPanels(vw, vh));
-
-  const strip = layoutStrip({ panel: panels.strip, orientation });
-  const card = layoutCard({ panel: panels.card, orientation });
-  const leaderboard = layoutLeaderboard({
-    panel: panels.leaderboard,
-    orientation,
-    rows: banded ? count : LEADERBOARD.maxRows,
-  });
-  const actionBar = layoutActionBar({ panel: panels.actionBar, orientation });
-  const rail = layoutRail({ panel: panels.rail, orientation });
-  const minimap = layoutMinimap({ panel: panels.minimap, orientation });
-  const toast = layoutToast({ panel: panels.toast, orientation });
+  // Portrait arranges into the bands the fitted map leaves when it is given the rectangle (O-1) and
+  // the band can hold what the panels' own contents need (O-1 of the code round); otherwise - and
+  // without a rectangle at all - it is T-003's arrangement, which is also what the adversarial sweep
+  // measures. The check is on the contents themselves, not on a table of heights: a band that is too
+  // short for five rail buttons or two toast lines falls back rather than drawing text over the map.
+  let panels = orientation === 'landscape' ? landscapePanels(vw, vh) : portraitPanels(vw, vh);
+  let laid = layoutPanels({ panels, orientation, rows: LEADERBOARD.maxRows });
+  if (orientation === 'portrait' && mapRect !== undefined && mapRect !== null) {
+    const candidate = bandedPortraitPanels({ vw, vh, mapRect, rows: count });
+    const candidateLaid = layoutPanels({ panels: candidate, orientation, rows: count });
+    if (contentsFit(candidate, candidateLaid)) {
+      panels = candidate;
+      laid = candidateLaid;
+    }
+  }
+  const { strip, card, leaderboard, actionBar, rail, minimap, toast } = laid;
 
   const hits = [
     ...strip.hits,

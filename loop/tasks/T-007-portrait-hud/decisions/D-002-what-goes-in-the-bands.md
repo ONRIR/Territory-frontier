@@ -35,13 +35,17 @@ measured too: top 60.7%, bottom 73.8%. Neither band reaches 90% that way, so it 
 by naming both bands, and it leaves the leaderboard's column with a blank tail above the map, which
 is the look O-8 objected to.
 
-**A narrow portrait gets a narrow card, not a broken screen.** Every rectangle is derived, so at 320
-wide the card falls to 100 and the right column keeps its 180: inside the viewport, no overlap, and
-below the card's own minimum. That is the honest outcome of a 320-wide screen with a rail, a
-leaderboard and a toast that all have floors; the alternative is a card that overflows, which is
-worse. At 320x568 the top band is 185.5 tall, so D-001's cap (87.5) is below its floor and wins, and
-the toast keeps its 26 pixels under a shorter leaderboard. No panel leaves the viewport and no two
-intersect, which is what the narrow case in the test plan measures.
+**A band too short for the panels' contents gets T-003's arrangement, not a clipped new one.**
+Rectangles inside the viewport are not enough: a panel's own boxes have to be inside it, and a short
+band clips them (O-1 of the code round). So the banded arrangement is taken only when every box the
+seven panels lay out is inside its own panel - checked on the boxes themselves, not on a table of
+heights - and otherwise the layout is T-003's, which is clean at those sizes. Measured: at 390x844
+the band leaves the rail 228.82 inside its padding and the fifth button's label ends at 228, so it
+fits by 0.82; at 375x667 the same label ends 14.82 outside; at 320x568, 22.5 outside. The first is
+banded, the other two are T-003's.
+
+The toast is the other half of it: the cap leaves it `CONTENT_MINIMUMS.toast` (40), the height its
+two lines need, so eight rows at 390x844 leave the toast 40 and its detail line inside it (D-001).
 
 **What this does not do.** It does not move the map, the minimap or the action bar, and it does not
 touch landscape. The card and the leaderboard keep their own internal layouts; only their rectangles
