@@ -37,3 +37,18 @@ animation loop, if the page gets one, calls that same function on each animation
 the elapsed interval so the drawing stays byte-reproducible for a given counter. Say in the plan whether the page
 animates on the phone or the front is shown in renders only, and make A3's test drive the same exported function the
 page calls, so the criterion is a statement about the picture rather than about the test's own loop.
+
+## Architect response
+
+Accepted: the frame is defined now, and the dependency is stated rather than implied. D-005 records that a frame is one
+tick of a caller-advanced counter, that the band's position is a pure function of that counter and the step's diff
+(`bandAt({ diff, frame, framesPerStep })`, exported from the drawing module), and that A3's test drives that same
+exported function frame by frame instead of owning a loop of its own.
+
+The second-order constraint you named decided the answer: no wall clock inside the drawing, so the page's
+byte-identity tests keep their footing - the counter is the input, and the same counter draws the same bytes.
+
+And the plain statement you asked for, in the plan and in D-005: **the page's own loop arrives with T-017b, and this
+task's implementation does not start before it.** The page draws a state per call today, so there is no loop to
+advance a counter; until T-017b lands this task's renders are stills of frames the function produces, and the plan says
+the owner will not see motion before then rather than letting A3's wording imply it.
