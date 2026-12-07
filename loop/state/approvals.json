@@ -433,6 +433,23 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 18:40 EET",
       "note": "Main relayed the owner's confirmation that every decision is confirmed, and the last one is closed: the map editor is cancelled outright, the development side makes the maps and the player only chooses. D-005's open contradiction is therefore settled rather than left open, and the note is closed. The design document's section 17 and roadmap keep listing an editor and stay as the owner wrote them; those lines are history under the same rule D-004 applied to the document's 25-minute figure. No editor is built, and no work is done to remove one that does not exist."
+    },
+    {
+      "id": "A-031",
+      "kind": "record",
+      "paths": [
+        "README.md",
+        "docs/design/README.md",
+        "docs/design/game-design.md",
+        "docs/design/decisions.md",
+        "docs/design/plan-2026-12-07-the-real-time-arc.md",
+        "loop/state/approvals.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 18:48 EET, confirmed by the owner at 18:49 EET",
+      "note": "Main's order after the owner's outside review, on the owner's own second instruction. (1) The plan is made findable: it moves to docs/design/plan-2026-12-07-the-real-time-arc.md as its one canonical home, docs/design/README.md indexes it and names it canonical, and the Architect's copy becomes a pointer rather than a second copy. (2) Every reference to a map editor as something this project would build is stripped from the design document: its section 16 now states that the development side makes the maps and the player chooses, and the roadmap phase and product table no longer list an editor. The three mentions left describe OpenFront's own Scenario Editor inside the comparison of the two other games. D-005 stays as the decision that cancelled it, amended to record that the document was amended rather than annotated. (3) The root README describes the real state of the project: what is built and measured, what is not built, that the real-time arc is a plan the owner has not authorised, and where the plan lives. No src/ or tests/ file is in this commit."
     }
   ]
 }

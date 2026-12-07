@@ -1,8 +1,9 @@
 # Territory Frontier
 
 Real-time grand strategy for the web: the speed of Territorial.io with the economy and
-combined arms of OpenFront.io. The full design document is
-[`docs/design/game-design.md`](docs/design/game-design.md).
+combined arms of OpenFront.io. The design work is in [`docs/design/`](docs/design): the
+owner's own document, the direction he set on 2026-12-07, and the plan for the real-time
+arc, which is **a plan and not code**.
 
 **This repository is built by two AI agents, not one.** An Architect implements and an
 independent Reviewer/QA reviews, runs the tests and can reject the work. They are part of
@@ -47,14 +48,19 @@ loop/
   tasks/<task>/      task spec, plan, decisions, objections, reviews, gate logs
   runs/<run>/        transcript of each full loop run
 docs/
-  design/       the game design document
+  design/       the owner's design document, his direction, the real-time plan, the decisions
   protocol/     the AI-to-AI collaboration protocol and both role definitions
+agents/
+  muse/         the Architect's own record: status.md is the handover a stranger picks up
+  discussion/   the infra rules both roles work under, in Main's own terms
 ```
 
 ## Status
 
 | | |
 |---|---|
-| Loop | Built, and through one full cycle. RUN-001 ran six tasks to DONE - T-001 to T-004 and T-006 to T-007, with the portrait task registered as T-005 and renumbered to T-007 before it ran - through plan review, code review, objections and a round cap, and `loop/runs/RUN-001/transcript.md` holds every turn with the state `loop/state/board.json` reached. The orchestrator still has no credentials: each turn ends with a push by hand. |
-| Game | After RUN-001: the core territory model (map generation with six terrains and population and resource per tile, ownership, an integer expansion rule with ordered refusals, a money ledger, canonical serialisation), the hex renderer with a contain-fit camera, the HUD at both viewports with every panel and hit rectangle, map overlays with non-overlapping labels and icons, and the portrait composition. 131 tests pass. What does not exist yet is anything that advances a game: the build buttons and the turn control are hit rectangles, the turn number is demo data, and two card fields are marked PLACEHOLDER. |
-| Next | RUN-002, registered as T-008 to T-014: the playable core loop - economy, buildings, supply, a deterministic step engine, land army and combat, one AI nation, and the screen wired to that state. |
+| Loop | Built, and through one full cycle. RUN-001 ran six tasks to DONE (T-001 to T-004, T-006 and T-007) through plan review, code review, objections and a round cap, and `loop/runs/RUN-001/transcript.md` holds every turn. RUN-002 is in progress: T-008 to T-015 are DONE and T-016 is in review. The orchestrator still has no credentials, so each turn ends with a push by hand. |
+| Built today | The core model (hex map generation with six terrains, population and resources per tile, ownership, an integer expansion rule with ordered refusals, a money ledger, canonical serialisation); the economy (eight resources, tax levels, upkeep, twelve buildings); supply; a deterministic step engine with a command log and a replay; a land army of eight types whose fight reads terrain, supply and experience; one AI nation that plays a whole match to an ending; and the drawn screen, the map with its HUD at both viewports, the panels and their hit rectangles, the nation card and the leaderboard. The gate: `node --test 'tests/**/*.test.mjs'` runs **236 tests, all passing**. |
+| Not built | Everything that would make it real time. Today the game advances one step at a time when a command ends the step; a force is sent as an exact count rather than a share; men exist only because someone recruited them; the map draws no force at all, only ownership; the page draws a state but does not yet listen to a press (T-017b); the screen does not yet fill the device (T-017); and nothing here has been tried on the owner's phone yet. |
+| The real-time arc | A plan and a counted cost, not code: [`docs/design/plan-2026-12-07-the-real-time-arc.md`](docs/design/plan-2026-12-07-the-real-time-arc.md). The owner approved the direction and has not authorised a start, so no file under `src/` or `tests/` has moved for it. |
+| Next | T-016's screen audit in review; then T-017 (the screen fills the device), T-017b (the page listens and plays), the internal three T-018 to T-020, and only then the arc: T-021 to T-023. |

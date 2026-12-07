@@ -81,13 +81,15 @@ What that means for the build:
 **The owner's own decision, relayed by Main at 18:37 EET on 2026-12-07:** cancel the map editor entirely. The
 development side makes the maps; the player only browses and selects one.
 
-**Settled, 18:40 EET the same day.** Main relayed the owner's confirmation that every decision is confirmed and this
-one is closed with them: the map editor is cancelled outright, the development side makes the maps and the player
-only chooses. The contradiction recorded in the first version of this note is therefore resolved, and this note is
-closed rather than left open.
+**Settled, 18:40 EET, and the document amended at 18:48 the same day.** Main relayed the owner's confirmation that
+every decision is confirmed and this one is closed with them: the map editor is cancelled outright, the development
+side makes the maps and the player only chooses. The contradiction recorded in the first version of this note is
+resolved and this note is closed rather than left open.
 
-The design document's section 17 and its roadmap still list a map editor, and they stay as he wrote them. Those
-lines are history under the same rule D-004 applied to the document's 25-minute figure: the owner owns the design,
-so his word sets the rule and the document's line is not the target. Nothing is built to remove an editor that does
-not exist, and no editor is built.
+The owner then asked for the old text not to be kept as history, so the design document was amended rather than
+annotated. Its section 16, which specified the editor's tools and its sharing library, now states the rule in one
+paragraph: the maps are made by the development side and the player chooses among them, with no tools in the game for
+making or editing one. Its roadmap phase and its product table no longer list an editor either. Three mentions remain,
+and they are the ones that describe OpenFront's own Scenario Editor inside the comparison of the two other games:
+those are facts about those games, not plans for this one, and removing them would misstate what the comparison says.
 
