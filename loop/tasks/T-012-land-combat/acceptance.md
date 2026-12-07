@@ -5,24 +5,24 @@ verifying it. Every box needs at least one test that would fail without the work
 
 ## The units
 
-- [ ] **A1** The eight land types carry the attributes the decision record states, recruiting deducts
+- [x] **A1** The eight land types carry the attributes the decision record states, recruiting deducts
       the cost and adds the count, and a type that is not in the table is refused rather than
       approximated.
 
 ## The formula
 
-- [ ] **A2** A test computes P for known B, T, S and E and asserts the number. Each of T, S and E
+- [x] **A2** A test computes P for known B, T, S and E and asserts the number. Each of T, S and E
       moves P in the stated direction with the other two held still.
 
 ## Numbers are not enough
 
-- [ ] **A3** A supplied, experienced smaller force beats a larger unsupplied one in a concrete
+- [x] **A3** A supplied, experienced smaller force beats a larger unsupplied one in a concrete
       scenario the test builds, and the same fight the other way round loses. The design's section 4.2
       sentence is the criterion, not a footnote.
 
 ## Capture and loss
 
-- [ ] **A4** A won fight changes the tile's owner, and the loser's units go as the record states; a
+- [x] **A4** A won fight changes the tile's owner, and the loser's units go as the record states; a
       lost fight changes no ownership.
 
 ## Experience
