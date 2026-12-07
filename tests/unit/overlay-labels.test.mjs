@@ -252,11 +252,11 @@ const GOLDEN = {
     // merged <path> per owner, its subpaths the closed rings of that owner's boundary. The hash moves with it,
     // and the assertions below the loop say what the new layer has to be, so this is a described change
     // rather than a golden number quietly re-pinned.
-    borders: '7cef1768083781d5ee4681d1b185f1ff5f082d1185f35eef2f0cbcb7dc1cbbff',
+    borders: '5363ce767af14f6887c88ef3e0c94e321a820cb58fffe7476fe3993e235b56a4',
     icons: 'ac14c2ef07c32d25bdae412680afe7e4ef1ef2c7aba5384a788d4fc5f9abe723',
   },
   '390x844': {
-    borders: '76f399d94eb016a975f7b6a554b26479c136051fd6f0e7429419c34cc82704ca',
+    borders: 'e50281fa607d9a70ed1fd82637a7f8bc1ae81f764f592cc306d86184d0f043cd',
     icons: '02e8fdd8050bae7cd394de294319063be597cf7a1275bc93f75e9369bab4fdd3',
   },
 };
@@ -283,8 +283,10 @@ test('A2: the border and icon layers of the demo are byte-identical at both view
     // layer is one <path> per owner rather than one element per edge.
     const borders = layerOf(fragment, 'borders');
     assert.equal((borders.match(/<line/g) || []).length, 0, `${key_}: a per-segment <line> border survives`);
-    const owners = new Set([...borders.matchAll(/data-owner="([^"]*)"/g)].map((m) => m[1]));
-    assert.equal((borders.match(/<path/g) || []).length, owners.size, `${key_}: the border is not one path per owner`);
+    const owners = new Set([...borders.matchAll(/<path[^>]*data-owner="([^"]*)"[^>]*data-rings=/g)].map((m) => m[1]));
+    const borderPaths = (borders.match(/<path[^>]*data-rings=/g) || []).length;
+    assert.ok(owners.size >= 2, `${key_}: the demo draws at least two nations`);
+    assert.equal(borderPaths, owners.size, `${key_}: the border is not one path per owner`);
     assert.equal(sha256(layerOf(fragment, 'icons')), GOLDEN[key_].icons, `${key_}: the icon layer changed`);
   }
 

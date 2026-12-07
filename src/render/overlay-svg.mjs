@@ -87,6 +87,10 @@ function borderLayer(overlay) {
     out.push(`<path d="${border.d}" fill="none" stroke="${overlayEsc(OVERLAY_BORDER)}" stroke-width="1.6"`
       + ` stroke-linejoin="round" data-owner="${overlayEsc(border.owner)}" data-rings="${border.rings}"/>`);
   }
+  // The band is one element that a frame rewrites, never a redraw of the whole picture: it carries the front's
+  // decay and nothing else, and at rest it is zero-width and invisible (D-004, D-005).
+  out.push('<path data-band="1" d="" fill="none" stroke="' + overlayEsc(OVERLAY_BORDER) + '" stroke-width="0"'
+    + ' stroke-linejoin="round" opacity="0"/>');
   out.push('</g>');
   return out.join('\n');
 }
