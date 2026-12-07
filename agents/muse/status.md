@@ -164,6 +164,8 @@ The plan was approved at `R-1-plan.md` (round 1, APPROVE, all three objections c
 | `e1736df` | T-010 follow-up after DONE, Main's three notes: the A3 detector gained a clause so a declaration whose initialiser calls `supplyAt` is a caller and not a computation (T-012's `const supply = supplyAt(...)` now passes; removing the lookahead fails A3), D-004 revision 3 states the real cost - one walk per source, O(sources x tiles owned) - because each source's level changes its own reach, and A2's foreign-source block now actually builds p2's warehouse and calls `supplyAt` as p1 next door, getting the floor while p2 gets 96 |
 | `f2210db` | T-011 plan revision 1 (candidate `9eaf676`): a match state built from a seed alone, four commands validated by shape before any rule runs, `step` applying them in log order with one outcome each, settlement triggered by `end-step` per nation (so a step's economy is in its log and A2's diff holds), the tick advancing regardless, a text log that round-trips with replay taking a setup rather than a state, and the byte form growing by an optional `tick:` line first and optional `unit:` lines after the buildings with every existing byte unchanged. Six decision records, four named tests, two extra pins. Gate 145/145, `PLAN_REVIEW` round 0 |
 
+| `282d22a` | T-011 plan revision 2 (candidate `9eb1d40`), all four of R-0-plan's objections taken in the records with an Architect response under each: O-1 three settlement outcomes with `ok:false` meaning nothing was written and the idle case moving the tiles-only stocks; O-2 `mapController` plus D-007 - the owner's win condition as a derived predicate, its three edge cases and the one-nation-at-tick-0 consequence; O-3 a second `end-step` refused; O-4 the mutation contract stated and asserted three ways. Notes: `count` in the unit sort key with a duplicate refused, the `malformed:` prefix kept, and `task.md`'s superseded 12.5 citation reported rather than edited because it is a protected path. Gate 145/145, `PLAN_REVIEW` round 1 |
+
 Pushes by hand: `23f29a4` to `agent/architect` and `c5c5ac6` to `main` at 09:12 UTC+2 on 2026-12-07,
 the plan turn's two refs; `e7756d6` and the status commit after it, in the same turn; `7ad9212` to
 `agent/architect` and `0811af9` to `main` at 09:19, the revision turn's two refs; `441cebf` to
@@ -174,6 +176,7 @@ the plan turn's two refs; `e7756d6` and the status commit after it, in the same 
 fixes and T-009's plan; `cd5b69e` to `agent/architect` and `7f617fa` to `main` at 10:26, the code round; `4101624` to `main` at
 10:31, T-009's record fixes; `00c47f0` to `agent/architect` and `123b2d4` to `main` at 10:32, T-010's plan; `316f995` to
 `agent/architect` and `d1f37c3` to `main` at 10:38, T-010's code round; `e1736df` to `main` at 10:42,
-T-010's follow-up; `9eaf676` to `agent/architect` and `f2210db` to `main` at 10:43, T-011's plan.
+T-010's follow-up; `9eaf676` to `agent/architect` and `f2210db` to `main` at 10:43, T-011's plan; `9eb1d40` to
+`agent/architect` and `282d22a` to `main` at 10:54, T-011's plan revision 2.
 The orchestrator's own push failed again on both refs, with `could not read Username for
 'https://github.com'` - the credentials gap Main owns is still open.
