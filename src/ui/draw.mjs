@@ -189,14 +189,16 @@ function drawCard({ hud, snapshot }) {
   const out = [panel(card, 'card')];
   out.push(rect(card.swatch, selected.color, { rx: 1 }));
   out.push(text(selected.name, card.title, { size: card.title.size, weight: 700, attrs: 'data-field="name"' }));
+  // T-014's D-003: the two PLACEHOLDER fields are gone. The card draws the nation's army and the upkeep it
+  // pays, both from the state, because a number the model does not have must not be on the screen.
   const labels = {
-    population: 'POPULATION', incomePerTurn: 'INCOME/TURN', manpower: 'MANPOWER', stability: 'STABILITY',
+    population: 'POPULATION', incomePerTurn: 'INCOME/TURN', army: 'ARMY', upkeep: 'UPKEEP',
   };
   const values = {
     population: formatValue(selected.population),
     incomePerTurn: formatDelta(selected.incomePerTurn),
-    manpower: formatValue(selected.manpower),
-    stability: `${formatValue(selected.stability)}%`,
+    army: formatValue(selected.army),
+    upkeep: formatValue(selected.upkeep),
   };
   card.fields.forEach((field) => {
     out.push(text(labels[field.id], field.label, { size: field.label.size, fill: DIM, attrs: `data-field="${esc(field.id)}"` }));
@@ -295,6 +297,26 @@ function drawHits({ hud }) {
 }
 
 /** The chrome as an SVG fragment: panels, chips, rows, buttons, glyphs and the hit rectangles. */
+/**
+ * The ending, drawn over the map (T-014's A6, the owner's 14:45 ruling). A draw says it is a draw and names no
+ * winner; a decided match names the winner. Nothing is drawn when no result was given.
+ */
+function drawResult({ hud, result }) {
+  if (!result) return '';
+  const { width } = hud.viewport;
+  const drawn = result.winner === null || result.winner === undefined;
+  const label = drawn ? 'DRAW' : `${String(result.winner).toUpperCase()} WINS`;
+  const detail = String(result.reason ?? '');
+  const box = { x: Math.floor(width / 2) - 90, y: 12, w: 180, h: 26 };
+  return [
+    '<g data-result="1">',
+    rect(box, '#101a22', { stroke: PANEL_STROKE, rx: 3 }),
+    text(label, { ...box, y: box.y + 4, h: 12, size: 11 }, { weight: 700, attrs: `data-ending="${drawn ? 'draw' : 'winner'}"` }),
+    text(detail, { ...box, y: box.y + 15, h: 9, size: 7 }, { fill: DIM, attrs: 'data-ending-reason="1"' }),
+    '</g>',
+  ].join('\n');
+}
+
 export function drawHud({ hud, snapshot, mapScene } = {}) {
   if (!hud || !hud.panels) throw new Error('drawHud needs a layout');
   if (!snapshot || !Array.isArray(snapshot.resources)) throw new Error('drawHud needs a snapshot');
@@ -319,7 +341,7 @@ export function drawHud({ hud, snapshot, mapScene } = {}) {
  * the only touch T-004 makes on the HUD's drawing, and it changes no panel, layout, palette or
  * drawing rule (task.md's out-of-scope bullet, amended at the operator's order).
  */
-export function drawScreen({ hud, snapshot, mapScene, overlay } = {}) {
+export function drawScreen({ hud, snapshot, mapScene, overlay, result = null } = {}) {
   if (!hud || !hud.mapArea) throw new Error('drawScreen needs a layout');
   if (!mapScene || !Array.isArray(mapScene.shapes)) throw new Error('drawScreen needs a map scene');
   if (overlay !== undefined && typeof overlay !== 'string') throw new Error('drawScreen takes an overlay as a string fragment');
@@ -336,6 +358,7 @@ export function drawScreen({ hud, snapshot, mapScene, overlay } = {}) {
     '<g data-hud="1">',
     drawHud({ hud, snapshot, mapScene }),
     '</g>',
+    drawResult({ hud, result }),
     '</svg>',
     '',
   ].join('\n');

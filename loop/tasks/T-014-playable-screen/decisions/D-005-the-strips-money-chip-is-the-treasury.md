@@ -13,8 +13,22 @@ not be met without naming which drawn text is the treasury.
 ## The choice
 
 **The strip's `money` chip is the treasury.** Its value is `state.ledger.balanceOf(playerId)` - gold, which is
-where the number that pays for everything actually lives (T-008 D-004) - and its delta stays the per-turn income,
-`floor(sum of the owned tiles' resource / 10)`, the same figure the card's INCOME/TURN field shows.
+where the number that pays for everything actually lives (T-008 D-004) - and its delta is the gold the nation's
+economy nets each step: `nationIncome({ map, ownership, playerId, taxLevel, buildings }).income.gold`, the same
+figure `stepEconomy` settles with.
+
+**Correction, 2026-12-07 (O-9, the reviewer's minor).** Revision 3 left the delta at
+`floor(sum of the owned tiles' resource / 10)`, which is the tiles' production estimate and not what the treasury
+does. A treasury moving +47 a step with +18 printed beside it is a number that looks right and is wrong, and it is
+the first thing a player would notice. The delta is the economy's own net gold now, and A2 asserts exactly that
+number against the settlement the step reported.
+
+## Why the delta is the economy's number and not a formula in the drawing code
+
+`floor(tiles' resource / 10)` is a property of the terrain, not of the treasury: it ignores upkeep, buildings and
+the tax level, and it is the number the card's INCOME/TURN field already shows as an estimate. A chip whose value
+is the ledger's balance and whose delta is a terrain estimate would be two different stories in one box. The
+economy already computes the net gold per nation per step, so the chip reads that.
 
 ## Why that chip and not a new one
 

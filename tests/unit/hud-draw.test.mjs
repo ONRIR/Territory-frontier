@@ -39,7 +39,7 @@ test('A9, A10, A11: every string a panel carries is a drawn text element with th
     `TURN ${DEMO.turn}`,
     'RESEARCH', 'DIPLOMACY', 'MORE',
     'POPULATION', 'MONEY', 'POWER', 'TANKS', 'SHIPS', 'PLANES',
-    'INCOME/TURN', 'MANPOWER', 'STABILITY',
+    'INCOME/TURN', 'ARMY', 'UPKEEP',
     'CITY', 'FACTORY', 'PORT', 'DEFENSE POST', 'MISSILE SILO',
     'ATTACK', 'EXPAND', 'FORTIFY', 'SUPPLY', 'RETREAT',
     'MAP', 'ARMY', 'NAVY', 'BUILD', 'STATS',
