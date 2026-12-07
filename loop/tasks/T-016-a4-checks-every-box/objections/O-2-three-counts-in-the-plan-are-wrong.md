@@ -1,6 +1,6 @@
 # O-2 - Three counts in the plan are wrong, and the 24 is the pre-T-015 arithmetic
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -42,3 +42,12 @@ the fix that made it stale.
   with a paragraph saying what it said before and why it changed. `task.md` holds the same stale 24 and is the
   requester's text: Main has authorised an `orchestrator:` commit as A-024 correcting that one line, with the same
   note, and nothing else in the file moves.
+
+## Resolution
+
+Resolved by: `plan.md` revision 2 at candidate `33198734c4` now says three unchecked strings (row 2's rank, name and
+value), 432 dots one per scene shape, and 47 for p1 / 62 for p2 on the demo state; `D-002` carries the new section
+"The number that made this record wrong once" saying what it said before and why it changed. `task.md`'s stale 24 is
+corrected by the `orchestrator:` commit `aa3e93b` under A-024, which I verified: it touches only `task.md` and
+`loop/state/approvals.json`, changes the one sentence plus a note saying what it said and why, and carries the
+post-T-015 figures.

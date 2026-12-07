@@ -1,6 +1,6 @@
 # O-1 - A4's test cannot tell the two readings apart, and its named mutation stays green
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -63,3 +63,14 @@ and only then asserts the drawn chip's delta is `0`. The mutation the table name
 fails with `+47` where the balance moved 0. The zero-net state is kept only as the second assertion that the
 balance truly did not move, with the comment that its forecast is 0 as well and that it proves nothing about the
 fallback on its own. The refused-command case is untouched.
+
+## Resolution
+
+Resolved by: `plan.md` revision 2, step 6 and the test table's A4 row, at candidate `33198734c4` - the test is
+built on the other-nation state (p2's `end-step`, p1 selected), asserts the state discriminates before it measures
+(p1's forecast 47, p1's balance unmoved, p2's settlement accepted at `income.gold` 62), and names the old line as
+the mutation that now fails. Re-measured in my worktree at `059730a`: p1's balance is 3557 before and after, p2's outcome is
+`ok=true, type='end-step', income.gold=62`, and the money chip's `data-resource="money" data-part="delta"` draws
+`+47` today, so the same assertion can only pass once the `settled` rule is in and the chip draws `0` - the code
+round has to show both. The zero-net state is kept as a secondary assertion
+with the comment that its forecast is 0 too, which is what the objection asked for.
