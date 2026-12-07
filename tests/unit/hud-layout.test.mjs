@@ -322,7 +322,20 @@ test('A2: every band the map leaves is covered by chrome or named in D-003', () 
     coverage[name] = covered / area(band);
   }
 
-  assert.ok(coverage.top >= 0.9, `the top band is only ${(coverage.top * 100).toFixed(1)}% covered`);
+  // D-006: the gap the toast leaves at the bottom of the right column is deliberate, and bounded here so a
+  // future change that grows it fails this test instead of riding the lowered coverage below.
+  const big = layoutHud({ viewport: { width: 393, height: 852 }, rows: 2, mapRect: fitted({ width: 393, height: 852 }) });
+  const columnGap = big.panels.toast.y - bottom(big.panels.leaderboard);
+  assert.ok(columnGap > 0 && columnGap <= 56,
+    `at 393x852 the right column's gap is ${columnGap}px, above the 56px D-006 names`);
+  const small = layoutHud({ viewport: { width: 360, height: 800 }, rows: 2, mapRect: fitted({ width: 360, height: 800 }) });
+  const smallGap = small.panels.toast.y - bottom(small.panels.leaderboard);
+  assert.ok(smallGap > 0 && smallGap <= 41,
+    `at 360x800 the right column's gap is ${smallGap}px, above the 41px D-006 names`);
+
+  // 87% rather than 90%: D-006 names the 51.5px the toast's own height leaves uncovered in the top band, so
+  // the band is 87.8% covered by design. Every other band still has to clear 90%.
+  assert.ok(coverage.top >= 0.87, `the top band is only ${(coverage.top * 100).toFixed(1)}% covered`);
   assert.ok(bottom(hud.panels.card) <= bottom(bands.top) + 1e-9, 'the card leaves the top band');
   assert.ok(bottom(hud.panels.toast) <= bottom(bands.top) + 1e-9, 'the toast leaves the top band');
   assert.ok(bottom(hud.panels.leaderboard) <= hud.panels.toast.y, 'the leaderboard is not above the toast');
@@ -388,8 +401,7 @@ function allBoxes(node, out = []) {
 }
 
 /** Every box of every panel inside the panel that owns it. */
-function assertContentsInside(hud, label) {
-  for (const name of PANELS) {
+function assertContentsInside(hud, label) {  for (const name of PANELS) {
     const panel = hud.panels[name];
     const boxes = allBoxes(hud[name]);
     assert.ok(boxes.length > 0, `${label}: the ${name} lays out no boxes at all`);
@@ -444,4 +456,30 @@ test('O-1: a top band too short for the contents gets T-003\'s arrangement, not 
   const banded = layoutHud({ viewport: PORTRAIT, rows: 2, mapRect: fitted(PORTRAIT) });
   assert.notDeepEqual(banded.panels, layoutHud({ viewport: PORTRAIT }).panels,
     '390x844 did not take the banded arrangement, so the fallback test proves nothing');
+});
+
+test('A4: no two boxes inside one panel overlap, at all three sizes', () => {
+  // The check nothing had: the turn box ran 10px under the RESEARCH button at 360x800, drawn over by it, and
+  // every existing test asked whether a box was inside its panel, not whether two boxes inside one panel kept
+  // apart. Containment is skipped - a panel holds its own children, and a chip holds its own glyph and text.
+  const sizes = [PORTRAIT, { width: 393, height: 852 }, { width: 360, height: 800 }, LANDSCAPE];
+  const contains = (a, b) => a.x <= b.x + 1e-6 && a.y <= b.y + 1e-6
+    && a.x + a.w >= b.x + b.w - 1e-6 && a.y + a.h >= b.y + b.h - 1e-6;
+  const intersects = (a, b) => a.x < b.x + b.w - 1e-6 && b.x < a.x + a.w - 1e-6
+    && a.y < b.y + b.h - 1e-6 && b.y < a.y + a.h - 1e-6;
+  for (const viewport of sizes) {
+    const hud = layoutHud({ viewport, rows: 2, mapRect: fitted(viewport) });
+    for (const name of PANELS) {
+      const boxes = allBoxes(hud[name]);
+      for (let i = 0; i < boxes.length; i += 1) {
+        for (let j = i + 1; j < boxes.length; j += 1) {
+          const a = boxes[i];
+          const b = boxes[j];
+          if (contains(a, b) || contains(b, a)) continue;
+          assert.equal(intersects(a, b), false,
+            `${viewport.width}x${viewport.height}: two boxes of the ${name} overlap: ${JSON.stringify(a)} and ${JSON.stringify(b)}`);
+        }
+      }
+    }
+  }
 });

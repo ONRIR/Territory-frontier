@@ -312,25 +312,30 @@ function layoutStrip({ panel, orientation }) {
   const title = textBox(box(panel.x + PAD, panel.y, TITLE_W, rowH), orientation === 'landscape' ? 9 : 10);
 
   const turnX = title.x + TITLE_W + GAP;
-  const turn = box(turnX, panel.y, TURN_W, rowH);
-  const labelW = TURN_W - CHEVRON_W * 2;
-  const chevronH = 18;
-  const chevronY = turn.y + px((rowH - chevronH) / 2);
-  const nextTurn = [
-    box(turn.x + labelW, chevronY, CHEVRON_W, chevronH),
-    box(turn.x + labelW + CHEVRON_W, chevronY, CHEVRON_W, chevronH),
-  ];
-
   const controlY = panel.y + 5;
   const controlH = rowH - 10;
   const controlsX = panel.x + panel.w - PAD - controlsW;
+  // A control drawn over a control is worse than a control that is not there: at 360 the turn box's own width
+  // runs under the RESEARCH button, so the box is clamped to the room the controls leave and the chevrons are
+  // dropped when they no longer fit. They leave with the turn counter at the visual stage, so nothing is lost.
+  const turnW = Math.max(0, Math.min(TURN_W, controlsX - GAP - turnX));
+  const turn = box(turnX, panel.y, turnW, rowH);
+  const chevronsFit = turnW === TURN_W;
+  const labelW = chevronsFit ? TURN_W - CHEVRON_W * 2 : turnW;
+  const chevronH = 18;
+  const chevronY = turn.y + px((rowH - chevronH) / 2);
+  const nextTurn = chevronsFit ? [
+    box(turn.x + labelW, chevronY, CHEVRON_W, chevronH),
+    box(turn.x + labelW + CHEVRON_W, chevronY, CHEVRON_W, chevronH),
+  ] : [];
+
   const controls = ['research', 'diplomacy', 'more'].map((id, index) => ({
     id,
     box: box(controlsX + index * (CONTROL_W + CONTROL_GAP), controlY, CONTROL_W, controlH),
   }));
 
   const chipsRowY = orientation === 'landscape' ? panel.y : panel.y + ROW_H;
-  const chipsX = orientation === 'landscape' ? turnX + TURN_W + GAP : panel.x + PAD;
+  const chipsX = orientation === 'landscape' ? turnX + turnW + GAP : panel.x + PAD;
   const chipsRight = orientation === 'landscape' ? controlsX - GAP : panel.x + panel.w - PAD;
   const chipW = Math.floor((chipsRight - chipsX - CHIP_GAP * 5) / 6);
   const chips = [];
@@ -483,7 +488,9 @@ function layoutRail({ panel, orientation }) {
       slot: index,
       box: b,
       glyph: box(b.x + Math.floor((inner.w - glyph) / 2), b.y + (landscape ? 6 : 8), glyph, glyph),
-      label: textBox(box(b.x, b.y + (landscape ? 24 : 30), inner.w, landscape ? 9 : 10), 8),
+      // The label sits at 29 portrait / 24 landscape, and is pulled up when the button is shorter than that:
+      // at 30 it hung out of its own button at 390x844 and at 360x800, which nothing checked until now.
+    label: textBox(box(b.x, b.y + Math.min(landscape ? 24 : 29, h - (landscape ? 9 : 10)), inner.w, landscape ? 9 : 10), 8),
     });
   }
   return { ...panel, buttons };
