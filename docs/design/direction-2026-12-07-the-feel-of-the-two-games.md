@@ -103,6 +103,43 @@ When the visual stage comes, which stays the last stage, the player palette and 
 interface stays dark. One re-baseline, not two: a border can only be slightly darker than its fill if both are set
 in the same change.
 
+### What the map looks like: one continuous surface, and no visible grid
+
+Recorded 7 December 2026, from his own message.
+
+- **The territory reads as one continuous surface.** The hex grid is invisible to the player. Hex stays in the
+  engine, for the maths; it disappears from the picture.
+- **A border is not drawn per tile.** It is the outer edge of what a nation owns, following the shape of the land it
+  holds, so an enclave shows as a spur and a separate holding shows as a pocket.
+- **A contested front is a dashed line in a faint gold**, distinct from a national border.
+- **Capture is visible in stages**: the attack path, then the fight on the tile while ownership stays legible, then
+  the winner's colour spreading, then the flag or garrison at important sites only. No flag on every tile.
+- **Terrain stays visible under the nation colour**, as a translucent layer, so a forest does not vanish when it is
+  conquered.
+- **Match start**: a capital with a few connected hexes and a balanced start for everyone, the rest neutral and
+  contested. **His choice, over a full-nation start**: the expansion start.
+
+### The terrain is a calm surface, not drawings
+
+He asked whether the terrain should be detailed art or a simple calm surface, and the answer given was simple and calm
+with a light texture, for three reasons he already owns. His own goal is that a player knows at a glance who owns what,
+and detailed terrain competes with the nation colours for that glance. A tile is about ten pixels wide on his phone, so
+detail becomes noise. And a full redraw is already 42.9 ms and 216,174 bytes at 393x852 before any texture is added.
+Terrain stays legible as gradients and soft edges: water unmistakable, a darker ridge for mountains, a light green tilt
+for forest. Not drawings.
+
+### The consequence: a renderer rewrite, and it belongs to T-023
+
+Merged per-nation outlines instead of a frame per tile means the drawing layer stops drawing hexes and starts drawing
+boundaries. That is T-023's job, and it must be its own task with its own tests and its own rollback, not folded into
+the visual stage as "the colours". Its plan states the cost in the counted terms used for the real-time arc.
+
+What exists today, so that plan starts from a fact rather than an impression: `src/render/scene.mjs` gives every tile
+a `stroke: tileStroke(tile)`, which is the visible grid, and `src/render/overlay.mjs`'s `boundaries()` emits one
+segment per edge where ownership differs. No test pins the per-tile stroke (`git grep -c 'stroke' -- tests` matches
+nothing), so removing the frame is not blocked by a criterion; but `tests/unit/overlay-borders.test.mjs` pins the
+per-edge segment set in 3 tests, and the merged outline replaces exactly that.
+
 Two consequences for the record, neither of them acted on here:
 
 - **The plan was amended to match this direction, at Main's ruling on 7 December 2026.** Revision 2 of

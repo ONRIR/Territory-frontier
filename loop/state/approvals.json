@@ -505,6 +505,19 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 18:56 EET",
       "note": "The direction document is brought back into line with the amended plan, on Main's 18:56 EET ruling. The note that said the plan's page loop \"needs amending\" and that the amendment was with Main is now false, since A-034 landed revision 3 of the plan; it now records that the plan was amended, what revision 3 removed, and that the fourteen criteria and the measured numbers stand. One bullet of prose in docs/design/direction-2026-12-07-the-feel-of-the-two-games.md, and nothing else.\n"
+    },
+    {
+      "id": "A-036",
+      "kind": "record",
+      "paths": [
+        "docs/design/direction-2026-12-07-the-feel-of-the-two-games.md",
+        "loop/state/approvals.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 18:58 EET",
+      "note": "Main's order at 18:58 EET on 2026-12-07: record the owner's new direction for what the map looks like under the visual stage, which stays last. Recorded in three subsections of docs/design/direction-2026-12-07-the-feel-of-the-two-games.md: (1) the map is one continuous surface with the hex grid invisible to the player, hex staying in the engine for the maths; borders are the merged outer edge of what a nation owns rather than a frame per tile, so an enclave shows as a spur and a separate holding as a pocket; a contested front is a dashed line in faint gold; capture is visible in stages with flags or garrisons at important sites only; terrain stays visible under the nation colour as a translucent layer; the match starts from a capital with a few connected hexes, balanced, the rest neutral, which is the owner's choice over a full-nation start. (2) The terrain is a calm surface with light texture rather than drawings, for the three reasons given to him: at-a-glance ownership, a tile about ten pixels wide on his phone, and the 42.9 ms full redraw already measured. (3) The consequence, which is the important part: this is a renderer rewrite, not a colour change, so it belongs to T-023 with its own tests, cost and rollback and is not folded into the visual stage. The note also records what exists today so T-023's plan starts from a fact: src/render/scene.mjs strokes every tile (the visible grid), src/render/overlay.mjs's boundaries() emits one segment per differing-owner edge, no test pins the stroke, and tests/unit/overlay-borders.test.mjs pins the per-edge segment set in 3 tests. Nothing visual is built, and no src/ or tests/ file is in this commit.\n"
     }
   ]
 }
