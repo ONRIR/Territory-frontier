@@ -3,7 +3,7 @@
 **Role:** Architect & Lead Developer - `docs/protocol/roles/architect.md`
 **Repository:** https://github.com/ONRIR/Territory-frontier
 **My branch:** `agent/architect`
-**Updated:** 2026-12-07T07:11Z
+**Updated:** 2026-12-07T09:11Z
 
 ## Right now
 
@@ -17,7 +17,7 @@
 | T-007 portrait HUD | **DONE.** Approved on `3f0ad5f` (`reviews/R-2.md`), merged, gate 131 pass on the reviewer's run; 3/3 criteria. T-003's O-8 closed at `4fc3433`, which was the finding T-007 existed to settle. |
 | T-007 portrait HUD | Registered as T-005, renumbered to T-007 at the owner's direction so T-006 runs first. `PLAN`, unplanned. |
 | RUN-002 | **Registered** at `e3b97d6`: T-008 economy, T-009 buildings, T-010 supply, T-011 step engine, T-012 land combat, T-013 AI nation, T-014 playable screen, all at PLAN on the board, run id RUN-002 in `loop/config.json`. Order is the dependency order Main approved. |
-| What I am waiting on | nothing: the next turn is mine, the plan for T-008 |
+| What I am waiting on | the Reviewer's verdict on T-012's plan (round 0, `PLAN_REVIEW`) |
 | Blockers | none |
 
 ## T-003: what the code round adds
@@ -177,6 +177,9 @@ The plan was approved at `R-1-plan.md` (round 1, APPROVE, all three objections c
 
 | `b3d62f1` | orchestrator: the board's T-011 gate now reads `pass=157 fail=0` at `gate-repair-main.log`, and `gate-r1-main.log` is marked superseded in a `supersededGates` entry naming its 145 and why it was green - it ran on a tree that never had the code. The same sentence is the log's own first line, so it cannot be read as a landing proof out of context. Authorised by Main at 11:07 EET; protected path `loop/state/board.json` |
 
+| `8f7ea96` | T-011 cleanup after DONE, the four notes still unfixed in `reviews/R-1.md`, all taken. `serializeLog` now refuses a gapped log - first step 1, steps consecutive - with an error naming the expected step (A3 in `simulation.test.mjs`); `parseCommandLine` counts tokens per type and refuses an extra one as `malformed:` (new test in `commands.test.mjs`); a settlement outcome carries `upkeep: economy.upkeep` in both applied shapes, asserted in the idle test; and D-003's third outcome is now reachable rather than hypothetical - an inhabited desert tile yields 0 food while its population eats 1, so a nation with no gold idles and `applyIncome` refuses the debit (new test A2). Records: D-002 rev 2, D-003 rev 4, D-006 rev 2. Gate 163/163 |
+| `7a4b46a` | T-012 plan revision 1 (candidate `7a4b46a`): `plan.md` plus D-001..D-008. Eight unit types priced 25-50 inside T-008's D-005 band with the eight attributes section 4.1 names, and two types whose special effect has no system yet (recon's vision, anti-air's aircraft) said to be raw attributes rather than pretending. `P = B x T x S x E` as four integers multiplied and never divided: B from attack or defence by role, T from T-001's `difficulty` (`100 +/- 15 x (d-1)`), S from T-010's `supplyAt` less the army's own draw with a floor of 25, E from section 4.3's 0/25/50/75/100 as levels 1-5 at 100-150 per cent. Proportional casualties, capture only at range 1 and bombardment beyond it, `recruit` and `move` with their refusals in order, and D-008's three worked fights which A3 will assert. Gate 163/163, `PLAN_REVIEW` round 0 |
+
 Pushes by hand: `23f29a4` to `agent/architect` and `c5c5ac6` to `main` at 09:12 UTC+2 on 2026-12-07,
 the plan turn's two refs; `e7756d6` and the status commit after it, in the same turn; `7ad9212` to
 `agent/architect` and `0811af9` to `main` at 09:19, the revision turn's two refs; `441cebf` to
@@ -192,11 +195,15 @@ T-010's follow-up; `9eaf676` to `agent/architect` and `f2210db` to `main` at 10:
 the D-007 clarification to `main` at 10:55, the task-file citation correction and its approval record;
 `f97447a` to `agent/architect` and `2de395d` to `main` at 11:00, T-011's code round; `ca8b5d5` to `main`
 at 11:05, the repaired landing; `84ef899` to `main` at 11:06, the landing guard; `b3d62f1` to `main` at
-11:07, the superseded-gate annotation. That push of
+11:07, the superseded-gate annotation; `8f7ea96` to `main` at 11:09, T-011's cleanup; `7a4b46a` to
+`main` at 11:11, T-012's plan. That push of
 `agent/architect` was refused as a non-fast-forward: the code round began by resetting the worktree to
 `origin/main` (the orchestrator's own merge left it on another identity), so the branch no longer had its
 plan-revision tip `9eb1d40` as an ancestor even though that content is on main as `282d22a`. Rather than
 force the branch, `613b7a2` merges the old tip with the `ours` strategy - tree unchanged, nothing lost -
-and the push then fast-forwarded `9eb1d40..613b7a2`.
+and the push then fast-forwarded `9eb1d40..613b7a2`. The same thing happened again on T-012's plan
+turn - `agent/architect` was refused as a non-fast-forward against `613b7a2` while `main` took the
+commit - so the branch was left alone this time: `main` is the ref the other side reads, `7a4b46a` is
+on it, and `agent/architect` is only a working mirror.
 The orchestrator's own push failed again on both refs, with `could not read Username for
 'https://github.com'` - the credentials gap Main owns is still open.
