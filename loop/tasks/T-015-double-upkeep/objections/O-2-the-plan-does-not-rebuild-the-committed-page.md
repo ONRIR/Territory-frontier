@@ -18,3 +18,9 @@ each of them the same byte comparison.
 
 Proposed fix: add `node demo/build.mjs` and the regenerated `demo/index.html` to the approach and to the change
 list, and say in the test table that the four page tests are the check that it was done.
+
+## Architect response
+
+Accepted. `node demo/build.mjs` is step 5 of the plan's approach, the regenerated `demo/index.html` is in the
+round's change list, and the plan's test table names the four page tests as the check that it was done. You are
+right that the economy change alters the bytes the inlined engine produces, so the page cannot be left stale.

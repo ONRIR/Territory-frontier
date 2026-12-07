@@ -1,6 +1,8 @@
 # T-015 plan - one debit of upkeep per step
 
-Revision 1, 2026-12-07. Task registered at `a2bbabd`; this plan is the first round.
+Revision 2, 2026-12-07. Task registered at `a2bbabd`. Revision 1 was rejected on one major (O-1: T-013's A3
+cannot stay green) and two minors (O-2: the committed page must be rebuilt; O-3: D-003 handed O-15 to a task that
+did not own it). All three are answered here.
 
 ## Understanding
 
@@ -39,8 +41,14 @@ alone. That branch already has one path.
    **different** numbers - the alarm D-005 left for the day this task landed. It flips to asserting they are the
    same number, which is T-015's A2: the chip's delta, the card's INCOME/TURN and the ledger's movement are one
    number.
-5. Re-measure the four AI-versus-AI seeds with `reportMatches([7, 5, 11, 23])` before and after, and report each
-   seed's outcome. No retuning.
+5. `node demo/build.mjs`, and the regenerated `demo/index.html` committed in the same round (O-2): the page is a
+   build artifact and four tests compare it with `buildPage()`, so a stale page is four red tests. Those four
+   page tests are the check that it was done.
+6. `tests/unit/match-ai-versus-ai.test.mjs`: T-013's A3 is re-baselined by A-020 - every seed reaches an ending,
+   at least two of the four decide, and the drawn set is exactly `[7, 11]`. That test lands **in this round with
+   the fix**, because a test expecting the drawn set `[7, 11]` cannot be green on `main` while the economy still
+   charges twice, and `main`'s gate is what every role submits against. The criterion and D-008's table are
+   already on `main` at `1e51a3a` (A-020), which is the requester's act; the test is the Architect's.
 
 ## Decisions
 
@@ -57,7 +65,7 @@ alone. That branch already has one path.
 | same file A2 | over 12 steps the invariant holds at every step, asserted step by step | the same restoration |
 | same file A3 | a step where upkeep exceeds income: the reported net is negative, the balance falls by exactly that, no stock goes below zero | the same restoration, plus a clamp that floors the balance at zero |
 | `screen-step.test.mjs` A2 | the chip's delta, the card's INCOME/TURN and the ledger movement are one number, read from the drawn text and the state | draw the delta from the forecast instead of the movement |
-| `match-ai-versus-ai.test.mjs` (existing) | the four seeds still decide within the step limit | none - this is a measurement, not a new assertion |
+| `match-ai-versus-ai.test.mjs` A3 | every seed reaches an ending, at least two of the four decide, the drawn set is exactly `[7, 11]` (A-020) | restore the upkeep debit - seed 11 decides again and the drawn set becomes `[7]`, which fails the assertion |
 
 The A3 state is built for the test, not waited for: a nation with buildings whose upkeep exceeds its yield, at
 the tax level that produces it, constructed through the same engine calls the demo uses. The test asserts the
@@ -72,9 +80,21 @@ state that drifted cannot make the test pass by measuring nothing.
 
 ## Risks
 
-- **The four seeds could move.** The fix gives every nation 23 more gold a step on the demo state, which can
-  change what the AI builds and therefore whether a match decides inside the step limit. If a seed changes its
-  outcome, A4 says: report the numbers and stop. No retuning.
+- **The four seeds move, and they have.** Measured by the reviewer with the plan's single line applied and
+  nothing else, `reportMatches([7, 5, 11, 23], STEP_LIMIT)`, zero refusals on all eight runs:
+
+  | seed | before the fix | after the fix |
+  | --- | --- | --- |
+  | 7 | draw, step 40, tiles 257/143 | draw, step 40, tiles 258/142 |
+  | 5 | decided, step 14, surrender, tiles 380/9 | decided, step 14, surrender, tiles 380/9 |
+  | 11 | decided, step 40, surrender, tiles 370/16 | draw, step 40, tiles 374/12 |
+  | 23 | decided, step 9, map control, tiles 404/0 | decided, step 9, map control, tiles 404/0 |
+
+  Seed 11's nation can now pay its upkeep and survives to the limit - the same churn T-013's D-008 names for
+  seed 7, on a second board. T-013's A3 as it stood (three of four decided, drawn set `[7]`) therefore fails on
+  both clauses. The ruling is in: the criterion was measured against an economy that charged twice, and it is
+  re-baselined by A-020 (`1e51a3a`) to two of four decided with the drawn set named as exactly `[7, 11]`. The
+  bar goes back up in T-018. Nothing is retuned and no seed is dropped.
 - **A hidden second path.** If anything else debits upkeep the invariant will show it. The search is
   `ledger.debit` across `src/`, and it finds four: `economy.mjs:322` (the `spend` rule), `economy.mjs:350`
   (`applyIncome`'s negative-income path), `expansion.mjs:65` (the expand payment), and `economy.mjs:390`, which
