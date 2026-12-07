@@ -1122,9 +1122,22 @@
           "role": "architect",
           "state": "IMPLEMENTING",
           "round": 1
+        },
+        {
+          "at": "2026-12-07T15:19:16.736Z",
+          "event": "review-base",
+          "base": "28501c0a139faeadab3bdf0c6238bb457da2d30a",
+          "candidate": "7bccad153b02bd4debe8d3a7f8e5add7db1c42bf"
+        },
+        {
+          "at": "2026-12-07T15:19:16.739Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 1
         }
       ],
-      "reviewBase": null
+      "reviewBase": "28501c0a139faeadab3bdf0c6238bb457da2d30a"
     },
     "T-016-a4-checks-every-box": {
       "id": "T-016-a4-checks-every-box",
