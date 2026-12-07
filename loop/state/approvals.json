@@ -330,6 +330,19 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 17:33 EET",
       "note": "Main on T-015's O-7, after the reviewer approved T-015: the round's response says 'one number and one home' while stepEconomy still builds its own income and never calls nationIncome, and two homes is exactly how this bug survived nine tasks. His order: fix it the first way - stepEconomy's affordable branch takes its income from nationIncome - as its own small task rather than reopening T-015, registered behind T-019 with one criterion, a test that would fail if the two computations ever diverged. If it cannot be done without changing a rule, the plan says so in D-001, names what keeps the two in step, and stops for his ruling."
+    },
+    {
+      "id": "A-024",
+      "kind": "record correction",
+      "paths": [
+        "loop/tasks/T-016-a4-checks-every-box/task.md",
+        "loop/state/approvals.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 17:45 EET",
+      "note": "The reviewer's O-2 found a stale number in T-016's task.md: it says every step on the demo state moves 24, which was the double-charge arithmetic T-015 removed. Main's words: the stale 24 is his, he wrote it before T-015 landed, and he authorises an orchestrator commit to correct it to the post-T-015 figures the reviewer measured (47 for p1, 62 for p2), with a line saying what it said before and why it changed, and nothing else in task.md moving. That one sentence is the whole change."
     }
   ]
 }
