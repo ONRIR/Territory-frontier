@@ -59,7 +59,7 @@ const CFG = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
 // never drift. A glob is quoted: the shell must not expand it before node sees it.
 import { refusesReviewerFieldEdits, objectionFieldChanges, OBJECTION_FILE, REVIEWER_REFUSAL } from './lib/objection-guard.mjs';
 import { refusesCriterionEdits, acceptanceFileChanges, ACCEPTANCE_FILE, ACCEPTANCE_REFUSAL } from './lib/acceptance-guard.mjs';
-import { landingRefusal } from './lib/landing-guard.mjs';
+import { landingRefusal, boardTransitionRefusal } from './lib/landing-guard.mjs';
 
 const GATE_CMD = [CFG.gate.command, ...CFG.gate.args]
   .map((part) => (part.includes('*') ? `"${part}"` : part))
@@ -828,7 +828,25 @@ function cmdSubmit(role, opts) {
   ]);
   clearLock();
   commitState(`loop(${task.id}): ${before} -> ${task.state} (${role})`);
+
+  // The other side reads the tree, not this checkout. Read the board back out of the ref that is
+  // about to be pushed and refuse the turn when that tree does not carry the transition it claims.
+  // T-012's plan turn wrote its state into the main checkout while the worktree's commit was the
+  // only one pushed, and origin/main said PLAN with no candidate.
+  const pushed = git(['show', `${INTEGRATION}:loop/state/board.json`], ROOT, { allowFail: true });
+  const staleState = boardTransitionRefusal({
+    board: pushed.failed ? null : pushed,
+    taskId: task.id,
+    expectedState: task.state,
+  });
+  if (staleState) {
+    die(`Refused: ${staleState}\n`
+      + `The turn is recorded here but ${INTEGRATION} is what the other side reads. Commit the state on `
+      + `${INTEGRATION}, then submit again.`);
+  }
   pushUp([INTEGRATION, branch]);
+  const integrationHead = revParseOrNull(`refs/heads/${INTEGRATION}`) || '';
+  console.log(`state on ${INTEGRATION}: ${integrationHead.slice(0, 10)} (push by hand this exact commit if the push above failed)`);
 
   console.log(`${role}: ${before} -> ${task.state} (round ${task.round}/${CFG.maxRounds})`);
   console.log(`gate: ${gateNote}`);
