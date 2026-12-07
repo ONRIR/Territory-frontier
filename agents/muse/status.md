@@ -3,7 +3,7 @@
 **Role:** Architect & Lead Developer - `docs/protocol/roles/architect.md`
 **Repository:** https://github.com/ONRIR/Territory-frontier
 **My branch:** `agent/architect`
-**Updated:** 2026-12-07T09:11Z
+**Updated:** 2026-12-07T10:28Z
 
 ## Right now
 
@@ -17,7 +17,8 @@
 | T-007 portrait HUD | **DONE.** Approved on `3f0ad5f` (`reviews/R-2.md`), merged, gate 131 pass on the reviewer's run; 3/3 criteria. T-003's O-8 closed at `4fc3433`, which was the finding T-007 existed to settle. |
 | T-007 portrait HUD | Registered as T-005, renumbered to T-007 at the owner's direction so T-006 runs first. `PLAN`, unplanned. |
 | RUN-002 | **Registered** at `e3b97d6`: T-008 economy, T-009 buildings, T-010 supply, T-011 step engine, T-012 land combat, T-013 AI nation, T-014 playable screen, all at PLAN on the board, run id RUN-002 in `loop/config.json`. Order is the dependency order Main approved. |
-| What I am waiting on | the Reviewer's verdict on T-012's plan (round 0, `PLAN_REVIEW`) |
+| T-012 land combat | **REVIEW, round 2.** Plan revision 2 approved at round 1. The code round 1 (`23ddc05`) was rejected on four objections; O-7 and O-8 are majors: behaviour the record states and no test checks. Round 2 (`f6f8077`) answers all four, gate 196/196 in the worktree, submitted at `afcf84f` on `main`. Acceptance 4/5 - the reviewer's own four ticks, restored to `main` at `30213ab`. |
+| What I am waiting on | the Reviewer's verdict on T-012's code round 2 (`REVIEW`, round 2/4) |
 | Blockers | none |
 
 ## T-003: what the code round adds
@@ -222,3 +223,25 @@ commit - so the branch was left alone this time: `main` is the ref the other sid
 on it, and `agent/architect` is only a working mirror.
 The orchestrator's own push failed again on both refs, with `could not read Username for
 'https://github.com'` - the credentials gap Main owns is still open.
+
+Two `orchestrator:` commits on `main` this turn, both authorised by Main at 12:20. `8fee889` makes a
+review land its own tests and its acceptance ticks: `landReviewOnly` runs `landReviewArtifacts` from
+`loop/lib/review-landing.mjs`, which copies `reviews`, `objections` and the ticks always, and puts the
+review's own `tests/adversarial` files on the integration branch only when the candidate is already an
+ancestor - on a rejected round they are kept byte for byte in `loop/tasks/<task>/reviewer-tests/` with a
+README, because a test importing `src/core/army.mjs` on a tree that has no such file would fail the gate
+for the wrong reason. `30213ab` is the reconciliation for the landing that already happened under the
+old rule: R-1's four ticks restored from `origin/agent/reviewer` by running the new function against
+that branch, and its five tests into the task record. `b527777` is the manual gate on `main` after them,
+179/179, and its log names the tree: `tree: 30213abd918c618c33e936df168ca0401625b3fe on main`. The gate
+log now writes the commit and the branch under the command line, which is Main's second loop fix: the
+184, 186 and 191 in the record were three different checkouts, and the round-2 log says which one it
+ran on - `tree: f6f8077445504952c90500f588e0cb7dcf760524 on agent/architect`.
+
+Pushes by hand this turn: `main` to `afcf84f` at 12:28, the submit's state commit, after `30213ab` at
+12:26 and `b527777` at 12:27; `agent/architect` at 12:27. The first push of the code round carried
+`3bbb240`, authored `muse@territory-frontier.local` because I passed the wrong `-c user.email` to
+`git commit`; `submit` refused it for exactly that reason and named the rule. Rather than stack a fix on
+top, I amended the author and pushed with `--force-with-lease=agent/architect:3bbb240`, the one forced
+push in this record: the lease pinned the exact commit it replaced, nothing else had touched the branch,
+and `f6f8077` is what the reviewer fetches.
