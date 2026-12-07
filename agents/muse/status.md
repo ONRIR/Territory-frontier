@@ -175,6 +175,8 @@ The plan was approved at `R-1-plan.md` (round 1, APPROVE, all three objections c
 | `ca8b5d5` | **Repaired landing.** T-011's code round never reached main: the reviewer's APPROVE merged its own branch, which was not based on the candidate `f97447a`, so main gained the review files and no source. The gate on main then ran 145 tests - the tree main had before the code existed - and passed by absence, while the candidate's gate ran 157. `ca8b5d5` merges `f97447a` into main. Proof: `git diff f97447a ca8b5d5 -- src tests` is empty, `src/core/` now holds `commands.mjs`, `simulation.mjs` and `commandlog.mjs`, and the gate on that tree is **157 pass, 0 fail** (`loop/tasks/T-011-step-engine/gate/gate-repair-main.log`). The board records it as a `landing-repaired` event naming both commits |
 | `84ef899` | orchestrator: the loop now refuses to land a candidate it does not contain. `loop/lib/landing-guard.mjs` - the candidate must be an ancestor of the branch that landed, and the gate on the integration branch may not have run fewer tests than the candidate's own gate (a reviewer's extra test only raises the count) - wired into three points in `loop/orchestrator.mjs`: a reviewer's code turn whose worktree lacks the candidate is refused before its gate runs, the merge is checked on main, and the DONE transition escalates instead of approving when either check fails. Four tests pin it, including the exact 145-against-157 case. Authorised by Main at 11:05 EET; protected paths touched: `loop/state/board.json` and the repair gate log |
 
+| `b3d62f1` | orchestrator: the board's T-011 gate now reads `pass=157 fail=0` at `gate-repair-main.log`, and `gate-r1-main.log` is marked superseded in a `supersededGates` entry naming its 145 and why it was green - it ran on a tree that never had the code. The same sentence is the log's own first line, so it cannot be read as a landing proof out of context. Authorised by Main at 11:07 EET; protected path `loop/state/board.json` |
+
 Pushes by hand: `23f29a4` to `agent/architect` and `c5c5ac6` to `main` at 09:12 UTC+2 on 2026-12-07,
 the plan turn's two refs; `e7756d6` and the status commit after it, in the same turn; `7ad9212` to
 `agent/architect` and `0811af9` to `main` at 09:19, the revision turn's two refs; `441cebf` to
@@ -189,7 +191,8 @@ T-010's follow-up; `9eaf676` to `agent/architect` and `f2210db` to `main` at 10:
 `agent/architect` and `282d22a` to `main` at 10:54, T-011's plan revision 2; `4cd0943`, `57caa11` and
 the D-007 clarification to `main` at 10:55, the task-file citation correction and its approval record;
 `f97447a` to `agent/architect` and `2de395d` to `main` at 11:00, T-011's code round; `ca8b5d5` to `main`
-at 11:05, the repaired landing; `84ef899` to `main` at 11:06, the landing guard. That push of
+at 11:05, the repaired landing; `84ef899` to `main` at 11:06, the landing guard; `b3d62f1` to `main` at
+11:07, the superseded-gate annotation. That push of
 `agent/architect` was refused as a non-fast-forward: the code round began by resetting the worktree to
 `origin/main` (the orchestrator's own merge left it on another identity), so the branch no longer had its
 plan-revision tip `9eb1d40` as an ancestor even though that content is on main as `282d22a`. Rather than
