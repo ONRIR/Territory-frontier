@@ -435,3 +435,19 @@ control and "no units and no income". So the decision is the requester's: a sieg
 in the predicate, or a dated Clarifications section with these numbers and a harness limit set from them.
 
 The lock is released and the turn is not submitted. Nothing is half-written that a next turn cannot pick up.
+
+## 2026-12-07 14:09 - T-013 code round: green at 208, and one file the machinery will not let me touch
+
+Round is complete and green on `agent/architect` at eee7a6e: the surrender clause (D-008), the garrison rule
+(measured identical on all four seeds, in for the behaviour), D-009 handing the churn to T-014, A1/A2/A3/A4
+in `tests/unit/match-ai-versus-ai.test.mjs`, 208 tests 0 fail. A3 is on Main's 14:03 replacement criterion:
+seed 23 decided step 9 (map control), 5 step 14 (surrender), 11 step 40 (surrender), 7 not decided at 40
+(257/143) and named in the record.
+
+Two defects fixed on the way: `runMatch` ignored the seed it was given (every seed table through it was
+seed 7 under four labels), and my own 13:59 seed-7 numbers did not reproduce.
+
+`submit architect` is **refused** on one path: `tests/adversarial/army-combat-boundaries.test.mjs`
+(excluded for architect). Its test "an enemy tile with no units on it is refused" is false against the code
+after Main's 12:50 ruling. Either the reviewer updates its own file or Main widens the scope; the config
+that decides it is protected.
