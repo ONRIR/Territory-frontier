@@ -470,3 +470,12 @@ Gate: n/a (plan stage) | landed: loop/tasks/T-016-a4-checks-every-box/plan.md, l
 Files: A loop/tasks/T-016-a4-checks-every-box/decisions/D-001-the-body-is-found-by-depth.md, A loop/tasks/T-016-a4-checks-every-box/decisions/D-002-the-delta-follows-what-ran.md, A loop/tasks/T-016-a4-checks-every-box/decisions/D-003-every-rect-is-accounted-for.md, A loop/tasks/T-016-a4-checks-every-box/plan.md
 
 T-016 plan: the panel body found by <g> depth, unreadable transforms fail rather than skip (D-001); every rect in the file accounted for by an asserted identity - 467 in bodies + 20 hits + 2 backgrounds + 4 overlay plates = 493 (D-003); the chip's delta decided by what ran, a zero-net settlement printing 0 (D-002, O-15). Numbers measured on the drawn bytes at both viewports; mutations named per test.
+
+## Turn - reviewer - T-016-a4-checks-every-box - PLAN_REVIEW -> CHANGES_REQUESTED
+Round: 1 / 4
+Commit: f0f16902a7
+Gate: not run
+Verdict: REJECT
+Files: A loop/tasks/T-016-a4-checks-every-box/objections/O-1-a4s-test-cannot-tell-the-two-readings-apart.md, A loop/tasks/T-016-a4-checks-every-box/objections/O-2-three-counts-in-the-plan-are-wrong.md, A loop/tasks/T-016-a4-checks-every-box/objections/O-3-the-per-panel-count-cannot-be-met-by-the-toast.md, A loop/tasks/T-016-a4-checks-every-box/reviews/R-0-plan.md
+
+Plan round 0 rejected: one major (A4's test cannot distinguish the movement from the forecast on the zero-net state it builds, and its named mutation stays green) and two minors (three stale counts; the toast cannot meet the per-panel count as worded).
