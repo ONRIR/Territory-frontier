@@ -147,3 +147,16 @@ recorded here, the position and the refusal, so a later reader sees the argument
 - **The held alternative, stated as held and not started.** Fractional ownership restricted to border cells, where the
   scalar is the truth and the rules read it. That is an engine change with its own re-baseline list and its own
   decision, and it is not started now.
+
+**The owner's direction of 21:52 EET, added the same evening.** He is the decision-maker on this and it was sent after
+A-055 was filed, so the ruling above is amended here rather than left to stand alone:
+
+- **The order is measurement first.** The real engine step is measured before any decision about raising the cell
+  count. 32k is not an approved final target and neither is any other count; the criterion is organic borders with a
+  correct simulation and stable performance on his device, not a number in a table.
+- **The cell-value question is answered in writing.** Whether a cell's value is a visual interpolation of the current
+  ownership or real partial ownership that affects the simulation, and by what mechanism:
+  `statement-2026-12-07-the-cell-value.md`. The answer is that it is a picture, and that the picture cannot pass the
+  three cases he named - the one-cell corridor, the small pockets, the contact points - so it is not built.
+- **The statement goes to the Reviewer for a ruling before any further talk of smoothing.**
+- **During the measurement stage, nothing changes in the core engine or in `demo/index.html`.**
