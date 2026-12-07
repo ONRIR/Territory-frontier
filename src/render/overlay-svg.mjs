@@ -77,12 +77,18 @@ function markPath(kind, icon) {
   throw new Error(`no unit mark named ${kind}`);
 }
 
-function borderLayer(segments) {
-  const lines = segments.map((segment) => `<line x1="${formatNumber(segment.a.x)}" y1="${formatNumber(segment.a.y)}"`
-    + ` x2="${formatNumber(segment.b.x)}" y2="${formatNumber(segment.b.y)}" stroke="${overlayEsc(OVERLAY_BORDER)}"`
-    + ` stroke-width="1.6" data-kind="${overlayEsc(segment.kind)}" data-from="${overlayEsc(segment.from)}"`
-    + ` data-to="${overlayEsc(segment.to === null ? '' : segment.to)}"/>`);
-  return ['<g data-overlay="borders">', ...lines, '</g>'].join('\n');
+function borderLayer(overlay) {
+  // T-017a's D-001: one `<path>` per owner, its subpaths the closed rings of that owner's boundary. The
+  // per-segment `<line>` border is gone: two descriptions of one edge is how a doubled border gets drawn, and
+  // a line per edge leaves a gap at every vertex that a single path does not.
+  const borders = overlay.borders || [];
+  const out = ['<g data-overlay="borders">'];
+  for (const border of borders) {
+    out.push(`<path d="${border.d}" fill="none" stroke="${overlayEsc(OVERLAY_BORDER)}" stroke-width="1.6"`
+      + ` stroke-linejoin="round" data-owner="${overlayEsc(border.owner)}" data-rings="${border.rings}"/>`);
+  }
+  out.push('</g>');
+  return out.join('\n');
 }
 
 function labelLayer(labels) {
@@ -136,8 +142,8 @@ export function overlayToSvg(overlay, options = {}) {
   const labels = Array.isArray(overlay.labels) ? overlay.labels : [];
   const icons = Array.isArray(overlay.icons) ? overlay.icons : [];
   return [
-    `<g data-overlay-root="1" data-segments="${overlay.segments.length}" data-labels="${labels.length}" data-icons="${icons.length}">`,
-    borderLayer(overlay.segments),
+    `<g data-overlay-root="1" data-segments="${overlay.segments.length}" data-borders="${(overlay.borders || []).length}" data-labels="${labels.length}" data-icons="${icons.length}">`,
+    borderLayer(overlay),
     iconLayer(icons),
     labelLayer(labels),
     '</g>',

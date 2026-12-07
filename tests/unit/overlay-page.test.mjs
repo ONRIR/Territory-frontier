@@ -56,7 +56,9 @@ test('A5: the committed page is the build, carries the overlay, and nothing in i
   for (const kind of ['land', 'sea', 'air']) {
     assert.ok(overlay.includes(`data-kind="${kind}"`), `the overlay draws no ${kind} mark`);
   }
-  assert.ok(/<line /.test(overlay), 'the overlay draws no border');
+  // T-017a's D-001: the border is one merged <path> per owner, and no <line> survives beside it.
+  assert.ok(/<path[^>]*data-owner="/.test(overlay), 'the overlay draws no merged border path');
+  assert.ok(!/<line /.test(overlay), 'a per-segment <line> border survives beside the merged path');
 
   // Every element in the overlay is one of our own shapes: no image, no <use>, no <foreignObject>.
   const tags = new Set([...overlay.matchAll(/<([a-zA-Z]+)[\s/>]/g)].map((m) => m[1]));

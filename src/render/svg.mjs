@@ -30,7 +30,7 @@ export function toSvg(scene) {
   for (const shape of shapes) {
     const points = shape.points.map(([x, y]) => `${formatNumber(x)},${formatNumber(y)}`).join(' ');
     lines.push(
-      `<polygon points="${points}" fill="${escapeAttribute(shape.fill)}" stroke="${escapeAttribute(shape.stroke)}"`
+      `<polygon points="${points}" fill="${escapeAttribute(shape.fill)}" ${shape.stroke ? ` stroke="${escapeAttribute(shape.stroke)}"` : ''}`
       + ` data-tile="${escapeAttribute(`${shape.tile.q},${shape.tile.r}`)}" data-terrain="${escapeAttribute(shape.terrain)}"`
       + ` data-owner="${escapeAttribute(shape.owner === null || shape.owner === undefined ? '' : shape.owner)}"/>`,
     );

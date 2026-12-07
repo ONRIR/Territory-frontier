@@ -8,7 +8,7 @@
 
 import { tilePolygon, rowCol } from './layout.mjs';
 import { visibleTiles } from './camera.mjs';
-import { tileFill, tileStroke } from './palette.mjs';
+import { tileFill } from './palette.mjs';
 
 /** The page background, behind every tile. */
 export const BACKGROUND = '#0b1015';
@@ -54,7 +54,9 @@ export function buildScene({ map, ownership, camera, viewport, playerIds }) {
       col,
       points: polygon.map((p) => [p.x + dx, p.y + dy]),
       fill: tileFill(tile, owner, ids),
-      stroke: tileStroke(tile),
+      // T-017a's D-001: a tile keeps its fill and carries no stroke. The grid inside a territory is gone
+      // because no tile draws a line at all; a nation's edge is the merged path the overlay draws.
+      stroke: null,
       terrain: tile.terrain,
       owner,
     };
