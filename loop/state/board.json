@@ -1283,9 +1283,23 @@
           "round": 0,
           "state": "REVIEW",
           "branchHead": "2bcf053b89cb201798e7479fcade94ceaef5bb62"
+        },
+        {
+          "at": "2026-12-07T17:58:52.077Z",
+          "event": "review-base",
+          "base": "a14356bccfae70178059a69ed653238572245eaa",
+          "candidate": "2bcf053b89cb201798e7479fcade94ceaef5bb62"
+        },
+        {
+          "at": "2026-12-07T17:58:52.083Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 0,
+          "branchHead": "a14356bccfae70178059a69ed653238572245eaa"
         }
       ],
-      "reviewBase": null
+      "reviewBase": "a14356bccfae70178059a69ed653238572245eaa"
     },
     "T-018-churn-and-stalemate": {
       "id": "T-018-churn-and-stalemate",
