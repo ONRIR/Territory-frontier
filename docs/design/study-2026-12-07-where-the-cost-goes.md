@@ -159,9 +159,10 @@ engine runs the commands. The decide call is three orders of magnitude larger an
 **The smallest size that breaks the design's budget is 8,000, not 16,000.** One decide call at 8,100 cells is 17.36 s
 for one nation, so two nations is **34.7 s a tick** against the 30 seconds the design allows. The budget breaks there.
 
-**The 16,000 decide row is measured, and it settles the question the study was asked.** One decide call for one nation
-at 16,000 cells is **63.664 s** (4,193 owned, 45 orders). Two nations is about **127 s of AI per tick** against the 30
-seconds the design allows for a step. The 16,000 and 32,000 apply and draw rows are unknown **because the AI cannot get
+**The 16,000 decide row is measured, and it settles the question the study was asked.** One decide call at 16,000
+cells is **63.7 s for the first nation and 94.5 s for the second**, about **158 s of AI per tick** against the 30 seconds
+the design allows for a step. (An earlier version of this paragraph put two nations at about 127 s, doubling the first
+nation's 63.664 s; the second nation's own measured call is 94.5 s, and the corrected figure is the one that stands.) The 16,000 and 32,000 apply and draw rows are unknown **because the AI cannot get
 through a decide call there**, not because drawing is expensive - that is the plain answer to the owner's question, and
 it is now a measurement rather than an extrapolation.
 
@@ -194,11 +195,11 @@ attempts at about 3 ms is about 130 ms against 6.169 s, and `accepted` is called
 
 **What this means, in order of what it buys:**
 
-1. **The dominant term is running a real engine `step()` per candidate attempt - 1,164 of them inside one decide call.**
-   That is the architectural difference from the reference games, and it is the question this study has to answer: how
-   an order's outcome is estimated **without a full step per attempt**. Nothing here proposes the mechanism; the
-   candidates are an incremental estimate that applies only the order's own effect, or a cheaper model of the order's
-   outcome, and which one is right is a design question that follows this document.
+1. **The build loop, which tests candidates it will always reject.** Section 4d carries the attempt split: **1,120 of
+   the 1,164 attempts are `build`, and not one of them is accepted**, while the expand side is fixed at 44 attempts
+   whatever the map size. The term that grows with the map is a loop of failing build attempts. The fix is a placement
+   and cost pre-check before `tryOn`, **not a cache**, and the loop at `ai.mjs:273-277` walking every owned tile until a
+   build succeeds is what generates them.
 2. **Memoizing `ownedTiles` within one decide, invalidated when an order is accepted.** A few lines in `ai.mjs`, no
    engine API change, no test change - but its **ceiling is a quarter of the decide call**, and less in practice
    because the 1,164 steps call it too. Worth doing; not the first item.
@@ -269,6 +270,33 @@ within one order. It is part of the 25.5%.
 `ai.mjs`. That is the same defect the repo already has a test against - a number printed by a function other than the one
 the criterion names. The guard must be the same code the implementation calls, or there are two versions that drift
 silently.
+
+## 4e. The attempts, split by type - measured
+
+One decide call, one nation, same seed and prep, counters on a copy of `src` with the logic untouched:
+
+| cells | owned | decide ms | attempts | expand / build | accepted | `canExpand` calls | `ownedTiles` calls | per accepted expand | `tilesInOrder` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 432 | 113 | 371 | 200 | 44 / 156 | 43 expand + 1 end-step, **no build** | 44 | 6,001 | 140 | 50 |
+| 4,096 | 1,077 | 5,916 | 1,164 | 44 / **1,120** | 43 expand + 1 end-step, **no build** | 44 | 14,953 | 348 | 50 |
+
+**This is the top of the study, and the rest of the ranking hangs off it.** Three things follow from the table:
+
+- **The attempts are almost all build, and every one of them fails.** 1,120 of 1,164 at 4,096 cells, none accepted.
+- **The expand side does not grow at all**: 44 attempts and 44 `canExpand` calls at both sizes. The `expansionCost`
+  path is not where the attempts go, so the per-candidate cost model is right and its total was attributed to the wrong
+  loop.
+- **The term that grows 7.2x from 432 to 4,096 cells is a loop of build attempts that all fail.** The fix is a
+  placement and cost pre-check before `tryOn` - is there anywhere this build could be placed, and can it be paid for -
+  **not a cache**. Nothing is written here: the pre-check is a plan, and the prohibition below governs it.
+
+**The step-per-attempt framing stays correct and is now located:** 26 attempts per accepted order, almost all of them
+build. **Memoizing `ownedTiles` keeps its 25.5% ceiling and does nothing for the 1,120 build attempts**, which is why it
+is not the first item.
+
+**The prohibition stands, and it is what the pre-check has to obey:** no hand-written acceptance estimate inside
+`ai.mjs`. `canBuild` is extracted out of `build` and `build` calls it - one implementation, two callers - with a new
+test that the guard and the implementation return the same verdict and that changing the guard alone fails.
 
 ## 5. Numbers I do not have
 
