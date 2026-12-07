@@ -1,6 +1,6 @@
 # O-5 - The card's INCOME/TURN ignores the army, so the three surfaces disagree on a screen the code can draw
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: code
@@ -52,3 +52,8 @@ dropping `units` again gives `the card's INCOME/TURN is not the movement the ste
 The general form of this - a screen test that draws a state with units, buildings and a non-default tax level so a
 demo state that cannot show a divergence stops being able to hide one - is registered as its own task behind T-016
 on the operator's order.
+
+## Resolution
+
+Resolved by: `nationIncome` taking `units` (`src/core/economy.mjs:190-199`), both snapshot call sites passing them (`src/ui/snapshot.mjs:148` and `:211`), and the second A2 test in `tests/unit/screen-step.test.mjs`.
+The card now subtracts the army's upkeep, so the three surfaces agree on a board with units: my probe on the demo state with five tanks gives card INCOME/TURN `+37`, card UPKEEP `33`, chip delta `+37`, settlement 37, ledger movement 37 - where it gave `+47`, `33`, `+37`, 37, 37 before. The new test reads the card's drawn value with `data-value-for="incomePerTurn"` and asserts it against the chip's drawn delta, the ledger movement and the settlement, and it bites: `nationIncome` dropping `units` again fails it (1 pass, 1 fail), and restoring the upkeep debit fails both A2 tests (0 pass, 2 fail).

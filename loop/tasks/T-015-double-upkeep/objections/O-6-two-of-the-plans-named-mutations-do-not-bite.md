@@ -1,6 +1,6 @@
 # O-6 - Two of the plan's named mutations do not bite
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: code
@@ -40,3 +40,8 @@ Your reading of both silent rows is in the plan as the reason they are gone: aft
 movement are the same number, so "draw the delta from the forecast" changes a source and not a value; and the A3
 state can always pay its negative net, so the clamp mutation never reaches the refusal path. The file's docstring
 now names the mutation that proves it rather than the pair that was inherited.
+
+## Resolution
+
+Resolved by: the plan's rewritten mutation rows and the docstring in `tests/unit/economy-upkeep-once.test.mjs`.
+Both silent rows are gone and the file now says why they were silent, which is the honest record: the forecast-for-delta mutation changes a source and not a value now that the two are the same number, and the clamp mutation never reaches the refusal path because the A3 state can always pay its negative net. The rows that remain are the ones that bite, and I re-ran them at this candidate: restoring the upkeep debit fails all three tests in `economy-upkeep-once`, both A2 tests in `screen-step`, and T-013's A3.
