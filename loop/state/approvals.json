@@ -284,6 +284,22 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 16:21 EET",
       "note": "T-015's plan round measured T-013's A3 against the corrected economy: charging upkeep once lets seed 11's nation pay its upkeep, so it draws at the step limit and only two of four seeds decide, against a bar of three and a drawn set of [7]. Main's ruling is that the criterion was measured against a buggy economy and the criterion is what changes: every seed reaches an ending (decision or draw), at least two of four decide, the drawn set is exactly [7, 11] with both named as churn cases, and the reviewer's measured before-and-after table goes in D-008. Nothing retuned, no seed dropped. The bar goes back up in T-018, which Main ordered registered behind T-017. The test that asserts the new bar is amended in T-015's code round with the fix that makes it true, because a test asserting the drawn set [7, 11] cannot be green on main while the economy still charges twice."
+    },
+    {
+      "id": "A-021",
+      "kind": "task registration",
+      "paths": [
+        "loop/tasks/T-018-churn-and-stalemate/task.md",
+        "loop/tasks/T-018-churn-and-stalemate/acceptance.md",
+        "loop/tasks/T-016-a4-checks-every-box/acceptance.md",
+        "loop/state/approvals.json",
+        "loop/state/board.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 16:21 EET",
+      "note": "Two things Main ordered at 16:21. (1) T-018-churn-and-stalemate registered behind T-017, carrying the bar A-020 gave up: at least three of the four seeds decided inside the step limit, with the siege and attrition material RUN-003 identified as its material, no seed dropped or retuned, and the drawn set whatever the harness reports. The relaxation is a named debt with a task number. (2) O-15 had no task visible on the board: T-016's A4 already asserted the behaviour but did not name it, so A4 now names it as the reviewer's O-15 on T-014, carried as a criterion rather than as a sentence in a message."
     }
   ]
 }
