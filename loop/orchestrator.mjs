@@ -21,13 +21,28 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(HERE, '..');
-const CONFIG_PATH = path.join(HERE, 'config.json');
-const STATE_DIR = path.join(HERE, 'state');
+
+/**
+ * The orchestrator always governs the repository's main checkout, whichever worktree or
+ * directory it is started from: the git common dir is the same for every worktree.
+ */
+const ROOT = (() => {
+  try {
+    const common = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], {
+      cwd: HERE, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    return path.dirname(common);
+  } catch {
+    return path.resolve(HERE, '..');
+  }
+})();
+const LOOP = path.join(ROOT, 'loop');
+const CONFIG_PATH = path.join(LOOP, 'config.json');
+const STATE_DIR = path.join(LOOP, 'state');
 const BOARD_PATH = path.join(STATE_DIR, 'board.json');
 const LOCKS_PATH = path.join(STATE_DIR, 'locks.json');
 const APPROVALS_PATH = path.join(STATE_DIR, 'approvals.json');
-const TASKS_DIR = path.join(HERE, 'tasks');
+const TASKS_DIR = path.join(LOOP, 'tasks');
 
 const CFG = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
 const ROLE_NAMES = Object.keys(CFG.roles);
@@ -106,6 +121,41 @@ const releaseLockQuiet = (role) => {
   if (l.holder === role) writeJson(LOCKS_PATH, { holder: null, task: null, acquiredAt: null, expiresAt: null });
 };
 
+/* ------------------------------------------------------- origin, two boxes */
+
+/**
+ * The two roles can run in different checkouts (two agents, two sandboxes, one remote).
+ * Before any turn, take the shared state from the remote so a stale copy cannot run a turn
+ * that already happened, and so a lock taken elsewhere is visible here.
+ */
+function syncFromOrigin() {
+  const f = git(['fetch', '--quiet', 'origin'], ROOT, { allowFail: true });
+  if (f.failed) return false;
+  const remote = git(['rev-parse', '--verify', '--quiet', `refs/remotes/origin/${INTEGRATION}`], ROOT, { allowFail: true });
+  if (remote.failed) return false;
+  const local = git(['rev-parse', INTEGRATION], ROOT).trim();
+  if (local === remote.out.trim()) return true;
+  const m = git(['merge', '--ff-only', '-q', `origin/${INTEGRATION}`], ROOT, { allowFail: true });
+  if (m.failed) {
+    die(`Refused: ${INTEGRATION} here has diverged from origin/${INTEGRATION}.\nFetch and reconcile by hand; the orchestrator will not run a turn on a diverged integration branch.`);
+  }
+  return true;
+}
+
+function pushUp(branches) {
+  const results = [];
+  for (const b of branches) {
+    const r = git(['push', '--quiet', 'origin', `${b}:${b}`], ROOT, { allowFail: true });
+    if (r.failed) results.push(`${b}: ${r.out.split('\n').slice(-2).join(' ')}`);
+  }
+  if (results.length) {
+    console.log('');
+    console.log('WARNING: could not push to origin - the other side will not see this turn:');
+    for (const r of results) console.log('  ' + r);
+    console.log('  (set GIT_ASKPASS, or push by hand before the next turn)');
+  }
+}
+
 /* ------------------------------------------------------------------- gate */
 
 function runGate(cwd, taskId, label) {
@@ -135,7 +185,7 @@ function gateSummary(out) {
 /* ------------------------------------------------------------- transcript */
 
 function transcriptPath(board) {
-  const dir = path.join(HERE, 'runs', board.run || CFG.run);
+  const dir = path.join(LOOP, 'runs', board.run || CFG.run);
   fs.mkdirSync(dir, { recursive: true });
   const p = path.join(dir, 'transcript.md');
   if (!fs.existsSync(p)) {
@@ -329,6 +379,57 @@ function cmdStatus() {
   }
 }
 
+/**
+ * The handoff packet for a separate agent: everything the next role needs and nothing the
+ * other side wrote as reasoning. Safe to paste to an agent that has no context.
+ */
+function cmdPacket(role) {
+  if (!CFG.roles[role]) die(`Unknown role "${role}".`);
+  const board = loadBoard();
+  const task = activeTask(board);
+  const owner = roleOwner(task.state);
+  const acc = readAcceptance(task.id);
+  const remote = git(['config', '--get', 'remote.origin.url'], ROOT, { allowFail: true });
+  const url = remote.failed ? '(no origin remote)' : remote.trim();
+  const head = git(['rev-parse', 'HEAD'], ROOT).trim();
+  const L = [];
+  L.push(`# Turn packet - ${CFG.roles[role].display}`);
+  L.push('');
+  L.push(`Repository: ${url}`);
+  L.push(`Task: ${task.id}`);
+  L.push(`State: ${task.state}   Round: ${task.round} of ${CFG.maxRounds}   Run: ${board.run}`);
+  L.push(`On turn: ${owner || 'nobody'}`);
+  L.push(`Integration branch: ${INTEGRATION} at ${head.slice(0, 10)}`);
+  if (task.candidate) L.push(`Commit under review: ${task.candidate}  (branch ${CFG.roles.architect.branch}, pushed)`);
+  L.push(`Your role definition: docs/protocol/roles/${role}.md - read it before anything else.`);
+  L.push('');
+  L.push('## Set up');
+  L.push('```');
+  L.push(`git clone ${url} territory-frontier && cd territory-frontier`);
+  L.push(`node loop/orchestrator.mjs init`);
+  L.push(`node loop/orchestrator.mjs turn ${role}      # refuses if it is not your turn`);
+  L.push('```');
+  L.push('');
+  L.push('## The gate - the only way anything is called done');
+  L.push('```');
+  L.push(`${CFG.gate.command} ${CFG.gate.args.join(' ')}`);
+  L.push('```');
+  L.push('');
+  L.push('## Acceptance criteria you must verify one by one');
+  for (const line of (readText(path.join(taskDir(task.id), 'acceptance.md')) || '').split('\n')) {
+    if (/^\s*-\s*\[/.test(line)) L.push('  ' + line.trim());
+  }
+  L.push('');
+  L.push(`(${acc.checked} of ${acc.total} currently ticked.)`);
+  L.push('');
+  L.push('## What to send back');
+  L.push(`  - the review file path and your verdict line (APPROVE or REJECT)`);
+  L.push(`  - the gate output summary (pass/fail counts) from your own run`);
+  L.push(`  - for a rejection: each objection's file, Reason, Evidence and Proposed fix`);
+  L.push(`  - the commit you reviewed`);
+  console.log(L.join('\n'));
+}
+
 function cmdNext() {
   const board = loadBoard();
   const task = activeTask(board);
@@ -349,6 +450,8 @@ function cmdTurn(role) {
   if (owner !== role) {
     die(`Refused: it is not ${role}'s turn.\nTask ${task.id} is ${task.state}; the turn belongs to ${owner || 'nobody (a human decides)'}.`);
   }
+  syncFromOrigin();
+
   const locks = loadLocks();
   if (lockHeld(locks) && locks.holder !== role) die(`Refused: ${locks.holder} holds the write lock on ${locks.task} until ${locks.expiresAt}. One agent at a time.`);
 
@@ -356,6 +459,11 @@ function cmdTurn(role) {
   const wt = path.join(ROOT, worktree);
   if (!fs.existsSync(wt)) die(`Worktree ${worktree} is missing. Run: node loop/orchestrator.mjs init`);
 
+  const localBranch = !git(['rev-parse', '--verify', '--quiet', `refs/heads/${branch}`], ROOT, { allowFail: true }).failed;
+  if (!localBranch) {
+    const remoteBranch = !git(['rev-parse', '--verify', '--quiet', `refs/remotes/origin/${branch}`], ROOT, { allowFail: true }).failed;
+    git(['branch', branch, remoteBranch ? `origin/${branch}` : INTEGRATION], ROOT);
+  }
   git(['checkout', '-q', branch], wt);
   const sync = git(['merge', '--no-edit', INTEGRATION], wt, { allowFail: true });
   if (sync.failed) die(`Refused: could not sync ${branch} with ${INTEGRATION}:\n${sync.out}\nResolve it by hand; the orchestrator will not run a turn on a conflicted worktree.`);
@@ -369,6 +477,8 @@ function cmdTurn(role) {
   writeJson(LOCKS_PATH, { holder: role, task: task.id, acquiredAt: nowIso(), expiresAt });
   task.history.push({ at: nowIso(), event: 'turn-started', role, state: task.state, round: task.round });
   saveBoard(board);
+  commitState(`loop(${task.id}): ${role} took the turn (${task.state}, round ${task.round})`);
+  pushUp([INTEGRATION]);
 
   console.log(briefFor(role, task, board));
   console.log('');
@@ -389,6 +499,8 @@ function cmdSubmit(role, opts) {
   const task = activeTask(board);
   const owner = roleOwner(task.state);
   if (owner !== role) die(`Refused: ${role} has nothing to submit; ${task.id} is ${task.state} and belongs to ${owner || 'a human'}.`);
+
+  syncFromOrigin();
 
   const message = (opts.message || '').trim();
   if (!message) die('Refused: --message is required. It is the line the other side and the transcript will read.');
@@ -533,6 +645,7 @@ function cmdSubmit(role, opts) {
     message,
   ]);
   releaseLockQuiet(role);
+  pushUp([INTEGRATION, CFG.roles[role].branch]);
 
   console.log(`${role}: ${before} -> ${task.state} (round ${task.round}/${CFG.maxRounds})`);
   console.log(`gate: ${gateNote}`);
@@ -648,6 +761,7 @@ try {
     case 'init': cmdInit(); break;
     case 'status': cmdStatus(); break;
     case 'next': cmdNext(); break;
+    case 'packet': cmdPacket(arg0); break;
     case 'turn': cmdTurn(arg0); break;
     case 'submit': cmdSubmit(arg0, opts); break;
     case 'release': cmdRelease(arg0); break;
@@ -660,6 +774,7 @@ try {
   init                        create the two worktrees and their branches
   status                      board, lock, open objections, acceptance progress
   next                        who is due next (for a scheduler)
+  packet <role>               the handoff packet for a separate agent (no reasoning, just the facts)
   turn <role>                 take the lock, sync the worktree, print the brief
   submit <role> --message     validate the turn, run the gate, advance the state
   release <role>              give the turn back without submitting

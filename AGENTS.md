@@ -30,6 +30,9 @@ you must never write, and the exact commands for your turn.
 
 ## Turn loop, in four commands
 
+Run the orchestrator from the repository root. It governs the main checkout whichever
+directory you start it from, and your own work is done inside `.worktrees/<role>`.
+
 ```bash
 node loop/orchestrator.mjs turn <role>        # 1. read your brief, get the lock
 # 2. do the work in your worktree, in your write scope only

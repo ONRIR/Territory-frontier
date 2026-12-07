@@ -19,9 +19,11 @@ The orchestrator refuses a submission that changes a file outside your scope.
 ## Your turn
 
 ```bash
-cd .worktrees/reviewer
-node ../../loop/orchestrator.mjs turn reviewer      # prints your brief
+node loop/orchestrator.mjs turn reviewer      # from the repo root - it finds the repo from anywhere
 ```
+
+The orchestrator governs the main checkout, not your worktree. It prints your brief, takes the
+lock and syncs your worktree; you then do your work inside `.worktrees/reviewer`.
 
 Your worktree is at the exact commit you are reviewing. What you see is what was submitted.
 

@@ -21,9 +21,11 @@ the human or the next task change the scope.
 ## Your turn
 
 ```bash
-cd .worktrees/architect
-node ../../loop/orchestrator.mjs turn architect     # prints your brief; take it literally
+node loop/orchestrator.mjs turn architect      # from the repo root - it finds the repo from anywhere
 ```
+
+The orchestrator governs the main checkout, not your worktree. It prints your brief, takes the
+lock and syncs your worktree; you then do your work inside `.worktrees/architect`.
 
 The brief tells you the task, the state and the round. Then:
 
