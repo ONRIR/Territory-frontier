@@ -1577,6 +1577,19 @@
           "event": "task-registered"
         }
       ]
+    },
+    "T-025-the-resource-bar": {
+      "id": "T-025-the-resource-bar",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "history": [
+        {
+          "at": "2026-12-07T20:29:00.000Z",
+          "event": "task-registered",
+          "note": "registered by the architect at Main's instruction; the owner set this task second in his own order at 22:06 EET on 2026-12-07. Not startable until step 0 is closed: step 0 is down to agents/instinct/status.md, the Reviewer's own record, which is stale. Takes over T-017b's task.md item 6, which is withdrawn when T-017b's plan is written."
+        }
+      ]
     }
   }
 }

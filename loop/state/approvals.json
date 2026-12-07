@@ -1248,6 +1248,21 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:28 EET",
       "note": "Main at 22:28 EET on 2026-12-07, relaying the Reviewer's audit of A-085 before registration, with five points to close and two narrative corrections. Applied: the narrative now says five of the six chips are computed in the UI rather than three, with a table naming what the UI does for each (population a sum of tile.population at snapshot.mjs:127 against nationPopulation; power a count of mountain and forest tiles; tanks floor(population/2500) with delta floor(population/20000); ships a count of owned tiles touching water whose delta at :131 is the value itself, which says every ship is gained every step; planes floor(mountainResource/2) with delta floor(mountains/2); population's delta floor(population/20) and power's the mountain count, both invented), and money the one honest row. Criterion 8 is corrected to name armyUpkeep(units, playerId) at army.mjs:73 for the army's own cost and recordsAt/countAt at army.mjs:57-68 for the per-type count, since nationUpkeep returns one combined number with no split and the old criterion asked for a number its named function does not produce. The five closes: a source table giving the exact engine expression for the value and the delta of every one of the nine rows (stocksOf for values, nationIncome's net for gold and food where UPKEEP has a row, nationYield's yield for the rest, with which form applies decided by Object.hasOwn(UPKEEP, resource) at test time rather than a hand list); criterion 4 makes the absent-delta rule measurable and derived from RESOURCE_TABLE at test time instead of a comment; criterion 6 replaces the stub seam with the mutation form this repo already uses, a source change in the engine function must fail the test and then be reverted, because a seam added for the test can bypass the real call path; criterion 2 now forbids any UI file carrying a resource id outside RESOURCES, so power, tanks, ships and planes cannot live elsewhere on the page; and criterion 9 makes phone readability a visual check by render and by eye with the inspection recorded, since an anti-aliasing artefact has already passed a gate while looking wrong. Criteria 1, 3, 7 and the out-of-scope line stand as written, renumbered. The document is fixed and not registered: registration is the operator's, and this entry records it as ready.\n"
+    },
+    {
+      "id": "A-087",
+      "kind": "record",
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "loop/tasks/T-025-the-resource-bar/task.md",
+        "loop/tasks/T-025-the-resource-bar/acceptance.md",
+        "loop/state/board.json",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:28 EET",
+      "note": "Main at 22:28 EET on 2026-12-07: register the resource-bar task, because the owner set the order himself at 22:06 - record and protocol correction, then the resource bar, then T-017b - so registering it carries out an order he already gave rather than a decision of the architect's or Main's. Registered as T-025-the-resource-bar in an orchestrator commit, with loop/tasks/T-025-the-resource-bar/task.md and acceptance.md in the house format and the board entry at PLAN, round 0, one task-registered event like every other registered task. The owner's condition is attached in the registry entry and in the task document: it does not start before the record and protocol correction is closed, and step 0 is now down to agents/instinct/status.md, the Reviewer's own record, which is stale - so the entry says what it is waiting on rather than leaving the task looking startable. The acceptance criteria are the A-086 text carried into acceptance.md with the source table as the criterion, the mutation form instead of a stub seam, the absent-delta rule derived from RESOURCE_TABLE at test time, the no-id-outside-RESOURCES scan, and readability judged by render and by eye. The entry also records the overlap with T-017b's task.md item 6, which this task takes over and which is withdrawn when T-017b's plan is written so the two cannot both be built and drift.\n"
     }
   ]
 }
