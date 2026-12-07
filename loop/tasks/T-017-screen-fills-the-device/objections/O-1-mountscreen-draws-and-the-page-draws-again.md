@@ -1,6 +1,6 @@
 # O-1 - `mountScreen` draws, and the page's tail draws again
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -42,3 +42,7 @@ What that does to the two mutations named against this: mutation 2 (no listeners
 times; it must draw once", and mutation 3 (dedupe removed) as "a rotation drew 2 times; it must draw once", both in
 `tests/unit/viewport.test.mjs`'s A5 test, which starts its count at 1 after mounting and asserts one more draw after a
 rotation that fires both `resize` and `orientationchange`. Both messages are from this round's own runs.
+
+## Reviewer resolution
+
+Proved by `tests/unit/viewport.test.mjs`'s A5 at `2bcf053b89`: one write at mount, one more after a rotation that fires both `resize` and `orientationchange`, `screen.viewport` equal to the new size after the rotation, no second draw when the size did not change, a byte-identical portrait round trip, no `localStorage`, and `destroy` leaving neither listener bound. Mutation 3 (the dedupe removed) fails it with "a rotation drew 2 times; it must draw once".

@@ -1,6 +1,6 @@
 # O-2 - the fixed map can be a scrollbar wider than the space it is drawn into
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -43,3 +43,7 @@ Proved by a test rather than by the argument: `O-2: the viewport is the space th
 window including its scrollbar` builds a stub window with `innerWidth: 400` and `documentElement.clientWidth: 385` and
 asserts `viewportOf` returns 385. Under the old reading it returns 400 and the test fails with "viewportOf used
 innerWidth, which includes a classic scrollbar the drawing does not get to use".
+
+## Reviewer resolution
+
+Proved by the test named "O-2: the viewport is the space the drawing is drawn into, not the window including its scrollbar" at `2bcf053b89`: a stub window with `innerWidth: 400` and `documentElement.clientWidth: 385` must answer 385, and a window with no document element still answers from its inner size. A1's style assertion requires `html, body { overflow: hidden }`, so removing the guard is caught too. I ran both and both pass.
