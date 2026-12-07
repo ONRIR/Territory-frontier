@@ -1430,8 +1430,8 @@
       "candidate": "6acea0e87d4858e35a6b2c325a2539c5a2e756cf",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T19:47:01.358Z",
-        "log": "loop/tasks/T-017a-the-merged-border-visual-test/gate/gate-r1-architect.log",
+        "at": "2026-12-07T19:49:06.393Z",
+        "log": "loop/tasks/T-017a-the-merged-border-visual-test/gate/gate-r2-architect.log",
         "summary": "pass=295 fail=0"
       },
       "history": [
