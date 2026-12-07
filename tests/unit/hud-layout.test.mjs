@@ -333,7 +333,7 @@ test('A2: every band the map leaves is covered by chrome or named in D-003', () 
   assert.ok(smallGap > 0 && smallGap <= 41,
     `at 360x800 the right column's gap is ${smallGap}px, above the 41px D-006 names`);
 
-  // 87% rather than 90%: D-006 names the 51.5px the toast's own height leaves uncovered in the top band, so
+  // 87% rather than 90%: D-006 names the 55.8px the toast's own height leaves uncovered in the top band, so
   // the band is 87.8% covered by design. Every other band still has to clear 90%.
   assert.ok(coverage.top >= 0.87, `the top band is only ${(coverage.top * 100).toFixed(1)}% covered`);
   assert.ok(bottom(hud.panels.card) <= bottom(bands.top) + 1e-9, 'the card leaves the top band');

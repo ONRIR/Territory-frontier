@@ -1,13 +1,28 @@
-T-017: the landscape arrangement before and after the round, from the layout, not from the images.
+T-017: the landscape arrangement before and after the round, and how much of the board the panels cover at
+844x390 - measured from the layout and the drawn SVG, never from a screenshot.
 
-Run: git worktree add /tmp/tf-base 28ac89f (the round's base), then the same script in each tree, printing every landscape panel rect at 844x390 and the rect the map is drawn at:
+Run: node agents/muse/evidence/t017-landscape-unchanged.mjs in this checkout, and in a worktree at the round's base
+(git worktree add /tmp/tf-base 28ac89f). The panels come from layoutHud; the map's drawn rect is the bounding box of
+the polygons the screen actually draws, so it is the fit the screen uses and not a second one computed beside it.
 
 base 28ac89f
-{"strip":[0,0,844,30],"rail":[0,36,35,250],"leaderboard":[744,36,100,117],"card":[0,292,186,98],"toast":[675,308,169,23],"minimap":[738,337,106,53],"actionBar":[275,356,295,34],"mapDrawn":[130.3541,6,583.2917,378]}
+{"strip":[0,0,844,30],"rail":[0,36,35,250],"leaderboard":[744,36,100,117],"card":[0,292,186,98],"toast":[675,308,169,23],"minimap":[738,337,106,53],"actionBar":[275,356,295,34],"mapDrawn":[133.44,8,577.12,374]}
 
-tip (this round)
-{"strip":[0,0,844,30],"rail":[0,36,35,250],"leaderboard":[744,36,100,117],"card":[0,292,186,98],"toast":[675,308,169,23],"minimap":[738,337,106,53],"actionBar":[275,356,295,34],"mapDrawn":[130.3541,6,583.2917,378]}
+tip d76ef02
+{"strip":[0,0,844,30],"rail":[0,36,35,250],"leaderboard":[744,36,100,117],"card":[0,292,186,98],"toast":[675,308,169,23],"minimap":[738,337,106,53],"actionBar":[275,356,295,34],"mapDrawn":[133.44,8,577.12,374]}
 
-diff: identical. Every one of the seven panels and the map's drawn rect is the same to four decimal places,
-which is why the 90 hexes touched and 17 hidden under panels in landscape are the overlay model T-003 built and
-not something this round moved: landscape's offset is zero and its arrangement is untouched.
+diff: identical. Every one of the seven panels and the map's drawn rect is the same to four decimal places, which is
+why the hexes the panels cover in landscape are the overlay model T-003 built and not something this round moved:
+landscape's offset is zero and its arrangement is untouched.
+
+The board at 844x390: 432 hexes, 91 touching a panel, 6 completely hidden
+(6 under the card), 46 with their centre
+covered. Base and tip agree on all four numbers.
+
+Corrected at 20:06 on the reviewer's finding. The earlier version of this file recorded mapDrawn as
+[130.3541, 6, 583.2917, 378], which is a fit computed beside the screen with 6px padding instead of the 8px the
+layout uses, so it measured a map the screen does not draw. The script now takes the drawn rect from the polygons
+themselves and reproduces the layout's fit exactly, [133.44, 8, 577.12, 374]. The counts move with it: under the
+reviewer's definitions it is 91 touching, 6 completely hidden, all of them under the
+card, and 46 with their centre covered. The old "90 touching and 17 hidden, 6 under the card and
+11 under the action bar" was wrong in the count and in where the hiding happens.

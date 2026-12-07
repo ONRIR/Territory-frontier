@@ -656,6 +656,22 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 19:54 EET",
       "note": "Main at 19:54 EET on 2026-12-07, refining the scope check so it asks the tree instead of the log, in his words: for every path in the excluded set the content at the tip that submits must be identical to the content from the last commit that touched that path outside the architect's authorship - the reviewer's or main's; an empty net passes, one surviving byte is refused. He refused a further sha authorisation by hand (\"No A-046. I am not going to keep authorising shas by hand; the rule should be right\"), so this entry authorises no commit: it records the rule. Implemented as netExcludedEdits in loop/lib/scope-attribution.mjs, used by both submit and revise: each excluded path is compared at HEAD with the same path at the last foreign commit that touched it, or at the round's base when no foreign commit touched it. Tested with the loophole he named: a cancelling pair passes (the architect's three lines added and then taken out again leave nothing), and a partial revert is still refused because one line survives. The per-commit attribution from A-042 and A-045 still decides which commits are foreign, and the git author field is still never read.\n"
+    },
+    {
+      "id": "A-047",
+      "kind": "record",
+      "paths": [
+        "docs/design/direction-2026-12-07-the-feel-of-the-two-games.md",
+        "tests/unit/hud-layout.test.mjs",
+        "agents/muse/evidence/t017-landscape-unchanged.mjs",
+        "agents/muse/evidence/t017-landscape-unchanged.txt",
+        "loop/state/approvals.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 20:05 and 20:06 EET",
+      "note": "Main at 20:05 EET on 2026-12-07, after approving T-017: fix two corrections of record in the tree. First, the landscape numbers do not reproduce under stricter definitions - it is 432 tiles, 91 touching a panel, 6 fully hidden under the card, 46 with their centre covered at 844x390, identical at base and at tip - so replace '90 touching, 17 hidden' wherever it was written, including in the direction document, because he had quoted that number to the owner and had to correct it. Second, tests/unit/hud-layout.test.mjs still says 51.5px in a comment where D-006 and the assertion say 55.8. At 20:06 he added a third, from the reviewer: agents/muse/evidence/t017-landscape-unchanged.txt recorded mapDrawn as [130.3541, 6, 583.2917, 378], a fit computed beside the screen with 6px padding instead of the layout's 8, so the line measured a map the screen does not draw; fix it so the evidence matches the screen. All three are landed here. The evidence file now carries its own runnable script, which takes the drawn rect from the bounding box of the polygons the screen draws and reproduces the layout's fit exactly at [133.44, 8, 577.12, 374], and the counts are per panel under the reviewer's three definitions. The direction document's table and sentence are replaced with the corrected numbers and the correction is stated rather than silently overwritten. The hud-layout change is a comment only: no assertion, no threshold and no test behaviour moves. No src/ file is in this commit.\n"
     }
   ]
 }

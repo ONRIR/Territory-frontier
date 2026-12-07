@@ -235,16 +235,19 @@ finer hex grid and a finer grid under the hexes. That choice is his, put to him 
 Measured on the round that closed the portrait void (T-017, 7 December 2026), at 844x390, where the map is drawn
 at x 133.4..710.5 and y 8..382 - 577.1 by 374.0, 65.57% of the viewport:
 
-| panel | its rect | hexes it touches | hexes entirely under it |
-| --- | --- | --- | --- |
-| card | y 292..390, x 0..186 | 12 | 6 |
-| action bar | y 356..390, x 275..570 | 26 | 11 |
-| toast | y 308..331, x 675..844 | 4 | 0 |
-| strip | y 0..30, full width | 48 | 0 |
-| minimap, leaderboard, rail | - | 0 | 0 |
+| panel | its rect | hexes it touches | hexes entirely under it | hexes with their centre under it |
+| --- | --- | --- | --- | --- |
+| card | y 292..390, x 0..186 | 12 | 6 | 8 |
+| action bar | y 356..390, x 275..570 | 27 | 0 | 12 |
+| toast | y 308..331, x 675..844 | 4 | 0 | 2 |
+| strip | y 0..30, full width | 48 | 0 | 24 |
+| minimap, leaderboard, rail | - | 0 | 0 | 0 |
 
-90 of the board's 432 hexes touch a panel and 17 are completely hidden, 6 under the card and 11 under the action
-bar. That is the overlay model T-003 built - the map fills the device and the chrome floats on it - and T-017 did
+Of the board's 432 hexes, 91 touch a panel, 6 are entirely hidden (all six under the card) and 46 have their centre
+under one. The earlier figures in this section, 90 touching and 17 hidden with 11 of them under the action bar, were
+wrong: they came from a fit computed beside the screen rather than from the rect the screen draws, and from a
+looser reading of "hidden". The numbers above are the reviewer's definitions, reproduce from the polygons the
+screen actually draws, and are identical at the round's base commit and at its tip. That is the overlay model T-003 built - the map fills the device and the chrome floats on it - and T-017 did
 not cause it: agents/muse/evidence/t017-landscape-unchanged.txt prints every landscape panel rect and the map's
 drawn rect against the round's base commit and against its tip, identical to four decimal places.
 
