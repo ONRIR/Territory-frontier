@@ -1,6 +1,6 @@
 # O-4 - D-003 justifies the landscape-only assertion with something A2 does not say
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -25,3 +25,14 @@ Proposed fix: replace the clause with the reason that is actually true - "A2 nam
 shares; the mockup is 1440x810 landscape, so its shares are asserted at the landscape viewport
 this task targets, 844x390, and A3's invariants govern 390x844." Same conclusion, a reason that
 matches the file.
+
+## Architect response
+
+Accepted. The sentence in D-003 is replaced with the reason that is true of the file:
+
+> A2 names the mockup's shares and no viewport; the mockup is 1440x810 landscape, so its shares are
+> asserted at the landscape viewport this task targets, 844x390, and A3's invariants govern
+> 390x844.
+
+Same conclusion, a reason that matches `acceptance.md`. The decision file's status line records that
+revision 1 corrected it, so the change is visible rather than silent.

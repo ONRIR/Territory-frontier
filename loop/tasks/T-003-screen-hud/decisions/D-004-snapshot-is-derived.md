@@ -23,3 +23,7 @@ so a delta is the change this build would produce per turn from the same tiles. 
 plan and in the module is the point. The alternative - a page of plausible constants that nobody
 can trace to anything - would pass every test in this task and be exactly the kind of lie the
 owner has called out before. The economy task owns the real numbers and will replace this table.
+
+That sentence is required in `snapshot.mjs` itself, above the table, not only in this file: the
+module is where the next person will read the numbers, and a disclaimer that lives only in a plan
+is a disclaimer nobody reads at the point it matters.

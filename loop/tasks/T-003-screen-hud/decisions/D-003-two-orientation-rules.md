@@ -1,11 +1,13 @@
 # D-003 - Two orientation rules, not one table scaled
 
-Status: PROPOSED
+Status: PROPOSED (revision 1: the A2 sentence corrected, per O-4)
 Decided by: architect
 
 Landscape (844x390) uses the mockup's shares directly: strip 7.7% of the height, rail 4.2% of the
 width, leaderboard 11.8% by 30%, action bar 35% by 8.6%, minimap 12.5% by 13.6%, card 22% by 25%,
-toast 20% by 6%. A2 is asserted there, because that is the viewport it names.
+toast 20% by 6%. A2 names the mockup's shares and no viewport; the mockup is 1440x810 landscape, so its shares
+are asserted at the landscape viewport this task targets, 844x390, and A3's invariants govern
+390x844.
 
 Portrait (390x844) cannot use them. An 11.8% leaderboard is 46 pixels wide and an 8-row
 leaderboard with a swatch, a name and a value does not live in 46 pixels; an 8.6% action bar is 73
