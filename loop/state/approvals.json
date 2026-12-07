@@ -254,6 +254,21 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 15:55 EET",
       "note": "Main's instruction after approving T-014: register the reviewer's two open minors as their own task, land it before any renderer task builds on the A4 pattern, and do not fold either into T-015. O-14: the panel grouping stops at the first </g>, so the leaderboard's seven strings are read as four and no non-hit rect is checked in any panel, the minimap's 434 tiles included - a map shifted 120px out of its panel currently passes. Count <g> depth and check every rect in a body. O-15: the zero-movement fallback cannot tell a refused command from an end-step that netted nothing; decide it from whether an accepted end-step ran, not from the number. Both are in this task, queued behind T-015."
+    },
+    {
+      "id": "A-019",
+      "kind": "task registration",
+      "paths": [
+        "loop/tasks/T-017-screen-fills-the-device/task.md",
+        "loop/tasks/T-017-screen-fills-the-device/acceptance.md",
+        "loop/state/approvals.json",
+        "loop/state/board.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation, on the owner's instruction",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 16:18 EET",
+      "note": "The owner answered the first render in his own words: the screen should support portrait and landscape and fill automatically according to the phone's dimensions. Main's instruction is to register it queued behind T-015 and T-016, to show him the plan before building, and to judge it on two renders at real phone sizes plus a squarer portrait. The criteria carry his four points: both orientations, the page filling the device's own viewport with no letterboxing, the map keeping a usable share stated as a number, the hit rectangles inside their panels at every size proved with T-016's depth-aware check (which is why T-017 follows T-016), and the build control still working by touch at each size. A5 adds that it is automatic: no toggle, no stored setting, a resize redraws."
     }
   ]
 }
