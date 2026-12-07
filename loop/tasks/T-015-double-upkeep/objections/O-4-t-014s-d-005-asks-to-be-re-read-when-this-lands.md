@@ -1,6 +1,6 @@
 # O-4 - T-014's D-005 asks to be re-read when this lands, and nothing in the plan does it
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: plan
@@ -33,3 +33,9 @@ twice again. The fallback for a step that moved no gold is untouched here and st
 
 The measurement is in `evidence/seed-measurement.md`: the four seeds after the fix, from the harness's own
 report, reproducing the reviewer's predicted table row for row.
+
+## Resolution
+
+Resolved by: the third addendum in `loop/tasks/T-014-playable-screen/decisions/D-005-the-strips-money-chip-is-the-treasury.md` (commit `d67317f`).
+
+D-005 now carries a dated addendum recording the re-read it asked for: the ledger moves by exactly what the step reports (47 on the demo state, where it moved 24 before), the chip's delta is the movement and the movement is the settlement's net, T-014's A2 assertion is flipped from `notEqual` to `equal` with a failure message that names the double charge, and the record says nothing in it describes an open bug any more. That is what the objection asked for, one paragraph in the record rather than a sentence in a message.

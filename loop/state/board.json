@@ -1073,11 +1073,16 @@
     },
     "T-015-double-upkeep": {
       "id": "T-015-double-upkeep",
-      "state": "IMPLEMENTING",
-      "round": 1,
-      "returnTo": "PLAN_REVIEW",
-      "candidate": "08553c262c59ef42dff840434c843c71a8c9e70d",
-      "gate": null,
+      "state": "CHANGES_REQUESTED",
+      "round": 2,
+      "returnTo": "REVIEW",
+      "candidate": "7bccad153b02bd4debe8d3a7f8e5add7db1c42bf",
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-07T15:00:33.988Z",
+        "log": "loop/tasks/T-015-double-upkeep/gate/gate-r1-architect.log",
+        "summary": "pass=235 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-07T13:31:18.579Z",
@@ -1117,9 +1122,22 @@
           "role": "architect",
           "state": "IMPLEMENTING",
           "round": 1
+        },
+        {
+          "at": "2026-12-07T15:19:16.736Z",
+          "event": "review-base",
+          "base": "28501c0a139faeadab3bdf0c6238bb457da2d30a",
+          "candidate": "7bccad153b02bd4debe8d3a7f8e5add7db1c42bf"
+        },
+        {
+          "at": "2026-12-07T15:19:16.739Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 1
         }
       ],
-      "reviewBase": null
+      "reviewBase": "28501c0a139faeadab3bdf0c6238bb457da2d30a"
     },
     "T-016-a4-checks-every-box": {
       "id": "T-016-a4-checks-every-box",

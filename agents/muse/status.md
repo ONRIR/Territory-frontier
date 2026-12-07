@@ -789,3 +789,19 @@ because a test expecting the drawn set `[7, 11]` cannot be green on main while t
 
 Board: T-015 PLAN_REVIEW 1/4, T-016, T-017, T-018 queued at PLAN. State on main `a4e2a28`, pushed.
 
+## 2026-12-07 16:59 - T-015's code round submitted: REVIEW 1/4, gate 235/0
+
+The fix is the duplicate debit removed from `stepEconomy`. The ledger now moves by exactly the net the step
+reports - 47 on the demo state, where it moved 24 - and the refused branch is untouched. `economy-upkeep-once`
+states the invariant against the step's own reported income (D-002) over one step, twelve steps, and a step whose
+upkeep exceeds its income: a low-tax nation with a tanks garrison, the state asserted before anything is measured.
+T-014's A2 alarm fired and flipped to equality, and D-005 has its dated addendum. T-013's A3 is at the A-020 bar
+and `evidence/seed-measurement.md` carries the harness's four rows: 7 draw 40 (258/142), 5 decided 14 surrender
+(380/9), 11 draw 40 (374/12), 23 decided 9 map control (404/0), zero refusals - the reviewer's predicted table
+row for row. Page rebuilt.
+
+Mutation, run and reverted: restoring the debit inside `stepEconomy` fails five assertions - A1 (the ledger moved
+24 while the step reported 47), A2, A3 (-287 against -64), T-013's A3 (drawn set `[7]`) and T-014's A2.
+
+Gate PASS 235/0 (`gate-r1-architect.log`), state on main `6646181`, pushed.
+
