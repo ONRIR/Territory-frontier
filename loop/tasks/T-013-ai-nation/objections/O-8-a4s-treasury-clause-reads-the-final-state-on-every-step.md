@@ -1,6 +1,6 @@
 # O-8 - A4's treasury clause is asserted against the final state, once per step
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: code
@@ -26,3 +26,14 @@ end-state check is a belt rather than the proof.
 Fixed in the code, not explained: `runMatch` now records each nation's gold balance with every step it logs
 (`log[].gold`), and A4 asserts over those balances instead of reading the final treasury once per step. A dip
 that a later settlement covered would now fail the test. Gate: 211 tests, 0 fail.
+
+## Reviewer closure (sweep, 2026-12-07 22:05 EET)
+
+CLOSED-BY-SWEEP. Closed in substance by the round it was raised against, and never marked.
+
+What closed it: `src/core/match.mjs:109-114` records each nation's gold with every step it logs, taken from
+`state.ledger.balanceOf(playerId)` rather than from the treasury - the comment there names this objection and says the
+treasury has no gold row at all, which is why the old filter matched nothing and the clause never ran. `A4` in
+`tests/unit/match-ai-versus-ai.test.mjs:74-81` now asserts over `entry.gold` per step, and it guards the vacuity the
+objection was really about: `assert.equal(Object.keys(entry.gold).length, 2, ... an empty map must never pass this)`.
+A dip a later settlement covered would fail the test now.

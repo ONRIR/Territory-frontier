@@ -1,6 +1,6 @@
 # O-10 - The replacement criterion for A3 is recorded only in a test comment
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: code
@@ -30,3 +30,14 @@ Fixed as proposed. D-008 carries a dated section, "A3's replacement criterion, d
 2026-12-07 at 14:03", quoting the requester's words, stating the criterion as three clauses, and giving the
 four measured rows with their boards. `acceptance.md` is untouched: a role ticks a box, it does not change
 what the box asks for, and the operator has the request for the `orchestrator:` commit that would reword it.
+
+## Reviewer closure (sweep, 2026-12-07 22:05 EET)
+
+CLOSED-BY-SWEEP. Closed as proposed, never marked.
+
+What closed it: D-008 carries the dated addendum at line 118, "A3's replacement criterion, decided by the owner on
+2026-12-07 at 14:03", quoting the owner's words, stating the criterion as three clauses, and giving the four measured
+rows with their boards. `acceptance.md` is untouched, as the protocol requires: a role ticks a box, it does not change
+what the box asks for. The only outstanding piece is the operator's `orchestrator:` commit that would reword
+`acceptance.md` itself, and that is a record tidy, not this objection: the criterion the ticked box was measured
+against is now written down where a reader looks.
