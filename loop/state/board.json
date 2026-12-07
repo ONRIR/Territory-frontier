@@ -490,11 +490,16 @@
     },
     "T-008-economy": {
       "id": "T-008-economy",
-      "state": "IMPLEMENTING",
+      "state": "REVIEW",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "7ad9212160bb5adca3a7f6fcb084aabfc8f7afc1",
-      "gate": null,
+      "candidate": "441cebf577cea33a6f0ca7b88aeafcef08319557",
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-07T08:00:42.235Z",
+        "log": "loop/tasks/T-008-economy/gate/gate-r1-architect.log",
+        "summary": "pass=135 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-07T07:10:25.000Z",
