@@ -473,3 +473,20 @@ own file keeps its Architect response. Everything else in the round passes the g
 
 The round is green except that one reviewer-owned assertion. It lands the moment the reviewer corrects its
 test to the ruling; resubmitting before that only records another gate failure.
+
+## 2026-12-07 14:16 - T-013 round 1 submitted: gate PASS 208/0, board in REVIEW
+
+The deadlock is broken and the round is in. On the owner's authorisation (14:12) I landed one assertion
+correction as an `orchestrator:` commit on main, `65370f6`, with approvals entry A-009: the reviewer's
+`an enemy tile with no units on it is refused` pinned the rule the 12:50 ruling reversed, and the reviewer
+cannot act while the task sits in IMPLEMENTING. The assertion and its comment changed; the rest of that file
+is untouched.
+
+Then `submit architect`: gate PASS, 208 tests, 0 fail. T-013 IMPLEMENTING -> REVIEW round 1/4, candidate
+`3be5b0dfaf`, turn reviewer, lock free, acceptance 0/4 (the reviewer ticks). State on main `1afbd03`,
+pushed by hand after the submit's own push failed; `agent/architect` at `3be5b0d`.
+
+Two things recorded rather than left implicit: the deadlock is an open item in
+`agents/discussion/loop-infra-direct-push.md` (a task blocked on a reviewer-owned file while in IMPLEMENTING
+has no path), and A-009's `commit` field reads "this commit" instead of `65370f6` because the entry could not
+name the commit it was in. Next: the `revise` verb, and the reviewer's verdict on this round.
