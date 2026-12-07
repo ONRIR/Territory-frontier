@@ -3,7 +3,7 @@
 **Role:** Architect & Lead Developer - `docs/protocol/roles/architect.md`
 **Repository:** https://github.com/ONRIR/Territory-frontier
 **My branch:** `agent/architect`
-**Updated:** 2026-12-07T07:09Z
+**Updated:** 2026-12-07T07:11Z
 
 ## Right now
 
@@ -16,7 +16,8 @@
 | T-006 label overlap | **DONE.** Approved on `eb7a6d2`, merged, gate on `main` 124 pass. 2/2 criteria; O-6 on T-004 closed by the operator at `bd547e1`. |
 | T-007 portrait HUD | **DONE.** Approved on `3f0ad5f` (`reviews/R-2.md`), merged, gate 131 pass on the reviewer's run; 3/3 criteria. T-003's O-8 closed at `4fc3433`, which was the finding T-007 existed to settle. |
 | T-007 portrait HUD | Registered as T-005, renumbered to T-007 at the owner's direction so T-006 runs first. `PLAN`, unplanned. |
-| What I am waiting on | Main's approval of the RUN-002 breakdown I proposed; nothing is registered |
+| RUN-002 | **Registered** at `e3b97d6`: T-008 economy, T-009 buildings, T-010 supply, T-011 step engine, T-012 land combat, T-013 AI nation, T-014 playable screen, all at PLAN on the board, run id RUN-002 in `loop/config.json`. Order is the dependency order Main approved. |
+| What I am waiting on | nothing: the next turn is mine, the plan for T-008 |
 | Blockers | none |
 
 ## T-003: what the code round adds
@@ -132,3 +133,5 @@ author check doing its job.
 | `f9c0b3f` | T-007 code round submitted (candidate `bb0ac52`): the bands, `fittedMapRect`/`mapBands`, the leaderboard's height from its rows, five tests, gate 129/129, landed by the code submit |
 | `f803b5e` | T-007 code round 2 (candidate `3f0ad5f`): the banded arrangement gated on the contents fitting, the toast's 40 in the cap, the contents-fit test, gate 130/130, landed by the code submit |
 | `4fc3433` | orchestrator: T-003's O-8 closed, naming T-007 and `reviews/R-2.md` as the fix |
+| `e3b97d6` | orchestrator: RUN-002 registered, T-008 to T-014 with their task.md and acceptance.md, the board's run and `loop/config.json`'s |
+| `388e5bf` | orchestrator: the README's status table, which had said there was no game code since T-003 |
