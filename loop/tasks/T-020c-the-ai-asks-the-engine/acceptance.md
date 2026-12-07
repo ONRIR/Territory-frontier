@@ -81,7 +81,9 @@ taken while every build fails is not a baseline.
       `tests/unit/expansion.test.mjs` and `tests/adversarial/expansion-boundaries.test.mjs`, which prove D-003's cost
       rule, do not change. **And a determinism test**: the same seed and the same starting state produce the same order
       set and the same state bytes on two runs, so "the economy's behaviour did not change" is a measurement rather than
-      an assurance.
+      an assurance. **Determinism is not the golden and does not stand in for it**: two runs of the new code prove the new
+      code is stable, not that the settlement's values are what they were before the refactor, and A14 is the criterion
+      that carries the second claim.
 - [ ] **A9 The completion report separates rule correctness and determinism, feature completeness, performance under
       load, and record correctness.** No record says the engine or the AI is sound.
 - [ ] **A10 The rollback is stated and true:** reverting the commit restores today's behaviour, nothing persisted needs

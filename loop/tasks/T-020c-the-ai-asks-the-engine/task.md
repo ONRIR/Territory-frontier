@@ -163,7 +163,9 @@ units, buildings and a non-default tax level, computed before and after the refa
 `nationYield`/`nationUpkeep` are called is exactly the change a file-level "nothing moved" check cannot see; **a hash of
 the scratch state around a refused candidate**, because a refusal that mutates would make the cache wrong and nothing else
 would notice; **the clone-state equivalence test** in Q2, because the AI's clone has to be the state the engine will meet
-or its verdicts are about a different world. **The `canAfford` call count is a test, not a hope**: A4's counting wrapper
+or its verdicts are about a different world. **Determinism and the golden are two claims, and neither substitutes for the other**: the determinism test compares two
+runs of the new code and proves the new code is stable; the settlement golden compares the new numbers against the ones
+the AI budgeted with before the refactor. Both are required. **The `canAfford` call count is a test, not a hope**: A4's counting wrapper
 counts `canAfford` calls beside settlement calls, so "once per candidate decision, not once per candidate tile" is a
 number in the suite rather than a sentence in this document.
 
