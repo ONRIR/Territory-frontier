@@ -876,3 +876,28 @@ on what it said and why it changed (`aa3e93b`). That one sentence is the whole c
 moved, and no `src/` or `tests/` path is in the commit.
 
 Submitted at `34d1f6e` (PLAN_REVIEW, round 1). Next turn is the reviewer's.
+
+## 18:15 EET - T-016 code round 1 submitted, T-017b registered
+
+T-016's implementation round is in REVIEW (gate PASS 240/0, `gate-r1-architect.log`, main `e05cd78`).
+
+O-14: panel bodies are found by `<g>` depth, with the `translate()` of every group the element sits in applied, and a
+transform the walk cannot read throws instead of being skipped (D-001). Every rect in the file is accounted for by
+an asserted identity - 467 in the seven bodies + 20 hits + 2 full-screen backgrounds + 4 overlay plates = 493 - with
+the exact per-panel counts (10, 1+nations, 7, 6, 6, data-shapes+2, 1) and each body's string count greater than
+zero (D-003, O-3's wording).
+
+O-15: the chip's fallback is decided by what ran - an accepted `end-step` prints the movement, including a
+settlement that nets zero; the forecast stands in only when no settlement ran (D-002). A4's test is built on the
+discriminating state O-1 named, and asserts the state discriminates before asserting what is drawn.
+
+Mutations, each run and reverted:
+- `translate(0,120)` on the minimap's scene: 4 tests fail at both viewports, naming the minimap (A3);
+- the card's swatch 20 px up: fails naming the card;
+- a panel group without its close: fails "the strip panel's group never closes";
+- the old chip fallback: fails the A4 test with `'+47' !== '0'`, while the zero-net test stays green - which is
+  exactly why the discriminating state is the test.
+
+T-017b registered on Main's order at 18:12 (the page listens and plays), positioned behind T-017 and ahead of
+T-018. The id is not the T-021 he named: the orchestrator picks the live task by sorted id, so T-021 would have run
+last. Main confirmed the id change and refused any renumbering or order field.
