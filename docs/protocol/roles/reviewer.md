@@ -48,7 +48,7 @@ Write `loop/tasks/<task>/reviews/R-<round>-plan.md` and, if you reject, objectio
 
 ### State `REVIEW`
 
-1. **Run the gate yourself.** `node --test tests/` in your worktree. If it fails, that alone
+1. **Run the gate yourself.** `node --test "tests/**/*.test.mjs"` in your worktree. If it fails, that alone
    is a rejection and the reason is the failing test name. Never approve on the strength of
    someone else's claim that it passes.
 2. **Read the diff**, not the summary: `git diff main...HEAD -- src/ tests/`. Look for what

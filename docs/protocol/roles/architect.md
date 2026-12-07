@@ -82,7 +82,7 @@ object before you write any code.
    Reviewer's text. Do not change `Status:`; only the Reviewer closes an objection.
 3. Write the code and the tests. Every acceptance criterion needs a test that fails without
    your change.
-4. Run the gate yourself before submitting: `node --test tests/`. A red gate is your
+4. Run the gate yourself before submitting: `node --test "tests/**/*.test.mjs"`. A red gate is your
    problem, not the Reviewer's.
 5. Commit. `submit architect --message "..."`.
 

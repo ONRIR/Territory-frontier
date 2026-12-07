@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Real-time grand strategy for the web, built by an Architect agent and an independent Reviewer/QA agent.",
   "scripts": {
-    "test": "node --test tests/"
+    "test": "node --test 'tests/**/*.test.mjs'"
   },
   "engines": { "node": ">=20" }
 }
