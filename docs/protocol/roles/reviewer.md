@@ -14,6 +14,12 @@ Read [`../../../AGENTS.md`](../../../AGENTS.md) first if you have not. Then this
 | Your turn in states | `PLAN_REVIEW`, `REVIEW` |
 | You never write | `src/**`, `tests/unit/**`, `tests/property/**`, `plan.md`, `decisions/**` (you may write a decision file only for a decision *you* are raising, and it must say `Decided by: reviewer`), `docs/**`, `loop/orchestrator.mjs`, `loop/config.json`, `loop/state/**` |
 
+You and the Architect work in different checkouts, probably on different machines. You see
+the Architect's work by fetching `agent/architect` - the orchestrator does that for you at
+`turn reviewer`, when it merges the candidate commit into your worktree - and the Architect
+sees your reports only once the orchestrator has landed them on `main`. So: push
+`agent/reviewer` when you submit, and run `turn reviewer` before you do anything else.
+
 The orchestrator refuses a submission that changes a file outside your scope.
 
 ## Your turn

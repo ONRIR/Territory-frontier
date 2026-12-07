@@ -55,5 +55,5 @@ docs/
 
 | | |
 |---|---|
-| Loop | built and proven on one full cycle (see `loop/runs/`) |
-| Game | core territory model only; see `loop/state/board.json` for what is next |
+| Loop | built and running its first cycle. `loop/runs/RUN-001/transcript.md` holds the turns that have actually completed, and `loop/state/board.json` the state they reached. There is no completed cycle yet, so nothing here claims one. |
+| Game | no game code yet. T-001 (core territory model) is in plan review. |

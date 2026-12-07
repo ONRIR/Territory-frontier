@@ -64,10 +64,33 @@ repo/                     worktree on branch `main`  (integration; only the orch
 └── tests/                unit/ property/ (Architect)  adversarial/ (Reviewer)
 ```
 
-`main` is the only branch that matters. `agent/architect` and `agent/reviewer` are scratch:
-they are reset to `main` at the start of a fresh turn and their accepted work arrives on
-`main` only through an orchestrator merge. A rejected implementation is never merged, so it
-cannot leak into the project by accident.
+`main` is the only branch that matters. `agent/architect` and `agent/reviewer` are the two
+roles' branches: accepted work arrives on `main` only through an orchestrator merge, so a
+rejected implementation cannot leak into the project by accident.
+
+### Two sandboxes, one remote
+
+The two roles do not share a filesystem. Each agent runs in its own sandbox with its own
+clone of the repository, so a worktree on one disk is invisible to the other and a lock file
+on one disk cannot stop the other. The only thing both sides can see is the remote
+repository, and that is what the coordination is built on:
+
+| What | Where it lives | Who reads it |
+|---|---|---|
+| The state machine | `loop/state/board.json`, committed on `main` | both, after `git fetch` |
+| The write lock | `loop/state/locks.json`, committed on `main` | both, after `git fetch` |
+| The Architect's plan and code | `agent/architect`, pushed | the Reviewer, by fetching |
+| The Reviewer's reports and objections | `agent/reviewer`, pushed | the Architect, once the orchestrator lands them on `main` |
+
+So: every turn starts with `git fetch` and a fast-forward to `origin/main`; a submit is
+refused unless the fetched board says it is that role's turn; every state change is committed
+and pushed before the turn ends. The worktrees still exist, one per role per sandbox, because
+each role needs a checkout to work in - they are just no longer a shared mechanism.
+
+A consequence worth stating plainly: the lock is a coordination device, not a security
+boundary. Two agents that both ignore the board could still both work. What actually keeps
+the order is that the board is the only thing either side trusts, and every command reads it
+from the remote before acting.
 
 ## 4. The state machine
 
@@ -101,7 +124,7 @@ issue a brief to the role that is not on turn, so the two agents can never work 
 | No agent may consider a task complete without tests. | `submit architect` runs the gate before the state can leave `IMPLEMENTING`; `submit reviewer` re-runs the gate in the reviewer's own worktree before an approval is accepted; the merge into `main` runs it a third time. Three places, none of them a judgement call. |
 | No approval for the sake of politeness. | An approval is not a message, it is a machine-readable verdict that only survives if (a) the gate passes on the reviewer's machine, (b) no objection in the task is still `OPEN`, (c) the review cites at least one piece of evidence (test name, file:line, or command output). The orchestrator rejects an approval that cites nothing. |
 | Every objection comes with a technical reason and a proposed fix. | An objection file missing a non-empty `Reason:` or `Proposed fix:` is rejected at `submit reviewer`, so it never reaches the Architect. |
-| No two agents editing the same files at once. | Two mechanisms: separate worktrees (physical isolation) and a write-lock plus disjoint write scopes (policy isolation). `turn` takes the lock; a role cannot start while the other holds it; `submit` rejects any changed file outside the role's scope. |
+| No two agents editing the same files at once. | Three mechanisms: disjoint write scopes (the Reviewer cannot touch `src/`, the Architect cannot touch `reviews/`), a write lock committed on `main` so it is visible in both sandboxes, and a turn order that only ever names one role. `turn` refuses when the fetched board says it is not your turn or the lock names the other role; `submit` rejects any changed file outside the role's scope. |
 | If they disagree, each presents evidence. | An objection carries `Evidence:` (test output, a failing command, a spec line). The Architect's answer goes in the same file under `## Architect response`, with its own evidence. Both stay in the file; neither side edits the other's words. |
 | If the disagreement continues, escalate to the orchestrator. | The orchestrator cannot arbitrate substance, so escalation means: it stops the loop at `ESCALATED`, writes `escalation.md` with both sides' evidence side by side, and puts the decision in front of the human. It never picks a winner by itself. |
 | A maximum number of rounds, to avoid an infinite loop. | `maxRounds` in `loop/config.json` (currently 4). Every rejection increments the round counter; the rejection that would exceed the cap is refused and the task goes to `ESCALATED` instead. |
@@ -110,9 +133,10 @@ issue a brief to the role that is not on turn, so the two agents can never work 
 ## 6. A turn, exactly
 
 1. The scheduler runs `node loop/orchestrator.mjs next` and wakes the role it names.
-2. That agent runs `node loop/orchestrator.mjs turn <role>`. The orchestrator checks the
-   state names this role, takes the write lock, syncs the role's worktree, and prints the
-   brief: task, state, round, what to read, what it may write, what this turn must produce.
+2. That agent runs `node loop/orchestrator.mjs turn <role>`. The orchestrator fetches
+   `origin/main`, checks the fetched board names this role, takes the write lock, commits and
+   pushes it, syncs the role's worktree, and prints the brief: task, state, round, what to
+   read, what it may write, what this turn must produce.
 3. The agent does the work and commits it in its own worktree.
 4. `node loop/orchestrator.mjs submit <role> --message "..."` runs the checks for that role
    and state, runs the gate where the role is the Architect, merges into `main` where the

@@ -18,6 +18,11 @@ The orchestrator refuses a submission that changes a file outside your scope. Do
 work around it; if you believe you need a file you do not own, say so in your plan and let
 the human or the next task change the scope.
 
+You and the Reviewer work in different checkouts, probably on different machines. The
+Reviewer sees only what you push to `agent/architect`, and you see the Reviewer's work only
+once the orchestrator has landed it on `main`. So: push your branch when you submit, and run
+`turn architect` before you do anything else - it fetches the shared state first.
+
 ## Your turn
 
 ```bash
