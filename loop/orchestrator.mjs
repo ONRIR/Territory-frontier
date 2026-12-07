@@ -60,6 +60,7 @@ const CFG = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
 import { refusesReviewerFieldEdits, objectionFieldChanges, objectionStrayFields, OBJECTION_FILE, REVIEWER_REFUSAL } from './lib/objection-guard.mjs';
 import { refusesCriterionEdits, acceptanceFileChanges, ACCEPTANCE_FILE, ACCEPTANCE_REFUSAL } from './lib/acceptance-guard.mjs';
 import { landingRefusal, boardTransitionRefusal, stateSyncRefusal } from './lib/landing-guard.mjs';
+import { landReviewArtifacts, gateLogHeader } from './lib/review-landing.mjs';
 
 const GATE_CMD = [CFG.gate.command, ...CFG.gate.args]
   .map((part) => (part.includes('*') ? `"${part}"` : part))
@@ -215,7 +216,16 @@ function runGate(cwd, taskId, label) {
   const logDir = taskPath(ROOT, taskId, 'gate');
   fs.mkdirSync(logDir, { recursive: true });
   const logPath = path.join(logDir, `${label}.log`);
-  fs.writeFileSync(logPath, `$ ${command} ${args.join(' ')}    (cwd: ${cwd})\n\n${out}\n`);
+  // The log names the tree it ran on: the same command on two trees gives two counts, and a count
+  // without its tree reads as a disagreement rather than as two different checkouts.
+  const treeBranch = git(['rev-parse', '--abbrev-ref', 'HEAD'], cwd, { allowFail: true });
+  fs.writeFileSync(logPath, gateLogHeader({
+    command,
+    args,
+    cwd,
+    sha: revParseOrNull('HEAD', cwd),
+    branch: treeBranch.failed ? null : treeBranch.trim(),
+  }) + `${out}\n`);
   return { ok, out, logRel: path.relative(ROOT, logPath), summary: gateSummary(out) };
 }
 
@@ -900,12 +910,29 @@ function landPaths(head, paths, message) {
 }
 
 function landReviewOnly(task, reviewerHead) {
-  for (const p of [`loop/tasks/${task.id}/reviews`, `loop/tasks/${task.id}/objections`]) {
-    const exists = !git(['cat-file', '-e', `${reviewerHead}:${p}`], ROOT, { allowFail: true }).failed;
-    if (!exists) continue;
-    const r = git(['checkout', reviewerHead, '--', p], ROOT, { allowFail: true });
-    if (r.failed) die(`Refused: could not copy ${p} onto ${INTEGRATION}:\n${r.out}`);
-  }
+  // The reviewer's tests are runnable, so they may only join the integration branch once the code they
+  // exercise is on it: a rejected round would otherwise put a test for `src/core/army.mjs` on a tree
+  // that has no such file, and the gate would go red for the wrong reason.
+  const candidateLanded = !task.candidate
+    || !git(['merge-base', '--is-ancestor', task.candidate, 'HEAD'], ROOT, { allowFail: true }).failed;
+  const { landed, refusal } = landReviewArtifacts({
+    taskId: task.id,
+    head: reviewerHead,
+    git: (args) => git(args, ROOT, { allowFail: true }),
+    readText: (rel) => readText(path.join(ROOT, rel)),
+    writeText: (rel, text) => {
+      const target = path.join(ROOT, rel);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, text);
+    },
+    candidateLanded,
+  });
+  if (refusal) die(`Refused: ${refusal}.\nThe review is intact on ${reviewerHead.slice(0, 10)}; nothing further was landed.`);
+  // The review's tests are part of the review: without them the integration branch reads the
+  // criteria as unverified and a branch rebuilt from it has lost them.
+  if (landed.length) git(['add', '--', ...landed], ROOT);
+  if (landed.length) console.log(`landed on ${INTEGRATION}: ${landed.join(', ')}`);
+  return landed;
 }
 
 function commitState(msg) {
