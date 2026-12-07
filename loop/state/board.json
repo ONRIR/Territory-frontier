@@ -490,10 +490,10 @@
     },
     "T-008-economy": {
       "id": "T-008-economy",
-      "state": "PLAN",
+      "state": "PLAN_REVIEW",
       "round": 0,
       "returnTo": null,
-      "candidate": null,
+      "candidate": "23f29a4277585aaf1f46ac8134592ad99be5689e",
       "gate": null,
       "history": [
         {
