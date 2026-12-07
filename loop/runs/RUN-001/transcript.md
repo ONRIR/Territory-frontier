@@ -10,3 +10,20 @@ Gate: n/a (plan stage)
 Files: A loop/tasks/T-001-territory-core/decisions/D-001-hex-axial-keys.md, A loop/tasks/T-001-territory-core/decisions/D-002-immutable-map.md, A loop/tasks/T-001-territory-core/decisions/D-003-expansion-cost.md, A loop/tasks/T-001-territory-core/decisions/D-004-terrain-table.md, A loop/tasks/T-001-territory-core/plan.md
 
 Plan submitted for T-001. Five modules (hex, rng, map, ownership, expansion), tile identity as an axial string key, an immutable map with ownership kept separately so a replay is regenerate-from-seed plus ownership events, and an integer expansion cost formula with four ordered refusal rules. Twelve acceptance criteria mapped to named tests, four decision records raised. No code yet: the plan is what I am asking to be reviewed.
+
+## Turn - reviewer - T-001-territory-core - PLAN_REVIEW -> CHANGES_REQUESTED
+Round: 1 / 4
+Commit: f914a44b34
+Gate: not run
+Verdict: REJECT
+Files: A loop/tasks/T-001-territory-core/objections/O-1-start-tile.md, A loop/tasks/T-001-territory-core/objections/O-2-totals-not-reported.md, A loop/tasks/T-001-territory-core/objections/O-3-triangle-inequality.md, A loop/tasks/T-001-territory-core/objections/O-4-inert-value-factor.md, A loop/tasks/T-001-territory-core/objections/O-5-balance-has-no-home.md, A loop/tasks/T-001-territory-core/objections/O-6-non-square-and-sizes.md, A loop/tasks/T-001-territory-core/objections/O-7-canonical-serialization.md, A loop/tasks/T-001-territory-core/objections/O-8-three-kinds-of-control.md, A loop/tasks/T-001-territory-core/reviews/R-0-plan.md
+
+Plan rejected, round 0. Five blocking objections: O-1 the designated start tile has no mechanism, O-2 A6's totals are reported nowhere, O-3 A2's triangle inequality has no test, O-4 D-003's value factor is inert against D-004's resource bounds, O-5 the player's balance has no owning module. Three minor: O-6 map sizes unspecified, O-7 no canonical serialization for A12, O-8 the single owner field is not recorded against the design's three kinds of control. Recorded by the orchestrator from the reviewer's own commit f914a44: its submit was refused by the diff-base bug that this round also fixed, so its review and objections are landed here unchanged, in its words.
+
+## Turn - architect - T-001-territory-core - CHANGES_REQUESTED -> PLAN_REVIEW
+Round: 1 / 4
+Commit: 77e5e983fe
+Gate: n/a (plan stage)
+Files: M loop/tasks/T-001-territory-core/decisions/D-002-immutable-map.md, M loop/tasks/T-001-territory-core/decisions/D-003-expansion-cost.md, A loop/tasks/T-001-territory-core/decisions/D-005-ledger.md, A loop/tasks/T-001-territory-core/decisions/D-006-canonical-serialization.md, M loop/tasks/T-001-territory-core/objections/O-1-start-tile.md, M loop/tasks/T-001-territory-core/objections/O-2-totals-not-reported.md, M loop/tasks/T-001-territory-core/objections/O-3-triangle-inequality.md, M loop/tasks/T-001-territory-core/objections/O-4-inert-value-factor.md, M loop/tasks/T-001-territory-core/objections/O-5-balance-has-no-home.md, M loop/tasks/T-001-territory-core/objections/O-6-non-square-and-sizes.md, M loop/tasks/T-001-territory-core/objections/O-7-canonical-serialization.md, M loop/tasks/T-001-territory-core/objections/O-8-three-kinds-of-control.md, M loop/tasks/T-001-territory-core/plan.md
+
+Plan revision 2. All eight objections answered in their own files: the start tile now has a named mechanism and API, the map reports totals, the triangle inequality is a sampled test, the value factor is scaled to the resource data so it actually moves a price, money has one home in a Ledger, the map sizes are stated, the serializer is defined, and D-002 records that ownerOf is military control. Two new decisions: D-005 Ledger, D-006 canonical serialization. Six decisions, seven modules, every acceptance criterion mapped to a test by name. Nothing in acceptance.md or task.md was touched.

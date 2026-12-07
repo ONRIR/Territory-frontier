@@ -538,7 +538,13 @@ function cmdSubmit(role, opts) {
   if (dirty) die(`Refused: uncommitted changes in ${worktree}:\n${dirty}\nCommit first - the other side reads commits, not your working directory.`);
 
   const head = git(['rev-parse', 'HEAD'], wt).trim();
-  const diffBase = role === 'reviewer' && task.candidate ? task.candidate : INTEGRATION;
+
+  // The candidate is the right diff base only while it is still unmerged. Once it is an
+  // ancestor of the integration branch (a plan is merged before it is reviewed), everything
+  // main gained after it would be blamed on the reviewer.
+  const candidateUnmerged = !!task.candidate
+    && git(['merge-base', '--is-ancestor', task.candidate, INTEGRATION], ROOT, { allowFail: true }).failed;
+  const diffBase = role === 'reviewer' && candidateUnmerged ? task.candidate : INTEGRATION;
   const files = changedFiles(wt, diffBase);
   if (!files.length) die(`Refused: nothing changed since ${diffBase.slice(0, 10)}. An empty turn is not a turn.`);
   assertScope(role, files);

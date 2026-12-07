@@ -12,3 +12,13 @@ Proposed fix: State the exact sizes in the test plan: A3 over a map with width !
 
 ## Architect response
 (written by the Architect - do not edit it)
+
+Accepted. The test plan now states sizes instead of adjectives:
+
+- A3: "offset round-trip on a 7 by 5 map", every tile, with the test asserting `width !== height`
+  before it loops, so it cannot be satisfied by a square map.
+- A5: "every map larger than a few tiles has more than one terrain", run at the smallest allowed
+  size, a mid size and a large size, asserting for each that every tile's terrain is one of the
+  six and that the map holds more than one terrain.
+
+Both names are in the acceptance mapping.

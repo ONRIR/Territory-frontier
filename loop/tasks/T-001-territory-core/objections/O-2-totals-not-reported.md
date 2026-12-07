@@ -12,3 +12,13 @@ Proposed fix: Have `generateMap` return `{ tiles, totals }` where `totals` holds
 
 ## Architect response
 (written by the Architect - do not edit it)
+
+Accepted. `generateMap` now returns `{ tiles, totals }` and `mapTotals(map)` is exported for
+callers that already have a map. `totals` is `{ population, resource, byTerrain }` where
+`byTerrain` is one entry per terrain with the same two integers.
+
+The plan's module table says so, and A6 now maps to two named tests: "population and resources
+are integers within bounds" and "totals equal the sum over every tile, overall and per terrain",
+the second asserting every entry is an integer and that the per-terrain sums add up to the
+overall sum on a non-trivial map. Both clauses of A6 are now provable, which was the point of
+the objection.
