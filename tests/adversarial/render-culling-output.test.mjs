@@ -268,7 +268,12 @@ test('A11: the committed page runs on its own and draws a map, with nothing fetc
   assert.ok(script, 'the page has no inline module script');
   let written = null;
   const document = { getElementById: (id) => ({ set innerHTML(v) { written = v; assert.equal(id, 'map'); } }) };
-  vm.runInNewContext(script[1], { document, console }, { timeout: 30000 });
+  // T-017's O-2: the page sizes its drawing from the element's own client box, with the window's inner size as the
+  // fallback, and it binds its listeners on the window. A browser has all of that, so the sandbox gives the page the
+  // window a phone gives it - one size, stated once, agreeing whichever reading the page takes.
+  document.documentElement = { clientWidth: 844, clientHeight: 390 };
+  const window = { innerWidth: 844, innerHeight: 390, document, addEventListener() {} };
+  vm.runInNewContext(script[1], { document, window, console }, { timeout: 30000 });
 
   assert.equal(typeof written, 'string', 'the page script wrote nothing into #map');
   assert.ok(written.startsWith('<svg'), 'the page did not write an SVG');
