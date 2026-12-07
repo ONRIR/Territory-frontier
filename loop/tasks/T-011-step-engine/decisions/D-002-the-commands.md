@@ -1,0 +1,29 @@
+# D-002 - The four commands, their shapes, and the validator
+
+**Decision.** `src/core/commands.mjs` defines the command list and nothing else. A command is a plain
+object with a `type`, a `playerId` and its arguments:
+
+| Type | Shape | Rule it calls |
+|---|---|---|
+| `expand` | `{ type: 'expand', playerId, tile: { q, r } }` | `expansion.expand` |
+| `build` | `{ type: 'build', playerId, tile: { q, r }, building, level }` | `buildings.build` |
+| `upgrade` | `{ type: 'upgrade', playerId, tile: { q, r } }` | `buildings.upgrade` |
+| `end-step` | `{ type: 'end-step', playerId }` | `economy.stepEconomy` then `applyIncome` |
+
+`validateCommand(command, { players })` checks the shape before anything is applied: the type is one of
+the four, the player is a string the match knows, the tile has integer `q` and `r`, `building` is one of
+T-009's twelve, `level` is an integer from 1 to 5, and no unknown key is present. It answers
+`{ ok: true }` or `{ ok: false, reason }` and never touches the state.
+
+**Why the shape check is separate from the rule.** A rule refusal ("you cannot afford this tile") and a
+malformed command ("this is not a command") are different failures and the log must be able to tell
+them apart: a malformed command is a bug in whatever produced the log, while a rule refusal is the game
+answering. The step records both with a reason, and the validator's reasons all start `malformed:` so
+the two are distinguishable in a log.
+
+**Why `recruit` and `move` are not in the list.** The task's own rule: a command type is in the list
+only when its rule exists. Both arrive with T-012, and their shapes are T-012's to fix, not this task's
+to guess.
+
+**Why `end-step` carries a player.** Settlement is per nation (D-003), so the command says whose economy
+settles. It has no other arguments: everything it needs is in the state.
