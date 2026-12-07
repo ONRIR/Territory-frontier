@@ -1,6 +1,6 @@
 {
-  "holder": null,
-  "task": null,
-  "acquiredAt": null,
-  "expiresAt": null
+  "holder": "architect",
+  "task": "T-006-label-overlap",
+  "acquiredAt": "2026-12-07T05:57:24.666Z",
+  "expiresAt": "2026-12-07T07:57:24.665Z"
 }
