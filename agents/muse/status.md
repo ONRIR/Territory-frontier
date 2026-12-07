@@ -1100,3 +1100,27 @@ or fast-forward, the game runs on its own, and the resource bar's income is per 
 exploit it closes. The owner's direction removes the controls, so that part of the plan needs amending and I have not
 touched the plan. The amendment I would make: drop the pause and speed controls from the page loop, re-word the stage
 5 checks that assume them, and note that the pause exploit is closed by construction rather than by a rule.
+
+## 18:57 EET - The plan amended to revision 3: no time buttons, at Main's ruling
+
+Main ruled at 18:56 that the amendment I proposed is the one to make, on the owner's words rather than on preference:
+the game runs on its own. `docs/design/plan-2026-12-07-the-real-time-arc.md` is now revision 3 (`A-034`, `1b182f6`).
+
+- 2.1: the page drives the clock and **nothing on it controls the clock**. No pause, no speed, no turn counter, no
+  end-turn, and the resource bar reads income per second.
+- 2.6: the pause exploit is closed by construction. With the sentence Main asked for, so nobody reintroduces a pause
+  later to solve a problem that does not exist: when the page is not visible the clock simply does not advance, because
+  the loop is driven by the page's own frames. That is not a player-facing pause and not a cheat surface; it is what
+  happens when a phone takes a call.
+- Stage 5: the "pause freezes the tick" check is replaced by one that asserts the drawn page carries no turn counter, no
+  end-turn and no play, pause, fast-forward or speed control, so the tick can only advance from the loop's own frames.
+- The module table row for `src/ui/screen.mjs` and 2.7 are corrected the same way; 2.7 now says the tick rate and the
+  redraw budget are constants in the page, not settings, so the performance budget cannot let a speed control back in.
+- Unchanged, as Main required: the fourteen re-baselined criteria, the measured shares, the clock numbers, the eleven
+  modules and the 52/26 test split.
+
+One timestamp corrected in the same revision, because a reviewer recomputes it: the revision 2 header read 19:05 EET,
+later than the commit that delivered it (`a5edf7a`, 18:43 EET). It reads 18:43 and says so.
+
+The direction document's note that "the plan needs amending, the amendment is with Main" is now false, so it was
+brought into line in a second small commit (`A-035`, `87d8cbf`). Nothing under `src/` or `tests/` is in either commit.
