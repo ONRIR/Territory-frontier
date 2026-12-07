@@ -1424,14 +1424,14 @@
     },
     "T-017a-the-merged-border-visual-test": {
       "id": "T-017a-the-merged-border-visual-test",
-      "state": "REVIEW",
+      "state": "DONE",
       "round": 2,
       "returnTo": "REVIEW",
       "candidate": "b853a56041146238ed5daf24cbbd1f761819c566",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T19:50:42.804Z",
-        "log": "loop/tasks/T-017a-the-merged-border-visual-test/gate/gate-r2-architect.log",
+        "at": "2026-12-07T19:59:44.484Z",
+        "log": "loop/tasks/T-017a-the-merged-border-visual-test/gate/gate-r2-main.log",
         "summary": "pass=295 fail=0"
       },
       "history": [
@@ -1548,7 +1548,8 @@
           "branchHead": "4fbeaddf2b05ada55c2ad0ae4b5a3c1b59186f38"
         }
       ],
-      "reviewBase": "4fbeaddf2b05ada55c2ad0ae4b5a3c1b59186f38"
+      "reviewBase": "4fbeaddf2b05ada55c2ad0ae4b5a3c1b59186f38",
+      "mergedSha": "2cb59c903bfa7da4bf87e1435dde2d1e191fde81"
     },
     "T-024-the-two-languages": {
       "id": "T-024-the-two-languages",
