@@ -320,7 +320,7 @@
     },
     "T-006-label-overlap": {
       "id": "T-006-label-overlap",
-      "state": "PLAN_REVIEW",
+      "state": "IMPLEMENTING",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
       "candidate": "c38e0ce09e735beb6af7ad4cbdfa07f8f889ad52",

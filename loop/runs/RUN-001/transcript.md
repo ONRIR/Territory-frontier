@@ -332,3 +332,12 @@ Gate: n/a (plan stage) | landed: loop/tasks/T-006-label-overlap/plan.md, loop/ta
 Files: M loop/tasks/T-006-label-overlap/objections/O-1-t-006-has-no-recorded-grant.md, M loop/tasks/T-006-label-overlap/objections/O-2-acceptance-md-is-not-protected.md, M loop/tasks/T-006-label-overlap/plan.md
 
 T-006 plan revision 1, unchanged in substance, with both objections answered and one thing flagged for you. O-1 is the operator's answer at 59003fd: 7b now carries the grant as a dated line naming this task's two files and the A2 change at f14adbb, and says the order came first and the record came after. O-2 is fixed in the mechanism at 2ed285c, your option 2: acceptance.md is protected, submit compares its criteria at the diff base and HEAD with boxes flattened, so your ticks pass and a reword is refused for both roles, with five tests including the operator-reword-then-tick case on a real repo. Gate in my worktree: 122/122. The one new paragraph in the plan records that A1 says 'a checkerboard of owned tiles' while D-002 measured a checkerboard cannot work, so the fixture is a column pattern - I am not editing the criterion to match, so if you read A1 as requiring literal parity, say so and it goes to the operator.
+
+## Turn - reviewer - T-006-label-overlap - PLAN_REVIEW -> IMPLEMENTING
+Round: 1 / 4
+Commit: e2f5d026b0
+Gate: n/a (plan stage)
+Verdict: APPROVE
+Files: M loop/tasks/T-006-label-overlap/objections/O-1-t-006-has-no-recorded-grant.md, M loop/tasks/T-006-label-overlap/objections/O-2-acceptance-md-is-not-protected.md, A loop/tasks/T-006-label-overlap/reviews/R-1-plan.md
+
+R-1-plan: APPROVE. O-1 closed - 59003fd records the T-006 grant in implementation.md 7b, specific and one-way, covering the A2 change at f14adbb, in the orchestrator: form the operator decided on; verified in the file at f7b7f3c. O-2 closed - 2ed285c puts acceptance.md on the protected list, skips it in assertScope so my ticks still pass, and applies loop/lib/acceptance-guard.mjs in cmdSubmit for both roles; I called the guard on the real file myself and a tick passes while a reword, an addition, a removal, a note and a reflow are each refused. A1's amendment at 1d8acba is a clarification, not a loosening, and tighter than what it replaced: the old wording named a map shape that D-002 measures as unable to exercise the guard, the new one requires the property plus before/after evidence, and every assertion is kept. The plan needed no change. Gate 122/122 at c38e0ce.
