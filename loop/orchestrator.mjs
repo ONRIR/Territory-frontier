@@ -539,6 +539,16 @@ function cmdSubmit(role, opts) {
 
   const head = git(['rev-parse', 'HEAD'], wt).trim();
 
+  // One agent cannot submit for the other. The commit being submitted must be authored by the
+  // role that is on turn, so an operator cannot land the other side's verdict on its behalf.
+  const authorEmail = git(['log', '-1', '--format=%ae', 'HEAD'], wt).trim();
+  const expectedEmail = `${role}@territory-frontier.local`;
+  if (authorEmail !== expectedEmail) {
+    die(`Refused: the commit being submitted is authored by ${authorEmail}, not ${expectedEmail}.\n` +
+      `Only the ${role} can submit the ${role}'s turn. If the other role's submit is refused, that is for the\n` +
+      `orchestrator's operator to fix and for that role to resubmit - not for this role to land on its behalf.`);
+  }
+
   // The candidate is the right diff base only while it is still unmerged. Once it is an
   // ancestor of the integration branch (a plan is merged before it is reviewed), everything
   // main gained after it would be blamed on the reviewer.

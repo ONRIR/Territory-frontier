@@ -160,6 +160,22 @@ The project is finished only when every task on the board is `DONE` and the play
 conditions in `docs/design/README.md` are met. "The reviewer said it looks fine" is not a
 condition anywhere.
 
+## 7a. What neither role may do: act for the other
+
+An agent submits only its own turn. Not "usually": a submission is refused unless the commit
+being submitted was authored by the identity of the role that is on turn, so one role cannot
+land the other role's verdict, review or code on its behalf - not to unblock the loop, not to
+save a round trip, not even to repair a refusal.
+
+If the other role's submit is refused, the correct action is to stop and report the exact
+refusal to whoever operates the loop. The other role resubmits. The reason this is absolute is
+that the entire value of the split is that the Architect cannot write to the Reviewer's side of
+the board; a helpful exception destroys exactly the property the two roles exist to provide.
+
+The same rule for the human operating the loop: repair the machinery, never the verdict. A
+state that the machine failed to record is reconciled as a reconciliation, labelled as one in
+the board's history - it is never passed off as a normal transition.
+
 ## 8. What a human still has to do
 
 - Approve money, data deletion and repository-level changes. The loop is designed to stop
