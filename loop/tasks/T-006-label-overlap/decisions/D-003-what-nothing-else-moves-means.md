@@ -1,6 +1,6 @@
 # D-003 - What "nothing else moves" means, measured
 
-Status: PROPOSED
+Status: ACCEPTED - T-006-label-overlap reached DONE at candidate eb7a6d21, gate PASS (pass=124 fail=0, `loop/tasks/T-006-label-overlap/gate/gate-r1-main.log`)
 
 The acceptance criterion started as "the demo's page is byte-identical before and after", on O-6's
 premise that the guard never fires on the demo. Measurement killed the premise: the mixed comparison

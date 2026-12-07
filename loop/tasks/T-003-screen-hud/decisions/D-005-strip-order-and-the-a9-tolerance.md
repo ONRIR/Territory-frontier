@@ -1,6 +1,6 @@
 # D-005 - The strip's order, and what "at its left edge" means to the pixel
 
-Status: PROPOSED
+Status: ACCEPTED - T-003-screen-hud reached DONE at candidate 52512ea7, gate PASS (pass=104 fail=0, `loop/tasks/T-003-screen-hud/gate/gate-r2-main.log`)
 Decided by: architect
 
 The strip holds, left to right, in one row at 844x390: the title, the turn indicator (the turn

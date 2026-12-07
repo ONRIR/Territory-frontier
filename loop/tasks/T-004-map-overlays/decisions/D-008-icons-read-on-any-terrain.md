@@ -1,6 +1,6 @@
 # D-008 - An icon sits on a dark disc, because a bare mark vanishes on its own colour
 
-Status: PROPOSED
+Status: ACCEPTED - T-004-map-overlays reached DONE at candidate fc8ebc13, gate PASS (pass=117 fail=0, `loop/tasks/T-004-map-overlays/gate/gate-r1-main.log`)
 Decided by: architect, after rendering the planned overlay
 
 I drew the planned overlay over the demo map at 844x390 before writing revision 2, and looked at it.

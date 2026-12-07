@@ -1,6 +1,6 @@
 # D-002 - The camera is `{ center, size }`, and culling is exact
 
-Status: PROPOSED
+Status: ACCEPTED - T-002-hex-map-renderer reached DONE at candidate 2903b7f9, gate PASS (pass=77 fail=0, `loop/tasks/T-002-hex-map-renderer/gate/gate-r1-main.log`)
 Decided by: architect
 Revised: round 1 - `fitCamera` is defined as `fitViewport`'s result, so the two cannot disagree
 

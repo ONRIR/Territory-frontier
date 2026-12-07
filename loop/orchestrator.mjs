@@ -429,6 +429,9 @@ function readObjections(taskId, base = ROOT) {
       file: `loop/tasks/${taskId}/objections/${f}`,
       status: (get('Status') || 'UNKNOWN').toUpperCase(),
       severity: (get('Severity') || 'major').toLowerCase(),
+      // Main's rule of 2026-12-07 20:16: a CARRIED objection names the task that does the work, and the name
+      // is a literal line the orchestrator can check against the board.
+      carriedBy: (() => { const m = /^Carried by:\s*([^\s]+)/im.exec(text); return m ? m[1].trim() : ''; })(),
       reason: get('Reason'), evidence: get('Evidence'), fix: get('Proposed fix'),
       hasResponse: /^## Architect response/im.test(text),
     };
@@ -1006,8 +1009,28 @@ function cmdSubmit(role, opts) {
     }
 
     if (review.verdict === 'APPROVE') {
-      const open = objections.filter((o) => o.status === 'OPEN' && o.severity !== 'minor');
-      if (open.length) die(`Refused: APPROVE while these objections are OPEN:\n  ${open.map((o) => o.file).join('\n  ')}\nClose them, or reject.`);
+      // Main's rule of 2026-12-07 20:16 (loop/objections-register.md): no objection may be OPEN on a task
+      // that is about to be approved, minor or not. The seven that slid through at DONE were all minor, and
+      // the role that owns closing them acts only in PLAN_REVIEW or REVIEW, so at DONE they were unclosable
+      // for good. The two ways out are a proof (RESOLVED) or a named task (CARRIED), and both are checkable
+      // here: nothing is closed without evidence and nothing is left ownerless.
+      const open = objections.filter((o) => o.status === 'OPEN');
+      if (open.length) {
+        die(`Refused: APPROVE while these objections are OPEN, minor or not:\n  ${open.map((o) => o.file).join('\n  ')}\n`
+          + 'Set each one to RESOLVED with the test or commit that proves it, or to CARRIED with a line\n'
+          + '"Carried by: T-0NN" naming a task on the board. A DONE task with an OPEN objection can never be\n'
+          + 'closed again, because the Reviewer only acts in PLAN_REVIEW or REVIEW.');
+      }
+      const carried = objections.filter((o) => o.status === 'CARRIED');
+      const orphaned = carried.filter((o) => !o.carriedBy || !board.tasks[o.carriedBy]);
+      if (orphaned.length) {
+        die(`Refused: a CARRIED objection must name a task that is on the board:\n  ${orphaned.map((o) => `${o.file} (Carried by: ${o.carriedBy || 'MISSING'})`).join('\n  ')}\n`
+          + 'A carry may not point at nothing, which is what T-013\'s D-009 once did when it named RUN-003.');
+      }
+      const neither = objections.filter((o) => o.status !== 'RESOLVED' && o.status !== 'CARRIED');
+      if (neither.length) {
+        die(`Refused: an objection approved over must be RESOLVED or CARRIED. These are neither:\n  ${neither.map((o) => `${o.file} (${o.status})`).join('\n  ')}`);
+      }
 
       // The candidate's gate summary is read after this branch, in the landing check below, so it is
       // declared in the scope that reads it. Declaring it inside the code-round branch threw a
@@ -1337,8 +1360,14 @@ function cmdVerify(taskId) {
   if (task.state !== 'DONE') problems.push(`state is ${task.state}, not DONE`);
   const acc = readAcceptance(task.id);
   if (!acc.exists || acc.unchecked.length) problems.push(`acceptance ${acc.checked}/${acc.total} checked`);
-  const open = readObjections(task.id).filter((o) => o.status === 'OPEN' && o.severity !== 'minor');
-  if (open.length) problems.push(`open objections: ${open.map((o) => o.file).join(', ')}`);
+  // Main's rule of 2026-12-07 20:16: a DONE task with an OPEN objection fails here instead of passing
+  // quietly, and a CARRIED objection is reported as work belonging to the task that carries it.
+  const all = readObjections(task.id);
+  const open = all.filter((o) => o.status === 'OPEN');
+  if (open.length) problems.push(`open objections on a DONE task: ${open.map((o) => o.file).join(', ')}`);
+  const carried = all.filter((o) => o.status === 'CARRIED');
+  const orphaned = carried.filter((o) => !o.carriedBy || !board.tasks[o.carriedBy]);
+  if (orphaned.length) problems.push(`carried to a task that is not on the board: ${orphaned.map((o) => `${o.file} -> ${o.carriedBy || 'MISSING'}`).join(', ')}`);
   if (!task.gate || task.gate.status !== 'PASS') problems.push('no passing gate recorded');
   const review = readReview(task.id, task.round);
   if (!review || review.verdict !== 'APPROVE') problems.push('last review is not APPROVE');
@@ -1349,6 +1378,7 @@ function cmdVerify(taskId) {
     return;
   }
   console.log(`DONE - ${task.id}: gate ${task.gate.summary}; review APPROVE; ${acc.checked}/${acc.total} criteria; merged ${String(task.mergedSha || '').slice(0, 10)}`);
+  for (const o of carried) console.log(`  carried: ${o.file} -> ${o.carriedBy} (that task's work, not this one's)`);
 }
 
 /* -------------------------------------------------------------------- main */

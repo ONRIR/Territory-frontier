@@ -1,6 +1,6 @@
 # D-002 - The map fills the viewport, and the panels float over it
 
-Status: PROPOSED
+Status: ACCEPTED - T-003-screen-hud reached DONE at candidate 52512ea7, gate PASS (pass=104 fail=0, `loop/tasks/T-003-screen-hud/gate/gate-r2-main.log`)
 Decided by: architect, on the orchestrator's ruling on O-3 (revision 1)
 
 A1 says the map area is "the rest of the screen, with a positive area". Round 0 read that as the

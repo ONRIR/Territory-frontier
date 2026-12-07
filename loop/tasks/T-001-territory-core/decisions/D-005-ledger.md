@@ -1,6 +1,6 @@
 # D-005 - Ledger: the only structure that holds money
 
-Status: PROPOSED
+Status: ACCEPTED - T-001-territory-core reached DONE at candidate 1efb98ab, gate PASS (pass=55 fail=0, `loop/tasks/T-001-territory-core/gate/gate-r3-main.log`)
 Decided by: architect
 
 Reason: A11 requires that an expansion deduct exactly the quoted cost and that an unaffordable

@@ -174,7 +174,6 @@ export function move(state, command) {
 
   // Another nation's tile.
   if (steps === 1) {
-    if (steps > row.speed) return refuse(`${type} moves ${row.speed} hexes a step, ${key(to.q, to.r)} is ${steps} away`);
     // A tile nobody is holding is a walk-in (T-013's D-007, the requester's ruling): the group takes the
     // tile with no fight, no loss on either side and no experience points, because there is nobody to
     // fight. Without it a tile whose stack was destroyed could never change hands, and map control - the

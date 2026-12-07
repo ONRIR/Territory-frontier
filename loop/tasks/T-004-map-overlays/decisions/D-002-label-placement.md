@@ -1,6 +1,6 @@
 # D-002 - A label goes inside its own territory, and the rule that puts it there
 
-Status: PROPOSED
+Status: ACCEPTED - T-004-map-overlays reached DONE at candidate fc8ebc13, gate PASS (pass=117 fail=0, `loop/tasks/T-004-map-overlays/gate/gate-r1-main.log`)
 Decided by: architect
 
 A2 asks for one label per **visible** nation - the criterion was clarified to those words at the

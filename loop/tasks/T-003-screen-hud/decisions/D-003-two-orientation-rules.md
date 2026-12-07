@@ -1,6 +1,6 @@
 # D-003 - Two orientation rules, not one table scaled
 
-Status: PROPOSED (revision 1: the A2 sentence corrected, per O-4)
+Status: ACCEPTED - T-003-screen-hud reached DONE at candidate 52512ea7, gate PASS (pass=104 fail=0, `loop/tasks/T-003-screen-hud/gate/gate-r2-main.log`) (revision 1: the A2 sentence corrected, per O-4)
 Decided by: architect
 
 Landscape (844x390) uses the mockup's shares directly: strip 7.7% of the height, rail 4.2% of the

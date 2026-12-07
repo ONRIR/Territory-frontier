@@ -1,6 +1,6 @@
 # D-004 - The output is an SVG string, and it is byte-comparable
 
-Status: PROPOSED
+Status: ACCEPTED - T-002-hex-map-renderer reached DONE at candidate 2903b7f9, gate PASS (pass=77 fail=0, `loop/tasks/T-002-hex-map-renderer/gate/gate-r1-main.log`)
 Decided by: architect
 
 The renderer's observable output is a string. `toSvg(scene)` returns

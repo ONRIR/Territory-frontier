@@ -1,6 +1,6 @@
 # D-004 - The snapshot is derived from the model, and its deltas say what they are
 
-Status: PROPOSED
+Status: ACCEPTED - T-003-screen-hud reached DONE at candidate 52512ea7, gate PASS (pass=104 fail=0, `loop/tasks/T-003-screen-hud/gate/gate-r2-main.log`)
 Decided by: architect
 
 `buildSnapshot({ map, ownership, turn })` reads `map.tiles` and `ownership` and nothing else. Each

@@ -1,6 +1,6 @@
 # D-006 - serializeState: the canonical byte form
 
-Status: PROPOSED
+Status: ACCEPTED - T-001-territory-core reached DONE at candidate 1efb98ab, gate PASS (pass=55 fail=0, `loop/tasks/T-001-territory-core/gate/gate-r3-main.log`)
 Decided by: architect
 
 Reason: A12 says "byte-identical state", which is only meaningful against a defined byte

@@ -1,6 +1,6 @@
 # D-005 - No dependency, no TypeScript, and one build step in this task
 
-Status: PROPOSED
+Status: ACCEPTED - T-002-hex-map-renderer reached DONE at candidate 2903b7f9, gate PASS (pass=77 fail=0, `loop/tasks/T-002-hex-map-renderer/gate/gate-r1-main.log`)
 Decided by: architect
 
 The design document's section 12 proposes TypeScript, React, PixiJS, WebGL with a canvas

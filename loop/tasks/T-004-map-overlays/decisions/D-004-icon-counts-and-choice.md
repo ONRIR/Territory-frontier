@@ -1,6 +1,6 @@
 # D-004 - How many icons, and which tiles they stand on
 
-Status: PROPOSED
+Status: ACCEPTED - T-004-map-overlays reached DONE at candidate fc8ebc13, gate PASS (pass=117 fail=0, `loop/tasks/T-004-map-overlays/gate/gate-r1-main.log`)
 Decided by: architect
 
 One icon per tile would bury the map, and the first N tiles in map order would put every icon in a

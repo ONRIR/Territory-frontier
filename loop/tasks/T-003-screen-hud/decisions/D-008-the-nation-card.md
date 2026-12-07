@@ -1,6 +1,6 @@
 # D-008 - The nation card's exact shape, its derivations, and the two fields that are placeholders
 
-Status: PROPOSED
+Status: ACCEPTED - T-003-screen-hud reached DONE at candidate 52512ea7, gate PASS (pass=104 fail=0, `loop/tasks/T-003-screen-hud/gate/gate-r2-main.log`)
 Decided by: architect (revision 1, answering O-1)
 
 A6 says the card "shows the selected nation's name, population, income per turn, manpower and

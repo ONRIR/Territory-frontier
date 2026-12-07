@@ -1,6 +1,6 @@
 # D-003 - Two colour layers: terrain, then owner
 
-Status: PROPOSED
+Status: ACCEPTED - T-002-hex-map-renderer reached DONE at candidate 2903b7f9, gate PASS (pass=77 fail=0, `loop/tasks/T-002-hex-map-renderer/gate/gate-r1-main.log`)
 Decided by: architect
 
 The design document gives six terrains (mountains, forest, desert, plains, river, island/water)

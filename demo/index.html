@@ -832,7 +832,6 @@ function move(state, command) {
 
   // Another nation's tile.
   if (steps === 1) {
-    if (steps > row.speed) return refuse(`${type} moves ${row.speed} hexes a step, ${key(to.q, to.r)} is ${steps} away`);
     // A tile nobody is holding is a walk-in (T-013's D-007, the requester's ruling): the group takes the
     // tile with no fight, no loss on either side and no experience points, because there is nobody to
     // fight. Without it a tile whose stack was destroyed could never change hands, and map control - the
@@ -1544,7 +1543,7 @@ function expand({ map, ownership, ledger, playerId, tile }) {
 
 
 
-/** D-002: the six types whose rules exist. `recruit` and `move` arrive with T-012. */
+/** D-002: the six types whose rules exist. `recruit` and `move` landed with T-012. */
 const COMMAND_TYPES = Object.freeze(['expand', 'build', 'upgrade', 'end-step', 'recruit', 'move']);
 
 const KEYS = Object.freeze({
@@ -3090,8 +3089,8 @@ function buildSnapshot({ state, map, ownership, turn = 0, selectedId, selectedTi
       gold: ledger.balanceOf(chosen),
       // T-014's D-005 as O-12 corrected it: when a step ran, the chip's delta is the movement the ledger
       // actually made - balance after less balance before - and never the settlement's reported net, which
-      // is one upkeep short until T-015 lands. With no step to measure, the nation's net income stands in,
-      // and T-015 makes the two the same number.
+      // was one upkeep short until T-015 removed the second debit. T-015's O-7 is still open on the one
+      // place the two can differ. With no step to measure, the nation's net income stands in.
       goldDelta: goldDelta === null ? (selectedIncome.ok ? selectedIncome.income.gold : 0) : goldDelta,
     }),
     nations: ranked,
