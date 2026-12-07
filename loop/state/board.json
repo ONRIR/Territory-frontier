@@ -682,15 +682,15 @@
     },
     "T-011-step-engine": {
       "id": "T-011-step-engine",
-      "state": "REVIEW",
+      "state": "DONE",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
       "candidate": "f97447a0e8ed8d265168e079436ac23d81593976",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T09:00:24.506Z",
-        "log": "loop/tasks/T-011-step-engine/gate/gate-r1-architect.log",
-        "summary": "pass=157 fail=0"
+        "at": "2026-12-07T09:04:51.648Z",
+        "log": "loop/tasks/T-011-step-engine/gate/gate-r1-main.log",
+        "summary": "pass=145 fail=0"
       },
       "history": [
         {
@@ -746,7 +746,8 @@
           "round": 1
         }
       ],
-      "reviewBase": "70834e2ed59fd398d7acbc3c650107e4de9c3bf0"
+      "reviewBase": "70834e2ed59fd398d7acbc3c650107e4de9c3bf0",
+      "mergedSha": "03f25b7b4c31b14ddf220f1b80aad28e3ce91c4f"
     },
     "T-012-land-combat": {
       "id": "T-012-land-combat",
