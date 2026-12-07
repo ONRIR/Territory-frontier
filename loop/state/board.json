@@ -390,14 +390,14 @@
     "T-007-portrait-hud": {
       "id": "T-007-portrait-hud",
       "state": "REVIEW",
-      "round": 1,
-      "returnTo": "PLAN_REVIEW",
-      "candidate": "bb0ac52040ae4818e2ed8832d01771547d934751",
+      "round": 2,
+      "returnTo": "REVIEW",
+      "candidate": "3f0ad5fc2ae669838b2a06bfbcb7ae2a9319e037",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T06:47:55.119Z",
-        "log": "loop/tasks/T-007-portrait-hud/gate/gate-r1-architect.log",
-        "summary": "pass=129 fail=0"
+        "at": "2026-12-07T06:59:27.696Z",
+        "log": "loop/tasks/T-007-portrait-hud/gate/gate-r2-architect.log",
+        "summary": "pass=130 fail=0"
       },
       "history": [
         {
@@ -450,9 +450,29 @@
           "role": "architect",
           "state": "IMPLEMENTING",
           "round": 1
+        },
+        {
+          "at": "2026-12-07T06:54:40.268Z",
+          "event": "review-base",
+          "base": "51d2278d8b5bc9f77c6f81490fd5153d9fcdc2ec",
+          "candidate": "bb0ac52040ae4818e2ed8832d01771547d934751"
+        },
+        {
+          "at": "2026-12-07T06:54:40.271Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T06:57:38.024Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "CHANGES_REQUESTED",
+          "round": 2
         }
       ],
-      "reviewBase": null
+      "reviewBase": "51d2278d8b5bc9f77c6f81490fd5153d9fcdc2ec"
     }
   }
 }
