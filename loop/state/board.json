@@ -1142,9 +1142,22 @@
           "role": "architect",
           "state": "CHANGES_REQUESTED",
           "round": 2
+        },
+        {
+          "at": "2026-12-07T15:30:34.129Z",
+          "event": "review-base",
+          "base": "bc8a8a7cb7d6dc20dc39e108f43e27e3f904858d",
+          "candidate": "732b8fbf3c01640441729379562a76df22da948a"
+        },
+        {
+          "at": "2026-12-07T15:30:34.131Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 2
         }
       ],
-      "reviewBase": "28501c0a139faeadab3bdf0c6238bb457da2d30a"
+      "reviewBase": "bc8a8a7cb7d6dc20dc39e108f43e27e3f904858d"
     },
     "T-016-a4-checks-every-box": {
       "id": "T-016-a4-checks-every-box",
