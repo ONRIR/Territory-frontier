@@ -1162,10 +1162,10 @@
     },
     "T-016-a4-checks-every-box": {
       "id": "T-016-a4-checks-every-box",
-      "state": "CHANGES_REQUESTED",
+      "state": "IMPLEMENTING",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "1566be76305b245ce515b1809e2594680785d6a4",
+      "candidate": "33198734c4633cbcfd1a7ea006dd0824531612c8",
       "gate": null,
       "history": [
         {
@@ -1191,6 +1191,13 @@
           "event": "turn-started",
           "role": "architect",
           "state": "CHANGES_REQUESTED",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T15:52:56.618Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
           "round": 1
         }
       ],
@@ -1248,6 +1255,20 @@
       "history": [
         {
           "at": "2026-12-07T15:33:55.992Z",
+          "event": "task-registered"
+        }
+      ]
+    },
+    "T-017b-the-page-listens-and-plays": {
+      "id": "T-017b-the-page-listens-and-plays",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T16:12:29.354Z",
           "event": "task-registered"
         }
       ]

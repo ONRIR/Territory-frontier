@@ -1,0 +1,53 @@
+# T-017b - The page listens and plays
+
+**Requester:** the orchestrator operator (Main), at 18:12 EET on 2026-12-07, from the owner's own outside review
+of `demo/index.html`.
+**Depends on:** T-014 (the screen and the controls it already builds), T-017 (the three sizes the press is tested
+at). **Position: behind T-017, ahead of T-018.**
+
+## Why this task exists
+
+The page draws a game and does nothing when it is touched. Checked on origin before writing this: `grep -rn
+'pointerdown\|pointerup\|onclick\|addEventListener\|touchstart' src demo/index.html` returns nothing, so there is
+no handler of any kind in the page or the modules behind it. The owner's reviewer said the same thing and was
+right.
+
+The gap is the wiring and only the wiring. The hit geometry and the commands already exist: `src/ui/screen.mjs`
+builds `controls` as `{ id, rect, command }` for every hit id it draws (`:141-149`, returned at `:208`), from the
+one list of controls at `:127`, and `step` already applies a command and returns the new state and its outcomes.
+Nothing in the engine needs to change for the page to be playable.
+
+## In scope
+
+1. **A press dispatches the command the rectangle carries.** A press inside a hit rectangle reads that rectangle's
+   id, finds the matching entry in `controls`, and applies its command through `step`; the page then redraws from
+   the new state. No second geometry and no coordinate table in the page: the rectangles the screen already draws
+   are the ones a press is tested against.
+2. **End turn, build and expand all work from the page**, each proved by a press: the turn advances, a build lands
+   on the selected tile, an expand takes the tile, and a command the rules refuse leaves the drawing unchanged
+   apart from the turn the step advances and reports the refusal.
+3. **One feature, and it can be switched off.** A single switch disables the wiring, and with it off the page draws
+   exactly the bytes it draws today at the same state and viewport - byte for byte - so the change is additive and
+   can be turned off without a revert.
+4. **Proved by a press, not by argument.** The test presses at a rectangle's centre and asserts what happened; it
+   must fail when the handler is removed.
+
+## Out of scope
+
+- **Any palette or colour change.** `PLAYER_COLORS`, `BACKGROUND` and the panels' colours are untouched. The owner
+  has not asked for a palette change, his stated taste elsewhere is strong and dark, and colour is his decision.
+- A new panel, a new control, a new arrangement, zoom, pan or a crop.
+- The economy, the AI, or the renderer's drawing rules.
+- Anything announced to the owner as released before he has tried it on his own phone.
+
+## Rules that apply to this task
+
+- The press path uses the rectangles the screen draws. A page that carries its own copy of the geometry is a
+  second source of truth and is not this task.
+- The test presses. A test that calls the handler directly proves the handler exists, not that a finger reaches it.
+- With interaction off, the bytes are unchanged - that is the check that nothing else moved.
+
+## Definition of done
+
+Every criterion in `acceptance.md` ticked, a green gate on `main`, and a reviewer approval that cites the presses
+it ran.
