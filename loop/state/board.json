@@ -634,11 +634,16 @@
     },
     "T-010-supply": {
       "id": "T-010-supply",
-      "state": "IMPLEMENTING",
+      "state": "REVIEW",
       "round": 0,
       "returnTo": null,
-      "candidate": "00c47f01a25c0929bdefde83d3c0afb1108eae58",
-      "gate": null,
+      "candidate": "316f995b90434e35a50eed221384d559c08cfdf7",
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-07T08:38:21.756Z",
+        "log": "loop/tasks/T-010-supply/gate/gate-r0-architect.log",
+        "summary": "pass=145 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-07T07:10:25.000Z",
