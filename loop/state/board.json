@@ -682,11 +682,16 @@
     },
     "T-011-step-engine": {
       "id": "T-011-step-engine",
-      "state": "IMPLEMENTING",
+      "state": "REVIEW",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "9eb1d40f1c0343f90e098a9ba80dcb68185f4e53",
-      "gate": null,
+      "candidate": "f97447a0e8ed8d265168e079436ac23d81593976",
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-07T09:00:24.506Z",
+        "log": "loop/tasks/T-011-step-engine/gate/gate-r1-architect.log",
+        "summary": "pass=157 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-07T07:10:25.000Z",
