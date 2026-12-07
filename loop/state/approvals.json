@@ -269,6 +269,21 @@
       "approvedBy": "Main, in conversation, on the owner's instruction",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 16:18 EET",
       "note": "The owner answered the first render in his own words: the screen should support portrait and landscape and fill automatically according to the phone's dimensions. Main's instruction is to register it queued behind T-015 and T-016, to show him the plan before building, and to judge it on two renders at real phone sizes plus a squarer portrait. The criteria carry his four points: both orientations, the page filling the device's own viewport with no letterboxing, the map keeping a usable share stated as a number, the hit rectangles inside their panels at every size proved with T-016's depth-aware check (which is why T-017 follows T-016), and the build control still working by touch at each size. A5 adds that it is automatic: no toggle, no stored setting, a resize redraws."
+    },
+    {
+      "id": "A-020",
+      "kind": "protected-path change",
+      "paths": [
+        "loop/tasks/T-013-ai-nation/acceptance.md",
+        "loop/tasks/T-013-ai-nation/decisions/D-008-a-nation-that-cannot-come-back.md",
+        "loop/state/approvals.json",
+        "loop/state/board.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 16:21 EET",
+      "note": "T-015's plan round measured T-013's A3 against the corrected economy: charging upkeep once lets seed 11's nation pay its upkeep, so it draws at the step limit and only two of four seeds decide, against a bar of three and a drawn set of [7]. Main's ruling is that the criterion was measured against a buggy economy and the criterion is what changes: every seed reaches an ending (decision or draw), at least two of four decide, the drawn set is exactly [7, 11] with both named as churn cases, and the reviewer's measured before-and-after table goes in D-008. Nothing retuned, no seed dropped. The bar goes back up in T-018, which Main ordered registered behind T-017. The test that asserts the new bar is amended in T-015's code round with the fix that makes it true, because a test asserting the drawn set [7, 11] cannot be green on main while the economy still charges twice."
     }
   ]
 }
