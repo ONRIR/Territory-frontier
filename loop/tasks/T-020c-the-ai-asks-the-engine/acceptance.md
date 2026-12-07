@@ -16,7 +16,11 @@ taken while every build fails is not a baseline.
       **All four `canPay` call sites are converted, and the fourth is not `canAfford`.** The settlement guard
       (`ai.mjs:389`) becomes a named predicate on the settlement arithmetic, because `canAfford(state, {})` refuses an
       empty cost by design (`economy.mjs:299`) and the guard is about income and upkeep rather than a cost; a mutation at
-      each of the four paths - expand, build, recruit, the guard - changes the AI's decision.
+      each of the four paths - expand, build, recruit, the guard - changes the AI's decision. **The guard has its own
+      test, because nothing asserts it today**: an AI whose settlement the balance cannot cover emits no `end-step`, and
+      the test fails if the guard is removed or turned into `canAfford(state, { gold: 0 })`, which is true for every
+      non-negative balance. **The recruit site is shown redundant, not assumed**: `:304` and `:305` already bound the bill
+      and the balance, and a test pins the recruit rung's refusal so the argument is checked.
 - [ ] **A2 A build order the AI issues succeeds when the resources are there.** On a fixture with enough gold, the AI
       issues a build, `step` applies it, and the building is present on the tile afterwards. The fixture must have the
       cash: a fixture that cannot pay makes this criterion pass for the wrong reason, so the test asserts the balance
@@ -24,7 +28,9 @@ taken while every build fails is not a baseline.
       `canAfford` the five-field shape `spend` receives with the nation's `playerId` (`buildings.mjs:147`), not the
       `scratch` state, which carries no `playerId` at all (`simulation.mjs:27`), and the engine's own cost object
       (`costOf(type, level)`). A test that changes only the balance the engine would charge and asserts the AI's verdict
-      flips is the proof that it is the same state and not a copy.
+      flips is the proof that it is the same state and not a copy. **And the clone is the engine's world**: clone the
+      state, apply the same order list through `step`, and assert the AI's verdict at each candidate matches what the
+      engine's `spend` does with it.
 - [ ] **A3 It issues no build order it knows cannot execute - with the rejection recorded.** On a fixture without the
       cash, the AI issues no build **and the refusal is asserted with its reason**, not by the absence of an error. The
       criterion passes vacuously if the AI simply orders nothing, so the same test file must also carry A2's accepted
@@ -37,7 +43,12 @@ taken while every build fails is not a baseline.
       that accepts an order and then asserts the AI's affordability verdict reflects the **new** balance - which a cache
       never invalidated would fail. **The invalidation covers every input the settlement reads** - ownership, balance,
       income and upkeep - and **the cache never crosses a `decide` call**: a new decision recomputes from the state it is
-      given, and the recompute happens on accept rather than at the next candidate. A test that only compares two identical steps passes both a cache that is never
+      given, and the recompute happens on accept rather than at the next candidate. **All three numbers are refreshed
+      together on accept**: `gross` and `upkeep` are hoisted today (`ai.mjs:183-184`) and never refreshed, so the accept
+      path recomputes `balance`, `gross` and `upkeep` in one step and `landBudget()`/`spare()` read the refreshed pair -
+      a fresh settlement beside a stale pair is refused as evidence. **And the call count is a number, not a claim**: the
+      counting wrapper counts `canAfford` calls as well as settlement calls, so the O(1) pre-check per candidate with
+      `canAfford` only for the candidate about to be accepted is asserted, not described. A test that only compares two identical steps passes both a cache that is never
       invalidated and one invalidated every step, and is not accepted as evidence here.
 
 ## The tests themselves
@@ -82,3 +93,11 @@ taken while every build fails is not a baseline.
       is correct, with its reason) are both ticked before any completion report is written. A report that shows only a
       faster decision, or a faster decision with the build count where it was, is refused: the two defects are one task
       because a performance number taken on a broken build proves nothing.
+- [ ] **A13 A refused candidate leaves the scratch state byte-identical.** Hash the state around a candidate the engine
+      refuses and assert nothing moved, including `tick`, which `step` increments and `decide` restores by hand. Reuse
+      across candidates is wrong if a refusal mutates, and neither the counting wrapper nor the accept-then-verdict test
+      catches it.
+- [ ] **A14 The settlement's own values are pinned across the refactor.** A golden of the three numbers `settlement()`
+      returns - `balance`, `gross`, `upkeep` - on a fixture with units, buildings and a non-default tax level, computed
+      before the change and compared after it. A8 says no rule file moves; it cannot see that the numbers the AI budgets
+      with are the numbers it budgeted with before.

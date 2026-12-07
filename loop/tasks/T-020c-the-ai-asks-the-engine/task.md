@@ -33,7 +33,25 @@ work begins, and a performance number taken on a broken build is not a baseline.
 projected income, and `canAfford` in `src/core/economy.mjs`, on the balance the engine will actually charge. Fixing the
 call site while both predicates survive leaves the same defect reachable from the next caller. So:
 
-- **`canAfford` in `economy.mjs` is the only affordability test in the repo.** `canPay` is deleted from `ai.mjs`.
+- **Four call sites, not one.** `canPay` is defined once (`ai.mjs:172`) and called at `:255` (expand), `:276` (build),
+  `:306` (recruit) and `:389` (the end-step guard). The first three are affordability of a cost and `canAfford` answers
+  them. **`:389` is not one of them**: `canPay(0)` asks whether the settlement will clear - `balance + gross - upkeep >= 0`,
+  the D-006 rule - and a straight swap to `canAfford` makes the guard permanently true, because
+  `canAfford(state, { gold: 0 })` holds for every non-negative balance and `canAfford(state, {})` refuses an empty cost
+  outright (`economy.mjs:299`). It becomes its own predicate, `settlementWillClear()`, on the settlement numbers, **and it
+  gets its own test, because nothing in the 297 asserts that guard today**: `end-step` appears in the command tests and in
+  a screen test, never in an AI decision test, and `tests/unit/match-ai-versus-ai.test.mjs` only consumes the order list.
+- **`:306` is shown redundant rather than assumed.** `canPay(cost, upkeepDelta)` has no equivalent in `canAfford`, so the
+  document shows why the upkeep delta does not matter there: `:304` breaks when `bill + row.upkeep > floor(gross *
+  ARMY_MARGIN)` and `:305` breaks when the balance is below the unit's cost, and `ARMY_MARGIN <= 1` with a non-negative
+  gross makes `balance - cost + gross - upkeep - delta >= 0` follow from those two. A test pins the recruit rung's refusal
+  so the argument is checked and not just written.
+- **The fix removes the cost rather than moving it.** `canAfford` computes `stocksOf`, which reads the ledger, the treasury
+  and `nationPopulation`, and `nationPopulation` walks the map (`economy.mjs:142-144`). So a `canAfford` call is O(cells),
+  and the expand rung calls its predicate once per candidate tile (`ai.mjs:255`): a straight swap would put a map walk
+  where two used to be, cheaper by a constant and still O(cells) per candidate. The shape is therefore an **O(1) balance
+  pre-check per candidate** (a ledger read against the candidate's cost) with **`canAfford` called only for the candidate
+  about to be accepted**. The engine stays the only authority on affordability, and the walk leaves the loop.
 - **The AI asks the engine and does not compute affordability itself.** This is the rule the bottleneck study states in
   its section 4-0, and it is the same class as O-5: a number computed by one function while the thing that spends uses
   another.
@@ -41,9 +59,16 @@ call site while both predicates survive leaves the same defect reachable from th
   inside the build loop can never fire on a second tile and the loop is guaranteed to walk every owned tile. Once the
   predicate depends on the balance, the `break` means what it says.
 - **`scratch.buildings.entries()` is hoisted out of the loop**, because it allocates and sorts on every iteration.
-- **`settlement()` and `ownedTiles()` leave the per-candidate loop.** They change only when an order is accepted, so they
-  are computed once per decision and recomputed on accept - the invalidation condition A4 makes testable. This is the
-  same change the owner approved as the first item of his order, and it is where the large sizes' cost lives.
+- **The settlement is computed once per decision and refreshed, all three numbers together, on accept.** `settlement()`
+  returns `balance`, `upkeep` and `gross`, and `gross` and `upkeep` are **already hoisted today at `ai.mjs:183-184` and
+  never refreshed**, so the AI's budget arithmetic is already stale after the first accepted expand - `landBudget()` and
+  `spare()` read that stale pair. Refreshing `settlement()` beside them would leave a fresh number next to a stale one,
+  which is two sources for the same quantity, the defect class the study's section 4-0 names. **So the accept path
+  recomputes all three together**, and there is one source for each number.
+- **`ownedTiles()` is not the cost.** `ai.mjs` calls its own helper at `:179`, `:268`, `:273`, `:292-293` and `:322`, a
+  handful of times per decision and not per candidate. The 1,555 ms at 4,096 is `ownedTiles` work **nested inside
+  `nationYield`/`nationUpkeep`** (`scripts/bench/NEXT.md:30`, study `:225`), so hoisting the settlement is what removes it.
+  Memoising the helper alone would buy nothing, and this document does not claim otherwise.
 
 Files this touches: `src/core/ai.mjs` (the predicate deleted, the loop corrected, `entries()` hoisted, settlement and
 `ownedTiles` lifted out of the per-candidate loop and reused until an accept) and `src/core/economy.mjs` only if
@@ -63,12 +88,20 @@ build (`:276`), recruit (`:306`) and the settlement guard (`:389`). The first th
 `canAfford` answers those. The fourth is `canPay(0)`, which asks whether the **settlement itself** would be accepted -
 `balance + gross - upkeep >= 0`, the D-006 rule - and `canAfford` cannot answer it: `canAfford(state, {})` refuses an
 empty cost by design (`src/core/economy.mjs:299`), and the guard is about income and upkeep rather than about a cost. So
-the deletion is safe only if that guard becomes a named predicate of its own, `canSettle()`, computed from the settlement
-arithmetic the engine runs. Deleting `canPay` and rewriting the three cost sites while the guard silently becomes
-`canAfford(state, {})` would reintroduce refused settlements, which is the same class of defect this task exists to fix.
+the deletion is safe only if that guard becomes a named predicate of its own, `settlementWillClear()`, computed from the
+settlement numbers the engine will settle with. Deleting `canPay` and rewriting the three cost sites while the guard
+silently becomes `canAfford(state, {})` would reintroduce refused settlements, which is the same class of defect this task
+exists to fix. **And nothing would notice**: no test asserts the end-step guard today, so it gets its own test, one that
+fails if the guard is removed.
+
+The recruit site at `:306` is the third case, and it is redundant rather than converted. `canAfford` has no upkeep-delta
+argument, so the document shows the arithmetic instead of assuming it: `:304` breaks when `bill + row.upkeep > floor(gross *
+ARMY_MARGIN)` and `:305` breaks when the balance is below the unit's cost; with `ARMY_MARGIN <= 1` and a non-negative gross
+those two imply `balance - cost + gross - upkeep - delta >= 0`, which is what `canPay(row.cost, row.upkeep)` asked. A test
+pins the recruit rung's refusal, so the redundancy is checked rather than argued.
 
 **2. Does `canAfford` check the same state and the same resources execution will use?** Yes, when the AI hands it the
-same shape the engine does. The engine's build calls `spend({ map, ownership, ledger, treasury, playerId }, { gold: cost })`
+same shape the engine does - and the call is not free, which is why the fix is shaped the way it is below. The engine's build calls `spend({ map, ownership, ledger, treasury, playerId }, { gold: cost })`
 (`src/core/buildings.mjs:147`); `spend` calls `canAfford(state, cost)` (`economy.mjs:322`) and then debits `stocksOf(state)`
 (`:287`), which reads gold from `ledger.balanceOf`, population from `nationPopulation`, and the other seven from
 `treasury.balanceOf`. `canAfford` reads those same stocks through the same `stocksOf` and uses `state.playerId`. Two
@@ -77,6 +110,20 @@ consequences the code must honour: the AI passes the **five-field shape with the
 `canAfford(scratch, cost)` would ask `ledger.balanceOf(undefined)`; and the cost object is the engine's own,
 `costOf(type, level)` -> `{ gold }`, not re-derived. The proof is a test that changes only the balance the engine would
 charge and asserts the AI's verdict flips.
+
+Three things the document states rather than leaving to inference. **The shape is five fields with the nation's id**:
+`createState` returns `{ map, ownership, ledger, treasury, buildings, units, taxLevels, tick }` with no `playerId`
+(`simulation.mjs:47`), so the AI passes `{ map, ownership, ledger, treasury, playerId }` built from its scratch state;
+passing the scratch object itself would ask `ledger.balanceOf(undefined)`. **The clone is the same state the engine will
+meet**: `decide` plans on `cloneState(state)` with the earlier nations' `pending` orders already applied through `step`
+(`ai.mjs:134-141`), and `step` applies commands in order and refuses individually (`simulation.mjs:111-132`), so the
+balance a build sees is the balance after the earlier commands in the same list. That equivalence gets one test: clone,
+apply the same order list, and assert the AI's verdict at each candidate matches what the engine's `spend` does with it.
+**The call is O(cells)**: `canAfford` calls `stocksOf`, which walks the map for `nationPopulation`
+(`economy.mjs:142-144`, `287-295`), so it is called once per candidate decision and not once per candidate tile - see the
+O(1) pre-check in "What the fix is". Every cost the AI tests today is gold (`expansionCost` and `BASE_COST` return
+numbers), so `{ gold: cost }` is the shape, and `canAfford` refusing a population cost (`economy.mjs:307-309`) is correct
+and is not to be "fixed" later.
 
 **3. Does taking the settlement out of the candidate loop keep results correct after an order is accepted?** Only if the
 invalidation covers everything the settlement reads, and it does when the recompute happens on every accepted order.
@@ -91,6 +138,16 @@ the recompute happens on accept, not at the next candidate. **A cached result mu
 balance, income or upkeep that makes the decision stale**, and the test that proves it is one that accepts an order and
 then asserts the next verdict reflects the new numbers - a cache that is never invalidated fails it.
 
+Two conditions the document makes explicit because the answer is incomplete without them. **All three numbers are
+refreshed together on accept.** `gross` and `upkeep` are already hoisted at `ai.mjs:183-184` and never refreshed, so the
+budget arithmetic is already stale after the first accepted expand; refreshing `settlement()` beside them would leave a
+fresh number next to a stale one. The accept path recomputes `balance`, `gross` and `upkeep` in one step, and
+`landBudget()` and `spare()` read the refreshed pair. **A refused candidate must leave the scratch state byte-identical**,
+or reuse across candidates is wrong: for the rules the AI tries this holds by construction (`expand` debits and refunds on
+a failed claim, `spend` is all-or-nothing, `build` checks everything before spending), but `step` increments
+`state.tick` and `decide` restores it by hand, so one test hashes the scratch state around a refused candidate and
+asserts it is unchanged. A counting wrapper and an accept-then-verdict test would not catch a refusal that mutates.
+
 **4. Do the tests prove performance improved without changing the economy's behaviour or breaking building?** Three
 proofs, and none substitutes for another. Performance is A6 and A7, measured on fresh matching cases at four sizes. "The
 economy did not change" is A8: `economy.mjs` untouched, `buildings.mjs` untouched, the costs, the ledger and the byte form
@@ -99,6 +156,16 @@ produce the same order set and the same state bytes on two runs. "Building still
 issues lands on the tile, with the balance asserted before the decision and the building asserted after it, and the
 rejection proven with its reason in the same file. **The task is not complete because decision time fell.** A faster
 decision with a build that still never lands, or with a rejection that is right for the wrong reason, fails this task.
+
+Three proofs are named that the criteria did not carry before, and each is one committed artefact rather than an
+assurance: **a golden of the three numbers `settlement()` returns** - `balance`, `gross`, `upkeep` - on a fixture with
+units, buildings and a non-default tax level, computed before and after the refactor, because moving where
+`nationYield`/`nationUpkeep` are called is exactly the change a file-level "nothing moved" check cannot see; **a hash of
+the scratch state around a refused candidate**, because a refusal that mutates would make the cache wrong and nothing else
+would notice; **the clone-state equivalence test** in Q2, because the AI's clone has to be the state the engine will meet
+or its verdicts are about a different world. **The `canAfford` call count is a test, not a hope**: A4's counting wrapper
+counts `canAfford` calls beside settlement calls, so "once per candidate decision, not once per candidate tile" is a
+number in the suite rather than a sentence in this document.
 
 ## What each size buys, stated plainly
 
@@ -109,7 +176,7 @@ The sizes do not buy the same defect, and the document says so rather than imply
 | 432 | 0.371 s against a 6.17 ms apply row | per-candidate recomputation; 1,120 of 1,164 attempts are builds | **the build count falls, the builds succeed, and the settlement work stops repeating per candidate** |
 | 4,096 | 6.018 s (counters) / 6.169 s (timing) | settlement 84.4% of the decision, step calls 4.4% | **the settlement cost falls**, because it runs once per decision instead of about 4,955 times, and the failing attempts go |
 | 8,000 | 19.2 s | settlement 86%, step calls 5.1% | the same, and it is the number that has to move at this size |
-| 16,000 | 63.7 s for the first nation's decision and 94.5 s for the second's - **two measured calls, summing to the recorded 158.2 s decision phase**, with 102.57 ms apply and 16.29 ms draw | settlement, at a size the design does not allow | the settlement work leaves the per-candidate loop here too; whether that is enough to make the size playable is **measured, not claimed** - the report states the measured figure and does not promise a playable tick |
+| 16,000 | 63.7 s for the first nation's decision and 94.5 s for the second's - **two measured calls, summing to the recorded 158.2 s decision phase** - with 102.57 ms apply (a floor: 62 of 94 commands accepted, study `:199`, not a bench number) and 16.29 ms draw | settlement, at a size the design does not allow | the settlement work leaves the per-candidate loop here too; whether that is enough to make the size playable is **measured, not claimed** - the report states the measured figure and does not promise a playable tick |
 
 **All four sizes are in this task's scope, and the number that falls at the large ones is the settlement cost.** The
 build count is what moves at 432; the settlement reuse is what moves 4,096 and 8,000, and it is the same change the owner
@@ -122,7 +189,13 @@ one tick: **63.7 s for the first nation's decision plus 94.5 s for the second, w
 then 102.57 ms of apply and 16.29 ms of draw. **63.7 s and 94.5 s are settled measurements of two separate nations'
 decision calls at 16,000 cells. They are not estimates, not extrapolations, and not to be described as either anywhere in
 this document or in the report.** The 158.2 s is the recorded baseline the 16,000 re-measurement is compared against.
-Any figure that does not match `scripts/bench/` is flagged rather than copied in.
+
+**The apply figure is not a `scripts/bench/` number and does not travel without its caveat.** `102.57 ms` is the median of
+three reps recorded in `docs/design/study-2026-12-07-where-the-cost-goes.md:199`, with `109.34 ms` worst, taken when **only
+62 of 94 commands were accepted** because the two order sets were generated independently and collide. It is therefore a
+**floor**, not a like-for-like apply measurement, and the report either states it that way or leaves it out. Every other
+figure above is from `scripts/bench/results.md` and `scripts/bench/NEXT.md`, and any figure that does not match those two
+files is flagged rather than copied in.
 
 ## Out of scope
 
