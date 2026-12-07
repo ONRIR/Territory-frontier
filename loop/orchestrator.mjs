@@ -447,8 +447,14 @@ function cmdPacket(role) {
   L.push('```');
   L.push('');
   L.push('## Acceptance criteria you must verify one by one');
-  for (const line of (readText(taskPath(ROOT, task.id, 'acceptance.md')) || '').split('\n')) {
-    if (/^\s*-\s*\[/.test(line)) L.push('  ' + line.trim());
+  const accLines = (readText(taskPath(ROOT, task.id, 'acceptance.md')) || '').split('\n');
+  for (let i = 0; i < accLines.length; i += 1) {
+    if (!/^\s*-\s*\[/.test(accLines[i])) continue;
+    const block = [accLines[i].trim()];
+    while (i + 1 < accLines.length && /^\s{4,}\S/.test(accLines[i + 1]) && !/^\s*-\s*\[/.test(accLines[i + 1])) {
+      block.push(accLines[++i].trim());
+    }
+    L.push('  - ' + block.join(' '));
   }
   L.push('');
   L.push(`(${acc.checked} of ${acc.total} currently ticked.)`);
