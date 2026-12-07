@@ -100,3 +100,16 @@ itself, and it will be the balance that every later task is built on.
 - `objections/O-1-population-is-both-derived-and-stored.md` (major)
 - `objections/O-2-a2s-doubling-is-claimed-for-the-net.md` (minor)
 - `objections/O-3-the-balance-claim-does-not-hold-on-the-demo-map.md` (minor)
+
+## Evidence
+
+- The nine resources and their funds, read against `docs/design/game-design.md` section 7.1, and the
+  three tax levels against section 7.4.
+- The income and upkeep table above, computed by me from `demoWorld(DEMO)` with D-001's and D-002's
+  own formulas - 40 tiles and 222 population for p1, 40 and 251 for p2.
+- The doubling arithmetic for O-2: `ceil(1/2) = 1` for one tile and `ceil(2/2) = 1` for two, so the
+  net does not double when the yield does.
+- Both `orchestrator:` commits on `main` since the last turn, `388e5bf` and `e7756d6`, checked against
+  their bodies and against the board: README only, and the count they now state is the board's.
+- The `serializeState` callers: three files under `tests/adversarial/`, all with
+  `{ map, ownership, ledger }` and no treasury.

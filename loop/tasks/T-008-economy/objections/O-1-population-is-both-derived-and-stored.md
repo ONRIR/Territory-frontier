@@ -32,7 +32,7 @@ population the plan does not say which number that is.
 - Measured on the demo map: p1 owns 40 tiles with 222 population, p2 40 tiles with 251 - so the
   derived sum is a real, non-zero quantity that the treasury's counter would have to shadow.
 
-## Proposed fix:
+Proposed fix: name which store owns population, make the other read it, and say in D-001 which number A1's balance is.
 
 Say which store owns population and make the other read it. Either the tiles own it - `stocksOf`
 sums the tiles, the treasury holds seven, and `spend` refuses a population cost with a stated reason

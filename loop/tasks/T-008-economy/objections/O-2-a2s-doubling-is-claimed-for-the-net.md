@@ -27,7 +27,7 @@ two tiles gives `ceil(1) = 1`, so the net goes from `gold - 1` to `2 * gold - 1`
 - Measured: p1 on the demo map has 40 tiles and 222 population, so its upkeep is `ceil(20) +
   ceil(2.22) = 23`; doubling its land gives `ceil(40) + ceil(4.44) = 45`, not 46.
 
-## Proposed fix:
+Proposed fix: assert A2's doubling on nationYield and state in the plan and D-001 that the net is not additive because upkeep is a cost of running the state.
 
 Say in the plan and in D-001 that A2's doubling is asserted on `nationYield` - the gross income the
 tiles produce - and that the net is not additive because upkeep is a cost of running the state, with

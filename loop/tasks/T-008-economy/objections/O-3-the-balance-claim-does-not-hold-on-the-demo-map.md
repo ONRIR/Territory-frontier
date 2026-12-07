@@ -28,7 +28,7 @@ and upkeep `ceil(tiles / 2) + ceil(population / 100)`:
 So p1 at the low level earns 22 gold and owes 23: net -1. At medium it is +10, at high +25. Nothing
 in the table is in the hundreds.
 
-## Proposed fix:
+Proposed fix: state the numbers as what they are with a first-building cost T-009 can meet, or raise the gold rates and re-measure on the demo map before the record claims it.
 
 Either state the numbers as what they are - a tight economy where the low level runs at a deficit and
 the medium level leaves ten gold a step, with the first building's cost said in the record so T-009
