@@ -1211,9 +1211,22 @@
           "role": "architect",
           "state": "IMPLEMENTING",
           "round": 1
+        },
+        {
+          "at": "2026-12-07T16:32:08.553Z",
+          "event": "review-base",
+          "base": "e5dcd7d7ae30f8a3a0fbf84fe4b83966a5d50df2",
+          "candidate": "214424d98d2e668f38b56e495c6365d3f8bbb8fa"
+        },
+        {
+          "at": "2026-12-07T16:32:08.557Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 1
         }
       ],
-      "reviewBase": null
+      "reviewBase": "e5dcd7d7ae30f8a3a0fbf84fe4b83966a5d50df2"
     },
     "T-017-screen-fills-the-device": {
       "id": "T-017-screen-fills-the-device",
