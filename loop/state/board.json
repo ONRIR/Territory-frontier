@@ -1162,15 +1162,15 @@
     },
     "T-016-a4-checks-every-box": {
       "id": "T-016-a4-checks-every-box",
-      "state": "REVIEW",
+      "state": "ESCALATED",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
       "candidate": "214424d98d2e668f38b56e495c6365d3f8bbb8fa",
       "gate": {
-        "status": "PASS",
-        "at": "2026-12-07T16:17:26.468Z",
-        "log": "loop/tasks/T-016-a4-checks-every-box/gate/gate-r1-architect.log",
-        "summary": "pass=240 fail=0"
+        "status": "FAIL",
+        "at": "2026-12-07T16:48:58.118Z",
+        "log": "loop/tasks/T-016-a4-checks-every-box/gate/gate-r1-main.log",
+        "summary": "pass=? fail=?"
       },
       "history": [
         {
@@ -1224,22 +1224,13 @@
           "role": "reviewer",
           "state": "REVIEW",
           "round": 1
-        },
-        {
-          "at": "2026-12-07T16:44:22.871Z",
-          "event": "review-base",
-          "base": "6b30449afdff475c96fe913f0b14c0b7744e4602",
-          "candidate": "214424d98d2e668f38b56e495c6365d3f8bbb8fa"
-        },
-        {
-          "at": "2026-12-07T16:44:22.872Z",
-          "event": "turn-started",
-          "role": "reviewer",
-          "state": "REVIEW",
-          "round": 1
         }
       ],
-      "reviewBase": "6b30449afdff475c96fe913f0b14c0b7744e4602"
+      "reviewBase": "e5dcd7d7ae30f8a3a0fbf84fe4b83966a5d50df2",
+      "escalation": {
+        "reason": "gate-failed-on-main-after-merge",
+        "at": "2026-12-07T16:48:58.118Z"
+      }
     },
     "T-017-screen-fills-the-device": {
       "id": "T-017-screen-fills-the-device",
