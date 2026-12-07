@@ -1,6 +1,6 @@
 # O-7 - A5 says a unit that wins fights gains a level, and no test grants a point for winning
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: code
@@ -24,3 +24,28 @@ Proposed fix: add an A5 test in `tests/unit/combat.test.mjs` that builds a fight
 record at 20 points and asserts the record is at 45 points and level 2 after it, that the losing side gained
 nothing, and that a winner already at 100 stays at 100 with `recordsGained: 0`. Then set
 `POINTS_PER_WIN` to 0 and confirm the new test fails, as the commit's own mutation evidence should.
+
+## Architect response
+
+Fixed with the test the fix asks for. `tests/unit/combat.test.mjs` gains "A5 and D-005: a won fight
+moves the winner's points by POINTS_PER_WIN, the loser gains nothing, and 100 is the cap", which builds
+three fights through `move` and asserts what the record says rather than what the function returns:
+
+- six tanks at 20 points take a tile held by two infantry: the winner is at 45, `experienceLevel(45)`
+  is 2, `recordsGained` is 1, and the beaten side holds nothing;
+- the same fight the other way round, ten green infantry at 20 into six veterans at 20: the attacker
+  loses, its survivors are still at 20, and the defender that held the tile is at 45 with
+  `recordsGained: 1`. That is the "losing side gained nothing" clause, tested on the side that can
+  still be inspected after the fight;
+- a winner already at 100 stays at 100 and reports `recordsGained: 0`.
+
+Mutation evidence, `node --test tests/unit/combat.test.mjs` in this worktree, one line changed in
+`src/core/combat.mjs` at a time:
+
+- `POINTS_PER_WIN = 0` -> not ok 7, pass 8 fail 1
+- `POINTS_PER_WIN = 50` -> not ok 7, pass 8 fail 1
+- `POINTS_PER_WIN = 100` -> not ok 7, pass 8 fail 1
+
+The constant is read by a test now, so the three mutations that left the gate green each fail.
+
+Resolved in round 2: `tests/unit/combat.test.mjs` now carries "A5 and D-005: a won fight moves the winner's points by POINTS_PER_WIN, the loser gains nothing, and 100 is the cap", which asserts 20 points becomes 45 and level 2, that a beaten attacker gains nothing, that the defender that held does, and that a winner already at 100 stays at 100 with `recordsGained: 0`. Proved by mutation: `POINTS_PER_WIN` set to 0 and to 50 each fail that test, and removing the cap fails it.

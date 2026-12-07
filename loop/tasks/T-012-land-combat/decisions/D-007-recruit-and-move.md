@@ -16,6 +16,10 @@ recruit <player> <q>,<r> <type> <count>                    recruit 5
 move <player> <q>,<r> <toQ>,<toR> <type> <count>            move 6
 ```
 
+The field that carries the unit type is `unit`, not `type`: `type` is the command's own type, the same
+reason `build` carries `building`. The line is unchanged by that - `recruit p1 3,4 infantry 2` - and so is
+the token count.
+
 The tile is one token, the way every other command in the repository writes it - `expand p1 3,4` is three
 tokens and `build p1 3,4 warehouse 2` is five, both counting the command word - so `move p1 3,4 5,6
 infantry 2` is six and `recruit p1 3,4 infantry 2` is five. Both counts include the command word, which is
@@ -57,6 +61,15 @@ it cannot walk two hexes but it can shell two hexes.
 - **The destination decides which limit applies**, because speed and range answer different questions:
   speed is how far a unit can walk, range is how far it can shoot. Checking speed first refused every
   bombardment artillery exists for, which R-0-plan caught as O-1.
+
+**Joining a stack.** A move onto the player's own tile merges into the record already there, and so does
+the group that advances onto a captured tile. The merged record's points are the count-weighted average of
+the two, floored, because the byte form allows one record per tile and type (T-011's D-005) and a joined
+stack has to state one experience rather than keep two.
+
+**What advances.** On a capture the group that occupies the tile is what survived the fight, not the count
+that was ordered forward: `min(count, survivors)`. A capture by a group that was wiped out takes the tile
+and puts nobody on it.
 
 ## Consequences
 

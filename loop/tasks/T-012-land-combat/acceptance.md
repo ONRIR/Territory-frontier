@@ -27,5 +27,5 @@ verifying it. Every box needs at least one test that would fail without the work
 
 ## Experience
 
-- [ ] **A5** A unit that wins fights gains a level at the document's thresholds and never passes
+- [x] **A5** A unit that wins fights gains a level at the document's thresholds and never passes
       level five, and the level is part of the state the byte form carries.

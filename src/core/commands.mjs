@@ -8,15 +8,20 @@
 
 import { BUILDING_TYPES, MAX_LEVEL } from './buildings.mjs';
 
-/** D-002: the four types whose rules exist. `recruit` and `move` arrive with T-012. */
-export const COMMAND_TYPES = Object.freeze(['expand', 'build', 'upgrade', 'end-step']);
+/** D-002: the six types whose rules exist. `recruit` and `move` arrive with T-012. */
+export const COMMAND_TYPES = Object.freeze(['expand', 'build', 'upgrade', 'end-step', 'recruit', 'move']);
 
 const KEYS = Object.freeze({
   expand: 'playerId,tile,type',
   build: 'building,level,playerId,tile,type',
   upgrade: 'playerId,tile,type',
   'end-step': 'playerId,type',
+  recruit: 'count,playerId,tile,type,unit',
+  move: 'count,from,playerId,to,type,unit',
 });
+
+/** The tokens a line of each type carries, counting the command word (T-012's D-007: 5 and 6). */
+export const COMMAND_TOKENS = Object.freeze({ expand: 3, upgrade: 3, build: 5, 'end-step': 2, recruit: 5, move: 6 });
 
 function malformed(what) {
   return { ok: false, reason: `malformed: ${what}` };
@@ -42,11 +47,28 @@ export function validateCommand(command, { players } = {}) {
   }
   if (type === 'end-step') return { ok: true };
 
-  const tile = command.tile;
-  if (!tile || typeof tile !== 'object' || Array.isArray(tile)) return malformed('a command needs a tile');
-  if (!Number.isInteger(tile.q) || !Number.isInteger(tile.r)) return malformed('a tile needs integer q and r');
-  const tileKeys = Object.keys(tile).sort().join(',');
-  if (tileKeys !== 'q,r') return malformed(`a tile is {q, r}, got {${tileKeys}}`);
+  // A tile is `{q, r}` and nothing else. `move` has two of them, named `from` and `to`.
+  const checkTile = (value, label) => {
+    const what = label ? `${label} tile` : 'tile';
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return `a command needs a ${what}`;
+    if (!Number.isInteger(value.q) || !Number.isInteger(value.r)) return `a ${what} needs integer q and r`;
+    const keys = Object.keys(value).sort().join(',');
+    if (keys !== 'q,r') return `a ${what} is {q, r}, got {${keys}}`;
+    return null;
+  };
+  const tileProblem = type === 'move'
+    ? checkTile(command.from, 'from') ?? checkTile(command.to, 'to')
+    : checkTile(command.tile, '');
+  if (tileProblem) return malformed(tileProblem);
+
+  if (type === 'recruit' || type === 'move') {
+    if (!Number.isInteger(command.count) || command.count < 1) {
+      return malformed(`a ${type} needs a positive integer count, got ${JSON.stringify(command.count)}`);
+    }
+    if (typeof command.unit !== 'string' || command.unit.length === 0) {
+      return malformed(`a ${type} needs a unit type in \`unit\` - \`type\` is the command's own`);
+    }
+  }
 
   if (type === 'build') {
     if (!BUILDING_TYPES.includes(command.building)) {
@@ -64,6 +86,7 @@ export function commandLine(command) {
   const checked = validateCommand(command);
   if (!checked.ok) throw new Error(checked.reason);
   const tile = command.tile ? `${command.tile.q},${command.tile.r}` : null;
+  const from = command.from ? `${command.from.q},${command.from.r}` : null;
   switch (command.type) {
     case 'expand':
       return `expand ${command.playerId} ${tile}`;
@@ -71,6 +94,10 @@ export function commandLine(command) {
       return `upgrade ${command.playerId} ${tile}`;
     case 'build':
       return `build ${command.playerId} ${tile} ${command.building} ${command.level}`;
+    case 'recruit':
+      return `recruit ${command.playerId} ${tile} ${command.unit} ${command.count}`;
+    case 'move':
+      return `move ${command.playerId} ${from} ${command.to.q},${command.to.r} ${command.unit} ${command.count}`;
     default:
       return `end-step ${command.playerId}`;
   }
@@ -83,7 +110,7 @@ export function parseCommandLine(line) {
   const [type, playerId] = parts;
   // A line carries exactly the tokens its type names (R-1 note 2): a trailing token is refused, not
   // ignored, because a log is data and a parser that drops what it does not understand is guessing.
-  const tokens = { expand: 3, upgrade: 3, build: 5, 'end-step': 2 };
+  const tokens = COMMAND_TOKENS;
   if (tokens[type] !== undefined && parts.length !== tokens[type]) {
     throw new Error(`malformed: ${type} takes ${tokens[type]} tokens, got ${parts.length} (in "${line}")`);
   }
@@ -98,6 +125,10 @@ export function parseCommandLine(line) {
     command = { type, playerId, tile: tileAt(parts[2] ?? ''), building: parts[3], level: Number(parts[4]) };
   } else if (type === 'end-step') {
     command = { type, playerId };
+  } else if (type === 'recruit') {
+    command = { type, playerId, tile: tileAt(parts[2] ?? ''), unit: parts[3], count: Number(parts[4]) };
+  } else if (type === 'move') {
+    command = { type, playerId, from: tileAt(parts[2] ?? ''), to: tileAt(parts[3] ?? ''), unit: parts[4], count: Number(parts[5]) };
   } else {
     throw new Error(`not a command line: ${line}`);
   }

@@ -12,6 +12,10 @@ prices the casualties, and section 12.2 says defences are strong but can be out-
 
 `resolve` compares `P_attacker > P_defender`.
 
+- **Where survivors stand.** A winning attacker's surviving records stand on the tile it captured - the
+  moved group occupies it and the rest of its stack stays on the tile it attacked from; a losing
+  attacker's survivors never leave the tile they attacked from; a defender's survivors stay on the tile
+  they held, whether it held or fell (on a fall there are none).
 - **Attacker wins** (strictly): each surviving record on each side keeps
   `floor(count x P_own / (P_own + P_other))` units. The loser's records that reach 0 are removed; on a
   range-1 win the loser's records on the contested tile are removed entirely and the tile's owner becomes

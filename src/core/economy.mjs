@@ -12,6 +12,7 @@
  */
 
 import { tileAt } from './map.mjs';
+import { armyUpkeep } from './army.mjs';
 
 /** D-001's table, in the record's order. A row with `stock: true` is not a yield. */
 export const RESOURCE_TABLE = Object.freeze({
@@ -168,7 +169,7 @@ export function nationYield({ map, ownership, playerId, taxLevel, buildings }) {
  * What the state costs to run (D-001): ceilings on the totals, so the net is not additive, plus the gold
  * a nation's buildings cost at their levels (T-009's D-003).
  */
-export function nationUpkeep({ map, ownership, playerId, buildings }) {
+export function nationUpkeep({ map, ownership, playerId, buildings, units }) {
   const tiles = tilesOf({ map, ownership, playerId });
   const population = tiles.reduce((sum, tile) => sum + tile.population, 0);
   const upkeep = {};
@@ -179,6 +180,9 @@ export function nationUpkeep({ map, ownership, playerId, buildings }) {
       Math.ceil((population * row.perPopulation) / row.perPopulationDivisor);
   }
   if (buildings) upkeep.gold += buildings.upkeepOf(playerId);
+  // T-012's D-001: an army costs gold a step, and it is charged here so the same all-or-nothing rule
+  // that idles an unpayable building idles an unpayable army. No `units`, no change to the bytes.
+  if (units) upkeep.gold += armyUpkeep(units, playerId);
   return { ok: true, upkeep };
 }
 
@@ -364,8 +368,8 @@ export function applyIncome(state, income) {
  *
  * T-011's step engine calls this once per nation per step; nothing here ticks.
  */
-export function stepEconomy({ map, ownership, ledger, treasury, buildings, playerId, taxLevel }) {
-  const full = nationUpkeep({ map, ownership, playerId, buildings });
+export function stepEconomy({ map, ownership, ledger, treasury, buildings, units, playerId, taxLevel }) {
+  const full = nationUpkeep({ map, ownership, playerId, buildings, units });
   if (!full.ok) return full;
   const balance = ledger.balanceOf(playerId);
   if (balance < full.upkeep.gold) {

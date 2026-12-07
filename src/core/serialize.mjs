@@ -8,11 +8,16 @@
 import { key } from './hex.mjs';
 import { tilesInOrder } from './map.mjs';
 import { TREASURY_RESOURCES } from './economy.mjs';
+import { experienceLevel, MAX_POINTS } from './army.mjs';
 
 /**
- * The unit lines' shape and order (T-011's D-005): `playerId`, `q`, `r`, `type`, `count`, sorted by all
- * five, with a duplicate `(playerId, q, r, type)` refused rather than printed twice - the sort could order
- * the two lines, but the model would not mean two stacks.
+ * The unit lines' shape and order (T-011's D-005, T-012's D-005): `playerId`, `q`, `r`, `type`, `count`,
+ * then the unit's `points` and the `level` those points earn, sorted by the first five, with a duplicate
+ * `(playerId, q, r, type)` refused rather than printed twice - the sort could order the two lines, but the
+ * model would not mean two stacks.
+ *
+ * The level is written, not left to the reader, because A5 asks for it in the byte form; the points stay
+ * the only stored fact, and `parseUnitLine` refuses a line whose level is not the one its points earn.
  */
 function unitLines(units) {
   if (!Array.isArray(units)) throw new Error('units must be an array of records');
@@ -25,15 +30,19 @@ function unitLines(units) {
     if (!Number.isInteger(q) || !Number.isInteger(r)) throw new Error(`a unit record needs integer q and r, got ${q},${r}`);
     if (typeof type !== 'string' || type.length === 0) throw new Error('a unit record needs a type');
     if (!Number.isInteger(count) || count < 1) throw new Error(`a unit record needs a positive integer count, got ${count}`);
+    const points = unit.points === undefined ? 0 : unit.points;
+    if (!Number.isInteger(points) || points < 0 || points > MAX_POINTS) {
+      throw new Error(`a unit record needs integer points from 0 to ${MAX_POINTS}, got ${unit.points}`);
+    }
     const id = `${playerId}:${q},${r}:${type}`;
     if (seen.has(id)) throw new Error(`two unit records share ${id}; one stack per tile and type`);
     seen.add(id);
-    lines.push({ playerId, q, r, type, count });
+    lines.push({ playerId, q, r, type, count, points });
   }
   return lines
     .sort((a, b) => a.playerId.localeCompare(b.playerId) || a.q - b.q || a.r - b.r
       || a.type.localeCompare(b.type) || a.count - b.count)
-    .map((unit) => `unit:${unit.playerId}:${unit.q},${unit.r}:${unit.type}:${unit.count}`);
+    .map((unit) => `unit:${unit.playerId}:${unit.q},${unit.r}:${unit.type}:${unit.count}:${unit.points}:${experienceLevel(unit.points)}`);
 }
 
 /**
@@ -83,6 +92,34 @@ export function serializeState({ map, ownership, ledger, treasury, buildings, ti
     lines.push(`start:${playerId}:${tileKey}`);
   }
   return lines.join('\n');
+}
+
+/**
+ * Read one unit line back (T-012's A5). The inverse of `unitLines`: the level must be the one the points
+ * earn, so a hand-written or hand-edited state cannot carry a level its points do not justify. A refusal
+ * starts `malformed:`, the same prefix every other refusal of a written form uses.
+ */
+export function parseUnitLine(line) {
+  const text = String(line ?? '').trim();
+  const parts = text.split(':');
+  if (parts.length !== 7 || parts[0] !== 'unit') {
+    return { ok: false, reason: `malformed: a unit line is unit:<player>:<q>,<r>:<type>:<count>:<points>:<level>, got "${text}"` };
+  }
+  const [, playerId, tileText, type, countText, pointsText, levelText] = parts;
+  const [q, r] = tileText.split(',').map(Number);
+  const count = Number(countText);
+  const points = Number(pointsText);
+  const level = Number(levelText);
+  if (typeof playerId !== 'string' || playerId.length === 0) return { ok: false, reason: `malformed: a unit line needs a player id (in "${text}")` };
+  if (!Number.isInteger(q) || !Number.isInteger(r)) return { ok: false, reason: `malformed: a unit line needs integer q and r, got ${tileText} (in "${text}")` };
+  if (typeof type !== 'string' || type.length === 0) return { ok: false, reason: `malformed: a unit line needs a type (in "${text}")` };
+  if (!Number.isInteger(count) || count < 1) return { ok: false, reason: `malformed: a unit line needs a positive integer count, got ${countText} (in "${text}")` };
+  if (!Number.isInteger(points) || points < 0 || points > MAX_POINTS) return { ok: false, reason: `malformed: a unit line needs integer points from 0 to ${MAX_POINTS}, got ${pointsText} (in "${text}")` };
+  const earned = experienceLevel(points);
+  if (level !== earned) {
+    return { ok: false, reason: `malformed: ${points} points is level ${earned}, the line says ${levelText} (in "${text}")` };
+  }
+  return { ok: true, unit: { playerId, q, r, type, count, points } };
 }
 
 export { key };
