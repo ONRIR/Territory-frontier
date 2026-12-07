@@ -890,6 +890,19 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:05 EET",
       "note": "Main at 22:05 EET on 2026-12-07, finding the same defect in A-057 that the A4 output had: agents/muse/evidence/t017a-border-corners.mjs imports ./t017a-irregular-geometry.mjs, which was never committed, so the command the statement and D-006 cite died with ERR_MODULE_NOT_FOUND before it measured anything. The numbers themselves were confirmed correct by the Reviewer, recomputed independently from the render polygons, so nothing in the table changes. Fixed here: the geometry module is committed, the script's output is committed beside it as t017a-border-corners.out.txt, and both documents point at the output. The same commit carries the guard Main asked for - tests/unit/evidence-cited-scripts.test.mjs, which reads every `node <script>.mjs` a document under docs/ or agents/ cites and fails if the script is missing from the repository or if any relative import it makes resolves to a file that is not there. This entry names that test path because an orchestrator commit may not carry tests/ without it. No src/, no demo/index.html.\n"
+    },
+    {
+      "id": "A-059",
+      "kind": "record",
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "docs/design/study-2026-12-07-where-the-cost-goes.md",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:01 EET",
+      "note": "Main at 22:01 EET on 2026-12-07, relaying the owner's new question as a study: why reference games run huge maps and huge ownership changes at good performance, and what the architectural difference is between them and us, with no assumption that raising the cell count is the answer and no assumption that the engine cannot handle large numbers before the bottleneck is named. Required content: OpenFront from its published code with the files named; Territorial.io from observable behaviour only, with any inference labelled; our engine answered file by file on six questions (whole-map scan or affected cells, repeated neighbour and border work, per-cell objects against typed arrays, over-recomputation in expansion and occupation, separating simulation from rendering and running the engine in a worker, and which operations can become incremental); the solutions ordered by expected return and risk with where to start; and no number of my own, with every missing number named and left to the measuring task agent. This commit carries the study and this entry, no code, and no src/ or demo/index.html.\n"
     }
   ]
 }
