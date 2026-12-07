@@ -662,9 +662,22 @@
           "role": "reviewer",
           "state": "PLAN_REVIEW",
           "round": 0
+        },
+        {
+          "at": "2026-12-07T08:40:44.369Z",
+          "event": "review-base",
+          "base": "babc4000c5f6d643b0e1b90f9a16bc7932f77259",
+          "candidate": "316f995b90434e35a50eed221384d559c08cfdf7"
+        },
+        {
+          "at": "2026-12-07T08:40:44.375Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 0
         }
       ],
-      "reviewBase": null
+      "reviewBase": "babc4000c5f6d643b0e1b90f9a16bc7932f77259"
     },
     "T-011-step-engine": {
       "id": "T-011-step-engine",
