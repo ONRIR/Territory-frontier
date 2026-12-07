@@ -1,6 +1,6 @@
 # O-1 - A source's level buys nothing, while T-009 charges for it
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -21,5 +21,14 @@ are identical on the map. The only supply effect a level could have - a longer r
 appears in neither record.
 
 Proposed fix: state in D-002 what a source's level does, and pick one: either the source's value or its reach scales with the level (say the reach gains 2 steps per level above the first, or a level-5 source reaches the whole territory), or say plainly that levels buy nothing for the three sources yet, that T-010's storage is the warehouse's levelled effect and this task does not model it, and that T-012 or a later task will decide it - so a reader knows the upgrade path is a trap today rather than a rule.
+
+Resolved in round 0: D-005 (revision 2) states what a level does - a source at level L holds full value for
+its own tile and the L-1 steps beyond it, `value = 100 - 4 * max(0, distance - (level - 1))` - and gives
+the numbers: level 1 reaches 22 steps, level 3 reaches 24, level 5 reaches 26, for 245 gold of upgrades.
+`src/core/supply.mjs` implements exactly that (`free = source.level - 1`), and the O-1 test pins the
+ladder: level 3 is 100 at steps 0 and 2, 96 at step 3, 12 at 24 and 10 at 25; level 5 is 12 at 26 and 10
+at 27. I reproduced all three ladders independently and confirmed the record's numbers on both sides of
+each floor (level 1: 12 at 22, 10 at 23; level 3: 12 at 24, 10 at 25; level 5: 12 at 26, 10 at 27), and
+the mutation `free = 0` - revision 1's behaviour - fails O-1 (0 pass, 1 fail). Candidate 316f995b9043.
 
 ## Architect response
