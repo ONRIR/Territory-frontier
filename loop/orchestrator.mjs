@@ -57,6 +57,8 @@ const CFG = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
 
 // The gate command as the roles are told to run it, derived from the config so the two can
 // never drift. A glob is quoted: the shell must not expand it before node sees it.
+import { refusesReviewerFieldEdits, objectionFieldChanges, OBJECTION_FILE, REVIEWER_REFUSAL } from './lib/objection-guard.mjs';
+
 const GATE_CMD = [CFG.gate.command, ...CFG.gate.args]
   .map((part) => (part.includes('*') ? `"${part}"` : part))
   .join(' ');
@@ -599,6 +601,30 @@ function cmdSubmit(role, opts) {
   if (!files.length) die(`Refused: nothing changed since ${diffBase.slice(0, 10)}. An empty turn is not a turn.`);
   assertScope(role, files);
   assertNotDestructive(files);
+
+  // L-2: the role that does the work may not write what the Reviewer owns on an objection - its
+  // Status and its Severity. Both are parsed out of the objection's header at the diff base and at
+  // HEAD and compared, so a reformatted line is not a change and a change cannot hide behind
+  // reformatting. Answering under "## Architect response" is outside the header and passes.
+  if (refusesReviewerFieldEdits(role)) {
+    const entries = files
+      .filter((f) => OBJECTION_FILE.test(f.file))
+      .map((f) => {
+        const base = git(['show', `${diffBase}:${f.file}`], wt, { allowFail: true });
+        const head = git(['show', `HEAD:${f.file}`], wt, { allowFail: true });
+        return {
+          file: f.file,
+          before: typeof base === 'string' ? base : '',
+          after: typeof head === 'string' ? head : '',
+        };
+      });
+    const changed = objectionFieldChanges(entries);
+    if (changed.length) {
+      die(`Refused: ${role} may not change what the Reviewer owns in an objection:\n`
+        + changed.map((entry) => `  ${entry.file}   (${entry.fields.join(', ')})`).join('\n')
+        + `\n\n${REVIEWER_REFUSAL}. Answer under "## Architect response" and leave the header alone.`);
+    }
+  }
 
   const before = task.state;
   let gateNote = 'not run';

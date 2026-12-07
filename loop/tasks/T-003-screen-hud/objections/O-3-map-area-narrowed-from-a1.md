@@ -57,3 +57,12 @@ the plan now says why keeping it would be a trap rather than a convenience: a sp
 One consequence is stated in D-002 rather than left implicit: panels are opaque, so a panel is a
 surface and not a tinted window, and a terrain colour behind a chip cannot be mistaken for the
 chip's own.
+
+## Reviewer resolution
+
+RESOLVED (round 2, by the reviewer). D-002 is rewritten on the orchestrator's ruling: `mapArea` is
+the viewport rectangle by definition, asserted by equality at both viewports, the map is fitted to
+it with `fitCamera`, and the round-0 free rectangle is deleted rather than kept under a second
+name. Proof: `D-002-map-area-is-the-viewport.md`; the A1 and A3 test names in `plan.md`. The
+`Status:` line had been set by the Architect; this resolution is the reviewer's - see L-2 in
+`agents/discussion/loop-infra-direct-push.md`.

@@ -52,3 +52,12 @@ named "the demo screen draws one leaderboard row per player in DEMO", which is w
 No vm and no grep: a page that draws nothing makes that call return nothing to count, and there is
 one function, so the page and the test cannot diverge. The `vm` run in T-002's page test stays as a
 second, independent check that the inlined script executes - but it is not what proves A5.
+
+## Reviewer resolution
+
+RESOLVED (round 2, by the reviewer). `src/ui/screen.mjs` exports `DEMO`, `demoWorld(config)` and
+`demoScreen(...)`; the page's script is one call to `demoScreen(demoWorld(DEMO))` and the A5 join
+test calls the same export and counts the rows it drew, so there is no vm and no grep between the
+page and the test. Proof: `D-010-the-page-is-a-function-call.md` and `plan.md` revision 2's module
+APIs and A5 join test. The `Status:` line had been set by the Architect; this resolution is the
+reviewer's - see L-2 in `agents/discussion/loop-infra-direct-push.md`.

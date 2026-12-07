@@ -61,3 +61,12 @@ both tests stay green.
 
 `plan.md` says it in one sentence in "What the page will show, and what the tests prove": the page
 shows the map's real nations, two, and A5's eight-row clause is proven on a synthetic snapshot.
+
+## Reviewer resolution
+
+RESOLVED (round 2, by the reviewer). D-009 fixes the name table and the ordering rule (value
+descending, ties by id, so it is total and stable), and A5 is now three named tests that each say
+which snapshot they run on, with the join test calling the same export the page calls. Proof:
+`D-009-leaderboard-names.md`, `plan.md` revision 2 test plan and "What the page will show, and what
+the tests prove". The `Status:` line had been set by the Architect; this resolution is the
+reviewer's - see L-2 in `agents/discussion/loop-infra-direct-push.md`.
