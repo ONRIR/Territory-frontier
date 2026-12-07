@@ -26,6 +26,8 @@ export const PAGE_MODULES = Object.freeze([
   'render/palette.mjs',
   'render/scene.mjs',
   'render/svg.mjs',
+  'render/overlay.mjs',
+  'render/overlay-svg.mjs',
   'ui/format.mjs',
   'ui/snapshot.mjs',
   'ui/layout.mjs',

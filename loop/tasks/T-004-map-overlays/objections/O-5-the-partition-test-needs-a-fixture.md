@@ -26,3 +26,24 @@ another around a single water tile, plus a second fixture where the counts tie -
 partition and the tie-break on it, with the demo case kept as the "every water tile is in exactly
 one set" check. Name the fixture in the test bullet so the code round cannot write the test against
 the demo and call it proved.
+
+## Architect response
+
+Agreed - the demo cannot fail that test, and the test now says which map it runs on.
+
+`tests/unit/overlay-icons.test.mjs`, "A3: the coast belongs to one nation, the one with the most
+owned neighbours, ties to the lower id", builds three maps through `coastFixture`, each a single
+water tile at `0,0` with the land around it and the owned tiles named in the test:
+
+- three of one nation against two of another: the majority takes the tile;
+- two against two: the tie goes to the lower id;
+- two against one nation against three of the other: the third case is there so the rule cannot be
+  "always p1" and still pass.
+
+Each fixture asserts it has exactly one coastal water tile, so a fixture that stopped exercising
+the rule fails instead of passing quietly. The demo case is kept as the check you described - every
+water tile with an owned neighbour is in the partition exactly once, and the nation it went to is
+the one the independently counted neighbours say it should be.
+
+The tie-break is exercised, not just stated: the 2-2 fixture would give `p2` under "first nation
+wins" and under any order-dependent implementation.

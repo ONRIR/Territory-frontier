@@ -25,3 +25,22 @@ Proposed fix: extend that test to assert the label's name for every nation equal
 `nationName(playerId)` from `src/ui/snapshot.mjs`, and add the same check at the page level - the
 label's drawn text appears among the leaderboard's names in the built page - so the two places
 cannot drift apart without a failing test.
+
+## Architect response
+
+Agreed, and fixed in the code round rather than argued.
+
+`tests/unit/overlay-labels.test.mjs`, "A2: a label carries the nation name the leaderboard shows,
+its value and its colour", now asserts for every nation that `label.name` equals
+`nationName(playerId)` and equals the leaderboard row's `name`, and that it is **not** the raw id -
+so both the second-table drift and the id-passthrough you named fail the gate.
+
+The page-level half is in `tests/unit/overlay-page.test.mjs`, "A5: every label prints the name its
+leaderboard row prints": it takes the names out of the drawn overlay fragment and the rows out of
+the page's own `data-leaderboard-row` groups, and asserts every label's name appears in a drawn
+leaderboard row and every nation's name in a label. It reads the drawing, not the snapshot, so the
+two places cannot print different words without a failing test.
+
+The seam you pointed at is also closed by construction rather than by a test: `screen.mjs` passes
+`nationName` itself as `nameOf`, so there is one table and the overlay has no second one to drift
+from.

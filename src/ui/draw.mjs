@@ -312,12 +312,17 @@ export function drawHud({ hud, snapshot, mapScene } = {}) {
 
 /**
  * The whole screen: T-002's map fitted to the viewport inside a nested `<svg>` the size of the
- * screen, then the chrome over it, then the hit rectangles. `mapScene` is `buildScene`'s output;
- * its coordinates are already screen pixels, so the nested element is a plain window on them.
+ * screen, the overlay inside that same `<svg>` so it moves with the map, then the chrome over it,
+ * then the hit rectangles. `mapScene` is `buildScene`'s output; its coordinates are already screen
+ * pixels, so the nested element is a plain window on them, and so is `overlay` - one optional
+ * fragment from `src/render/overlay-svg.mjs`, drawn after the tiles and before the chrome. This is
+ * the only touch T-004 makes on the HUD's drawing, and it changes no panel, layout, palette or
+ * drawing rule (task.md's out-of-scope bullet, amended at the operator's order).
  */
-export function drawScreen({ hud, snapshot, mapScene } = {}) {
+export function drawScreen({ hud, snapshot, mapScene, overlay } = {}) {
   if (!hud || !hud.mapArea) throw new Error('drawScreen needs a layout');
   if (!mapScene || !Array.isArray(mapScene.shapes)) throw new Error('drawScreen needs a map scene');
+  if (overlay !== undefined && typeof overlay !== 'string') throw new Error('drawScreen takes an overlay as a string fragment');
   const { width, height } = hud.viewport;
   const mapLines = toSvg(mapScene).split('\n');
   const mapInner = mapLines.slice(1, -2).join('\n');
@@ -326,6 +331,7 @@ export function drawScreen({ hud, snapshot, mapScene } = {}) {
     rect({ x: 0, y: 0, w: width, h: height }, BACKGROUND),
     `<svg x="0" y="0" width="${formatNumber(width)}" height="${formatNumber(height)}" viewBox="0 0 ${formatNumber(width)} ${formatNumber(height)}" data-map="1">`,
     mapInner,
+    overlay === undefined ? '' : overlay,
     '</svg>',
     '<g data-hud="1">',
     drawHud({ hud, snapshot, mapScene }),

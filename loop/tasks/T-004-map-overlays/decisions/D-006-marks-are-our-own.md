@@ -16,3 +16,11 @@ own.
 
 Nothing here is a `<image>`, a `data:` URI, a font file, a remote reference, or a trace of the
 mockup's artwork; A5 asserts the absence in the page and in every source the page is built from.
+
+## The one duplication the code round adds (2026-12-07)
+
+`overlay-svg.mjs` restates the four surfaces a label is drawn in - the panel, its stroke, the ink
+and the font - rather than reading them from `src/ui/draw.mjs`, because `src/render/` must not reach
+into `src/ui/`; that is the same layering this decision keeps for the glyphs. The restatement is not
+left to trust: a test compares all four constants with `draw.mjs`'s, so a change on one side without
+the other fails the gate.
