@@ -763,10 +763,10 @@
     },
     "T-012-land-combat": {
       "id": "T-012-land-combat",
-      "state": "CHANGES_REQUESTED",
+      "state": "PLAN_REVIEW",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "7a4b46ae2d5059e1b0b295950edd496c425bb209",
+      "candidate": "62cac8464461279c30e860066959f7353e2ae1d4",
       "gate": null,
       "history": [
         {
