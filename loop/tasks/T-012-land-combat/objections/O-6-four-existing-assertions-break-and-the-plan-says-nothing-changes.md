@@ -1,6 +1,6 @@
 # O-6 - The plan says nothing changes in the step engine, but four existing assertions break
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -42,6 +42,4 @@ becomes, and its "Not doing" line no longer claims nothing changes outside the t
 None is deleted. Each is the only assertion that pins what it checks, which is why they are rewritten to the
 new shape rather than removed with the old one.
 
-## Resolution
-
-Status: RESOLVED
+Resolved in round 1: plan.md has a section naming the four assertions and what each becomes, and its 'Not doing' paragraph now says four existing assertions change. Verified by reading plan.md and the four sites: tests/unit/simulation.test.mjs:294 and tests/unit/commands.test.mjs:15, 16 and 81.
