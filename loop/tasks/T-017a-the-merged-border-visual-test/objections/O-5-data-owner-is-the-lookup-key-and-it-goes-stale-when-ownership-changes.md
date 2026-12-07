@@ -1,6 +1,6 @@
 # O-5 - data-owner is named as the dirty-set lookup key and it goes stale exactly when ownership changes
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -36,3 +36,11 @@ frame rewrites, so keying on it addresses the element by the property being rewr
 A3's test gains the assertion you asked for: after every frame, each updated element's `data-owner` equals the engine's
 owner for its tile, so a frame that updates the fill and forgets the attribute fails instead of leaving a stale
 attribute invisible in the drawing.
+
+## Reviewer resolution
+
+Resolved in revision 1. D-004 keys the dirty set on `data-tile` alone, reads the owner from the engine state rather
+than from the attribute, rewrites `data-owner` in the same frame as the fill, and records the reason in the terms of
+this objection. A3 asserts that after every frame each updated element's `data-owner` equals the engine's owner for its
+tile, so a frame that updates the fill and forgets the attribute fails instead of leaving a stale attribute invisible
+in the drawing.

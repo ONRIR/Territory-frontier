@@ -790,6 +790,20 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 20:31 EET",
       "note": "Main at 20:31 EET on 2026-12-07, relaying the owner's rulings on the four design gaps the audit and the reviewer's register both found, and ordering each recorded as a decision and made mechanical the way A-051 was: (a) the send control is T-017b's as a named acceptance criterion, one control dispatching the exact-count command the engine already has, not deferred to the arc; (b) the Arabic/English requirement is registered now against the language row in the owner's design document, the string table lands after T-017a and before the colour pass, and the record states that no UI string ships after that point without an entry in the table; (c) siege and attrition are T-018's, its task and acceptance amended to say so, and the deferral chain closed by recording RUN-003 as void; (d) the HUD chips are fixed on the same surface as the visual work - SHIPS and PLANES dropped or labelled, the resources the settlement actually charges shown - with naval and air left in T-022. His words: do not ask the user anything further about these. This commit carries the four criteria files, the new T-024 registration (task.md and acceptance.md and its board entry), the project-level decision D-005 recording all four with their rationale, and the caveat he asked for: the reference section rests on our reading of the two recordings and the write-up, not on the originals, which are not tracked here. The recordings themselves are NOT committed and will not be until he answers whether he wants them; that is held as a separate commit. No src/ or tests/ path is in this commit.\n"
+    },
+    {
+      "id": "A-053",
+      "kind": "record",
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "loop/tasks/T-017a-the-merged-border-visual-test/acceptance.md",
+        "loop/tasks/T-017a-the-merged-border-visual-test/decisions/D-006-this-task-owns-the-frame-loop.md",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 20:38 EET",
+      "note": "Main at 20:38 EET on 2026-12-07, on the reviewer's residual note 1 for T-017a, which he approved this round: T-017a owns the per-frame animation loop, because the task's own scope says per frame and its renders are what the owner judges, and because T-017b and T-023 both exclude the loop today - a deferral to a task that excludes the work is how T-014's D-009 lost siege and attrition. He ordered the ruling recorded as a decision rather than left in the conversation, an acceptance criterion that the border is drawn per frame through a running loop with a frame capturable from it, the stills landed first because they are what the owner is waiting to see, and the motion inside the same task. His other two notes are recorded with it: D-001's reading of the rim (a ring of the nation's path, no separate line), the millisecond figure quoted with its spread and never a single median, the byte count as an exact number, and A2's hole and second-holding branches asserted against states that actually produce them, named in the acceptance. This commit carries the acceptance additions A7 and A8 and the decision D-006. No src/ or tests/ path is in it.\n"
     }
   ]
 }

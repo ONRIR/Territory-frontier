@@ -36,3 +36,18 @@ box only after verifying it. Every box needs at least one test or measurement th
 - [ ] **A6** The plan and the round's records state that this is a visual test whose purpose is to establish how coarse
       432 cells read, and that it is not the accepted solution: no cell-count change, no re-scale, no change to the
       engine's ownership unit, and no claim that it delivers territorial.io's look.
+
+## The border is drawn per frame, not baked into a snapshot
+
+- [ ] **A7** The border and the front are drawn by a loop that runs in the page, one frame at a time, and a frame
+      can be captured from it: a test advances the loop by a named number of frames, captures the drawing at a
+      frame, and asserts the band's position is the pure function of that frame's counter and the step's diff.
+      The loop is this task's, not a later task's: T-017b and T-023 both exclude it, and a deferral to a task that
+      excludes the work is how T-014's D-009 lost siege and attrition.
+
+## The ring cases are produced by named states
+
+- [ ] **A8** The hole and the second holding are asserted against states that actually produce them, named in the
+      acceptance and built by the test: one state where a nation's holding encloses another owner's tile, and one
+      where a nation holds two separated territories. A branch of the ring walker that no state reaches is not
+      coverage, and the test names which state reaches which.

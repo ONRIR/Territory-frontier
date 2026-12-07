@@ -1424,7 +1424,7 @@
     },
     "T-017a-the-merged-border-visual-test": {
       "id": "T-017a-the-merged-border-visual-test",
-      "state": "PLAN_REVIEW",
+      "state": "IMPLEMENTING",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
       "candidate": "e778c26998bf43761fd1e489566b84bea541772c",
@@ -1481,6 +1481,14 @@
           "state": "PLAN_REVIEW",
           "round": 1,
           "branchHead": "054625379a02082fe21f99413778b1d4e7eeba3f"
+        },
+        {
+          "at": "2026-12-07T18:38:43.439Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 1,
+          "state": "IMPLEMENTING",
+          "branchHead": "632c1321c6d6ab2d8859d0230a52628f635c55b7"
         }
       ],
       "reviewBase": null
