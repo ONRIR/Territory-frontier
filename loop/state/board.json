@@ -763,11 +763,16 @@
     },
     "T-012-land-combat": {
       "id": "T-012-land-combat",
-      "state": "IMPLEMENTING",
+      "state": "REVIEW",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "62cac8464461279c30e860066959f7353e2ae1d4",
-      "gate": null,
+      "candidate": "23ddc054b2aa21ad941c6053c60b88c4e6e97126",
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-07T10:12:10.214Z",
+        "log": "loop/tasks/T-012-land-combat/gate/gate-r1-architect.log",
+        "summary": "pass=184 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-07T07:10:25.000Z",
