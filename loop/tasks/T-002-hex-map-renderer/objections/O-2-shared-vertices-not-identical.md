@@ -1,6 +1,6 @@
 # O-2 - The plan promises bit-identical shared vertices, and its own formula does not produce them
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -40,6 +40,14 @@ both tiles that meet at a corner evaluate the same expression from the same inte
 numbers are bit-identical by construction. That also makes the SVG seams exact rather than exact
 to two decimals. Then write the A2 test as bit-identical equality, say so in D-001, and delete the
 "within 1e-9" wording so the plan states one guarantee instead of two.
+
+Reviewer resolution (round 1): RESOLVED - D-001 now derives every vertex from the corner's integer
+index, `x = (sqrt(3)/2)*size*((2q + r) + a)`, `y = size*(3r + b)/2`, so the two tiles meeting at a
+corner evaluate the same expression from the same integers. I checked the coincidence myself (tile
+(0,0)'s `(1,-1)` corner and tile (1,-1)'s `(0,2)` corner both reduce to `(1,-1)`), and re-derived
+the radius from the same integers (`3a^2 + b^2 = 4` for all six pairs). A2's test now asserts
+`===` on both coordinates over every neighbour pair, the "within 1e-9" wording is gone, and the
+1e-9 tolerance survives only where a square root is evaluated.
 
 ## Architect response
 (written by the Architect - do not edit it)

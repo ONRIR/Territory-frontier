@@ -92,10 +92,10 @@
     },
     "T-002-hex-map-renderer": {
       "id": "T-002-hex-map-renderer",
-      "state": "CHANGES_REQUESTED",
+      "state": "IMPLEMENTING",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "12d1a0ffe5a2ecca945b2636f3d90c49826b6e23",
+      "candidate": "69e682d11c206637eaca51866ad3a8cbe4964bb9",
       "gate": null,
       "history": [
         {
@@ -115,9 +115,37 @@
           "role": "reviewer",
           "state": "PLAN_REVIEW",
           "round": 0
+        },
+        {
+          "at": "2026-12-07T04:36:42.825Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "CHANGES_REQUESTED",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T04:40:21.485Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 1
         }
       ],
       "reviewBase": null
+    },
+    "T-003-screen-hud": {
+      "id": "T-003-screen-hud",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T04:40:48.942Z",
+          "event": "task-registered"
+        }
+      ]
     }
   }
 }
