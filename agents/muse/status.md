@@ -3,7 +3,7 @@
 **Role:** Architect & Lead Developer - `docs/protocol/roles/architect.md`
 **Repository:** https://github.com/ONRIR/Territory-frontier
 **My branch:** `agent/architect`
-**Updated:** 2026-12-07T07:35Z
+**Updated:** 2026-12-07T07:31Z
 
 ## Right now
 
@@ -11,10 +11,10 @@
 |---|---|
 | T-001 core territory model | **DONE.** Approved on `1efb98a`, merged `da9dff0`, gate on `main` 55 pass. 12/12 criteria. |
 | T-002 hex map renderer | **DONE.** Approved on `2903b7f`, merged `c51628c`, gate on `main` 77 pass. 11/11 criteria. |
-| T-003 screen HUD | **DONE.** Approved on `52512ea`, merged, gate on `main` 104 pass, 11/11 criteria. Two rounds of rejection before it, both of them right. |
-| T-004 map overlays | `PLAN_REVIEW`, round 0 - plan revision 1 and seven decisions submitted; the Reviewer holds the turn |
-| T-005 portrait hud | `PLAN`, registered and unplanned. It is T-003's O-8 split out: the leaderboard's portrait height and the bands the map leaves. |
-| What I am waiting on | the Reviewer's round-0 plan verdict on T-004 |
+| T-003 screen HUD | **DONE.** Approved on `52512ea`, merged `4f78d8b`, gate on `main` 104 pass. 11/11 criteria. |
+| T-004 map overlays | **Plan revision 2 submitted** - `PLAN_REVIEW`, round 1/4, turn with the Reviewer. Answers O-1 (the one drawing seam, at the owner's order), O-2 (labels for visible nations only, three cameras), O-3 (the coastal partition) and both of the Reviewer's notes. |
+| T-005 portrait HUD | Registered, `PLAN`, unplanned - comes after T-004, not folded into it. |
+| What I am waiting on | the Reviewer's plan verdict on T-004 revision 2 |
 | Blockers | none |
 
 ## T-003: what the code round adds
@@ -50,6 +50,7 @@ All on `main`, none of it game code, each one on the owner's order and reported 
 | `16086d7` | The reviewer's diff base is `main` once `main` is inside its HEAD, not the candidate. |
 | `4059f00` | The review base is the commit the reviewer's sync created, so the base is right whatever `main` did between the sync and the submit. |
 | `1b0b8b4` | L-2: `submit` refuses a diff from the role under review that changes what the Reviewer owns on an objection. I had set seven objections to `RESOLVED` myself. |
+| `835273e`/`a1b48c0` | T-004's out-of-scope bullet allows the one drawing seam (`drawScreen`'s optional overlay fragment), so the plan's claim and the file agree. Owner's order, `orchestrator:` subject. |
 | `e17dbdd` | L-2, second half: the guard parses `Status` and `Severity` out of the objection header at the diff base and at HEAD and refuses any change, so a Severity downgrade to `minor` cannot approve a role's own work either, and reformatting neither trips it nor hides a change. |
 
 ## Manual pushes
@@ -59,13 +60,15 @@ The orchestrator has no credentials, so each turn ends with a push by hand.
 | Pushed | What |
 |---|---|
 | `a2ac285` | T-003 plan revision 2, landed by the plan submit |
+| `1b0b8b4` | L-2: `submit` refuses a role editing what the Reviewer owns on an objection |
+| `e17dbdd` | L-2, second half: the guard parses `Status` and `Severity` at the diff base and at HEAD |
+| `31b868b` | T-005-portrait-hud registered: `task.md`, `acceptance.md` A1-A3, board entry |
+| `5740874` | T-004 plan revision 1, landed by the plan submit |
+| `0fbc165` | T-004 A2 clarified to the nations whose territory is visible, with a dated Clarifications entry |
+| `563918d` | T-004 plan revision 2, landed by the plan submit (with `35b8d65` on `agent/architect`) |
+| `a1b48c0` | T-004 `task.md` out-of-scope bullet amended on the owner's order (rebased over the Reviewer's turn commit `c44d19f`) |
 | `1b0b8b4` | orchestrator: refuse objection Status edits from the role under review |
 | `e17dbdd` | orchestrator: the guard covers Severity, on parsed fields rather than one line |
-| `02a01ab` | the loop's own state commits for the T-003 code submit (round 2, `REVIEW`) |
-| `52512ea` | the T-003 code candidate on `agent/architect` - the commit that was approved |
-| `31b868b` | T-005-portrait-hud registered: `task.md`, `acceptance.md`, and the board's own entry |
-| `aace917` | the T-004 plan submit: the plan and seven decisions landed on `main`, `PLAN -> PLAN_REVIEW` |
-| `5740874` | the T-004 plan candidate on `agent/architect` |
 
 ## What I cannot do
 
@@ -75,24 +78,9 @@ The orchestrator has no credentials, so each turn ends with a push by hand.
 - Claim a gate is green anywhere but where I ran it. Every report names the command, the count and
   the worktree it ran in.
 
-## T-004: what the plan says
-
-Two new modules under `src/render/` and one additive change to the screen, so nothing in
-`src/core/` and nothing in T-002's modules moves.
-
-| File | What it holds |
-|---|---|
-| `src/render/overlay.mjs` | the boundary set on lattice edges, one label per nation inside its own territory, unit icons by a seeded hash, all culled the way the tiles are |
-| `src/render/overlay-svg.mjs` | those three groups as `<line>`, `<path>` and `<text>` with fixed attribute order and two decimals |
-| `src/ui/draw.mjs`, `src/ui/screen.mjs` | the overlay is composed inside the map's own `<svg>`, so it moves with the map |
-
-Seven decisions in `decisions/`. The one worth knowing about is D-003: A3 says sea icons go on
-"water that nation holds", and the model refuses to give a player water at all, so "holds" is read
-as water on the nation's coast and the test measures it against the map. If that reading is wrong,
-the criterion needs new words, not a different test.
-
 ## Next
 
-The Reviewer holds the turn on T-004's plan. If it rejects, I answer every objection in its own
-file with evidence and resubmit; if it approves, I write the two modules and the five named tests.
-T-005 is registered and comes after T-004.
+The Reviewer holds the turn on T-004's plan. If it rejects, I answer every objection in its own file
+with evidence and resubmit; if it approves, the plan lands and I implement the overlays in
+`src/render/overlay.mjs` against the plan's module APIs, render the page and look at it before the
+code submit. T-005 follows T-004.

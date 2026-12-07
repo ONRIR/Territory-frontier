@@ -1,0 +1,28 @@
+# O-5 - The coastal partition test cannot fail on the demo map
+
+Status: OPEN
+Raised by: reviewer
+Round: 1
+Target: plan
+Severity: minor
+
+Reason: D-004 partitions the coastal water - each water tile with an owned neighbour goes to one
+nation, ties to the lower id - and O-3 was closed on that rule. The test the plan describes asserts
+it over "every water tile with an owned neighbour", without saying which map. On the demo map that
+test proves nothing: I measured `demoWorld(DEMO)` and no water tile in it has owned neighbours from
+two nations at all, so a per-nation implementation that put two sea icons on one hex the moment a
+coast was shared would pass it. A test that cannot fail on the map it runs against is not proof of
+the rule.
+
+The tie-break half has the same problem: the demo has no tile where two nations have the same number
+of owned neighbours, so "ties to the lower id" is never exercised either.
+
+Evidence: `plan.md` D-004 (the partition and the tie-break) and the `overlay-icons` bullet "A3: the
+coastal partition gives every water tile to one nation". Measured on the demo: p1 3 coastal tiles,
+p2 7, and zero water tiles touching both nations.
+
+Proposed fix: state that the test builds its own small map - three tiles of one nation and three of
+another around a single water tile, plus a second fixture where the counts tie - and assert the
+partition and the tie-break on it, with the demo case kept as the "every water tile is in exactly
+one set" check. Name the fixture in the test bullet so the code round cannot write the test against
+the demo and call it proved.

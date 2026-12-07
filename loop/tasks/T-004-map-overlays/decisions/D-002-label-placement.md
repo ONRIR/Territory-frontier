@@ -28,23 +28,3 @@ Placement, in full:
 Step 4 is a safety net, not a plan: the test asserts `flaggedLabels === 0` at 844x390, at 390x844
 and with a zoomed-in camera chosen so at least one nation is fully off screen, so a fallback that
 starts being used is a failing test rather than a label quietly drawn in the wrong place.
-
-## What the code round changed, and why (2026-12-07)
-
-Three changes, each one from looking at the rendered page rather than from a test:
-
-- **The box is one hex row tall, or 22 pixels where a hex row is shorter.** At 390x844 the fitted
-  camera's hex is 8.81 pixels, so one hex row is 17.6 - less than two 9-pixel lines, and the name
-  and the value sat on top of each other. The minimum height is the smallest change that makes the
-  label readable at the portrait viewport; the landscape box is unchanged at 27.2.
-- **The name has the whole width of the box and the swatch shares the second line with the value.**
-  With the swatch on the left of both lines the name had 23.8 pixels for six characters at 390x844
-  and was squeezed to about 60% of its natural width - legible in a crop, not at arm's length. On
-  its own line the name is at its natural width at both viewports, and the swatch still reads as
-  the nation's colour beside the number.
-- **Icons are drawn before labels.** The first render put an icon on top of a label's swatch and hid
-  it. A nation's name and size must never be covered, so labels come last in the fragment; an icon
-  under a label is still drawn, it is simply read second.
-
-The three cameras and `flaggedLabels === 0` are unchanged: the tests still assert one label per
-visible nation, inside its own territory and the visible rectangle, with no overlaps.

@@ -244,10 +244,10 @@
     },
     "T-004-map-overlays": {
       "id": "T-004-map-overlays",
-      "state": "CHANGES_REQUESTED",
+      "state": "IMPLEMENTING",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "574087452e5cf4d46884dd03a379bd24d5e756de",
+      "candidate": "35b8d654b391f42159cf0e3768110a55f5f4de1b",
       "gate": null,
       "history": [
         {
@@ -273,6 +273,20 @@
           "event": "turn-started",
           "role": "architect",
           "state": "CHANGES_REQUESTED",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T05:30:21.439Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "CHANGES_REQUESTED",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T05:30:57.409Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
           "round": 1
         }
       ],

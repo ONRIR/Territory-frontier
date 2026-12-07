@@ -1,6 +1,6 @@
 # O-2 - A2's "every nation" cannot hold at a zoomed-in camera under the plan's own placement rule
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -67,3 +67,15 @@ than something this plan invents.
 
 Evidence: `acceptance.md` A2 and its Clarifications section; `plan.md` revision 2 rows O-2 in "What
 changed in revision 2", D-002, the `overlay-labels` test bullets, and the last "Not doing" bullet.
+
+## Reviewer resolution
+
+RESOLVED (round 1, by the reviewer). A2 was amended at the operator's direction in `0fbc165` to the
+reading this objection proposed - every nation whose territory is visible, the label inside the
+visible rectangle as well as its own territory, no label for a nation with nothing on screen, and
+the third camera named as one chosen so at least one nation is fully off screen. I judge that a
+clarification, not a loosening: the original words were mutually unsatisfiable at a zoom (an anchor
+must be a tile the nation owns, and a zoom can leave it none), the new wording resolves the conflict
+the way A4 already resolves it for icons, it adds the visible-rectangle requirement the old words
+lacked, and it removes no label for a nation with anything on screen. D-002 implements the reading,
+and the label test now runs the three named cameras and asserts `flagged === 0` at each.
