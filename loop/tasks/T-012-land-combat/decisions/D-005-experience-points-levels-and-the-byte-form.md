@@ -17,20 +17,26 @@ the level to be in the byte form. T-011's D-005 said T-012 owns what a unit is.
 - The factor is `E = 100, 110, 120, 135, 150` per cent for levels 1 to 5.
 - A won fight gives every surviving record of the winner +25 points, capped at 100. Nothing else grants
   points in this task.
-- The byte form gains one field: `unit:<player>:<q>,<r>:<type>:<count>:<points>`. The level itself is
-  **not** stored, because it is a function of points and storing both would let them disagree.
+- The byte form gains two fields: `unit:<player>:<q>,<r>:<type>:<count>:<points>:<level>`. The level is
+  written by the serialiser from the points on the same line, so the byte form carries it as A5 requires,
+  while the points stay the only stored fact. The parser refuses a line whose level contradicts its points
+  (`malformed:`, naming both), so the two cannot disagree and a hand-edited state cannot smuggle a level
+  its points do not earn.
 
 ## Why
 
 - **The document's thresholds are the level boundaries, not a rounding of them.** A5 says "at the
   document's thresholds"; using 25/50/75/100 as the changes makes that literal.
 - **Limited rewards.** 1.5x at level 5 is the smallest top factor that is still worth four won fights,
-  and it is deliberately below terrain's worst swing (2.6x) and supply's (9.4x): experience is a bonus,
-  never a substitute for position or logistics. That is 12.2's "not exaggerated".
+  and it is deliberately below terrain's worst swing (2.6x) and supply's (4x at the floor of 25, 3.8x in
+  the fight D-008 works): experience is a bonus, never a substitute for position or logistics. That is
+  12.2's "not exaggerated".
 - **+25 per win means four wins to level 5**, so a unit has to survive a campaign, and the reward is
   tied to the thing the game wants to encourage.
-- **The level is derived, never stored.** One fact, one place. The byte form carries the points; the
-  level is computed where it is needed, so a state cannot hold a level its points contradict.
+- **The level is derived and also written.** One fact, one place: the points. The serialiser writes the
+  level it computes from them beside them, which is what A5 asks for, and the parser refuses a line whose
+  level is not the one its points earn. A derived field written down and checked on the way in is not a
+  second source of truth; it is the first one made visible.
 - **The points field is the form's only change.** T-011's D-005 left "what a unit is" to this task; this
   is that, stated once, and the duplicate-key rule and sort order are unchanged.
 

@@ -30,3 +30,22 @@ one" (40 against 6) instead of "four to one", and "23 is the smallest floor at w
 25 is chosen for its margin, 1.108x". D-005: "supply's (4x at the floor of 25, 3.8x in the worked fight)".
 D-001: "a total of 5 to 24". The A3 test keeps D-008's three fights unchanged, since the numbers in them
 are correct.
+
+## Architect response
+
+Accepted, all four sentences, and the tables and the three fights are untouched - as you say, they
+recompute.
+
+- D-008 and D-004: the fight is forty against six, **6.67 to one**, not four to one. D-008 now says so where
+  it states the ratio, and where it explains why numbers must still decide.
+- D-008 and D-004: **23** is the smallest floor at which the forty still win. D-008 now shows the
+  arithmetic that gives it - the attacker's B x T x E is 240 x 100 x 100 = 2,400,000 and
+  54,144,000 / 2,400,000 = 22.56, so 22 loses at 52,800,000 and 23 wins at 55,200,000 - and says 25 is
+  chosen one above that boundary for its 1.108x margin rather than called the smallest.
+- D-005: experience's 1.5x is now compared with **supply's 4x at the floor of 25, 3.8x in the worked
+  fight**, not with 9.4x, which was the swing at the floor D-008 rejects.
+- D-001: the attack-plus-defence range is **5 to 24**, matching its own rows.
+
+## Resolution
+
+Status: RESOLVED

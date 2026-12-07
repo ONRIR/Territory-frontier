@@ -21,9 +21,9 @@ demand = sum over the force's non-supply units of count x supplyDraw
 
 The defender stands on the contested tile; the attacker stands on the tile it attacks from, which is
 where its supply line actually runs. A supply unit draws nothing and gives 10 back. The floor is 25, argued in
-D-008: a starved army fights badly but never at zero, and 25 is the smallest floor at which a four-to-one
-horde still beats a supplied veteran line on plains. A lower floor would make supply a trump card, which
-section 12.2's "experience is not exaggerated" and 4.2's "not always" both argue against.
+D-008: a starved army fights badly but never at zero. Twenty-three is the smallest floor at which the forty
+still beat the six - the boundary its arithmetic gives - and 25 is chosen above it for the 1.108x margin.
+A lower floor would make supply a trump card, which section 4.2's "not always" argues against.
 
 ## Why
 
@@ -41,5 +41,8 @@ section 12.2's "experience is not exaggerated" and 4.2's "not always" both argue
 
 ## Consequences
 
-`supplyFactor(state, tile, force, role)` in `combat.mjs`, which calls `supplyAt`. A3's scenario depends
+`supplyFactor(state, tile, force, role)` in `combat.mjs`, which calls `supplyAt`. The real signature is
+`supplyAt({ map, ownership, buildings, playerId, tile })` - the shorthand `supplyAt(state, tile)` used in
+this record is prose, and the code round must call the object form with the nation whose land the supply
+line runs through. A3's scenario depends
 on it: the supplied force fights at 94, the unsupplied one at 25.

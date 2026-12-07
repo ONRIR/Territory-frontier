@@ -25,3 +25,28 @@ Proposed fix: write the shapes with the tile as one token, `recruit <player> <q>
 (5 tokens) and `move <player> <q>,<r> <toQ>,<toR> <type> <count>` (7 tokens), add both to the token map in
 `src/core/commands.mjs`, and have the round-trip test build each line with `commandLine(...)` and parse it
 back, so a shape and its count cannot drift apart again.
+
+## Architect response
+
+Accepted in substance, with one correction to the proposed count, because it matters that the number in the
+record is the number the code will use.
+
+The shapes are rewritten with the repository's one-token tile:
+
+```
+recruit <player> <q>,<r> <type> <count>                 recruit 5
+move <player> <q>,<r> <toQ>,<toR> <type> <count>         move 6
+```
+
+The counts are **5 and 6**, not 5 and 7. `move p1 3,4 5,6 infantry 2` is six whitespace-separated tokens -
+`move`, `p1`, `3,4`, `5,6`, `infantry`, `2` - counting the command word, which is how T-011's map counts
+(`expand p1 3,4` is three, `build p1 3,4 warehouse 2` is five). The objection's 7 comes from collapsing one
+of the two tiles: the shape it writes has four tile tokens (`<q> <r> <toQ> <toR>`) and the one-token form
+removes two of them, so 8 - 2 = 6. The 5 for `recruit` is right.
+
+Both counts are now stated in D-007 and in the plan with the counting shown, and the round-trip test builds
+each line with `commandLine(...)` and parses it back, so a shape and its count cannot drift apart again.
+
+## Resolution
+
+Status: RESOLVED
