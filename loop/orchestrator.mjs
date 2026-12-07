@@ -128,13 +128,19 @@ const releaseLockQuiet = (role) => {
  * Before any turn, take the shared state from the remote so a stale copy cannot run a turn
  * that already happened, and so a lock taken elsewhere is visible here.
  */
+/** rev-parse that returns null instead of throwing when the ref is absent. */
+function revParseOrNull(ref) {
+  const r = git(['rev-parse', '--verify', '--quiet', ref], ROOT, { allowFail: true });
+  return r.failed ? null : r.trim();
+}
+
 function syncFromOrigin() {
   const f = git(['fetch', '--quiet', 'origin'], ROOT, { allowFail: true });
   if (f.failed) return false;
-  const remote = git(['rev-parse', '--verify', '--quiet', `refs/remotes/origin/${INTEGRATION}`], ROOT, { allowFail: true });
-  if (remote.failed) return false;
+  const remote = revParseOrNull(`refs/remotes/origin/${INTEGRATION}`);
+  if (!remote) return false;
   const local = git(['rev-parse', INTEGRATION], ROOT).trim();
-  if (local === remote.out.trim()) return true;
+  if (local === remote) return true;
   const m = git(['merge', '--ff-only', '-q', `origin/${INTEGRATION}`], ROOT, { allowFail: true });
   if (m.failed) {
     die(`Refused: ${INTEGRATION} here has diverged from origin/${INTEGRATION}.\nFetch and reconcile by hand; the orchestrator will not run a turn on a diverged integration branch.`);
