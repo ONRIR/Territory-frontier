@@ -1,6 +1,6 @@
 {
-  "holder": null,
-  "task": null,
-  "acquiredAt": null,
-  "expiresAt": null
+  "holder": "architect",
+  "task": "T-015-double-upkeep",
+  "acquiredAt": "2026-12-07T14:21:49.044Z",
+  "expiresAt": "2026-12-07T16:21:49.042Z"
 }
