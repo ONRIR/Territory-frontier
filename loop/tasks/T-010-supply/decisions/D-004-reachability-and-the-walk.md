@@ -22,3 +22,13 @@ T-012's conquest will start moving tiles.
 **What is not modelled.** Supply is a value per tile, not a stock: nothing runs out, nothing is carried,
 and no convoy exists. T-010's scope says so, and this record repeats it so a later reader does not read
 the value as a ration.
+
+## Revision 2 - the walk is the contract (R-0-plan note 2)
+
+**One walk per call is what the function promises, not how it happens to be built.** A caller gets the
+value for one tile and pays for a walk of the nation's own tiles every time; T-012 calling it per
+engagement is the intended use, and the map's size makes it cheap. If a later task caches a supply
+field per step, the cache must produce the same number for the same state - the interface does not
+promise a fresh walk, but it does promise the value, and a cache that changes it is a different model
+and needs its own decision record. A cache is an optimisation of this function, not a replacement for
+it, and it may not become a second computation (D-003).

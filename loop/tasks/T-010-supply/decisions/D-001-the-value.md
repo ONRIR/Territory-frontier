@@ -29,3 +29,24 @@ delete the force, and a player who lost a single warehouse would lose the war in
 **Why distance is steps, not tiles of area or straight-line length.** Steps is what a hex grid gives for
 free (`hex.mjs`'s neighbours), it is an integer, and it is the unit the rest of the model uses. D-004 says
 why the walk goes through owned land rather than measuring straight lines.
+
+## Revision 2 - where the floor lives
+
+The floor is enforced in exactly one place: the value a tile starts with before any source is
+considered. A tile the walk reaches with less than the floor keeps the floor, and a tile no source can
+reach at all keeps it too, so isolation and distance past the reach give the same number by the same
+line rather than by two clamps that could drift apart. The first draft clamped in both places; the
+second clamp was dead code, and a mutation that removed only it left every test green, which is how it
+was found.
+
+What the tests pin, and the mutation that shows each pin is live:
+
+| Mutation | What fails |
+|---|---|
+| `STEP` 4 to 5 | A2: 22 steps stops being 12 |
+| the walk's ownership filter deleted (a crow-flies distance) | A2: the cut-off tile stops being the floor |
+| the floor's starting value set to 0 | A2 twice: the cut-off tile and the bare nation |
+| the ownership refusal replaced by `if (false)` | A1: an unowned tile gets a number |
+| `free = 0` (no level reach) | O-1: level 3 stops holding full value for two steps |
+| `SOURCE_TYPES` widened to all twelve | A2: a city becomes a source |
+| a second export added to the module | A3: the export list stops being exactly `['supplyAt']` |
