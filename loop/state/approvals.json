@@ -1222,6 +1222,19 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:24 EET",
       "note": "Main at 22:24 EET on 2026-12-07, attaching NEXT.md written by the measurement agent and asking it landed under scripts/bench/ with an approvals entry, with two conditions honoured: it is a working note and not a results document, so results.md stays the file numbers are cited from and NEXT.md says so in its own text; and its numbers are Node 22 on a 1 vCPU box, so they set shape and ratio and not the owner's device, which stays in the file. Judged on reading it that it does not duplicate results.md in a drifting way but adds to it, so it is landed rather than folded: NEXT.md keeps its own text with the two lines above added at the top, results.md gains a 'See also' section naming the ten-rep 4,000-cell tick (22.98 ms median, 38.98 worst) as superseding the three-rep 28.55 ms and recording that the 0.365 ms cold single-command expand figure is withdrawn in favour of the in-tick 0.208 ms, and the study's section 5 points at both files with that reconciliation marked closed. That closes the expansion-versus-apply reconciliation, which was one of the three open items, and leaves the zoom answer and the ten-rep reruns for 432 and 8,000. Records only: no engine or test change.\n"
+    },
+    {
+      "id": "A-085",
+      "kind": "record",
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "docs/design/task-2026-12-07-the-resource-bar.md",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:24 EET",
+      "note": "Main at 22:24 EET on 2026-12-07: after the pointer is resolved, write the resource-bar task with its acceptance criteria, since the owner approved the nine engine resources and the army panel, and the operator registers tasks. Written as docs/design/task-2026-12-07-the-resource-bar.md for the operator, grounded in the code: src/ui/snapshot.mjs draws six chips of which three are invented in the UI (tanks as population/2500, planes as mountainResource/2, power as a count of mountain and forest tiles) while src/core/economy.mjs RESOURCE_TABLE holds nine (population, gold, food, iron, minerals, oil, energy, uranium, research), which is the O-5 defect class again - a number computed in one place while the thing that spends it lives in another. Twelve acceptance criteria: the nine ids from RESOURCES in table order with one label table and a test that fails on a stray or missing id; every value produced by a named engine function (nationYield, nationUpkeep, the ledger balance, stocksOf) with no row computed from tile totals in the UI; deltas from the engine with an explicit no-delta where none exists rather than an invented one; a fixture test with iron on mountains, oil on desert and uranium at its minimum; a test that stubs the engine's function and sees the bar change, so a bar reading a literal fails; hud-layout.test.mjs assertions updated rather than deleted with each replacement naming the property it still proves; fit at 844x390 and 393x852 with renders attached; the army panel reading recordsOf and nationUpkeep with a per-type count test; determinism by running a fixture twice; the report separating rule correctness and determinism, feature completeness, performance and record correctness rather than saying the engine is sound; provisional-palette labelling and the turn controls staying in the page until the visual stage; and no src/core change, with the task stopping and reporting if the UI needs a number the engine does not expose. Visual design and palette placement are out of scope. The task is written, not registered: the operator registers it.\n"
     }
   ]
 }
