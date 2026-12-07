@@ -1368,6 +1368,14 @@
         {
           "at": "2026-12-07T16:12:29.354Z",
           "event": "task-registered"
+        },
+        {
+          "at": "2026-12-07T20:33:45.385Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "PLAN",
+          "round": 0,
+          "branchHead": "7767f8368abb70f97e9621c0af36ab7f3a6cdde7"
         }
       ]
     },
