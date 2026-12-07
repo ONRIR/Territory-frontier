@@ -49,9 +49,9 @@ The files this section rests on:
   Realme 10, and the measured facts we already have are that canvas at 4,000 land units is 14.56 ms a frame (46.9
   fps) and SVG at 4,000 is 10.7 fps in the density experiment. A GPU pipeline is the right end state for large counts
   and the wrong first step: it does not fix a per-frame sort, and it costs the owner a second rendering path to
-  maintain and to test. The same cuts the other way, and section 4b carries the number: at 16,000 a step is 25.26 ms
-  and `buildScene` 69.80 ms, so a faster engine does not rescue the drawing either, and neither half is the priority
-  on its own.
+  maintain and to test. The same cuts the other way: a faster engine does not rescue the drawing either. The two
+  costs are published separately in section 4a, and there is no combined figure, because nothing in the code ticks
+  once per frame.
 
 ## 2. Territorial.io, from behaviour only
 
@@ -156,104 +156,92 @@ cheaper to read. **There is no sequence in this section any more.** The measured
 the Reviewer then took the sequence apart with those numbers and with the code, and the ordering that stands is in
 section 4b. What is above is the reasoning behind the items, not their order.
 
-## 4a. What the measured stages say, and what they change here
+## 4a. The measurement round, corrected
 
-The measuring task agent's numbers, on the real engine at main `9934ccc` with no engine change, relayed by Main. They
-are his, not mine, and they are quoted as given. Medians, worst in brackets.
+The first round of stage numbers was withdrawn by the measuring task agent: the state was reused across sizes and the
+budget was spent, so commands were being refused. Every row below replaces a withdrawn one, and every conclusion built
+on a withdrawn row is withdrawn with it - including the 95.06 ms sum and the 10.5 fps that came from it (section 4b).
 
-| stage | 432 | 4,000 | 8,000 | 16,000 | 32,000 |
+End-tick command, twice per tick, a fresh state each time. Median, worst in brackets:
+
+| | 432 | 4,000 | 8,000 | 16,000 | 32,000 |
 | --- | --- | --- | --- | --- | --- |
-| full step (ms) | 0.54 | 3.01 | 6.21 | 25.26 (32.02) | 33.31 (63.91) |
-| end-tick command, each, twice a tick (ms) | 0.143 | 2.79 | - | ~12.6 | ~16.7 |
-| expansion command (ms) | 0.001 | - | - | - | 0.001 |
-| movement command (ms) | 0.006 | - | - | - | 0.006 |
-| empty step (ms) | 0.001-0.003 at every size | | | | |
-| change matrix: no change / one cell / ten cells / several fronts (ms) | 0.000-0.014 at every size | | | | |
-| `counts()` alone (ms) | 0.016 | 0.099 | 0.248 | 0.408 | 0.658 |
-| `buildScene` (ms) | 2.04 | 11.79 | 18.90 | 69.80 | 57.86 |
+| end-tick command (ms) | 1.60 (7.09) | 9.31 (13.36) | 16.07 (21.29) | 17.00 (58.06) | 67.70 (69.30) |
 
-**What they confirm.** Item 1 is the step. At 16,000 the two end-tick commands are 2 x ~12.6 = 25.2 ms against a 25.26
-ms step, and at 32,000 2 x ~16.7 = 33.4 against 33.31: the settlement, which walks the nation's tiles through the same
-full scan this study named, is effectively the whole of a step, and nothing else in the step is measurable. `counts()`
-climbing 0.016 to 0.658 ms is the same structure in a smaller place. Item 3 is the largest single number at the top
-count: `buildScene` 57.86 ms against a 33.31 ms step.
+Cells read by that command: **904 at a 432-cell map, 8,392 at a 4,000-cell map.** It walks the whole map, twice a tick.
 
-**What they change.** Item 2, the frontier set, drops. The expansion command is 0.001 ms flat at 432 and at 32,000: the
-double scan and the `Math.min` spread are real in the code and are not where the time goes. It stays on the list as a
-safety and memory item - a spread that stops being safe at large counts is a defect waiting for a bigger map - not as a
-performance win. Items 1 and 3 move ahead of everything else, item 1 first because it is the smaller change carrying
-the larger confirmed share of a step.
+One successful expansion command, against the cells the nation owns: 0.133 ms at 113 owned, 0.365 at 1,049, 0.746 at
+2,092, 2.975 at 4,193, 8.754 at 8,349. Linear in owned cells, about **1 microsecond per owned cell**.
 
-**What they contradict, stated rather than smoothed.**
+`buildScene`: 4.09 / 7.82 / 9.52 / 16.29 / 48.39 ms, with **150 / 1,107 / 2,563 / 4,293 / 10,044 visible cells** and
+0.0037 to 0.0048 ms per visible cell. The sort is **under 1%** of it.
 
-- The study said the repeated recomputation in the rules - expansion, the AI's sorts - is where a step goes. The
-  numbers say the rules' command handlers are flat and the cost is in the settlement, a different rule, and in
-  preparing the scene, which is not a rule at all. The code reading was right about what the code does and wrong as a
-  claim about cost.
-- The change matrix flat at 0.000-0.014 ms says per-event work is already negligible, so "incremental" in the sense
-  this study used it - a dirty set per event - buys nothing. What is expensive is anything that walks all of the
-  ownership, once per settlement or once per frame. The word survives, the mechanism it named does not.
-- The end-tick figures and the step do not reconcile at 4,000: 2 x 2.79 = 5.58 against a 3.01 ms step. Either the two
-  rows were measured on different states or the end-tick figure is not the per-command median at that size. I cannot
-  tell which from the numbers and I am not going to average the difference away; it needs one line from the measuring
-  agent.
-- `buildScene` is not monotonic: 69.80 ms at 16,000 and 57.86 ms at 32,000. Viewport culling would explain it, but
-  "would explain" is not a measurement, so no ordering here rests on the 32,000 figure being lower than the 16,000 one.
+**What this changes in the study.**
 
-**The one number that now decides the next step.** `buildScene` is the largest item at the top count, and these figures
-do not say how much of it is deriving the draw list - the `entries()` sort and the per-nation `ownedTiles`, which items
-1 and 3 remove - and how much is building a polygon per visible tile, which only a different renderer removes. That
-split decides whether item 3 or the renderer comes next, and it is the single number I would ask for.
+- **Item 1 stands, and the mechanism is now counted rather than argued.** The settlement walks the map - 8,392 cells
+  for a 4,000-cell map - twice a tick, and it is the end-tick command that the numbers now measure directly.
+- **Item 2 comes back, with a number.** A successful expansion is linear in owned cells at about 1 microsecond each,
+  8.754 ms at 8,349 owned. The 0.001 ms row was refused commands, exactly as the Reviewer argued, so the frontier set
+  has a measured cost to remove rather than no cost at all.
+- **Item 3's justification is measured out.** The repeated `entries()` / `ownedTiles` / `tilesInOrder` calls it was
+  going to remove are under 1% of the redraw. Item 4 moves ahead of it on the drawing side, and item 3 drops to last
+  among the drawing items. The view model was a reasonable guess about where a redraw's time goes; it was wrong.
+- **The 16,000 row is anomalous and nothing may be derived from it.** It costs half its neighbours' per-cell rate and
+  its mean is 17.00 against a worst of 58.06. The 69.80 ms `buildScene` figure and the 2.76 ratio that went with it
+  were both read off that row: **both are withdrawn** until the row is re-run or explained.
+- **Redraw cost is a function of visible cells, not of map size.** That is a condition on every redraw number here, not
+  an absolute verdict, and the visible-cell count at the zoom the game is actually played at is not yet measured.
+- **There is no game loop in the code.** `demo/index.html` calls `step()` once: no `requestAnimationFrame`, no
+  interval. The design says a step is 30 seconds, and T-021 is what makes it real time, so whether a tick ever has to
+  fit a frame budget is an open design decision and not a measured fact.
 
-**The revised order.** 1, then the `buildScene` split, then either 3 or the renderer on that split, then typed arrays,
-then the worker. The worker stays last and the numbers strengthen the reason: it would move 33 ms of settlement off the
-main thread without removing any of it, and item 1 removes it. **This order is itself superseded by section 4b**, which
-is the one that stands.
+## 4b. The ranking, split by what it depends on
 
-## 4b. The Reviewer's attack, accepted
+The Reviewer's ruling, accepted by Main. The ranking is stated in two parts, because one part is not knowable yet.
 
-The Reviewer took the ordering apart with these numbers and with the code, and Main accepted the result. This is the
-ordering that stands, with each correction stated rather than folded in quietly.
+**Independent of tick pacing, and in this order:**
 
-- **Item 1 is confirmed, and stronger than section 4a put it.** The settlement - the `default` branch of
-  `applyCommand` into `stepEconomy`, `nationYield`, `tilesOf`, `ownedTiles` - is 93% of a step at 4,000 and half of it
-  at 16,000 and 32,000. It starts.
-- **Item 2 is deferred, and the figure that dropped it is withdrawn.** 0.001 ms for an expansion command cannot be
-  right while `expansionCost` takes a `Math.min` over every owned tile: that row is empty of meaning rather than
-  evidence that expansion is cheap. A successful expansion has to be measured at 16,000 and at 32,000 before the
-  frontier set is judged at all; until then it sits behind whatever wins.
-- **`counts()` leaves the reasoning.** It is a dead function in `src/` - nothing calls it - so its 0.016 to 0.658 ms is
-  not on a hot path. What it was carrying, that a full scan grows with the map, is carried by the settlement, which
-  does the same scan and is measured on the path the game takes.
-- **Typed arrays are a precondition, not a speed claim.** Item 5's real justification is that packed tiles are what
-  make a worker boundary cheap. As a speed item on its own it has no measurement behind it, and it is not sold as one
-  here.
-- **The two halves are one problem, and the number is the sum.** At 16,000 a step is 25.26 ms and `buildScene` is
-  69.80 ms: **95 ms before the browser parses, lays out or paints anything**. A faster engine does not rescue the
-  drawing and a faster drawing does not rescue the engine. Section 1 said only the first half; this is both.
-- **The order that stands.** Item 1. Then one measurement run that both splits the redraw and re-measures expansion
-  properly. Then item 3 or item 4 on the basis of that split. Item 2 behind whichever of those wins. Item 5 after the
-  per-tile byte count is measured. The worker last.
-- **The figures above are quoted from a message, not from the tree.** Main's condition on acting on this order, and it
-  is right: the measuring task agent commits the script and its output the way the border-corner table is committed,
-  and this section cites that file. Until then the ordering is provisional, and it is the only ordering in this
-  document - sections 4 and 4a no longer carry one.
+1. **The settlement: maintained per-nation tile sets and counts (item 1).** The end-tick command walks the whole map,
+   twice a tick, and the map walk is what the numbers measure.
+2. **The frontier set for expansion (item 2).** About 1 microsecond per owned cell, 8.754 ms for one successful
+   expansion at 8,349 owned cells.
+3. **The per-cell polygon work in the draw path, and the renderer behind it (item 4).** Costed per visible cell at
+   0.0037 to 0.0048 ms, and the visible-cell count is the input.
+4. **Item 3, the view model, last among the drawing items.** What it removes is under 1% of a redraw.
+5. **Typed arrays (item 5), after the per-tile byte count is measured** - and stated for what it is: a precondition
+   for the worker, not a speed claim.
+6. **The worker last.**
+
+**Dependent on tick pacing, and therefore an input to the T-021 document rather than an ordering here:**
+
+- If the tick keeps its own rhythm, the binding constraint is the tick's own period and the redraw has the frame
+  budget to itself.
+- If T-021 makes the tick per-frame, the budget is 16.7 ms and the settlement and the redraw compete for it.
+- **The 95.06 ms sum, and the 10.5 fps derived from it, are withdrawn permanently.** They added a tick to a frame on
+  the assumption of one tick per frame, which nothing in the code does. Cost per tick and cost per redraw are
+  published separately, and a sum exists only if T-021 makes the tick per-frame.
+
+**Every step number above is a floor for one nation.** The settlement sweeps per nation, so each figure is one
+nation's settlement, twice a tick. The nation count, the owned cells and the ownership distribution belong beside each
+number; they are not yet recorded for all of them.
 
 ## 5. Numbers I do not have
 
-Stated so nobody reads a guess as a measurement:
+Named so nobody reads a guess as a measurement. These supersede the five this section carried before the corrected
+round.
 
-- The split of `buildScene` between deriving the draw list and building a polygon per visible tile, and the split of a
-  full redraw between that and serialising the string plus the browser's parse, layout and paint. Section 4a says why
-  the first of these now decides the order. **Partly supplied:** the step's own split is measured (section 4a) - the
-  settlement is the step.
-- The split of a step between command validation, the rules a command calls, the AI, and settlement.
-- Allocation volume and GC pauses per frame and per step, at 432, 4,000 and 16,000 land units.
-- Bytes per tile for our state as it stands, measured rather than estimated from field counts.
-- The owner's device at 16,000 land units, for any of the above.
+- The corrected full-step and empty-step rows, which the withdrawn round did not produce.
+- A worst-case column for expansion, not only a median.
+- Expansion commands per tick: how many successful expansions a real tick actually makes.
+- The nation count, owned cells and ownership distribution beside every number, since the settlement sweeps per nation.
+- The visible-cell count at the zoom the game is actually played at, which is what a redraw costs against.
+- The split of a redraw between the per-cell polygon work, the string build, and the browser's parse, layout and paint.
+- Bytes per tile for our state, measured rather than estimated from field counts.
+- The owner's device at the top counts, for either cost.
 
-The measuring agent owns all five. This document's ordering does not depend on their values; the choice between the
-last three items does.
+The measuring task agent owns all of them. This document's ordering in section 4b does not depend on their values; the
+choice inside item 3 to 5 does, which is why they are ordered as they are.
+
 
 ## 6. What this document does not do
 
