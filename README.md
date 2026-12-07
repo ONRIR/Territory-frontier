@@ -36,7 +36,7 @@ is in [`docs/protocol/`](docs/protocol/).
 
 ```
 src/            game code (ES modules, no build step)
-tests/          the only gate to "done":  node --test tests/
+tests/          the only gate to "done":  node --test "tests/**/*.test.mjs"
   unit/         written by the Architect
   property/     written by the Architect (invariants)
   adversarial/  written by the Reviewer to try to break the implementation

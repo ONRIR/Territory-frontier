@@ -7,7 +7,7 @@
     "command": "node",
     "args": [
       "--test",
-      "tests/"
+      "tests/**/*.test.mjs"
     ],
     "timeoutSeconds": 300
   },

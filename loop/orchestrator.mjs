@@ -54,6 +54,12 @@ const APPROVALS_PATH = path.join(STATE_DIR, 'approvals.json');
 const TASKS_DIR = path.join(LOOP, 'tasks');
 
 const CFG = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
+
+// The gate command as the roles are told to run it, derived from the config so the two can
+// never drift. A glob is quoted: the shell must not expand it before node sees it.
+const GATE_CMD = [CFG.gate.command, ...CFG.gate.args]
+  .map((part) => (part.includes('*') ? `"${part}"` : part))
+  .join(' ');
 const ROLE_NAMES = Object.keys(CFG.roles);
 const INTEGRATION = CFG.integrationBranch;
 const LOCK_MINUTES = 120;
@@ -333,10 +339,10 @@ function briefFor(role, task, board) {
   } else if (t === 'IMPLEMENTING' || t === 'CHANGES_REQUESTED') {
     L.push('  1. Answer every OPEN objection in its own file under "## Architect response", with evidence.');
     L.push('  2. Write the code and the tests that prove each acceptance criterion.');
-    L.push('  3. node --test tests/ must be green before you submit - submit runs it again.');
+    L.push(`  3. ${GATE_CMD} must be green before you submit - submit runs it again.`);
     L.push('  4. Commit, then: node loop/orchestrator.mjs submit architect --message "..."');
   } else if (t === 'REVIEW') {
-    L.push('  1. Run the gate yourself: node --test tests/. A failing gate is an automatic rejection.');
+    L.push(`  1. Run the gate yourself: ${GATE_CMD}. A failing gate is an automatic rejection.`);
     L.push(`  2. Read the diff: git diff ${task.candidate ? task.candidate.slice(0, 10) : INTEGRATION}...HEAD -- src/ tests/`);
     L.push('  3. Write adversarial tests in tests/adversarial/ that try to break it.');
     L.push('  4. Verify each acceptance criterion and tick the boxes in acceptance.md that you verified.');
