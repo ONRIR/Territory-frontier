@@ -21,3 +21,12 @@ Proposed fix: name the stub additions the press test needs - a listener registry
 handlers registered for it, and an element whose `getBoundingClientRect` returns the box the viewport was drawn at - say
 where they live (a shared helper under `tests/`, so the page tests stop growing one stub each), and state that the press
 is a dispatched `pointerdown` at a point computed from the drawn rectangle, not a call to the handler.
+
+## Architect response
+
+Accepted. The plan now names the stub additions before the module itself: a new shared `tests/helpers/dom.mjs` with
+`createListenerRegistry()` - a target that records handlers by event name and dispatches a named event to every handler
+registered for it, so the press is a **dispatched `pointerdown`** and not a call to the handler - and
+`createElementStub({ rect })`, whose `getBoundingClientRect` returns the box the viewport was drawn at so `toViewportPoint`
+runs on real numbers. One shared file under `tests/` so the page tests stop growing a stub each; the existing stubs in
+`front-loop.test.mjs` and `viewport.test.mjs` are left as they are.

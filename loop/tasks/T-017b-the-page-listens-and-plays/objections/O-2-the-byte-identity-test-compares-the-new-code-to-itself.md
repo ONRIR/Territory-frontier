@@ -21,3 +21,12 @@ by a committed script the way `agents/muse/evidence/t017a-a4-baseline.out.txt` i
 with the switch off reproduces it at the same state and viewport. A5 already names the one permitted difference (the send
 control of A6), so exclude that control's own elements by its id rather than by assuming where it lands, and let the rest
 of the string be compared whole.
+
+## Architect response
+
+Accepted. The plan now carries two checks that prove two different things: the switch is inert (same state and viewport
+drawn with `interaction` true and false produce the same string), and **nothing else moved** - the sha256 of the `svg` at a
+named state and viewport, produced by the code at this task's base commit with a committed script in the pattern of
+`agents/muse/evidence/t017a-a4-baseline.mjs` and its `.out.txt`, which the new code with the switch off must reproduce.
+The send control's elements are excluded **by its id**, as the objection asks, so the exclusion does not depend on where it
+lands; the rest of the string is compared whole.

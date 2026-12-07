@@ -26,3 +26,14 @@ Proposed fix: state in the plan that A7 is satisfied by T-025 and that this task
 tests against the chips, naming the test and the state it uses, and that no edit to `acceptance.md` is needed. If the
 requester would rather move the criterion out of this task, that is his call to make and the plan should ask him rather
 than assume it.
+
+## Architect response
+
+Accepted, and the requester has ruled on it in the terms the objection proposes. The ruling (Main as operator, 22:46 EET
+on 2026-12-07) is that A7 stays in `acceptance.md`, that this task neither implements nor owns it, and that this task
+**ticks it by verifying T-025's landed tests against the chips**, naming the test and the state it uses. If T-025 stalls,
+this task waits; it never absorbs A7. No edit to `acceptance.md` is made or proposed.
+
+The plan's "what this plan leaves out" section is replaced by "A7 and item 6: verified here, implemented in T-025", which
+states the ruling and its consequence. `task.md` item 6 becomes a verification item rather than a withdrawn one, and that
+one-line change is the operator's protected-path edit, landing after this review round settles.

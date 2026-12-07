@@ -16,6 +16,19 @@ the existing call.** Nothing in `src/core` changes.
 
 ## The design
 
+**0. `tests/helpers/dom.mjs`, new, so the press can reach a listener without calling it.** Nothing in the tree can do
+this today: `tests/unit/front-loop.test.mjs:32-34` records listeners in a `Map` and never calls them, and
+`tests/unit/viewport.test.mjs:74-82` emits a named event to a stub with no element geometry. The helper provides:
+
+- `createListenerRegistry()` - a target whose `addEventListener` records handlers by event name, and whose `dispatch(name,
+  event)` calls every handler registered for that name. The press is a **dispatched `pointerdown`**, not a call to the
+  handler.
+- `createElementStub({ rect })` - an element whose `getBoundingClientRect` returns the box the viewport was drawn at, so
+  `toViewportPoint` runs on real numbers.
+
+It lives in one shared file under `tests/` so the page tests stop growing a stub each, and the existing stubs are left as
+they are.
+
 **1. `src/ui/input.mjs`, new, pure where it can be.**
 
 - `toViewportPoint({ clientX, clientY, rect, viewport })` - maps a pointer position to the drawing's own coordinates
@@ -33,13 +46,26 @@ dispatch the page calls `demoScreen({ state, commands: [command] })`, replaces t
 re-registers the new controls. The turn counter and the end-turn control stay where they are, and every render message
 labels the provisional palette.
 
-**3. The switch.** `mountScreen({ interaction })`, one argument, default `true`. With `false` no listener is added and the
-drawing path is untouched, so the bytes are identical - asserted by drawing the same state at the same viewport with the
-switch on and off and comparing the strings.
+**3. The switch, and the golden that proves nothing else moved.** `mountScreen({ interaction })`, one argument, default
+`true`. With `false` no listener is added and the drawing path is untouched. Two checks, and they prove different things:
 
-**4. The send control.** One entry added to `CONTROL_LIST`: `{ id: 'action-send', command }`, so it is drawn from the same
-list as every other control and D-001's test (every control's command is one `validateCommand` accepts) covers it
-automatically. Its command is built by the same function that produces the army panel's numbers, so the count it sends
+- **the switch is inert**: the same state and viewport drawn with `interaction: true` and `false` produce the same `svg`
+  string;
+- **nothing else moved**: a **golden produced by the code at this task's base commit** - the `svg` string's sha256 at a
+  named state and viewport, produced by a committed script in the pattern of `agents/muse/evidence/t017a-a4-baseline.mjs`
+  and its `.out.txt` - which the new code with the switch off must reproduce exactly. The send control's own elements are
+  excluded **by its id**, not by assuming where it lands, since A5 permits that one addition; the rest of the string is
+  compared whole.
+
+**4. The send control, and the layout change that draws it.** An entry in `CONTROL_LIST` alone draws nothing:
+`controlsFor` (`src/ui/screen.mjs:141-149`) builds a control only for an id that already appears in `hud.hits`, and skips
+the rest. So this task makes **one layout change**, and it is the only one A5 permits: the action strip's row list
+(`src/ui/layout.mjs:354`, aggregated into hits at `:590-611`) gains a `send` row, so the strip emits a hit rectangle with
+the id `action-send`. Its place is the last row of the strip at every size, so the strip's internal row split changes while
+**the strip's own share of the screen does not** - which is what keeps `hud-layout.test.mjs`'s A1/A2 share assertions
+meaning what they mean today; the row-count assertions are the ones that change, and each is updated to say it now counts
+one more row rather than being deleted. Then `CONTROL_LIST` gains `{ id: 'action-send', command }` and D-001's test covers
+it automatically. Its command is built by the same function that produces the army panel's numbers, so the count it sends
 is the count the panel shows - one source for the number, which is the rule the study's section 4-0 states for the engine
 and applies here to the page. `recruit` for the selected unit type; `move` to the selected tile when the selection is a
 target. Which of the two a press means is decided by the selection the screen already draws, not by a second state in the
@@ -54,8 +80,10 @@ page.
    expand takes the tile.
 3. **A refused command changes nothing but the turn**: press a build that cannot be paid for, assert the drawing is
    unchanged apart from the step and that `refused` names the refusal.
-4. **The switch is byte-identical**: the same state and viewport drawn with `interaction: false` and `true` produce the
-   same `svg` string.
+4. **The switch is inert and the drawing is unchanged**: `interaction: false` and `true` produce the same `svg` string,
+   and with the switch off the string's sha256 equals the golden committed from this task's base commit at the same state
+   and viewport, with the send control's elements excluded by id. A drawing change made in both modes passes the first
+   check and fails the second, which is why both exist.
 5. **The press geometry is the drawn geometry**: at 844x390, 393x852 and 360x800, a press at each control's centre hits
    that control and no other - asserted against `controls` rather than a table in the test.
 6. **The send control is in the list** and its command passes `validateCommand`; a press dispatches an exact count equal
@@ -72,13 +100,22 @@ reverted. The renders come from the existing evidence script pattern in `agents/
 Renders before and after a press at each of the three sizes, with the provisional palette labelled, plus the mutation run
 (handler removed, test red) recorded as a command and its output.
 
-## What this plan deliberately leaves out
+## A7 and item 6: verified here, implemented in T-025
 
-- **Item 6 of the task document** - the chips telling the truth about the resources - is **not in this plan**: T-025 owns
-  that change and owns its acceptance criteria, and building it in both places would create two versions of the same
-  row. `loop/tasks/*/task.md` is a protected path outside my write scope, so **the removal of item 6 from the task
-  document is the operator's edit**, not mine; this plan records the exclusion so the two documents cannot disagree.
-- No palette, no layout change, no zoom or pan, no engine change, no new panel beyond the send control.
+**Ruling recorded (Main as operator, 22:46 EET on 2026-12-07): A7 stays in this task's acceptance, and this task does not
+implement it and does not own it.** The owner's order puts T-025 second and T-017b third, so by build time the chip change
+is on `main` with its own tests, and **this task ticks A7 by verifying T-025's landed tests against the chips** - naming
+the test and the state it uses. **If T-025 stalls, this task waits; it never absorbs A7.** No edit to `acceptance.md` is
+needed, and none is proposed.
+
+Item 6 of `task.md` therefore becomes a **verification item**, not a withdrawn one: the change is made in T-025 and
+verified here. `loop/tasks/*/task.md` is a protected path outside my write scope, so the wording change in the task
+document is the operator's edit; the operator has authorised one architect-authored single-file commit for it, to land
+after this review round settles, with its message naming that authorisation.
+
+## What this plan deliberately leaves out
+- No palette, no zoom or pan, no engine change, no new panel. **The one layout change is the send control's row in the
+  action strip**, named above, because A5 permits that addition and nothing draws it without a rectangle.
 - Nothing is announced to the owner as released before he has tried it on his own phone.
 
 ## Risks and how the plan handles them
