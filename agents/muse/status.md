@@ -265,21 +265,3 @@ What the fixture taught, and it matters beyond this test: a `node --test` starte
 report and exits 0, so a gate nested inside a test counts zero tests and reads green by absence. The
 fixture strips the variable before spawning the orchestrator, and its count assertion is what fails if it
 does not.
-
-## T-013 plan, 2026-12-07 12:49 EET
-
-Plan submitted for T-013 (one AI nation). `loop/tasks/T-013-ai-nation/plan.md` plus seven decision
-records. The plan is argued from four measurements, not from what is easy to implement: expansion alone
-fills the demo map by step 6 and then stands still for fourteen steps (`controller null`, zero units); a
-nation that expands before recruiting reaches 397 of 400 land tiles by step 21; a fixed coin reserve of
-100 blocks that to eleven tiles and 200 to one, so the army reserve has to be a share of income; and a
-nation refused its settlement never earns again (p2 frozen on four tiles with one gold from step 3 to
-step 30). Validating each command on a clone advanced by this step's orders gave 0-2 refusals over thirty
-steps where planning against the unprojected state gave 45 in one step.
-
-One question goes to the requester with it: an enemy tile with no units cannot be taken at all, because
-D-007's table calls the move an attack and D-006 refuses a fight with no defender. T-013's out-of-scope
-list forbids rule changes, so the fix (the move takes an undefended tile) waits for a yes. R-1's two open
-notes are cleared in the records that made the claims, each with a dated Clarification.
-
-Gate 203/203 on the candidate tree.
