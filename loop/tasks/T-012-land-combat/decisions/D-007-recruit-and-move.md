@@ -75,3 +75,24 @@ and puts nobody on it.
 
 `army.mjs` owns `recruit(state, cmd)` and `move(state, cmd)`; `commands.mjs` gains the two types, their
 token counts, and their serialisation; `simulation.mjs` routes them.
+
+## Clarification, 2026-12-07 (T-013 plan round, R-1's note 1)
+
+R-1's review left one thing open that the destination table above does not say, and it is worth stating
+in this record rather than in a later one: **a move onto an enemy tile that holds no units is refused.**
+
+The table says an enemy tile at distance 1 is "an attack (D-006)", and D-006's `resolveFight` refuses a
+fight with no defender. So the refusal comes from the fight, not from the move, and the tile cannot be
+taken by any command: `expand` refuses a tile another nation owns and the move refuses the fight.
+
+The state is reachable in two ways this build already produces: D-006 above lets a capture by a wiped-out
+group leave the tile held with nobody on it, and T-008's D-004 lets a nation that cannot pay its upkeep
+stop raising men while it still holds tiles. T-013 measured the consequence - a nation frozen on four
+tiles with one gold, `controller null` at step 30 with the enemy on 397 of 400 land tiles
+(`loop/tasks/T-013-ai-nation/evidence/probe-policy.mjs`).
+
+What fills the hole is T-013's decision record
+`loop/tasks/T-013-ai-nation/decisions/D-007-an-undefended-enemy-tile.md`: the move takes an undefended
+enemy tile, with no fight. That changes this engine's behaviour, so it needs the requester's yes; until
+then the behaviour is the refusal described here, and this record says so instead of leaving a reader to
+discover it from the code.
