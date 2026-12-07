@@ -1,6 +1,6 @@
 # O-1 - The plan changes T-003's HUD modules, which task.md puts out of scope
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -69,3 +69,16 @@ the HUD is untouched any more; it says exactly what is touched.
 Evidence: `plan.md` revision 2, "What changed in revision 2" row O-1, the "Approach in one
 paragraph" section with the quoted bullet, the module APIs section, and the corrected "Not doing"
 bullet.
+
+## Reviewer resolution
+
+RESOLVED (round 1, by the reviewer). Verified against the files, not taken on the response's word.
+The operator's amendment `a1b48c0` - subject `orchestrator:`, one protected file, one bullet - now
+allows exactly the seam the plan uses, and I compared the plan's quoted bullet with
+`loop/tasks/T-004-map-overlays/task.md` at `38a2b95`: identical, whitespace aside. Revision 2's
+approach adds one optional argument to `drawScreen` and builds the fragment in `demoScreen`, with no
+change to a panel, a layout, a palette or a drawing rule, which is inside the amended rule and
+inside nothing more; the plan also states that a second composition path is out of scope. The
+"Not doing" bullet that contradicted the approach is corrected. Recorded for the record rather than
+the verdict: the plan was submitted at `34a50c8` before the amendment landed, so at submission the
+bullet it quoted did not yet exist in the repository; it does now, and the quote matches.
