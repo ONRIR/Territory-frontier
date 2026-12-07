@@ -557,6 +557,19 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 19:09 EET",
       "note": "Main's addition at 19:09 EET on 2026-12-07 to the gliding growth front already recorded under A-038: the one thing the drawing stage needs that is easy to miss, so it is written into the same subsection of docs/design/direction-2026-12-07-the-feel-of-the-two-games.md. The band is derived from the same owner map the engine settles, one source of truth read by both the simulation and the drawing, so the animation cannot drift ahead of the truth it is drawing: no second copy of the ownership the band interpolates from, and no frame in which the picture knows something the engine does not. Prose only, in one bullet, next to the hard test it belongs with; no src/ or tests/ file is in this commit.\n"
+    },
+    {
+      "id": "A-040",
+      "kind": "record",
+      "paths": [
+        "loop/orchestrator.mjs",
+        "loop/state/approvals.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 19:09 EET",
+      "note": "Main's order at 19:09 EET on 2026-12-07, after a red integration branch shipped for nine minutes (6326b8b to 7f19a13): \"make sure the orchestrator runs the full gate on main as part of the round, not only on the worktree, and that a red main stops the round before anything else lands.\" Implemented in cmdSubmit's architect code branch, before the round's own worktree gate and before anything is merged: runGate(ROOT, ...) runs the full gate on the integration checkout under the label gate-r<round>-main, which is the label the reviewer's turn already looks for, so a main that has not moved is gated once and its log reused rather than paid for twice. A red main refuses the submit with the log path and the summary, records an integration-red event on the board, commits the state, and lands nothing; the message says the integration branch is the operator's to fix because a failing test there is an orchestrator: commit and not a role's. Proved so far: node --check clean, all four orchestrator test files green (14 tests), and the branch is exercised by every architect submit, which is how its log will be produced on the next one. Not proved yet, and stated rather than implied: the refusal branch itself has no test, because no fixture in tests/unit builds an architect submit at all - building that fixture is a task of its own, and until it exists this change is proved by running it, not by a test that fails without it. No src/ or tests/ file is in this commit.\n"
     }
   ]
 }

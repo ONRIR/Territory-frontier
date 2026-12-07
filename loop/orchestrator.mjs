@@ -871,6 +871,21 @@ function cmdSubmit(role, opts) {
       if (unanswered.length) {
         die(`Refused: still OPEN with no Architect response:\n  ${unanswered.map((o) => o.file).join('\n  ')}\nAnswer each one under "## Architect response" first.`);
       }
+      // Main's order after a red integration branch shipped for nine minutes (6326b8b to 7f19a13): a code round
+      // does not land on a main whose own gate fails. This runs the full gate on the integration checkout before
+      // the round's work is merged into it, under the label the reviewer's turn looks for, so a main that has not
+      // moved is gated once and reused rather than twice.
+      const mainGate = runGate(ROOT, task.id, `gate-r${task.round}-main`);
+      if (!mainGate.ok) {
+        task.history.push({ at: nowIso(), event: 'integration-red', role, state: task.state, summary: mainGate.summary });
+        saveBoard(board);
+        commitState(`loop(${task.id}): the integration branch is red, so round ${task.round} did not land`);
+        pushUp([INTEGRATION]);
+        die(`Refused: the integration branch is red (${mainGate.logRel}, ${mainGate.summary}).\n`
+          + 'Nothing lands on a red main. The integration branch is the operator\'s to fix - a failing test there is\n'
+          + 'an orchestrator: commit, not a role\'s - and the round can be submitted again once it is green.\n\n'
+          + mainGate.out.split('\n').slice(-40).join('\n'));
+      }
       const gate = runGate(wt, task.id, `gate-r${task.round}-architect`);
       task.gate = { status: gate.ok ? 'PASS' : 'FAIL', at: nowIso(), log: gate.logRel, summary: gate.summary };
       if (!gate.ok) {
