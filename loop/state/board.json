@@ -1162,10 +1162,10 @@
     },
     "T-016-a4-checks-every-box": {
       "id": "T-016-a4-checks-every-box",
-      "state": "PLAN",
+      "state": "PLAN_REVIEW",
       "round": 0,
       "returnTo": null,
-      "candidate": null,
+      "candidate": "1566be76305b245ce515b1809e2594680785d6a4",
       "gate": null,
       "history": [
         {
