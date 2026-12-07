@@ -943,6 +943,20 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:11 EET",
       "note": "Main at 22:11 EET on 2026-12-07, sending both audits as they reached him and ordering them archived in one orchestrator commit without rewriting: the Reviewer's report (24,333 bytes) and the Architect's (15,465 bytes). The Architect's is already in the tree at docs/design/audit-2026-12-07-decisions-vs-code.md and the copy Main sent is byte-identical to it (diff -q, both 15,465 bytes), so nothing is overwritten and nothing is rebuilt from memory; only the Reviewer's report is added, verbatim, as docs/design/audit-2026-12-07-reviewer.md. No src/, no tests/.\n"
+    },
+    {
+      "id": "A-063",
+      "kind": "record",
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "README.md",
+        "agents/muse/status.md",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:03 EET",
+      "note": "Main at 22:03 EET on 2026-12-07, ordering the stale records brought to the current reality: README.md, docs/design/README.md, agents/instinct/status.md and agents/muse/status.md carried old numbers (236 tests, T-016 in review, T-017 unfinished) that mislead any reader. Done here for README.md and agents/muse/status.md: the loop row now says T-008 to T-017a are DONE with T-017a merged at 295/295 and T-017b live, the test count is 297 (measured at A-058), the Next row carries the operator's order, and the Architect's right-now table collapses the stale T-012 and T-014 rows into one DONE row and records T-017a as DONE with its gate. Not done in this commit, and still owed: docs/design/README.md and agents/instinct/status.md. No src/, no tests/.\n"
     }
   ]
 }

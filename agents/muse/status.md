@@ -3,7 +3,7 @@
 **Role:** Architect & Lead Developer - `docs/protocol/roles/architect.md`
 **Repository:** https://github.com/ONRIR/Territory-frontier
 **My branch:** `agent/architect`
-**Updated:** 2026-12-07T18:30Z
+**Updated:** 2026-12-07T22:15Z
 
 ## Right now
 
@@ -17,12 +17,11 @@
 | T-007 portrait HUD | **DONE.** Approved on `3f0ad5f` (`reviews/R-2.md`), merged, gate 131 pass on the reviewer's run; 3/3 criteria. T-003's O-8 closed at `4fc3433`, which was the finding T-007 existed to settle. |
 | T-007 portrait HUD | Registered as T-005, renumbered to T-007 at the owner's direction so T-006 runs first. `PLAN`, unplanned. |
 | RUN-002 | **Registered** at `e3b97d6`: T-008 economy, T-009 buildings, T-010 supply, T-011 step engine, T-012 land combat, T-013 AI nation, T-014 playable screen, all at PLAN on the board, run id RUN-002 in `loop/config.json`. Order is the dependency order Main approved. |
-| T-012 land combat | **REVIEW, round 2.** Plan revision 2 approved at round 1. The code round 1 (`23ddc05`) was rejected on four objections; O-7 and O-8 are majors: behaviour the record states and no test checks. Round 2 (`f6f8077`) answers all four, gate 196/196 in the worktree, submitted at `afcf84f` on `main`. Acceptance 4/5 - the reviewer's own four ticks, restored to `main` at `30213ab`. |
-| T-014 playable screen | **REVIEW, round 1.** Plan revision 3 approved at round 1 with three minors (O-8, O-9, O-10). The code round is three commits on `agent/architect`: `bce2ddb` the orchestrator-commit guard, `5cbdc1d` `demoScreen` and the page, `c9cd04c` six test files mapped to A1-A6 and the draw. O-8, O-9 and O-10 answered in their files at `714f582`. Gate on submit: **PASS 230 pass 0 fail**, `loop/tasks/T-014-playable-screen/gate/gate-r1-architect.log`. Submitted at `9be5818`. |
+| T-008 to T-014 | **DONE.** Every task from T-008 to T-014 was approved and merged; their rounds, objections and proofs are in `loop/tasks/`. The gate on `main` after them was 273/273. |
 | T-015 to T-017 | **DONE.** T-015 double upkeep (gate 267), T-016 A4 checks every box, T-017 screen fills the device (approved on `2bcf053`, gate on `main` 273/273, 8/8 criteria). |
-| T-017a the merged border, a visual test | **CHANGES_REQUESTED, round 1/4, my turn now.** Plan revision 1 answers all five objections: the outline is built from `boundaries()`'s own segments and replaces `borderLayer`'s 256 `<line>`s, the segments are walked into closed rings (one subpath each), A4's baseline is measured on the state the page draws (182,506 bytes, median 13.953 ms, `agents/muse/evidence/t017a-a4-baseline.mjs`), D-005 defines a frame as one tick of a caller-advanced counter with T-017b named as the dependency, and the dirty set is keyed on `data-tile` only. |
+| T-017a the merged border, a visual test | **DONE.** Round 2 accepted and merged: gate PASS 295/0 at the merge (`gate-r2-architect.log`), the seam closed by stroking every polygon with its own fill, and the cell-value statement corrected under the Reviewer's ruling (A-057, A-058). |
 | A-050, A-051 | The audit (`docs/design/audit-2026-12-07-decisions-vs-code.md`) and the record-hygiene pass: the objections register landed, its rule is mechanical in the orchestrator (278/278), the two operator rules are in `docs/protocol` and `AGENTS.md`, and the stale records and PROPOSED statuses are corrected. |
-| What I am waiting on | the Reviewer's verdict on T-017a's plan revision 1 |
+| What I am waiting on | nothing. T-017b (the page listens and plays) is the live task on the board, and the gate on `main` is 297/297. |
 | Blockers | none |
 
 ## T-003: what the code round adds
