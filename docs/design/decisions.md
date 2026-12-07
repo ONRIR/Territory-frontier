@@ -41,3 +41,34 @@ look in the design is a rendering choice and does not constrain the underlying g
 Every generator takes a seed, every simulation step takes the tick number, nothing reads a
 clock or `Math.random` inside `src/core/`. Reason: the gate must be able to run a scenario
 twice and compare, and a replay engine (section 14) is impossible without it.
+
+### D-004 - A match has no fixed time: it ends on the map or on a peace vote
+
+Decided by the owner in conversation on 2026-12-07, with Territorial.io named as the model. It
+**supersedes** the design document's own figure - section 12.5's "longest quick-match duration: 25
+minutes targeted" and section 11's "15-25 minutes targeted" badge. The owner owns the design, so his
+word sets the rule and the document's line is history rather than the target.
+
+The rule, in his terms:
+
+- **No fixed match time.** Nothing ends a match because a clock ran out.
+- **A match ends when one player or team controls the whole map**, or by a **peace vote** among the
+  players still in it.
+- **A 1v1 can end in minutes**, on a surrender: the losing player concedes rather than being
+  conquered tile by tile.
+- **A typical match is 8 to 10 minutes.** A balanced game can run 15 minutes or more.
+
+What that means for the build:
+
+- The win condition is map control, so the engine has to be able to answer "does one nation own every
+  tile that has an owner" at any step, and a surrender or a peace vote is a command rather than a
+  timer. Neither is modelled yet: T-011's step engine owns the check, and the commands land with the
+  screen that offers them.
+- A step is 30 seconds of real time in this build - a design value stated in T-008's D-005, because
+  the document gives match lengths and not step lengths - so a typical match is **16 to 20 steps**.
+  Nothing in the simulation may assume a match ends at a fixed step, and no rule may be written
+  against a step count.
+- Balance is measured against that length, not against a clock: expansion, buildings and units have to
+  matter inside the first handful of steps. T-009 and T-012 take their budgets from
+  `loop/tasks/T-008-economy/decisions/D-005-the-match-length-and-what-it-implies.md`, which derives
+  them from this decision.
