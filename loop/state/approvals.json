@@ -492,6 +492,19 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 18:56 EET",
       "note": "Main's ruling at 18:56 EET on 2026-12-07, on my proposal and on the owner's words: the play screen has no time buttons at all. The plan is amended to revision 3 and nothing else changes. (1) 2.1's page loop loses pause and the speed control and says instead that nothing on the page controls the clock: no pause, no speed, no turn counter, no end-turn, and the resource bar reads income per second. (2) 2.6's exploit 5 is now closed by construction, with the sentence Main asked for so nobody later reintroduces a pause to solve a problem that does not exist: when the page is not visible the clock simply does not advance, because the loop is driven by the page's own frames; that is not a player-facing pause and not a cheat surface, it is what happens when a phone takes a call. (3) Stage 5's pause check is replaced by one that asserts the drawn page carries no turn counter, no end-turn and no play, pause, fast-forward or speed control, so the tick can only advance from the loop's own frames. (4) The module table row for src/ui/screen.mjs says \"the page's loop, and no time control on the play screen\". (5) 2.7 states that the tick rate and the redraw budget are constants in the page, not settings, so the performance budget cannot reintroduce a speed control. Unchanged, as Main required: the fourteen re-baselined criteria, the measured shares, the clock numbers and the module and test counts. Also corrected in this revision, and recorded here because it is a timestamp a reviewer recomputes: the revision 2 header read 19:05 EET, which is later than the commit that delivered it (a5edf7a, 18:43 EET); it now reads 18:43 and says so.\n"
+    },
+    {
+      "id": "A-035",
+      "kind": "record",
+      "paths": [
+        "docs/design/direction-2026-12-07-the-feel-of-the-two-games.md",
+        "loop/state/approvals.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 18:56 EET",
+      "note": "The direction document is brought back into line with the amended plan, on Main's 18:56 EET ruling. The note that said the plan's page loop \"needs amending\" and that the amendment was with Main is now false, since A-034 landed revision 3 of the plan; it now records that the plan was amended, what revision 3 removed, and that the fourteen criteria and the measured numbers stand. One bullet of prose in docs/design/direction-2026-12-07-the-feel-of-the-two-games.md, and nothing else.\n"
     }
   ]
 }

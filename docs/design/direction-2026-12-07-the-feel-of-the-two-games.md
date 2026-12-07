@@ -105,9 +105,9 @@ in the same change.
 
 Two consequences for the record, neither of them acted on here:
 
-- **The plan's page loop assumes controls this direction removes.** `plan-2026-12-07-the-real-time-arc.md` revision 2
-  has pause and a speed control in the page loop, and lists "pausing to think" as an exploit it closes. The owner's
-  direction has no time buttons at all, so that part of the plan needs amending. The amendment is with Main, and no
-  part of the plan is edited on the strength of this note alone.
+- **The plan was amended to match this direction, at Main's ruling on 7 December 2026.** Revision 2 of
+  `plan-2026-12-07-the-real-time-arc.md` had pause and a speed control in the page loop, and listed "pausing to think"
+  as an exploit it closed. Revision 3 removes both, closes the pause exploit by construction, and keeps the fourteen
+  re-baselined criteria and the measured numbers as they were.
 - **Nothing visual is built now.** T-017 is the task in flight, and every task before the visual stage keeps drawing
   in the palette that exists.
