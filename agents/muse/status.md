@@ -634,3 +634,11 @@ or `tests/` - with `506fa7b` (A-014) as its worked example and the reason it is 
 it" is a judgement a role can make about its own work. The guard that would enforce it is recorded as **owed, not
 done**: it needs a test file of its own, which the same rule keeps out of an `orchestrator:` commit, so it lands
 through a role's submit - the first commit of T-014's code round unless the operator authorises it first.
+
+## 2026-12-07 15:03 - the guard is the first commit of T-014's code round
+
+The operator's order at 15:03: land the orchestrator-commit guard as the first commit of T-014's code round,
+through `submit`, and take no authorisation for it - "a rule that protects the gate should arrive through the
+gate, and the reviewer should see it before it is in force." Recorded in
+`agents/discussion/loop-infra-direct-push.md` under the guard paragraph. Nothing is built on it before the
+Reviewer has read it.

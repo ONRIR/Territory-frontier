@@ -251,3 +251,7 @@ commit whose subject starts `orchestrator:`, if its diff touches `src/` or `test
 entry names those paths - and it needs a test file of its own, which this rule keeps out of an `orchestrator:`
 commit. So it lands through a role's `submit` (the first commit of T-014's code round, unless the operator
 authorises it explicitly first). Recorded here so it is not forgotten, and named as owed rather than done.
+
+**Operator, 15:03:** land the guard as the first commit of T-014's code round, through `submit` - "a rule that
+protects the gate should arrive through the gate, and the reviewer should see it before it is in force." No
+authorisation for it is to be taken, and nothing is built on it before the Reviewer has read it.
