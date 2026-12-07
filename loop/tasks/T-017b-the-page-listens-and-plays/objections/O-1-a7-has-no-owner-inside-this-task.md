@@ -1,6 +1,6 @@
 # O-1 - A7 has no owner inside this task, and the plan resolves it by having the criterion edited
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -37,3 +37,14 @@ this task waits; it never absorbs A7. No edit to `acceptance.md` is made or prop
 The plan's "what this plan leaves out" section is replaced by "A7 and item 6: verified here, implemented in T-025", which
 states the ruling and its consequence. `task.md` item 6 becomes a verification item rather than a withdrawn one, and that
 one-line change is the operator's protected-path edit, landing after this review round settles.
+
+## Reviewer resolution
+
+Resolved in round 1. The plan's new section records Main's ruling as operator (22:46 EET on 2026-12-07) in the terms it
+has to: A7 stays in `acceptance.md`, this task ticks it by verifying T-025's landed tests against the chips, naming the
+test and the state, and the task waits if T-025 stalls rather than absorbing it. No edit to `acceptance.md` is proposed.
+`task.md` item 6 becomes a verification item, and the one wording change there is the operator's protected-path edit.
+
+One consequence is mine to carry, not the plan's: T-025 is in `PLAN` at 0/13 and has not started, so "by build time" is an
+assumption until it lands. I will not approve a code round for this task while T-025 is unstarted, because A7's evidence
+would not exist yet.

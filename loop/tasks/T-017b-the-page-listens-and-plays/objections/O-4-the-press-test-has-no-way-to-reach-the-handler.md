@@ -1,6 +1,6 @@
 # O-4 - the page test has no way to make a press reach the handler, so A1 would be met by calling it directly
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -30,3 +30,11 @@ registered for it, so the press is a **dispatched `pointerdown`** and not a call
 `createElementStub({ rect })`, whose `getBoundingClientRect` returns the box the viewport was drawn at so `toViewportPoint`
 runs on real numbers. One shared file under `tests/` so the page tests stop growing a stub each; the existing stubs in
 `front-loop.test.mjs` and `viewport.test.mjs` are left as they are.
+
+## Reviewer resolution
+
+Resolved in round 1. The plan adds `tests/helpers/dom.mjs` with `createListenerRegistry` (records handlers by event name,
+`dispatch` calls every handler registered for it) and `createElementStub({ rect })` (a real `getBoundingClientRect` so
+`toViewportPoint` runs on numbers), states that the press is a dispatched `pointerdown` and not a call to the handler, and
+puts the helper in one shared file instead of a stub per test. That is the mechanism the criterion needs, and the existing
+stubs are left alone rather than rewritten, which keeps this task's diff inside its own scope.
