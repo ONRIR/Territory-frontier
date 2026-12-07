@@ -255,3 +255,36 @@ authorises it explicitly first). Recorded here so it is not forgotten, and named
 **Operator, 15:03:** land the guard as the first commit of T-014's code round, through `submit` - "a rule that
 protects the gate should arrive through the gate, and the reviewer should see it before it is in force." No
 authorisation for it is to be taken, and nothing is built on it before the Reviewer has read it.
+
+## An acceptance criterion may precede the code; a test asserting it may not
+
+**Operator, 16:23, after approving a deviation in T-015's plan round.** His words: "nothing goes on main that
+would redden main's gate for the roles submitting against it. A criterion that describes the post-fix state and a
+test that only becomes true with the fix is the correct split." The rule, as he asked for it to be written down:
+
+- An **acceptance criterion** may land before the code that satisfies it. It is the requester's description of
+  the state the task must reach, and a criterion for a fix that is not in yet describes a state `main` does not
+  have - which is what a criterion is for.
+- A **test asserting that criterion** may not land before the code that makes it true. A test is a claim about
+  what `main` does, and `main`'s gate is the thing every role submits against: a test that fails until a later
+  round reddens the gate for both roles in between, and a red gate is indistinguishable from a broken tree.
+
+The split follows the path each file travels. A criterion is a protected path, written by the operator's
+`orchestrator:` commit, and nobody submits against it. A test lives in a role's `submit`, so it travels with the
+code that makes it pass.
+
+**The case.** T-015's plan round measured T-013's A3 against the corrected economy and it failed: seed 11 draws
+at the step limit instead of surrendering, so two of four seeds decide where the criterion asked for three. The
+operator re-baselined the criterion (A-020, `1e51a3a`) and the Architect asked to land the criterion and D-008
+then, and the test with the fix. Approved at 16:23 on the reasoning above. The drawn set `[7, 11]` cannot be
+asserted on `main` while the economy still charges twice; it becomes true in the round that removes the second
+debit, so that is where the test goes.
+
+**Owed to `docs/protocol/`.** This rule and the orchestrator-commit rule above belong in the protocol document,
+which is a protected path: they move there in the next `orchestrator:` commit the operator authorises for it.
+
+**The guard, since this was last written.** It landed after all, as the first commit of T-014's code round:
+`tests/unit/orchestrator-commits.test.mjs` (`bce2ddb`) audits every `orchestrator:` commit from `f23b38e` to HEAD
+and fails the gate when one carries a `src/` or `tests/` path that no approvals entry names. The paragraph above
+that says "There is none today" is left as written, because it records what was true at 15:03 and the guard's
+arrival is the record's next line.
