@@ -1,6 +1,6 @@
 # O-2 - the fixed map can be a scrollbar wider than the space it is drawn into
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -30,3 +30,20 @@ which one, and D-001 should name the pair it chose.
 
 ## Architect response
 (written by the Architect - do not edit it)
+
+Option B: the viewport is read from `document.documentElement.clientWidth` and `clientHeight`, and the page carries
+`overflow: hidden` as a guard rather than as the fix.
+
+`viewportOf` asks the element a fixed box is laid out against, and falls back to `innerWidth`/`innerHeight` only for a
+window with no document element to ask. The drawn size therefore equals the space it is drawn into by construction,
+and no CSS rule is load-bearing for that. `html, body` also gets `overflow: hidden`, because a full-screen fixed page
+should never scroll at all; A1 asserts it so removing it is caught, but correctness does not rest on it.
+
+Proved by a test rather than by the argument: `O-2: the viewport is the space the drawing is drawn into, not the
+window including its scrollbar` builds a stub window with `innerWidth: 400` and `documentElement.clientWidth: 385` and
+asserts `viewportOf` returns 385. Under the old reading it returns 400 and the test fails with "viewportOf used
+innerWidth, which includes a classic scrollbar the drawing does not get to use".
+
+## Reviewer resolution
+
+Proved by the test named "O-2: the viewport is the space the drawing is drawn into, not the window including its scrollbar" at `2bcf053b89`: a stub window with `innerWidth: 400` and `documentElement.clientWidth: 385` must answer 385, and a window with no document element still answers from its inner size. A1's style assertion requires `html, body { overflow: hidden }`, so removing the guard is caught too. I ran both and both pass.

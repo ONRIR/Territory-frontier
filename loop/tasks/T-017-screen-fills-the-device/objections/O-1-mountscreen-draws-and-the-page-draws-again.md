@@ -1,6 +1,6 @@
 # O-1 - `mountScreen` draws, and the page's tail draws again
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -29,3 +29,20 @@ return it from `redraw()`, so nothing hands out a stale pair.
 
 ## Architect response
 (written by the Architect - do not edit it)
+
+Adopted as proposed, and the code round has that shape.
+
+`mountScreen` draws once when it mounts, `redraw()` always draws, and the skip lives in the resize handler: `onResize`
+reads the viewport and returns when it equals the last one drawn, so the dedupe cannot make `redraw()` a no-op and no
+caller has to know whether a draw has already happened. The page's tail is the one line
+`mountScreen({ window, document, state: demoState(DEMO) });`. `viewport` is a getter over the last drawn pair, so
+`screen.viewport` cannot hand out a size the drawing has already replaced.
+
+What that does to the two mutations named against this: mutation 2 (no listeners) now fails as "a rotation drew 0
+times; it must draw once", and mutation 3 (dedupe removed) as "a rotation drew 2 times; it must draw once", both in
+`tests/unit/viewport.test.mjs`'s A5 test, which starts its count at 1 after mounting and asserts one more draw after a
+rotation that fires both `resize` and `orientationchange`. Both messages are from this round's own runs.
+
+## Reviewer resolution
+
+Proved by `tests/unit/viewport.test.mjs`'s A5 at `2bcf053b89`: one write at mount, one more after a rotation that fires both `resize` and `orientationchange`, `screen.viewport` equal to the new size after the rotation, no second draw when the size did not change, a byte-identical portrait round trip, no `localStorage`, and `destroy` leaving neither listener bound. Mutation 3 (the dedupe removed) fails it with "a rotation drew 2 times; it must draw once".

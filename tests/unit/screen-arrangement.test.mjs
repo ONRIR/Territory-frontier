@@ -36,6 +36,12 @@ import { demoScreen, demoState } from '../../src/ui/screen.mjs';
 
 const VIEWPORTS = [{ width: 390, height: 844 }, { width: 844, height: 390 }];
 const PANELS = ['strip', 'card', 'leaderboard', 'actionBar', 'rail', 'minimap', 'toast'];
+/**
+ * D-006: the eighth panel is the map's own band. It is a surface and nothing else - it draws one rect and
+ * no strings - so it is counted wherever the drawing's rects are accounted for, and left out of the loops
+ * that require a panel to print something or that require two panels not to touch.
+ */
+const MAP_BAND = 'mapArea';
 
 const attr = (attrs, name) => {
   const found = new RegExp(`\\b${name}="([^"]*)"`).exec(attrs);
@@ -51,7 +57,7 @@ const inside = (inner, outer) => inner.x >= outer.x - 0.01 && inner.y >= outer.y
 const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 const label = (b) => `x=${b.x} y=${b.y} w=${b.w} h=${b.h}`;
 
-/** The seven panel rectangles, by the panel name the drawing gives them. */
+/** The eight panel rectangles, by the panel name the drawing gives them. */
 function panelRects(svg) {
   const found = new Map();
   for (const m of svg.matchAll(/<rect\b([^>]*)\/>/g)) {
@@ -188,7 +194,7 @@ for (const viewport of VIEWPORTS) {
     const svg = demoScreen({ state: demoState(), viewport }).svg;
     const panels = panelRects(svg);
 
-    assert.deepEqual([...panels.keys()].sort(), [...PANELS].sort(), 'the screen did not draw all seven panels');
+    assert.deepEqual([...panels.keys()].sort(), [...PANELS, MAP_BAND].sort(), 'the screen did not draw all eight panels');
     for (const [name, rect] of panels) {
       assert.ok(rect.w > 0 && rect.h > 0, `panel ${name} has no area: ${label(rect)}`);
     }
@@ -267,9 +273,19 @@ for (const viewport of VIEWPORTS) {
       inBodies += body.rects.length;
     }
 
+    // D-006: the map band draws exactly one rect, its own surface, and that rect is a panel body like any
+    // other - counted once, in the panel-body class, so the identity below still adds up to the file's count.
+    const bandBody = bodyOf(svg, MAP_BAND);
+    assert.equal(bandBody.unclosed, false, "the mapArea panel's group never closes");
+    assert.equal(bandBody.rects.length, 1, `the mapArea body holds ${bandBody.rects.length} rects where the whole body has 1`);
+    assert.ok(inside(bandBody.rects[0], panels.get(MAP_BAND)), 'the map band draws outside its own panel');
+    inBodies += bandBody.rects.length;
+
     // D-003: the identity. Every rect in the file is inside a panel body, a hit rectangle, a full-screen
     // background, or an overlay plate - and the four groups add up to the file's own count. A rect drawn outside
-    // every panel therefore fails the file instead of slipping past it.
+    // every panel therefore fails the file instead of slipping past it. D-006 added the eighth panel body, the
+    // map's own band: the frame behind the map is a panel body like any other, counted once, in that one class,
+    // and the two backgrounds and four plates are unchanged.
     const all = [...svg.matchAll(/<rect\b([^>]*)\/>/g)];
     const backgrounds = all.filter((m) => {
       const b = box(m[1]);
@@ -292,10 +308,14 @@ for (const viewport of VIEWPORTS) {
   test(`A4 (${where}): no two panels intersect, and everything drawn is inside the screen`, () => {
     const svg = demoScreen({ state: demoState(), viewport }).svg;
     const panels = [...panelRects(svg)];
-    for (let i = 0; i < panels.length; i += 1) {
-      for (let j = i + 1; j < panels.length; j += 1) {
-        assert.equal(overlap(panels[i][1], panels[j][1]), false,
-          `panel ${panels[i][0]} intersects panel ${panels[j][0]}: ${label(panels[i][1])} and ${label(panels[j][1])}`);
+    // D-006: the map's band is the ground the map is drawn on, not a panel floating over the screen - in
+    // landscape the map fills the device under the chrome - so it is not one of the rectangles that must not
+    // intersect. Every other pair still must.
+    const floating = panels.filter(([name]) => name !== MAP_BAND);
+    for (let i = 0; i < floating.length; i += 1) {
+      for (let j = i + 1; j < floating.length; j += 1) {
+        assert.equal(overlap(floating[i][1], floating[j][1]), false,
+          `panel ${floating[i][0]} intersects panel ${floating[j][0]}: ${label(floating[i][1])} and ${label(floating[j][1])}`);
       }
     }
 

@@ -1,0 +1,57 @@
+
+== 844x390
+   map rect        x=133.4 y=8.0 w=577.1 h=374.0 bottom=382.0
+   map share       65.57% of the viewport
+   map frame       x=133.4 y=8.0 w=577.1 h=374.0 bottom=382.0
+   map drawn       x=133.4 y=8.0 w=577.1 h=374.0 bottom=382.0
+   frame padding   left 0.0  right 0.0  top 0.0  bottom 0.0
+   strip        y 0..30  h 30
+   mapArea      y 8..382  h 374
+   rail         y 36..286  h 250
+   leaderboard  y 36..153  h 117
+   card         y 292..390  h 98
+   toast        y 308..331  h 23
+   minimap      y 337..390  h 53
+   actionBar    y 356..390  h 34
+   drawn map       432 polygons, y 8.0..382.0 (drawn rect 8.0..382.0)
+   clip paths      0 in the drawing
+
+== 393x852
+   map rect        x=8.0 y=303.8 w=377.0 h=244.3 bottom=548.2
+   map share       27.51% of the viewport
+   map frame       x=0.0 y=309.8 w=393.0 h=341.2 bottom=651.0
+   map drawn       x=8.0 y=358.3 w=377.0 h=244.3 bottom=602.6
+   frame padding   left 8.0  right 8.0  top 48.4  bottom 48.4
+   strip        y 0..60  h 60
+   rail         y 66..304  h 238
+   card         y 66..304  h 238
+   leaderboard  y 66..208  h 142
+   toast        y 264..304  h 40
+   mapArea      y 310..651  h 341
+   minimap      y 657..773  h 116
+   actionBar    y 779..852  h 73
+   BACKGROUND      y 60..66  6px before rail
+   BACKGROUND      y 651..657  6px before minimap
+   BACKGROUND      y 773..779  6px before actionBar
+   drawn map       432 polygons, y 358.3..602.6 (drawn rect 358.3..602.6)
+   clip paths      0 in the drawing
+
+== 360x800
+   map rect        x=8.0 y=288.5 w=344.0 h=222.9 bottom=511.5
+   map share       26.63% of the viewport
+   map frame       x=0.0 y=294.5 w=360.0 h=315.5 bottom=610.0
+   map drawn       x=8.0 y=340.8 w=344.0 h=222.9 bottom=563.7
+   frame padding   left 8.0  right 8.0  top 46.3  bottom 46.3
+   strip        y 0..60  h 60
+   rail         y 66..289  h 223
+   card         y 66..289  h 223
+   leaderboard  y 66..208  h 142
+   toast        y 249..289  h 40
+   mapArea      y 295..610  h 315
+   minimap      y 616..725  h 109
+   actionBar    y 731..800  h 69
+   BACKGROUND      y 60..66  6px before rail
+   BACKGROUND      y 610..616  6px before minimap
+   BACKGROUND      y 725..731  6px before actionBar
+   drawn map       432 polygons, y 340.8..563.7 (drawn rect 340.8..563.7)
+   clip paths      0 in the drawing

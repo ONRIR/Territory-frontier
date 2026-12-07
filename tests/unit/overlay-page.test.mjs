@@ -23,9 +23,22 @@ const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 function overlayFragment(svg) {
   const start = svg.indexOf('<g data-overlay-root="1"');
   assert.ok(start >= 0, 'the screen has no overlay fragment');
-  const end = svg.indexOf('</g>\n</svg>', start);
-  assert.ok(end > start, 'the overlay fragment is not closed before the map ends');
-  return svg.slice(start, end);
+  // D-006 put the scene inside a moving group and the map's band beside it, so the overlay is no longer the
+  // last group before `</svg>`. Its own nesting is counted instead of guessing what follows it.
+  let depth = 0;
+  const tags = /<g\b|<\/g>/g;
+  tags.lastIndex = start;
+  let match = tags.exec(svg);
+  while (match !== null) {
+    if (match[0] === '</g>') {
+      depth -= 1;
+      if (depth === 0) return svg.slice(start, match.index + 4);
+    } else {
+      depth += 1;
+    }
+    match = tags.exec(svg);
+  }
+  assert.fail('the overlay fragment never closes');
 }
 
 test('A5: the committed page is the build, carries the overlay, and nothing in it is remote or copied', () => {
@@ -96,11 +109,14 @@ test('A5: the inlined page script runs and draws the overlay', () => {
   const script = committed.slice(committed.indexOf(open) + open.length, committed.lastIndexOf('</script>'));
   assert.ok(script.length > 0, 'the page has no inline module script');
 
-  // A stub document is enough: the page's whole drawing is one function call (T-003 D-010). Running
-  // it catches the one thing string checks cannot - two inlined modules declaring the same name.
+  // A stub document and a stub window are enough: the page's whole drawing is one function call
+  // (T-003 D-010), and since T-017 the size it draws at comes from the window it is given. Running it
+  // catches the one thing string checks cannot - two inlined modules declaring the same name.
   const stub = { innerHTML: '', getElementById() { return stub; } };
-  const draw = new Function('document', script);
-  draw(stub);
+  stub.documentElement = { clientWidth: 844, clientHeight: 390 };
+  const win = { innerWidth: 844, innerHeight: 390, document: stub, addEventListener() {} };
+  const draw = new Function('document', 'window', script);
+  draw(stub, win);
   assert.ok(stub.innerHTML.includes('data-overlay-root="1"'), 'the page script drew no overlay');
   assert.ok(stub.innerHTML.includes('data-overlay="labels"'), 'the page script drew no labels');
   assert.ok(stub.innerHTML.includes('data-leaderboard-row'), 'the page script drew no leaderboard');

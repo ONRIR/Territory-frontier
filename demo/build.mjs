@@ -45,6 +45,8 @@ export const PAGE_MODULES = Object.freeze([
   'ui/layout.mjs',
   'ui/draw.mjs',
   'ui/screen.mjs',
+  // T-017: the page's own size. It reads `demoScreen` only when `mountScreen` is called, so it sits after it.
+  'ui/viewport.mjs',
 ]);
 
 const IMPORT_STATEMENT = /(^|\n)[ \t]*import\b[^;\n]*?(?:from[ \t]*)?['"][^'"\n]+['"][ \t]*;?/g;
@@ -84,10 +86,14 @@ function pageScript(root) {
   // layout, the camera, the scene and the drawing, and `demoWorld` builds the world it draws.
   // The test that counts the leaderboard rows calls the same two exports, so neither side can
   // describe a world the other does not have.
+  //
+  // T-017: the page asks the window how big it is and draws at that size, rather than drawing at
+  // `DEMO.viewport` and letting CSS stretch the result (D-002, D-004). `mountScreen` is one call
+  // because the page's behaviour - reading the viewport, drawing, and drawing again on a resize -
+  // is a module a node test drives with a stub window, and the tail has nothing left to get wrong.
   const demo = `
 /* ---- the demo ---- */
-const { svg } = demoScreen({ state: demoState(DEMO) });
-document.getElementById('map').innerHTML = svg;
+mountScreen({ window, document, state: demoState(DEMO) });
 `;
   return bodies.join('\n') + demo;
 }
@@ -101,9 +107,13 @@ export function buildPage({ root }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Territory Frontier - map</title>
 <style>
-  html, body { margin: 0; padding: 0; background: ${BACKGROUND}; }
-  #map { display: block; width: 100%; }
-  #map svg { display: block; width: 100%; height: auto; }
+  /* T-017's O-2: a full-screen page never scrolls, so the fixed box and the drawn size cannot disagree by a
+     scrollbar. The drawing is sized from the space it is drawn into (documentElement.clientWidth), so this rule
+     is a guard rather than the fix. */
+  html, body { margin: 0; padding: 0; overflow: hidden; background: ${BACKGROUND}; }
+  /* T-017's D-004: the svg carries the viewport's own width and height, so nothing here scales it. */
+  #map { position: fixed; inset: 0; }
+  #map svg { display: block; }
 </style>
 </head>
 <body>
