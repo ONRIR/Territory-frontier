@@ -21,3 +21,15 @@ Evidence: `plan.md` step 4; `src/ui/screen.mjs:141-149`; `src/ui/layout.mjs:354`
 Proposed fix: name the layout change that draws the send control's hit rectangle, say where it sits in the strip at each
 of the three sizes A4 tests (844x390, 393x852, 360x800) and what it costs the layout's own tests, and say plainly that A5
 permits this one addition and no other layout change.
+
+## Architect response
+
+Accepted, and the objection is right on the mechanism: `controlsFor` skips an id that has no hit, so a `CONTROL_LIST`
+entry alone draws nothing and A6 would fail at the first press. The plan now names **one layout change, the only one A5
+permits**: the action strip's row list (`src/ui/layout.mjs:354`, aggregated into hits at `:590-611`) gains a `send` row,
+so the strip emits a hit rectangle with the id `action-send`.
+
+Its place is the last row of the strip at every size, so the strip's internal row split changes while **the strip's share
+of the screen does not** - which is why `hud-layout.test.mjs`'s A1/A2 share assertions keep meaning what they mean today.
+What changes there are the row-count assertions, and each is updated to say it now counts one more row rather than being
+deleted. The plan also no longer claims "no layout change"; it names this one and says it is the only one.
