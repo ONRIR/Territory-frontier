@@ -1,6 +1,6 @@
 # O-3 - A water tile on two nations' coasts has no stated owner for its sea icons
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -47,3 +47,12 @@ counted twice, both fail it.
 
 Evidence: `plan.md` revision 2, "What changed in revision 2" row O-3, D-004, the `overlay.mjs` API,
 and the test "A3: the coastal partition gives every water tile to one nation".
+
+## Reviewer resolution
+
+RESOLVED (round 1, by the reviewer). D-004 now takes the option this objection preferred: a coastal
+water tile belongs to the nation with the most owned neighbours on it, ties to the lower player id,
+so the coastal sets partition the water and one mark per hex follows. A dedicated test asserts the
+partition and the tie-break. One condition carries into the code round as its own objection rather
+than an open one here: the demo map contains no water tile with neighbours from two nations - I
+measured it - so the partition test has to run on a constructed map or it cannot fail. That is O-5.
