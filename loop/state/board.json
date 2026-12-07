@@ -1432,6 +1432,14 @@
           "round": 2,
           "state": "CHANGES_REQUESTED",
           "branchHead": "d0e505589667e46435a3c53cabe4b31aee453489"
+        },
+        {
+          "at": "2026-12-07T20:53:02.879Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "CHANGES_REQUESTED",
+          "round": 2,
+          "branchHead": "fd9c467de013032dd2a5216468c15c5a3fe0044b"
         }
       ],
       "reviewBase": null
