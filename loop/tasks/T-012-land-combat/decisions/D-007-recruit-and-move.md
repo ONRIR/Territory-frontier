@@ -104,9 +104,10 @@ discover it from the code.
 The Clarification above states the refusal as the rule. It is not the rule any more: the requester ruled
 that **a move onto an undefended enemy tile takes it, with no fight and no casualties.**
 
-His reason, and it is the one that decides it: his win condition is one nation owning every owned tile, so
-if an undefended tile can never be taken, map control is unreachable and the match cannot be decided by
-the rule he set. A tile with nobody on it is a walk-in, not a battle. This record's destination table
+His reason, and it is the one that decides it: the owner's win condition is one nation owning every owned
+tile, so if an undefended tile can never be taken, map control is unreachable and the match cannot be
+decided by the rule the owner set. The ruling is the requester's, in his message to the architect at
+12:50 EET on 2026-12-07; T-013's D-007 records that provenance. A tile with nobody on it is a walk-in, not a battle. This record's destination table
 already calls the move an attack, and an attack on nothing resolves as a capture.
 
 So the table above was incomplete rather than wrong, and the hole it left is filled by the decision in
