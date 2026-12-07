@@ -141,10 +141,29 @@ gets exactly the bytes T-001 to T-010 produced.
 
 ## On `task.md`'s section 12.5 citation
 
-`task.md`'s "Where this comes from" cites section 12.5's 25-minute quick match. `docs/design/decisions.md`
-D-004, the owner's own rule, supersedes it, and T-008's D-005 revision 3 already says so. Nothing in this
-plan depends on the figure - T-011 has no time budget at all - so this task does not change the file, which
-is the requester's and a protected path. The stale citation is reported to Main rather than edited here.
+`task.md`'s "Where this comes from" cited section 12.5's 25-minute quick match. The owner's decision
+`docs/design/decisions.md` D-004 supersedes it, and **the citation was corrected in `4cd0943`** - an
+`orchestrator:` commit naming Main as authoriser and recorded as A-008 in `loop/state/approvals.json` - so
+the task file now names D-004 and his rule. Nothing in this plan ever depended on the figure: T-011 has no
+time budget at all.
+
+## Mutations run in the code round
+
+Each mutation was applied to the code, the two new test files were run, and the file was restored
+byte-identical afterwards. The gate on the restored tree is 157 pass, 0 fail.
+
+| Mutation | What failed |
+|---|---|
+| the tick advances by two | A1, and every byte comparison after it |
+| a refusal ends the step (`commands.splice` past it) | A2: the command after the refusal was never applied |
+| an idle settlement recorded as `ok: false` | A2's idle case: the settlement took effect, so it is not a refusal |
+| the idle branch allowed to pay the full income | A2's idle case: the tiles-only assertion |
+| a second `end-step` allowed | O-3: the second settlement moved the stocks |
+| the `tick:` line dropped from the byte form | A1 and A4 |
+| a duplicate unit key allowed | A4's duplicate refusal |
+| `mapController` ignoring the second owner | D-007's two-nation case |
+| the `malformed:` prefix dropped | the command tests, four of them |
+| `replay` not checking the entry's tick | A3's out-of-order refusal |
 
 ## Not doing
 

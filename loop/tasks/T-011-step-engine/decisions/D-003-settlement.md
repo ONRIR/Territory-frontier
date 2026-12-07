@@ -53,3 +53,22 @@ function of how many times a caller typed the command - an income multiplier any
 reach, in the task that fixes the command list for every later task. One settlement per nation per step
 is the rule; a nation that wants to end its turn earlier in the step simply places its `end-step` earlier
 in the log.
+
+## Revision 3 - the outcome fields the code produces
+
+The settlement outcomes carry exactly these fields, and the tests assert them by name:
+
+| Case | Outcome |
+|---|---|
+| paid | `{ ok: true, idle: false, income }` |
+| idle | `{ ok: true, idle: true, shortfall: <gold>, income }` - `shortfall` is `stepEconomy`'s own `short` |
+| unapplicable | `{ ok: false, reason }` |
+
+`income` is the object the economy returned and `applyIncome` applied, so a log can be read back against
+the stocks. The step wraps every outcome with `index`, `type` and `playerId`, which is what lets a log
+reader line an outcome up with the command that produced it even when a command was malformed and had no
+valid type of its own.
+
+`createState` throws rather than refusing when a nation cannot pay for its start tile: a setup that cannot
+produce a playable state is a bug in the caller, not a game event, and a refusal there would let a match
+begin with a nation owning nothing.
