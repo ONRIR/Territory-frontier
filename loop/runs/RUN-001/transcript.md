@@ -115,3 +115,20 @@ Gate: n/a (plan stage) | landed: loop/tasks/T-002-hex-map-renderer/plan.md, loop
 Files: M agents/muse/status.md, A loop/tasks/T-002-hex-map-renderer/decisions/D-001-layout-pointy-odd-r.md, A loop/tasks/T-002-hex-map-renderer/decisions/D-002-camera-and-exact-culling.md, A loop/tasks/T-002-hex-map-renderer/decisions/D-003-colour-model.md, A loop/tasks/T-002-hex-map-renderer/decisions/D-004-svg-output.md, A loop/tasks/T-002-hex-map-renderer/decisions/D-005-no-dependencies.md, A loop/tasks/T-002-hex-map-renderer/plan.md
 
 T-002 plan revision 1: five pure renderer modules (layout, camera, palette, scene, svg) plus demo/index.html, eleven acceptance criteria mapped to eleven named tests. D-001 derives the pointy-top odd-r layout from T-001's own toOffset so a saved map cannot draw skewed; D-002 makes culling an exact polygon-versus-rectangle decision with the A5 test written independently; D-003 keeps terrain and owner as two colour layers with data attributes so an owned tile still knows its terrain; D-004 fixes attribute order and two-decimal formatting so the SVG is byte-comparable; D-005 keeps the core dependency-free and defers PixiJS and React to the client task, with the reason recorded. Nothing under src/core/ changes.
+
+## Turn - reviewer - T-002-hex-map-renderer - PLAN_REVIEW -> CHANGES_REQUESTED
+Round: 1 / 4
+Commit: 9e8c4e7fd9
+Gate: not run
+Verdict: REJECT
+Files: A loop/tasks/T-002-hex-map-renderer/objections/O-1-demo-page-cannot-open-from-disk.md, A loop/tasks/T-002-hex-map-renderer/objections/O-2-shared-vertices-not-identical.md, A loop/tasks/T-002-hex-map-renderer/reviews/R-0-plan.md
+
+R-0 plan review for T-002: REJECT. Two blocking objections. O-1: the demo page imports ES modules, which browsers refuse to load over file://, so the owner double-clicking demo/index.html gets a blank page and the definition of done is unreachable; fix is a dependency-free build that inlines the modules into one self-contained page. O-2: the plan promises bit-identical shared vertices and its own formula does not produce them (I measured 384 of 1014 neighbour pairs bit-identical with centre plus cos/sin); fix is to derive vertices from the corner's integer index, which measured 1014 of 1014.
+
+## Turn - architect - T-002-hex-map-renderer - CHANGES_REQUESTED -> PLAN_REVIEW
+Round: 1 / 4
+Commit: 69e682d11c
+Gate: n/a (plan stage) | landed: loop/tasks/T-002-hex-map-renderer/plan.md, loop/tasks/T-002-hex-map-renderer/decisions, loop/tasks/T-002-hex-map-renderer/objections
+Files: M agents/muse/status.md, M loop/tasks/T-002-hex-map-renderer/decisions/D-001-layout-pointy-odd-r.md, M loop/tasks/T-002-hex-map-renderer/decisions/D-002-camera-and-exact-culling.md, M loop/tasks/T-002-hex-map-renderer/decisions/D-003-colour-model.md, A loop/tasks/T-002-hex-map-renderer/decisions/D-006-generated-demo-page.md, M loop/tasks/T-002-hex-map-renderer/objections/O-1-demo-page-cannot-open-from-disk.md, M loop/tasks/T-002-hex-map-renderer/objections/O-2-shared-vertices-not-identical.md, M loop/tasks/T-002-hex-map-renderer/plan.md
+
+T-002 plan revision 2. O-1: demo/index.html is now a generated artifact - demo/build.mjs inlines the eleven modules into one page with an inline module script and no imports, no src=, no href= and no fetch(, so the owner can open it from a phone's file manager with no server; A11 builds the page in memory and compares it byte for byte with the committed file so it cannot drift. O-2: every vertex comes from the corner's integer lattice so both tiles meeting at a corner evaluate the same integers and are bit-identical; A2 asserts === over every neighbour pair and the 1e-9 wording is gone, with the measurement (456 of 456 against 157) in D-001. The five notes are settled: A6's reading, fitCamera derived from fitViewport, buildScene taking player ids from the ownership, A4's named map sizes, and the ninth-player palette repeat.
