@@ -547,3 +547,17 @@ limit is in its own commit message.
 One defect found by the new end-to-end test and fixed in the same commit: the skip log read a variable
 declared inside the reviewer branch, so it threw a ReferenceError the first time the skip actually fired. The
 first version of the tests missed it because their fixture never reached the skip path.
+
+## 2026-12-07 14:45 - T-014's plan submitted: PLAN_REVIEW round 0, candidate 443434a
+
+`loop/tasks/T-014-playable-screen/plan.md` (revision 1) and four decisions. The gap it closes, read from the
+code rather than assumed: `demoScreen` takes `{ map, ownership, turn }` and not a state, and the controls draw
+with no commands behind them. The plan makes a control a hit rectangle plus a command from one list (D-001),
+gives `demoScreen` the state and the step's commands and has it return the bytes, the state, the controls and
+the refusals (D-002), removes the two PLACEHOLDER fields rather than renaming them (D-003), and decides the
+churn as far as a screen task can (D-004): power and supply on the selected tile, FORTIFY and SUPPLY issuing
+real commands, a cornered AI surrendering under `cannotRecover`, and the rule itself asked of the owner with
+the measured case instead of changed inside a UI task.
+
+Board: T-014 PLAN_REVIEW round 0/4, turn reviewer, candidate 443434a. State on main 165ed5b, pushed by hand
+after the submit's own push failed. `agent/architect` at 443434a.
