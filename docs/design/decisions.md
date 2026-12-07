@@ -116,3 +116,34 @@ the next agent reads the rule rather than the conversation it came from.
 rests on our reading of the two recordings and the write-up, not on the originals, which are not tracked in this
 repository: no `.mp4`, `.pdf` or `.bin` is in it. The owner has been asked whether he wants them committed. Until he
 answers, that section is a record of what was seen, not a copy of what was sent.
+
+### D-006 - The cell size is the look, until the simulation owns area smaller than a cell
+
+**Ruling of the owner's deliberation, relayed by Main at 21:51 EET on 2026-12-07.** He asked the Architect and the
+Reviewer to deliberate on one question - at 4,000+ land units, does raising the cell count produce organic borders, or
+does the ownership representation itself have to change - and the Reviewer refused the Architect's answer. Both are
+recorded here, the position and the refusal, so a later reader sees the argument and not only the winner.
+
+- **The rule.** The cell size is the look, until the simulation owns area smaller than a cell. A border that is drawn
+  finer than the ownership unit is either a second description of the border or fractional ownership under another
+  name, and neither is free.
+- **The route.** The count goes up, and the drawing method is what has to carry it: canvas with incremental rendering,
+  judged on the owner's own device at the escalating counts. The density experiment's measurements are the evidence
+  for the route (his Realme 10: canvas at 4,000 is 14.56 ms a frame and 46.9 fps; SVG at 4,000 is 10.7 fps), and the
+  engine step inside that benchmark is a stand-in, so it says nothing about our engine's cost.
+- **The Architect's diagnosis is kept.** Raising the count only shrinks the step of the staircase; it does not make
+  the edge organic. That sentence stands.
+- **The Architect's scalar field is refused, on two grounds.** If the step moves the scalar and the rules read it, it
+  is fractional ownership under another name and carries the whole re-baseline list. If the rules do not read it, it
+  is a second description of the border that the truth does not know about, and it is serialised state, which makes it
+  worse than a drawing choice.
+- **The geometry that settles it.** At 432 cells a cell is 15.7 px. A contour constrained to stay inside owned cells
+  can only cut inward, at most half a cell - 7.8 px - and only on the convex side; it can never fill a notch. So it
+  hides half the staircase and pays by painting up to 7.8 px of a nation's own ground as not its own at every corner
+  (54 corners per nation on the demo), and a 45-degree border cannot come straight at 432 cells under that constraint
+  at all. The midpoint curve fails harder and is refused under D-002's own rule, because it paints a nation's ground
+  as not its: it breaks at a one-cell isthmus (the corridor vanishes), at a saddle (it draws a land bridge the engine
+  did not give, changing connectivity), and at a one-cell enclave (it shrinks to a blob).
+- **The held alternative, stated as held and not started.** Fractional ownership restricted to border cells, where the
+  scalar is the truth and the rules read it. That is an engine change with its own re-baseline list and its own
+  decision, and it is not started now.
