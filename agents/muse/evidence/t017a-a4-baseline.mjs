@@ -15,6 +15,7 @@
  * number is the drawing's own cost and not a second implementation of it.
  */
 import { execFileSync } from 'node:child_process';
+import os from 'node:os';
 import { demoScreen, demoState, DEMO } from '../../../src/ui/screen.mjs';
 import { mountScreen } from '../../../src/ui/viewport.mjs';
 import { fitCamera } from '../../../src/render/camera.mjs';
@@ -47,8 +48,48 @@ const count = (re) => (svg.match(re) || []).length;
  */
 const FRAMES_PER_STEP = 12;
 const frameAttrs = [];
-const stubBand = { setAttribute(name, value) { frameAttrs.push([name, String(value)]); }, getAttribute() { return null; } };
-const stubElement = { innerHTML: '', querySelector: (s) => (s === '[data-band="1"]' ? stubBand : null) };
+/*
+ * O-10: the element count is measured, not typed. Every element the frame can reach is wrapped, so a write to it -
+ * an attribute through `setAttribute`, or its own `innerHTML` - is recorded against that element, and
+ * `elementsRewritten` is the size of the set that results. The old field was the literal 1 beside a stub that only
+ * exposed one element, so it could not have reported anything else; this one reports 2 the day a frame rewrites the
+ * drawing as well as the band, which is the regression A4 is meant to catch.
+ */
+const touched = new Map();
+const BAND = 'the band path, [data-band="1"]';
+const CONTAINER = 'the map container, #map';
+function watch(element, name) {
+  return new Proxy(element, {
+    get(target, prop) {
+      if (prop === 'setAttribute') {
+        return (attr, value) => {
+          if (!touched.has(name)) touched.set(name, new Set());
+          touched.get(name).add(`attribute:${attr}`);
+          frameAttrs.push([attr, String(value)]);
+          target.setAttribute(attr, value);
+        };
+      }
+      if (prop === 'querySelector') {
+        return (selector) => {
+          const found = target.querySelector(selector);
+          return found ? watch(found, BAND) : null;
+        };
+      }
+      const value = target[prop];
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+    set(target, prop, value) {
+      if (prop === 'innerHTML') {
+        if (!touched.has(name)) touched.set(name, new Set());
+        touched.get(name).add('innerHTML');
+      }
+      target[prop] = value;
+      return true;
+    },
+  });
+}
+const stubBand = { attrs: {}, setAttribute(name, value) { this.attrs[name] = String(value); }, getAttribute(name) { return this.attrs[name] ?? null; } };
+const stubElement = watch({ innerHTML: '', querySelector: (s) => (s === '[data-band="1"]' ? stubBand : null) }, CONTAINER);
 const stubWindow = {
   innerWidth: VIEWPORT.width,
   innerHeight: VIEWPORT.height,
@@ -64,10 +105,11 @@ const frameScreen = mountScreen({ window: stubWindow, document: stubWindow.docum
 const htmlAfterMount = stubElement.innerHTML;
 const bandBytes = Buffer.byteLength(bandPath);
 frameAttrs.length = 0;
+touched.clear();
 const oneFrame = frameScreen.advance(1);
 const frameWrote = {
-  elementsRewritten: 1,
-  element: 'the band path, [data-band="1"]',
+  elementsRewritten: touched.size,
+  elements: [...touched.keys()],
   attributesWritten: frameAttrs.length,
   bandPathBytes: bandBytes,
   bandStrokeWidth: oneFrame.width,
@@ -79,6 +121,9 @@ const frameWrote = {
 
 console.log(JSON.stringify({
   commit: execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim(),
+  // O-10: a timing without a machine cannot be reproduced or compared. Two runs of this script on the same code were
+  // 11.9 ms and 15.3 ms apart; a reader has to be able to tell whether that is the hardware, the load or the picture.
+  machine: { platform: os.platform(), release: os.release(), cpu: (os.cpus()[0] || {}).model || 'unknown', cores: os.cpus().length },
   state: 'demoState() - the state the page draws',
   viewport: `${VIEWPORT.width}x${VIEWPORT.height}`,
   runs: RUNS,
