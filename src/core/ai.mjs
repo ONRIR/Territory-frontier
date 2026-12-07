@@ -1,0 +1,391 @@
+/**
+ * One AI nation (T-013).
+ *
+ * `decide(state, playerId, seed, pending)` returns the command list for one nation's step. It is a pure
+ * function of its arguments: no clock, no `Math.random`, and every tie it meets is broken by a generator
+ * seeded from the match seed, the tick and the nation (D-003).
+ *
+ * Six rungs, in the order D-001 argues for, each spending what the rung above it left:
+ *
+ *   1. settle      the settlement that pays for everything else, ordered last because it closes the step
+ *   2. fight       attack where the engine's own power says the odds are mine, and walk into a tile
+ *                  nobody is holding (D-007's ruling: an undefended tile is taken, no fight, no points)
+ *   3. expand      free land cheapest first, tie-broken towards the enemy
+ *   4. build       a surplus that is idle earns nothing
+ *   5. recruit     to the army the front needs and the income can keep
+ *   6. march       surplus stacks towards the enemy, so the fight rung can reach it
+ *
+ * Legality is by construction (D-002): every command is validated on a clone of the state advanced by the
+ * orders the nations before this one have already committed, using the engine's own `step` as the oracle.
+ * A command the engine would refuse is never issued.
+ *
+ * The money rule is D-006, and the arithmetic is the settlement's: a nation settles at
+ * `balance - spend + gross - upkeep`, so a step may spend at most `balance + gross - upkeep` and the
+ * settlement is never refused for want of gold. The army is capped so its upkeep stays under the gross
+ * income, because a nation whose army costs more than its tiles earn is a nation digging.
+ */
+
+import { key, neighbors, distance } from './hex.mjs';
+import { tilesInOrder } from './map.mjs';
+import { expansionCost } from './expansion.mjs';
+import { createTreasury, nationUpkeep, nationYield } from './economy.mjs';
+import { powerOf } from './combat.mjs';
+import { recordsAt, recordsOf, UNIT_TYPES } from './army.mjs';
+import { createOwnership } from './ownership.mjs';
+import { createLedger } from './ledger.mjs';
+import { createBuildings, BASE_COST, BUILDING_TYPES } from './buildings.mjs';
+import { createRng } from './rng.mjs';
+import { step } from './simulation.mjs';
+
+/** The attack margin (D-005): 3/2, compared in integers so no float ever enters the decision. */
+export const ATTACK_NUMERATOR = 3;
+export const ATTACK_DENOMINATOR = 2;
+
+/** Below this many enemy tiles the margin drops to nothing: a nation that is nearly gone cannot be waited out. */
+export const NEAR_DEAD_TILES = 5;
+
+/** The unit a nation raises when it is holding ground rather than taking it (D-005). */
+export const HOLD_UNIT = 'engineers';
+export const LINE_UNIT = 'infantry';
+
+/** The army's bill stays under this share of the gross income, so lost ground does not break the settlement. */
+export const ARMY_MARGIN = 0.75;
+
+const at = (q, r) => ({ q, r });
+
+/** A deterministic seed for one nation's tie-breaks: same match seed, tick and nation, same choices. */
+function tieSeed(seed, tick, playerId) {
+  let hash = 2166136261 >>> 0;
+  const text = `${seed}:${tick}:${playerId}`;
+  for (let i = 0; i < text.length; i += 1) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 16777619) >>> 0;
+  }
+  return hash;
+}
+
+/**
+ * An exact copy of a state, built from the parts' own published entries. The clone is what makes the
+ * legality check honest: the engine validates against a state, so the AI needs one it may spend.
+ */
+export function cloneState(state) {
+  const ownership = createOwnership();
+  for (const [k, owner] of state.ownership.entries()) {
+    const [q, r] = k.split(',').map(Number);
+    ownership.claim({ q, r }, owner, state.map);
+  }
+  for (const [playerId, k] of state.ownership.startEntries()) {
+    const [q, r] = k.split(',').map(Number);
+    ownership.setStart(playerId, { q, r }, state.map);
+  }
+  // Buildings are rebuilt through the module's own `build`, which charges gold and checks the tile's owner.
+  // Both checks are worked around rather than skipped: the payer is a ledger with room in it, so a rebuild
+  // cannot drop a building silently, and each building is placed on a throwaway ownership that gives its
+  // owner the tile - because a captured tile keeps the building the previous owner raised on it, and that
+  // building has to be in the clone even though its owner no longer owns the ground.
+  const payer = createLedger(Object.fromEntries(Object.keys(state.taxLevels).map((playerId) => [playerId, 1_000_000_000])));
+  const payerTreasury = createTreasury();
+  const buildings = createBuildings();
+  for (const entry of state.buildings.entries()) {
+    const holder = createOwnership();
+    const claimed = holder.claim({ q: entry.q, r: entry.r }, entry.playerId, state.map);
+    if (!claimed.ok) throw new Error(`cannot place ${entry.type} at ${entry.q},${entry.r} in the clone: ${claimed.reason}`);
+    const placed = buildings.build({
+      map: state.map,
+      ownership: holder,
+      ledger: payer,
+      treasury: payerTreasury,
+      playerId: entry.playerId,
+      tile: { q: entry.q, r: entry.r },
+      type: entry.type,
+      level: entry.level,
+    });
+    if (!placed.ok) throw new Error(`cannot rebuild ${entry.type} at ${entry.q},${entry.r} in the clone: ${placed.reason}`);
+  }
+  const ledger = createLedger(Object.fromEntries(state.ledger.entries()));
+  const treasury = createTreasury();
+  for (const [playerId, resource, amount] of state.treasury.entries()) treasury.credit(playerId, resource, amount);
+  return {
+    map: state.map,
+    ownership,
+    ledger,
+    treasury,
+    buildings,
+    units: state.units.map((unit) => ({ ...unit })),
+    taxLevels: { ...state.taxLevels },
+    tick: state.tick,
+  };
+}
+/** Every tile on the map that another nation owns. */
+function enemyTiles(state, playerId) {
+  return tilesInOrder(state.map).filter((tile) => {
+    const owner = state.ownership.ownerOf(tile);
+    return owner !== null && owner !== playerId;
+  });
+}
+
+const gapTo = (tile, tiles) => (tiles.length ? Math.min(...tiles.map((other) => distance(at(tile.q, tile.r), at(other.q, other.r)))) : 0);
+
+/**
+ * The command list for one nation's step. `pending` is what the nations before it have already committed
+ * this step; it is applied to the clone first, so this nation plans against the state it will actually
+ * meet (D-002, D-004).
+ */
+export function decide(state, playerId, seed = 0, pending = []) {
+  const scratch = cloneState(state);
+  if (pending.length) {
+    step({ state: scratch, commands: pending });
+    scratch.tick = state.tick;
+  }
+  const rng = createRng(tieSeed(seed, state.tick, playerId));
+  const orders = [];
+
+  /** Apply a candidate on the clone through the engine. A check is not a step, so the tick is restored. */
+  const tryOn = (command) => {
+    const tick = scratch.tick;
+    const { outcomes } = step({ state: scratch, commands: [command] });
+    scratch.tick = tick;
+    return outcomes[0];
+  };
+  const accepted = (command) => {
+    const outcome = tryOn(command);
+    if (!outcome.ok) return false;
+    orders.push(command);
+    return true;
+  };
+
+  /**
+   * What the settlement will see: the balance now, the army and buildings' bill, and the tiles' gross.
+   * A step may spend at most `balance + gross - upkeep`, because that is the arithmetic the settlement
+   * runs (D-006): a negative net income the balance cannot cover is a refused settlement, and a refused
+   * settlement is a wasted step the nation never earns back.
+   */
+  const settlement = () => {
+    const bill = nationUpkeep({ map: scratch.map, ownership: scratch.ownership, playerId, buildings: scratch.buildings, units: scratch.units });
+    const crop = nationYield({ map: scratch.map, ownership: scratch.ownership, playerId, taxLevel: scratch.taxLevels[playerId], buildings: scratch.buildings });
+    return {
+      balance: scratch.ledger.balanceOf(playerId),
+      upkeep: bill.ok ? bill.upkeep.gold : 0,
+      gross: crop.ok ? crop.yield.gold : 0,
+    };
+  };
+  const canPay = (cost, upkeepDelta = 0) => {
+    const now = settlement();
+    return now.balance - cost + now.gross - (now.upkeep + upkeepDelta) >= 0;
+  };
+
+  const enemies = enemyTiles(scratch, playerId);
+  const ownedTiles = () => tilesInOrder(scratch.map).filter((tile) => scratch.ownership.ownerOf(tile) === playerId);
+  const mine = ownedTiles();
+  const yieldNow = nationYield({ map: scratch.map, ownership: scratch.ownership, playerId, taxLevel: scratch.taxLevels[playerId], buildings: scratch.buildings });
+  const upkeepNow = nationUpkeep({ map: scratch.map, ownership: scratch.ownership, playerId, buildings: scratch.buildings, units: scratch.units });
+  const gross = yieldNow.ok ? yieldNow.yield.gold : 0;
+  const upkeep = upkeepNow.ok ? upkeepNow.upkeep.gold : 0;
+  const losing = enemies.length > mine.length;
+  /** Among candidates that score the same, the seeded generator chooses - so a different seed is a different match. */
+  const tieBreak = (tied) => (tied.length === 1 ? tied[0] : tied[Math.floor(rng() * tied.length)]);
+
+  // Rung 2: fight, where the engine's own power says the odds are mine. A tile nobody holds is a walk-in
+  // (D-007's ruling), so it is taken before any contested tile: it costs nothing and denies production.
+  const fights = [];
+  for (const stack of recordsOf(scratch.units, playerId)) {
+    for (const neighbour of neighbors(stack.q, stack.r)) {
+      const tile = scratch.map.tiles.get(key(neighbour.q, neighbour.r));
+      if (!tile || tile.terrain === 'water') continue;
+      const owner = scratch.ownership.ownerOf(tile);
+      if (owner === null || owner === playerId) continue;
+      const attackers = recordsAt(scratch.units, playerId, at(stack.q, stack.r));
+      const defenders = recordsAt(scratch.units, owner, at(tile.q, tile.r));
+      if (defenders.length === 0) {
+        fights.push({ stack, tile, free: true, ratio: Number.POSITIVE_INFINITY });
+        continue;
+      }
+      const attacking = powerOf({ map: scratch.map, ownership: scratch.ownership, buildings: scratch.buildings, playerId, tile: scratch.map.tiles.get(key(stack.q, stack.r)), units: attackers, role: 'attacker' });
+      const defending = powerOf({ map: scratch.map, ownership: scratch.ownership, buildings: scratch.buildings, playerId: owner, tile, units: defenders, role: 'defender' });
+      if (!attacking.ok || !defending.ok) continue;
+      const nearDead = enemies.length <= NEAR_DEAD_TILES;
+      if (!nearDead && attacking.P * ATTACK_DENOMINATOR < ATTACK_NUMERATOR * defending.P) continue;
+      fights.push({ stack, tile, free: false, ratio: attacking.P / defending.P });
+    }
+  }
+  fights.sort((a, b) => (b.free - a.free) || (b.ratio - a.ratio) || (a.tile.q - b.tile.q) || (a.tile.r - b.tile.r));
+  // Garrison: one move per stack per step, and the stack that takes a tile stays on it.
+  const committed = new Set();
+  for (const fight of fights) {
+    const stackKey = `${fight.stack.q},${fight.stack.r},${fight.stack.type}`;
+    if (committed.has(stackKey)) continue;
+    const record = recordsAt(scratch.units, playerId, at(fight.stack.q, fight.stack.r)).find((unit) => unit.type === fight.stack.type);
+    if (!record) continue;
+    // A stack can be too big to supply: the engine's power refuses a force it cannot feed, and a stack
+    // that never attacks because it is unsupplied is a stack that sits still for ever. So the count
+    // halves until the engine will resolve it, and the biggest resolvable force attacks.
+    let count = record.count;
+    let issued = false;
+    while (count >= 1 && !issued) {
+      const force = recordsAt(scratch.units, playerId, at(fight.stack.q, fight.stack.r)).filter((unit) => unit.type === fight.stack.type);
+      if (force.length === 0) break;
+      const probe = powerOf({ map: scratch.map, ownership: scratch.ownership, buildings: scratch.buildings, playerId, tile: scratch.map.tiles.get(key(fight.stack.q, fight.stack.r)), units: [{ ...force[0], count }], role: 'attacker' });
+      if (probe.ok) {
+        issued = accepted({ type: 'move', playerId, from: at(fight.stack.q, fight.stack.r), to: at(fight.tile.q, fight.tile.r), unit: fight.stack.type, count });
+      }
+      if (!issued) count = Math.floor(count / 2);
+    }
+    if (issued) committed.add(stackKey);
+  }
+
+  // Rung 3: free land, cheapest first, tie-broken towards the enemy. The land budget is what the
+  // settlement can carry (D-006), so no expand can make the settlement unpayable.
+  // The land budget is a share of the step's income, not the whole treasury (D-001): a nation that spends
+  // every coin on land owns the map and has nothing left to take it with. Half the income stays for the army.
+  const armyShare = Math.ceil(gross / 2);
+  const landBudget = () => scratch.ledger.balanceOf(playerId) + gross - upkeep - armyShare;
+  for (;;) {
+    const budget = landBudget();
+    let best = null;
+    for (const tile of tilesInOrder(scratch.map)) {
+      if (tile.terrain === 'water') continue;
+      if (scratch.ownership.ownerOf(tile) !== null) continue;
+      const touching = neighbors(tile.q, tile.r).some((neighbour) => {
+        const other = scratch.map.tiles.get(key(neighbour.q, neighbour.r));
+        return other ? scratch.ownership.ownerOf(other) === playerId : false;
+      });
+      if (!touching) continue;
+      const cost = expansionCost({ map: scratch.map, ownership: scratch.ownership, playerId, tile });
+      if (cost > budget) continue;
+      if (!canPay(cost)) continue;
+      const score = cost * 4 + gapTo(tile, enemies);
+      if (!best || score < best.score) best = { score, tied: [{ tile }] };
+      else if (score === best.score) best.tied.push({ tile });
+    }
+    if (!best) break;
+    const chosen = tieBreak(best.tied);
+    if (!accepted({ type: 'expand', playerId, tile: at(chosen.tile.q, chosen.tile.r) })) break;
+  }
+
+  // Rung 4: a building, when the treasury has more than the next two settlements need. The cheapest type
+  // on a tile that holds none, so the surplus is doing something instead of sitting in the ledger.
+  const spare = () => scratch.ledger.balanceOf(playerId) + gross - upkeep - 2 * upkeep;
+  if (ownedTiles().length > 0 && spare() > 0) {
+    const cheapest = BUILDING_TYPES
+      .map((building) => ({ building, cost: BASE_COST[building] ?? Number.POSITIVE_INFINITY }))
+      .sort((a, b) => (a.cost - b.cost) || (a.building < b.building ? -1 : 1))[0];
+    if (cheapest && Number.isFinite(cheapest.cost) && cheapest.cost <= spare()) {
+      for (const tile of ownedTiles()) {
+        const held = scratch.buildings.entries().some((entry) => entry.playerId === playerId && entry.q === tile.q && entry.r === tile.r);
+        if (held) continue;
+        if (!canPay(cheapest.cost)) break;
+      if (accepted({ type: 'build', playerId, tile: at(tile.q, tile.r), building: cheapest.building, level: 1 })) break;
+      }
+    }
+  }
+
+  // Rung 5: recruit along the whole front, not at one point. The army is capped by the income (D-006):
+  // a unit costs gold every step for ever, so the bill is what bounds the army, never the treasury. Men go
+  // on every owned tile that touches an enemy tile, because a border held at one point is a border the
+  // other nation walks around - and an enemy tile with nobody on it is a free capture (D-007).
+  const touchesEnemy = (tile) => neighbors(tile.q, tile.r).some((neighbour) => {
+    const other = scratch.map.tiles.get(key(neighbour.q, neighbour.r));
+    if (!other) return false;
+    const owner = scratch.ownership.ownerOf(other);
+    return owner !== null && owner !== playerId;
+  });
+  const front = ownedTiles().filter(touchesEnemy);
+  const targets = front.length > 0 ? front : [...ownedTiles()].sort((a, b) => (gapTo(a, enemies) - gapTo(b, enemies)) || (a.q - b.q) || (a.r - b.r)).slice(0, 3);
+  const unit = losing ? HOLD_UNIT : LINE_UNIT;
+  for (let pass = 0; pass < 64; pass += 1) {
+    let placed = false;
+    // One supply unit in every eight: a stack the supply cannot feed is a stack the engine will not let
+    // fight, and a nation that never brings supply can never field a force big enough to take a held tile.
+    const raising = pass % 8 === 0 ? 'supply' : unit;
+    const row = UNIT_TYPES[raising];
+    for (const tile of targets) {
+      const current = nationUpkeep({ map: scratch.map, ownership: scratch.ownership, playerId, buildings: scratch.buildings, units: scratch.units });
+      const bill = current.ok ? current.upkeep.gold : upkeep;
+      if (bill + row.upkeep > Math.floor(gross * ARMY_MARGIN)) break;
+      if (scratch.ledger.balanceOf(playerId) < row.cost) break;
+      if (!canPay(row.cost, row.upkeep)) break;
+      if (accepted({ type: 'recruit', playerId, tile: at(tile.q, tile.r), unit: raising, count: 1 })) placed = true;
+    }
+    if (!placed) break;
+  }
+
+  // Rung 6: march the surplus to the front, and join stacks where they meet.
+  //
+  // The march is a breadth-first field over the nation's own ground, rooted at the tiles that touch an
+  // enemy tile, so a stack walks downhill to the nearest fighting tile even when the straight line to the
+  // enemy runs through water or through ground it does not hold. A "move towards the nearest enemy tile"
+  // rule cannot do that: on a hex grid it stalls on a plateau, and behind water it never arrives at all -
+  // measured, a nation with 653 men sat twenty hexes from the enemy's last two tiles for a hundred steps.
+  if (enemies.length) {
+    const field = new Map();
+    const queue = [];
+    for (const tile of ownedTiles()) {
+      if (!touchesEnemy(tile)) continue;
+      field.set(key(tile.q, tile.r), 1);
+      queue.push(tile);
+    }
+    while (queue.length > 0) {
+      const tile = queue.shift();
+      const depth = field.get(key(tile.q, tile.r));
+      for (const neighbour of neighbors(tile.q, tile.r)) {
+        const next = scratch.map.tiles.get(key(neighbour.q, neighbour.r));
+        if (!next || next.terrain === 'water') continue;
+        if (scratch.ownership.ownerOf(next) !== playerId) continue;
+        const k = key(next.q, next.r);
+        if (field.has(k)) continue;
+        field.set(k, depth + 1);
+        queue.push(next);
+      }
+    }
+
+    for (const stack of [...recordsOf(scratch.units, playerId)]) {
+      const from = at(stack.q, stack.r);
+      const here = field.get(key(from.q, from.r));
+      if (here === undefined || here <= 1) continue;
+      if (committed.has(`${stack.q},${stack.r},${stack.type}`)) continue;
+      let best = null;
+      for (const neighbour of neighbors(from.q, from.r)) {
+        const tile = scratch.map.tiles.get(key(neighbour.q, neighbour.r));
+        if (!tile || tile.terrain === 'water') continue;
+        const depth = field.get(key(tile.q, tile.r));
+        if (depth === undefined || depth >= here) continue;
+        if (!best || depth < best.depth) best = { tile, depth };
+      }
+      if (!best) continue;
+      const record = recordsAt(scratch.units, playerId, from).find((entry) => entry.type === stack.type);
+      if (!record) continue;
+      accepted({ type: 'move', playerId, from, to: at(best.tile.q, best.tile.r), unit: stack.type, count: record.count });
+    }
+
+    // Join: a stack behind the front walks onto a bigger neighbour, so the next step can attack at the
+    // margin. Joining is not tidiness - two stacks of a hundred facing a hundred and fifty each never
+    // reach 3/2 while the two of them together do.
+    for (const stack of [...recordsOf(scratch.units, playerId)]) {
+      const from = at(stack.q, stack.r);
+      const here = field.get(key(from.q, from.r));
+      if (here === undefined || here <= 1) continue;
+      const mineHere = recordsAt(scratch.units, playerId, from).find((entry) => entry.type === stack.type);
+      if (!mineHere) continue;
+      if (committed.has(`${stack.q},${stack.r},${stack.type}`)) continue;
+      let join = null;
+      for (const neighbour of neighbors(from.q, from.r)) {
+        const tile = scratch.map.tiles.get(key(neighbour.q, neighbour.r));
+        if (!tile || tile.terrain === 'water') continue;
+        if (scratch.ownership.ownerOf(tile) !== playerId) continue;
+        const there = recordsAt(scratch.units, playerId, at(tile.q, tile.r)).find((entry) => entry.type === stack.type);
+        if (!there || there.count <= mineHere.count) continue;
+        if (!join || there.count > join.count) join = { tile, count: there.count };
+      }
+      if (!join) continue;
+      accepted({ type: 'move', playerId, from, to: at(join.tile.q, join.tile.r), unit: stack.type, count: mineHere.count });
+    }
+  }
+
+  // Rung 1, ordered last because it closes the step: the settlement. It is always legal - a nation that
+  // cannot cover its upkeep settles idle and pays a reduced income rather than being refused.
+  // The settlement, ordered last because it closes the step - and only when it is payable. A nation whose
+  // army outruns its income after losing ground cannot settle at all; ordering it anyway would be a
+  // refused command, so it settles nothing and spends nothing until the arithmetic allows it again (D-006).
+  if (canPay(0)) orders.push({ type: 'end-step', playerId });
+  return orders;
+}

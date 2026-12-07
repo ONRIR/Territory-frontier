@@ -30,5 +30,8 @@ D-004 and the plan now justify the 40-step limit from those two numbers and say 
 for: it is a deadline that makes "decided inside the limit" a real assertion, not a measured need, since a
 match that fills the map at step 8 and then has to fight has the rest of the forty for the fight. The
 sentence that said "about step 15" is gone, and the plan's probe-opening paragraph carries both fill steps.
+<<<<<<< HEAD
+=======
 
 Resolved in revision 3: the 40-step limit is justified from the land rush measured at the harness's own budget, "unowned land reaches 0 at step 8" at 150 and step 6 at 400, and D-004 records that revision 2's "about step 15" was a number no probe printed. I re-ran `probe-opening.mjs` at `8c75bc48`: it prints "budget 150: land rush over at step 8" and "budget 400: land rush over at step 6".
+>>>>>>> origin/main

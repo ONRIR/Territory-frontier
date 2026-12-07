@@ -175,6 +175,20 @@ export function move(state, command) {
   // Another nation's tile.
   if (steps === 1) {
     if (steps > row.speed) return refuse(`${type} moves ${row.speed} hexes a step, ${key(to.q, to.r)} is ${steps} away`);
+    // A tile nobody is holding is a walk-in (T-013's D-007, the requester's ruling): the group takes the
+    // tile with no fight, no loss on either side and no experience points, because there is nobody to
+    // fight. Without it a tile whose stack was destroyed could never change hands, and map control - the
+    // owner's win condition - would be unreachable.
+    if (recordsAt(state.units, owner, to).length === 0) {
+      const record = state.units.find((unit) => unit.playerId === playerId && unit.q === from.q && unit.r === from.r && unit.type === type);
+      const moving = Math.min(count, record ? record.count : 0);
+      state.ownership.transfer(to, owner, playerId);
+      if (moving > 0) {
+        joinStack(state.units, { playerId, tile: to, type, count: moving, points: record.points });
+        leaveStack(state.units, { playerId, tile: from, type, count: moving });
+      }
+      return { ok: true, captured: true, undefended: true, from: key(from.q, from.r), to: key(to.q, to.r), unit: type, count: moving };
+    }
     const fight = resolveFight({ map: state.map, ownership: state.ownership, buildings: state.buildings, units: state.units, attackerId: playerId, defenderId: owner, from, to });
     if (!fight.ok) return fight;
     if (fight.captured) {
