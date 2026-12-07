@@ -595,8 +595,16 @@
           "role": "architect",
           "state": "PLAN",
           "round": 0
+        },
+        {
+          "at": "2026-12-07T08:23:52.773Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 0
         }
-      ]
+      ],
+      "reviewBase": null
     },
     "T-010-supply": {
       "id": "T-010-supply",
