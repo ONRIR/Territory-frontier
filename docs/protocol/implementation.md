@@ -213,13 +213,13 @@ The same rule for the human operating the loop: repair the machinery, never the 
 state that the machine failed to record is reconciled as a reconciliation, labelled as one in
 the board's history - it is never passed off as a normal transition.
 
-## 7b. The one operator grant: task registration for T-003
+## 7b. The operator grants: task registration
 
 `loop/tasks/*/task.md` and `acceptance.md` are the requester's, not either role's: a role that
 could write its own acceptance criteria could write itself an easy task, so both paths are
 protected and `submit` refuses them for both roles. That is the rule, and it holds.
 
-One exception exists, and it is recorded here so it is visible rather than looking like a scope
+The grants that exist are recorded here so they are visible rather than looking like a scope
 leak. On 2026-12-07 the operator granted the Architect the write to
 `loop/tasks/T-003-screen-hud/{task.md,acceptance.md}` and
 `loop/tasks/T-004-map-overlays/{task.md,acceptance.md}`, so the loop could start its own next
@@ -233,9 +233,24 @@ tasks from the owner's mockup without waiting for a human to type the task notes
 
 The files were first committed at `f38bb0c` by the Architect acting as requester before the grant
 was written down; the operator granted it afterwards, having read them. The sequence is recorded
-as it happened rather than tidied into a clean order. Every other task's `task.md` and
-`acceptance.md` remain outside both roles' write scopes, and the Reviewer's objection that no role
-may give itself a task stands as the reason this section exists.
+as it happened rather than tidied into a clean order.
+
+The second grant, made the same day, is
+`loop/tasks/T-006-label-overlap/{task.md,acceptance.md}`, on the same terms: specific to that
+task id and those two paths, content-neutral, and one-way like the first. It covers the change
+to criterion A2 at `f14adbb` as well as the two files as first committed at `07f6ab3`. That
+amendment was made on the operator's direction, after the Architect measured that A2's first
+wording - a byte-identical page on the demo - could not be true once the guard stopped rejecting
+placements that were right, which
+`loop/tasks/T-006-label-overlap/evidence/guard-in-mixed-space.txt` records, and the operator
+read the amended criterion. The order came from the operator on 2026-12-07 and this line was
+written afterwards, once the files had already been committed: the record shows what happened
+rather than pretending the paperwork came first. The Reviewer raised the missing line as O-1 on
+T-006; it is answered here by the operator, not by the Architect.
+
+Every task without a grant of its own has its `task.md` and `acceptance.md` outside both roles'
+write scopes, and the Reviewer's objection that no role may give itself a task stands as the
+reason this section exists.
 
 ## 8. What a human still has to do
 

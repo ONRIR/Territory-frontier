@@ -1,6 +1,6 @@
 # O-5 - The coastal partition test cannot fail on the demo map
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: plan
@@ -47,3 +47,7 @@ the one the independently counted neighbours say it should be.
 
 The tie-break is exercised, not just stated: the 2-2 fixture would give `p2` under "first nation
 wins" and under any order-dependent implementation.
+
+Closed 2026-12-07 by the operator, as bookkeeping: `reviews/R-1.md` records the closure with its
+evidence, and the Status line had not been updated to match it. This is the operator tidying the
+record, not a role closing its own finding.
