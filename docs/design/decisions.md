@@ -93,3 +93,26 @@ making or editing one. Its roadmap phase and its product table no longer list an
 and they are the ones that describe OpenFront's own Scenario Editor inside the comparison of the two other games:
 those are facts about those games, not plans for this one, and removing them would misstate what the comparison says.
 
+### D-005 - The owner's four rulings of 2026-12-07 20:31, recorded as rules
+
+**The owner's decisions, relayed by Main at 20:31 EET on 2026-12-07.** Each is written here with what it changes, so
+the next agent reads the rule rather than the conversation it came from.
+
+- **The send control belongs to T-017b, not to the real-time arc.** Both reference games put a send control on the
+  main screen, no record designed ours, and T-017b's A5 had forbidden one arriving there - a criterion contradicting
+  the owner's own direction. T-017b now owns it as A6: one control on the main screen, dispatching the exact-count
+  `recruit` or `move` the engine already has. A5 is amended to name it, so the criterion no longer refuses the work.
+- **The interface is Arabic and English, and the string table lands after T-017a and before the colour pass.** The
+  requirement is in the owner's design document (`game-design.md:1054`, `:2031`) and was carried by no task; T-024 is
+  registered for it. **From the commit that lands the table, no UI string ships without an entry in it** - that is the
+  owner's rule, and T-024's A1 asserts it.
+- **Siege and attrition are T-018's.** T-014's D-009 deferred them to a RUN-003 that was never registered: **RUN-003
+  is void**, and the work is T-018's own, named in its task and its A5.
+- **The HUD chips tell the truth.** `SHIPS` and `PLANES` draw numbers for forces the game cannot build while seven
+  charged resources are never shown; T-017b's A7 fixes both on the page the owner judges, and naval and air stay in
+  T-022.
+
+**One caveat recorded with them.** The direction document's reference section (`direction-2026-12-07-the-feel-of-the-two-games.md:267`)
+rests on our reading of the two recordings and the write-up, not on the originals, which are not tracked in this
+repository: no `.mp4`, `.pdf` or `.bin` is in it. The owner has been asked whether he wants them committed. Until he
+answers, that section is a record of what was seen, not a copy of what was sent.

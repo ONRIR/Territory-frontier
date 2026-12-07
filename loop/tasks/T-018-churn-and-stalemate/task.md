@@ -14,15 +14,17 @@ goes back to three of four decided, and the thing that keeps the fourth drawn - 
 ## The churn, as the record already states it
 
 Two armies that each keep capturing ground from the other, neither able to hold it, so a match that neither
-nation can lose ends at the step limit. T-013's D-008 named seed 7 as the case and T-014's D-009 handed the siege
-and attrition material to RUN-003 with the measured numbers. After A-020 the drawn set is `[7, 11]`, both named
-in D-008 as churn cases.
+nation can lose ends at the step limit. T-013's D-008 named seed 7 as the case, and T-014's D-009 deferred the
+siege and attrition material to a RUN-003 that was never registered and does not exist: **RUN-003 is void** as of
+the owner's ruling of 20:31 on 2026-12-07, and the work it was deferred to is this task's. After A-020 the drawn
+set is `[7, 11]`, both named in D-008 as churn cases.
 
 ## In scope
 
-1. **A rule for the stalemate**, taken from the material RUN-003 identified: siege and attrition as the design
-   document describes them, or a rule the plan argues for with the same effect and the record's numbers behind
-   it. The plan states which rule and why before any code.
+1. **A rule for the stalemate, and it is siege and attrition.** Siege and attrition as the design document
+   describes them, owned here by the owner's ruling of 20:31 on 2026-12-07 rather than deferred again, or a rule
+   the plan argues for with the same effect and the record's numbers behind it. The plan states which rule and
+   why before any code, and nothing is handed on to a run that does not exist.
 2. **The bar back at three of four.** Every measured seed reaches an ending; at least three of the four decide;
    the drawn set is named in the record with its numbers, whatever it is.
 3. **The whole record re-measured**: all four seeds, before and after, with outcome, step, reason and the ground
