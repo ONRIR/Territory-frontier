@@ -337,3 +337,22 @@ Pushes this turn, all by hand:
 | `agent/architect` | `9131933..f6e263c` | the ruling's provenance stated precisely |
 
 Gate on the revision: `node --test "tests/**/*.test.mjs"` - 203 pass, 0 fail.
+
+## Next after T-013: a `revise` verb for the architect (the requester's instruction, 12:53 EET)
+
+Not a one-off gap: a plan sitting in PLAN_REVIEW cannot be revised before the reviewer takes its turn, so
+a plan correction that arrives after the submit - today's undefended-tile ruling - has nowhere to go until
+the reviewer objects or the operator moves the board by hand.
+
+What to add, in the requester's terms:
+
+- a `revise` verb for the architect, allowed only while the reviewer has not yet taken its round turn on
+  that revision;
+- it records the superseded revision and changes no state;
+- two tests: it is refused once the reviewer has taken the turn, and the superseded revision is recorded.
+
+Same discipline as every other verb: the refusal is the test, and the record it writes is the evidence.
+
+Also carried forward: when the round-0 plan verdict is an APPROVE, the code round's first paragraph says
+that the undefended-tile ruling is in the records and that the code round carries it, so the reviewer sees
+the rule it is approving against.
