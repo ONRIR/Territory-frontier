@@ -161,11 +161,16 @@
     },
     "T-003-screen-hud": {
       "id": "T-003-screen-hud",
-      "state": "IMPLEMENTING",
+      "state": "DONE",
       "round": 2,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "219fb44b84a22bdf4a2fea6ad8334dfdc07be858",
-      "gate": null,
+      "candidate": "52512ea71c0dde18cb050fc297a1a731b9573919",
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-07T05:26:26.445Z",
+        "log": "loop/tasks/T-003-screen-hud/gate/gate-r2-main.log",
+        "summary": "pass=104 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-07T04:40:48.942Z",
@@ -212,9 +217,30 @@
           "role": "reviewer",
           "state": "PLAN_REVIEW",
           "round": 2
+        },
+        {
+          "at": "2026-12-07T05:21:44.062Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "IMPLEMENTING",
+          "round": 2
+        },
+        {
+          "at": "2026-12-07T05:24:43.403Z",
+          "event": "review-base",
+          "base": "de05b946b7f79c02427aff991a2bc09d47adf94a",
+          "candidate": "52512ea71c0dde18cb050fc297a1a731b9573919"
+        },
+        {
+          "at": "2026-12-07T05:24:43.406Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 2
         }
       ],
-      "reviewBase": null
+      "reviewBase": "de05b946b7f79c02427aff991a2bc09d47adf94a",
+      "mergedSha": "eb25a72c16d0e78e7ea620415da0e4f0dc52b617"
     },
     "T-004-map-overlays": {
       "id": "T-004-map-overlays",
@@ -226,6 +252,20 @@
       "history": [
         {
           "at": "2026-12-07T04:41:28.187Z",
+          "event": "task-registered"
+        }
+      ]
+    },
+    "T-005-portrait-hud": {
+      "id": "T-005-portrait-hud",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T05:26:47.062Z",
           "event": "task-registered"
         }
       ]
