@@ -3,7 +3,7 @@
 **Role:** Architect & Lead Developer - `docs/protocol/roles/architect.md`
 **Repository:** https://github.com/ONRIR/Territory-frontier
 **My branch:** `agent/architect`
-**Updated:** 2026-12-07T10:39Z
+**Updated:** 2026-12-07T13:30Z
 
 ## Right now
 
@@ -18,7 +18,8 @@
 | T-007 portrait HUD | Registered as T-005, renumbered to T-007 at the owner's direction so T-006 runs first. `PLAN`, unplanned. |
 | RUN-002 | **Registered** at `e3b97d6`: T-008 economy, T-009 buildings, T-010 supply, T-011 step engine, T-012 land combat, T-013 AI nation, T-014 playable screen, all at PLAN on the board, run id RUN-002 in `loop/config.json`. Order is the dependency order Main approved. |
 | T-012 land combat | **REVIEW, round 2.** Plan revision 2 approved at round 1. The code round 1 (`23ddc05`) was rejected on four objections; O-7 and O-8 are majors: behaviour the record states and no test checks. Round 2 (`f6f8077`) answers all four, gate 196/196 in the worktree, submitted at `afcf84f` on `main`. Acceptance 4/5 - the reviewer's own four ticks, restored to `main` at `30213ab`. |
-| What I am waiting on | the Reviewer's verdict on T-012's code round 2 (`REVIEW`, round 2/4) |
+| T-014 playable screen | **REVIEW, round 1.** Plan revision 3 approved at round 1 with three minors (O-8, O-9, O-10). The code round is three commits on `agent/architect`: `bce2ddb` the orchestrator-commit guard, `5cbdc1d` `demoScreen` and the page, `c9cd04c` six test files mapped to A1-A6 and the draw. O-8, O-9 and O-10 answered in their files at `714f582`. Gate on submit: **PASS 230 pass 0 fail**, `loop/tasks/T-014-playable-screen/gate/gate-r1-architect.log`. Submitted at `9be5818`. |
+| What I am waiting on | the Reviewer's verdict on T-014's code round 1 (`REVIEW`, round 1/4) |
 | Blockers | none |
 
 ## T-003: what the code round adds
@@ -642,3 +643,53 @@ through `submit`, and take no authorisation for it - "a rule that protects the g
 gate, and the reviewer should see it before it is in force." Recorded in
 `agents/discussion/loop-infra-direct-push.md` under the guard paragraph. Nothing is built on it before the
 Reviewer has read it.
+
+## 2026-12-07 15:11 - the code round opens with the orchestrator-commit guard
+
+T-014's plan was APPROVED at round 1 and the board is IMPLEMENTING. The first commit of the round is the
+operator's rule made mechanical, arriving through `submit` as he ordered: `tests/unit/orchestrator-commits.test.mjs`
+audits every `orchestrator:` commit from the one that recorded the rule (`f23b38e`) to HEAD, and fails the gate
+when one carries a `src/` or `tests/` path no approvals entry names. The gate is what refuses, so the rule
+protects the gate from inside it.
+
+Three tests: the decision in synthetic cases (a loop-only commit passes, a source or test commit is named path by
+path, an entry that names both clears them, naming one does not clear another, a non-orchestrator subject is out
+of scope); the audit over the real history, with an assertion that it saw an `orchestrator:` commit at all so a
+pass cannot be green by absence; and the case the rule was written for - the same audit from before the rule with
+A-014 taken away finds `506fa7b` and names `src/core/match.mjs` and `tests/unit/match-ai-versus-ai.test.mjs`.
+
+## 2026-12-07 15:28 - T-014's code round submitted: REVIEW round 1, gate 230/0
+
+The three commits are the round. `bce2ddb` is the orchestrator-commit guard, first, through `submit`, with no
+authorisation taken for it - the operator's order at 15:03. `5cbdc1d` is the screen: `demoScreen({ state,
+commands, selected, viewport, result })` returns `{ svg, state, controls, refused, outcomes }`, the legacy
+`{ map, ownership, turn }` call still returns bytes, `demoState(config)` builds the demo state, and one
+`CONTROL_LIST` holds the three commands this task owns - end-step, expand, and the five builds, of which FORTIFY,
+SUPPLY, ATTACK and RETREAT are inert and say so. The snapshot reads state rather than recomputing it: the money
+chip is `ledger.balanceOf` with `nationIncome(...).income.gold` as its delta, the card's ARMY and UPKEEP replace
+the two PLACEHOLDER strings, and the selected tile's building is named. `PAGE_MODULES` is 24 modules, 12 of them
+engine, and the page calls `demoScreen({ state: demoState(DEMO) })` instead of drawing a fixture.
+
+The engine's concatenation failed the first time it ran: three top-level names collided across modules
+(`MAX_LEVEL` in army and buildings, `BASE_COST` in buildings and expansion, `RESOURCES` in economy and snapshot)
+and the page threw `Identifier 'MAX_LEVEL' has already been declared`. Renamed army's to `ARMY_MAX_LEVEL`,
+expansion's private one to `EXPAND_BASE_COST`, and the strip's to `CHIP_RESOURCES`; economy's `RESOURCES` keeps
+its name because the reviewer's adversarial test imports it. D-006 now says the module order is not topological
+and cannot be - army and economy, army and combat, are cycles - and states the rule it does satisfy: a module
+comes after every module whose top-level value it reads, and function bodies are order-free because declarations
+hoist.
+
+`c9cd04c` is six test files against the six criteria: `screen-build` A1, `screen-step` A2,
+`screen-no-placeholder` A3, `screen-arrangement` A4, `screen-ending` A6, and `demo-page` extended for A5. Each is
+proven by a mutation that makes it fail and was run and reverted: A1 drop the spend check in `buildings.mjs` (1
+fail); A2 the delta back to `floor(totals.resource / 10)` (1 fail); A3 the money chip back to `totals.resource` (1
+fail); A4 the hit rects moved 500px (2 fails); A6 the draw naming a winner (1 fail). `runMatch` now returns
+`{ winner: null, reason: 'draw at the step limit' }` and `reportMatches` reports `outcome: 'draw'`, because a draw
+is one of the three endings the operator named and the old runMatch named a winner at the step limit.
+
+O-9's answer carries something the objection did not ask for and I cannot fix here: the ledger moves 24 where the
+settlement reports 47, because `stepEconomy` debits upkeep and then applies an income already net of it. That is
+an economy rule, T-014 changes no rules, so the chip prints the settlement's number and the double charge is
+reported to the operator for a task of its own.
+
+Submitted: `architect: IMPLEMENTING -> REVIEW (round 1/4)`, gate PASS 230/0, state on `main` `9be5818`, pushed.
