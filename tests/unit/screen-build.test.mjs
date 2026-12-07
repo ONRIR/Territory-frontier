@@ -20,7 +20,11 @@ const one = (svg, needle) => {
   assert.equal(found.length, 1, `the screen draws ${found.length} elements with ${needle}`);
   return found[0].content;
 };
-const withoutTurn = (svg) => svg.replace(/TURN \d+/g, 'TURN n');
+/** Every drawn string that prints the turn, with the number it prints. */
+const turnTexts = (svg) => [...svg.matchAll(/<text\b([^>]*)>TURN (\d+)<\/text>/g)]
+  .map((m) => ({ attrs: m[1], turn: Number(m[2]) }));
+/** The drawing with only those strings blanked: everything else has to match byte for byte. */
+const withoutTurnTexts = (svg) => svg.replace(/<text\b[^>]*>TURN \d+<\/text>/g, '');
 
 test('A1: the build control builds on the selected tile and the card names the building', () => {
   const state = demoState();
@@ -55,6 +59,17 @@ test('A1: without the money the command is refused and nothing on the screen mov
   assert.equal(after.refused.length, 1, 'the build was not refused without the money');
   assert.match(String(after.refused[0].reason), /gold|money|pay|afford/i, `the refusal does not say why: ${after.refused[0].reason}`);
   assert.equal(after.state.buildings.buildingAt(build.command.tile), null, 'a refused build placed a building');
-  // A refused command moves nothing but the clock: the step still advances the turn by one.
-  assert.equal(withoutTurn(after.svg), withoutTurn(before.svg), 'a refused build changed the screen');
+  // A refused command moves nothing but the clock: the step still advances the turn by one, and every string
+  // that prints the turn advances with it - the strip's and the toast's. O-13: the criterion says the screen is
+  // unchanged apart from the turn the step advances, so that is what this asserts, directly.
+  const turnsBefore = turnTexts(before.svg);
+  const turnsAfter = turnTexts(after.svg);
+  assert.ok(turnsBefore.length > 0, 'the screen printed no turn');
+  assert.equal(turnsAfter.length, turnsBefore.length, 'the refused step changed how many places print the turn');
+  turnsBefore.forEach((entry, index) => {
+    assert.equal(turnsAfter[index].turn, entry.turn + 1,
+      `a printed turn did not advance by exactly one: ${entry.turn} -> ${turnsAfter[index].turn}`);
+  });
+  assert.equal(withoutTurnTexts(after.svg), withoutTurnTexts(before.svg),
+    'a refused build changed the screen beyond the turn the step advances');
 });

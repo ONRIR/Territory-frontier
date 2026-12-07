@@ -297,7 +297,7 @@ function drawToast({ hud, snapshot }) {
 function drawHits({ hud }) {
   return hud.hits
     .map((hit) => `<rect x="${formatNumber(hit.x)}" y="${formatNumber(hit.y)}" width="${formatNumber(hit.w)}" height="${formatNumber(hit.h)}"`
-      + ` fill="none" stroke="none" data-hit="${esc(hit.id)}"/>`)
+      + ` fill="none" stroke="none" data-hit="${esc(hit.id)}" data-panel="${esc(hit.panel)}"/>`)
     .join('\n');
 }
 
@@ -325,14 +325,18 @@ function drawResult({ hud, result }) {
 export function drawHud({ hud, snapshot, mapScene } = {}) {
   if (!hud || !hud.panels) throw new Error('drawHud needs a layout');
   if (!snapshot || !Array.isArray(snapshot.resources)) throw new Error('drawHud needs a snapshot');
+  // T-014's O-11: each panel's drawing sits in a `<g data-panel="...">`, so the SVG itself says which
+  // panel a text element belongs to. A4's test reads that, and a box drawn outside its own panel - the
+  // mutation O-11 ran - has nowhere to hide.
+  const group = (name, body) => `<g data-panel="${esc(name)}">\n${body}\n</g>`;
   return [
-    drawStrip({ hud, snapshot }),
-    drawLeaderboard({ hud, snapshot }),
-    drawCard({ hud, snapshot }),
-    drawActionBar({ hud }),
-    drawRail({ hud }),
-    drawMinimap({ hud, mapScene }),
-    drawToast({ hud, snapshot }),
+    group('strip', drawStrip({ hud, snapshot })),
+    group('leaderboard', drawLeaderboard({ hud, snapshot })),
+    group('card', drawCard({ hud, snapshot })),
+    group('actionBar', drawActionBar({ hud })),
+    group('rail', drawRail({ hud })),
+    group('minimap', drawMinimap({ hud, mapScene })),
+    group('toast', drawToast({ hud, snapshot })),
     drawHits({ hud }),
   ].join('\n');
 }

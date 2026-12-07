@@ -177,6 +177,11 @@ export function demoScreen({
   let drawn = before;
   let refused = [];
   let outcomes = [];
+  // T-014's O-12: `step` advances the state it is given in place, so the balance a step starts from has to be
+  // read before it runs. This is the only reading of the past the screen takes, and it exists so the chip's
+  // delta is the movement the ledger actually made.
+  const deltaPlayer = selectedPlayerId(before, selected);
+  const goldBefore = before.ledger.balanceOf(deltaPlayer);
   if (!legacy && Array.isArray(commands) && commands.length > 0) {
     const stepped = step({ state: before, commands });
     drawn = stepped.state;
@@ -187,7 +192,13 @@ export function demoScreen({
     const { svg } = drawState({ state: drawn, selected, viewport, result: null });
     return svg;
   }
-  const drawnScreen = drawState({ state: drawn, selected, viewport, result });
+  // T-014's O-12: the money chip's delta is the movement this step actually made - the balance it ended at less
+  // the balance it started from - never the settlement's reported net, which is one upkeep short until T-015
+  // lands. The drawn value and the drawn delta therefore describe the same movement. A step that moved no gold
+  // (a refused command with no end-step in it) has no movement to print, so the nation's forecast stands in.
+  const movement = outcomes.length > 0 ? drawn.ledger.balanceOf(deltaPlayer) - goldBefore : 0;
+  const goldDelta = movement === 0 ? null : movement;
+  const drawnScreen = drawState({ state: drawn, selected, viewport, result, goldDelta });
   const { svg, hud } = drawnScreen;
   const playerId = selectedPlayerId(drawn, selected);
   const tile = selectedTile(drawn, playerId, selected);
@@ -218,13 +229,13 @@ function selectedTile(state, playerId, selected) {
 }
 
 /** One draw: the snapshot, the layout, the camera, the scene, the overlay and the bytes. */
-function drawState({ state, selected, viewport, result }) {
+function drawState({ state, selected, viewport, result, goldDelta = null }) {
   const map = state.map;
   const ownership = state.ownership;
   const playerId = selectedPlayerId(state, selected);
   const playerIds = [...new Set(ownership.entries().map(([, owner]) => owner))].sort();
   const tile = selectedTile(state, playerId, selected);
-  const snapshot = buildSnapshot({ state, selectedId: playerId, selectedTile: tile });
+  const snapshot = buildSnapshot({ state, selectedId: playerId, selectedTile: tile, goldDelta });
   // T-007 (O-1): the camera is fitted once, the rectangle the map is drawn at is derived from it,
   // and both the scene and the layout are given it. Before this the layout ran one line before
   // `fitCamera` and could not see the bands the fit leaves.
