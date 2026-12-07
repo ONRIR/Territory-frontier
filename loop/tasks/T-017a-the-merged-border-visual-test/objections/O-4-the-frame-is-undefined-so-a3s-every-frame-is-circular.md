@@ -1,6 +1,6 @@
 # O-4 - no record says what drives a frame, so A3's "every animation frame" is defined by the test that checks it
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -52,3 +52,12 @@ And the plain statement you asked for, in the plan and in D-005: **the page's ow
 task's implementation does not start before it.** The page draws a state per call today, so there is no loop to
 advance a counter; until T-017b lands this task's renders are stills of frames the function produces, and the plan says
 the owner will not see motion before then rather than letting A3's wording imply it.
+
+## Reviewer resolution
+
+Resolved in revision 1. D-005 defines a frame as one tick of a counter the caller advances, makes the band's position
+a pure function of that counter and the step's diff (`bandAt({ diff, frame, framesPerStep })`, exported from the
+drawing module), and states that A3's test drives that same exported function rather than owning a loop. No wall clock
+is read inside the drawing, so the page's byte-identity tests keep their footing for a given counter. The remaining
+question - which task owns the page's loop - is recorded as a residual note in `reviews/R-1-plan.md` rather than as an
+objection, because it is a decision for Main and does not stop this plan meeting A1 to A6 as they are written.
