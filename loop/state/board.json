@@ -1421,6 +1421,20 @@
           "event": "task-registered"
         }
       ]
+    },
+    "T-017a-the-merged-border-visual-test": {
+      "id": "T-017a-the-merged-border-visual-test",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T18:07:30.863Z",
+          "event": "task-registered"
+        }
+      ]
     }
   }
 }
