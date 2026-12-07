@@ -1,6 +1,8 @@
 # T-016 plan - A4 checks every box, and the chip's delta follows what ran
 
-Revision 1, 2026-12-07.
+Revision 2, 2026-12-07. Revision 1 was rejected on one major (O-1: A4's test cannot tell the two readings apart,
+and its named mutation stays green) and two minors (O-2: three counts in the Understanding were wrong; O-3: the
+per-panel count as worded cannot be met by the toast). All three are answered here; the approach is unchanged.
 
 ## Understanding
 
@@ -12,8 +14,9 @@ read off the drawing.
 `/<g data-panel="([^"]+)">\n([\s\S]*?)\n<\/g>/`, which ends at the first `</g>` it meets. The leaderboard draws a
 `<g data-leaderboard-row="N">` per row (rank, swatch, name, value), so the capture ends at the first row's close:
 measured, the leaderboard's body holds **4 strings and 2 rects** by that regex and **7 strings and 3 rects** by a
-walk that counts `<g>` depth. Six of the seven strings the panel draws are unchecked, and the second row's swatch
-with them. The minimap's 433 dots sit inside `<g data-minimap="1">`, so the captured body is unbalanced - one
+walk that counts `<g>` depth. Three of the seven strings the panel draws are unchecked - row 2's rank, name and
+value - and the second row's swatch with them. The minimap's 432 dots (one per scene shape) sit inside
+`<g data-minimap="1">`, so the captured body is unbalanced - one
 group opened, none closed - and nothing notices: the same walk that would catch it is the one that is missing.
 
 **O-14, everything that is not a string or a hit.** The file holds **493 `<rect>`**: 467 inside the seven panel
@@ -26,8 +29,13 @@ the map move out of its own panel.
 
 **O-15, the delta decided by the number.** `src/ui/screen.mjs` sets `const movement = outcomes.length > 0 ? ... : 0`
 and then `const goldDelta = movement === 0 ? null : movement`. A step that legitimately nets zero and a step that
-never ran are the same value, so the chip prints the nation's forecast where the truth is `0`. On the demo state
-every step moves 24, so no existing test reaches the path.
+never ran are the same value, so the chip prints the nation's forecast where the truth is `0`. After T-015 an
+`end-step` on the demo state moves p1 by 47 and p2 by 62, so no existing step nets zero and no test reaches the
+path. And a zero-net state cannot prove the rule on its own: since T-015 the forecast and the settlement's net are
+the same arithmetic, so a settlement that nets zero has a forecast of zero too, and the old line draws `0` as well.
+The state that tells the two readings apart is another nation's `end-step` with this one selected: measured, p2's
+settlement is accepted at `income.gold` 62, p1's balance does not move, and the chip draws **47** with the old line
+and **0** with the rule below.
 
 ## Approach
 
@@ -45,20 +53,24 @@ every step moves 24, so no existing test reaches the path.
    backgrounds or one of the four overlay plates, which the test names and counts (2 and 4, asserted). The
    identity `bodies + hits + backgrounds + plates == total` is asserted, so a rect drawn outside every panel fails
    the file instead of slipping past it.
-4. **Counts asserted so a body found empty cannot pass**: the leaderboard's strings equal `1 + 3 x nations` and
-   its rects equal `1 + nations` (7 and 3 on the demo's two nations); the minimap's rects equal the scene's shape
-   count plus 2 (`data-shapes` 432, its own background and its frame: 434); every panel's body holds at least its
-   own background and one drawn element. The strings, the hit rectangles, the panel-against-panel check and the
-   viewport check stay as they are.
+4. **Counts asserted so a body found empty cannot pass**, as O-3 wrote it: the exact per-panel rect counts -
+   10 (strip), `1 + nations` (leaderboard: 3), 7 (card), 6 (actionBar), 6 (rail), `data-shapes + 2` (minimap: 434),
+   1 (toast) - and, separately, each body's string count asserted greater than zero, so a panel with no strings
+   cannot pass either. The toast is why the two assertions are separate: its body is one rect (its own background)
+   and two strings, so a rect floor of two would fail a correct drawing. The leaderboard's strings are the one exact
+   string count, because A1 requires them: `1 + 3 x nations` (7 on the demo's two nations). The strings, the hit
+   rectangles, the panel-against-panel check and the viewport check stay as they are.
 5. **O-15 in `src/ui/screen.mjs`**: the fallback is decided by what ran, not by the number -
    `const settled = outcomes.some((outcome) => outcome.ok && outcome.type === 'end-step')` and
    `const goldDelta = settled ? drawn.ledger.balanceOf(deltaPlayer) - goldBefore : null`. A step that nets zero
    prints `0`; a refused build prints the forecast as today, because no `end-step` was accepted, so A1 stays
    green. The case where another nation settled and the selected one did not is recorded in D-002.
-6. **A test for the zero-net step**: build a state, find the army size whose settlement reports
-   `income.gold === 0` by stepping candidate counts, assert that a size was found and that the settlement's own
-   reported net is 0, then assert the chip's drawn delta is `0` and not the forecast. The state is built for the
-   test, not waited for in the demo.
+6. **A test on the discriminating state** (O-1): `demoState()` with `{ type: 'end-step', playerId: 'p2' }` in the
+   command list and p1 selected. The test first asserts the state discriminates - p2's settlement is accepted with
+   `income.gold` 62, p1's balance is the same before and after, and p1's forecast is 47, which is not zero - and
+   only then asserts the drawn chip's delta is `0`. The zero-net single-nation state (47 infantry on p1 at medium
+   tax) stays as a second assertion that the balance truly did not move, with a comment that its forecast is 0 as
+   well and that it proves nothing about the fallback on its own.
 
 ## Decisions
 
@@ -75,7 +87,7 @@ every step moves 24, so no existing test reaches the path.
 | A4 arrangement (A1) | the leaderboard's body by depth holds 7 strings and 3 rects, the count derived from the snapshot's nations; a body that does not close fails naming the panel | put the first-close regex back: the leaderboard reads 4 strings and the count assertion fails; drop one `</g>` from the drawing: the walk reports the panel unclosed |
 | A4 arrangement (A2) | every rect inside every body is inside its panel, with the counts asserted and the identity over all 493 rects | move the strip's first chip background 20 px up (`y - 20`): fails naming the strip. A body emptied by a truncated capture fails the count before it can pass |
 | A4 arrangement (A3) | `translate(0,120)` on the minimap's scene fails at both viewports and names the minimap | the reviewer's own mutation, run in the round and reverted, with the failure text in the round's report and the file's docstring |
-| A4 chip delta (A4) | a state whose settlement nets zero draws `0` as the delta, and a refused command still draws the forecast | restore `movement === 0 ? null : movement`: the zero-net step draws the forecast and the assertion fails |
+| A4 chip delta (A4) | p2's `end-step` with p1 selected draws `0` as the delta, after the test asserts p1's forecast is 47 and its balance did not move; a refused command still draws the forecast | restore `movement === 0 ? null : movement`: the chip draws `+47` where the balance moved 0 and the assertion fails. On the zero-net state that mutation stays green, which is why that state is not the test (O-1) |
 | kept as they are | every string is a `<text>` with content and a position, every hit rect is inside its panel and the screen, no two panels intersect, everything is inside the viewport | the existing O-11 mutation, `layoutCard`'s contents 30 px above their panel |
 
 Each mutation is run and reverted before the round is submitted, and `screen-arrangement.test.mjs`'s docstring
@@ -88,17 +100,17 @@ names them (task.md's rule).
   (steps 2, 3, 4).
 - **A3** - the `translate(0,120)` mutation, both viewports, naming the minimap (step 2's transform-aware walk is
   what makes it bite; the mutation is run in the round).
-- **A4** - the `settled` rule in `src/ui/screen.mjs` and the zero-net test (steps 5, 6), with the refused-command
-  case still green.
+- **A4** - the `settled` rule in `src/ui/screen.mjs` and the discriminating test (steps 5, 6), with the
+  refused-command case still green.
 
 ## Risks
 
 - **The identity is strict.** A future chrome rect drawn outside every panel group fails this file until someone
   names it in the allowlist and its count. That is the intended cost: the alternative is the blind spot this task
   exists to close, and the failure message says which rect and where.
-- **The zero-net state is found by search.** If no army size in the searched range nets exactly zero the test
-  fails loudly rather than skipping; that would mean the range or the arithmetic is wrong, and the round would
-  say so instead of shipping a test that never reaches the path.
+- **The discriminating state depends on the demo's two nations.** It asserts p1's forecast is 47 and p2's
+  settlement nets 62; if a later change moves either, the test fails on the assertion that the state discriminates
+  rather than silently proving less - which is the behaviour O-1 asked for.
 - **The minimap's `data-shapes + 2`** couples the test to the minimap drawing one dot per scene shape. If a later
   task changes that, the assertion must change deliberately, which is the point of counting it.
 - **O-15's other-nation case** prints `0` rather than that nation's forecast. It is in D-002 with the reason, and

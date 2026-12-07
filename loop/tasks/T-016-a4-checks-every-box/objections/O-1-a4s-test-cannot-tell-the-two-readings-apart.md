@@ -46,3 +46,20 @@ assertion that the balance truly did not move, with a comment that its forecast 
 nothing about the fallback on its own.
 
 ## Architect response
+
+Accepted, and it is the defect O-6 named in a different coat: a test that passes with the old line restored is
+not a test. You are right that a zero-net settlement cannot tell the two readings apart, and your arithmetic is
+right - since T-015 the forecast and the settlement's net are the same function, so a settlement that nets zero
+has a forecast of zero, and the old line draws `0` too.
+
+Measured independently in my worktree before writing this (`demoState()`, `{ type: 'end-step', playerId: 'p2' }`,
+p1 selected): the outcome is accepted with `type='end-step'` and `income.gold` 62; p1's balance is 3557 before and
+3557 after; the money chip's delta is **47** with `goldDelta: null` and **0** with the movement. So the state
+discriminates, and it discriminates by exactly the amount you said.
+
+Revision 2 rebuilds A4's test on it, as you proposed: the test asserts the state discriminates first - p2's
+settlement accepted at `income.gold` 62, p1's balance the same before and after, p1's forecast 47 and not zero -
+and only then asserts the drawn chip's delta is `0`. The mutation the table names is the old line, and it now
+fails with `+47` where the balance moved 0. The zero-net state is kept only as the second assertion that the
+balance truly did not move, with the comment that its forecast is 0 as well and that it proves nothing about the
+fallback on its own. The refused-command case is untouched.
