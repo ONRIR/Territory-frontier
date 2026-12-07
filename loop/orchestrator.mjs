@@ -198,10 +198,23 @@ const clearLock = () => writeJson(LOCKS_PATH, { holder: null, task: null, acquir
 
 /* ------------------------------------------------------------------- gate */
 
+/**
+ * What a gate run's own output says. A run cut off before its summary is **not a failure**: it is not a run.
+ * The first escalation of T-016 was a log truncated at 227 tests with no summary block, recorded as FAIL, and
+ * it cost the loop an hour. `incomplete` is the third state, and every caller has to handle it.
+ */
+function gateOutcome(out) {
+  const text = out || '';
+  const p = /^# pass (\d+)/m.exec(text);
+  const f = /^# fail (\d+)/m.exec(text);
+  const c = /^# cancelled (\d+)/m.exec(text);
+  if (!p || !f) return { status: 'incomplete', summary: 'pass=? fail=? (no summary: the run did not finish)' };
+  const fail = Number(f[1]) + (c ? Number(c[1]) : 0);
+  return { status: fail === 0 ? 'pass' : 'fail', summary: `pass=${p[1]} fail=${fail}` };
+}
+
 function gateSummary(out) {
-  const p = /^# pass (\d+)/m.exec(out);
-  const f = /^# fail (\d+)/m.exec(out);
-  return `pass=${p ? p[1] : '?'} fail=${f ? f[1] : '?'}`;
+  return gateOutcome(out).summary;
 }
 
 function runGate(cwd, taskId, label) {
@@ -222,28 +235,60 @@ function runGate(cwd, taskId, label) {
       + `Commit what you want gated, or remove it:\n${shown}`);
   }
   const { command, args, timeoutSeconds } = CFG.gate;
-  let out = '';
-  let ok = true;
-  try {
-    out = execFileSync(command, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: (timeoutSeconds || 300) * 1000, maxBuffer: 32 * 1024 * 1024 });
-  } catch (err) {
-    ok = false;
-    out = `${err.stdout || ''}${err.stderr || ''}`;
-  }
   const logDir = taskPath(ROOT, taskId, 'gate');
   fs.mkdirSync(logDir, { recursive: true });
   const logPath = path.join(logDir, `${label}.log`);
+  const sha = revParseOrNull('HEAD', cwd);
+  const treeBranch = git(['rev-parse', '--abbrev-ref', 'HEAD'], cwd, { allowFail: true });
+  const branch = treeBranch.failed ? null : treeBranch.trim();
+  const header = () => gateLogHeader({ command, args, cwd, sha, branch });
+
+  // Reuse: the same command on the same tree is the same evidence. A code round runs its gate in its own
+  // command (`gate`), which writes this same log, and the `submit` that follows reuses it instead of holding a
+  // 95-145 second run inside a command that has its own limit. A log from a different tree is never reused.
+  if (fs.existsSync(logPath)) {
+    const previous = fs.readFileSync(logPath, 'utf8');
+    const read = gateOutcome(previous);
+    if (sha !== null && previous.includes(`tree: ${sha}`) && read.status !== 'incomplete') {
+      return { ok: read.status === 'pass', out: previous, logRel: path.relative(ROOT, logPath), summary: read.summary, status: read.status, reused: true };
+    }
+  }
+
+  // The run streams straight into its log, which is opened with the header first: a run that is killed leaves a
+  // partial log that names its tree, and `gate-read` calls that INCOMPLETE rather than a failure. A log written
+  // only on completion would leave nothing to read, which is how the truncated T-016 log read as a red gate.
+  const run = (target) => {
+    const fd = fs.openSync(target, 'w');
+    fs.writeSync(fd, header());
+    try {
+      execFileSync(command, args, { cwd, stdio: ['ignore', fd, fd], timeout: (timeoutSeconds || 300) * 1000, maxBuffer: 32 * 1024 * 1024 });
+    } catch (err) {
+      // A failing suite exits non-zero, and a killed run leaves a partial log. Both are read back below, so the
+      // exit code is not the verdict: the summary in the log is.
+    } finally {
+      fs.closeSync(fd);
+    }
+    return fs.readFileSync(target, 'utf8');
+  };
+
   // The log names the tree it ran on: the same command on two trees gives two counts, and a count
   // without its tree reads as a disagreement rather than as two different checkouts.
-  const treeBranch = git(['rev-parse', '--abbrev-ref', 'HEAD'], cwd, { allowFail: true });
-  fs.writeFileSync(logPath, gateLogHeader({
-    command,
-    args,
-    cwd,
-    sha: revParseOrNull('HEAD', cwd),
-    branch: treeBranch.failed ? null : treeBranch.trim(),
-  }) + `${out}\n`);
-  return { ok, out, logRel: path.relative(ROOT, logPath), summary: gateSummary(out) };
+  let target = logPath;
+  let out = run(target);
+  let read = gateOutcome(out);
+  // A run cut off before its summary is not a failing test. Re-run it once, and if the second attempt is also
+  // unreadable, refuse: a verdict nobody measured is worse than no verdict.
+  if (read.status === 'incomplete') {
+    target = path.join(logDir, `${label}-retry.log`);
+    out = run(target);
+    read = gateOutcome(out);
+  }
+  if (read.status === 'incomplete') {
+    die(`The gate could not be read: both runs ended without a summary (last log ${path.relative(ROOT, target)}).\n`
+      + 'A run cut off before its summary is not a failing test, so nothing is recorded and nothing is escalated.\n'
+      + 'Raise loop/config.json gate.timeoutSeconds, or run the suite by hand and read it.');
+  }
+  return { ok: read.status === 'pass', out, logRel: path.relative(ROOT, target), summary: read.summary, status: read.status, reused: false };
 }
 
 /* ------------------------------------------------------------- transcript */
@@ -1132,15 +1177,36 @@ function cmdResolve(taskId, opts) {
   console.log(`${taskId}: ${before} -> ${decision}. Next turn: ${roleOwner(decision) || 'nobody'}.`);
 }
 
-function cmdGate() {
+function cmdGate(role) {
   const board = loadBoard();
   const task = activeTask(board);
-  const g = runGate(ROOT, task.id, `gate-manual-${nowIso().replace(/[:.]/g, '-')}`);
+  // The gate a code round is judged on runs on that role's own worktree, under the same label `submit`
+  // will look for, so the heavy run happens once and in a command of its own (see `runGate`'s reuse).
+  const lock = loadLocks();
+  const who = role || (lockHeld(lock) && CFG.roles[lock.holder] ? lock.holder : 'architect');
+  const cfg = CFG.roles[who];
+  if (!cfg) die(`No such role: ${who}. One of: ${Object.keys(CFG.roles).join(', ')}.`);
+  const wt = path.join(ROOT, cfg.worktree);
+  if (!fs.existsSync(wt)) die(`Worktree ${cfg.worktree} is missing. Run: node loop/orchestrator.mjs init`);
+  const g = runGate(wt, task.id, `gate-r${task.round}-${who}`);
   task.gate = { status: g.ok ? 'PASS' : 'FAIL', at: nowIso(), log: g.logRel, summary: g.summary };
   saveBoard(board);
-  commitState(`loop(${task.id}): manual gate ${g.ok ? 'PASS' : 'FAIL'}`);
-  console.log(`${g.ok ? 'PASS' : 'FAIL'} ${g.summary} -> ${g.logRel}`);
+  commitState(`loop(${task.id}): manual gate ${g.ok ? 'PASS' : 'FAIL'} on ${cfg.branch}`);
+  console.log(`${g.ok ? 'PASS' : 'FAIL'} ${g.summary} -> ${g.logRel}${g.reused ? ' (reused: the same tree already gated)' : ''}`);
   if (!g.ok) { console.log(g.out.split('\n').slice(-40).join('\n')); process.exitCode = 1; }
+}
+
+/** Read one gate log and say what it is. Read-only, and the check the truncation fix is proved with. */
+function cmdGateRead(file) {
+  if (!file || file === true) die('Usage: node loop/orchestrator.mjs gate-read <path-to-a-gate-log>');
+  const target = path.isAbsolute(file) ? file : path.join(ROOT, file);
+  if (!fs.existsSync(target)) die(`No such gate log: ${target}`);
+  const text = fs.readFileSync(target, 'utf8');
+  const read = gateOutcome(text);
+  const tree = /^tree: (\S+) on (.*)$/m.exec(text);
+  console.log(`${read.status.toUpperCase()}  ${read.summary}`);
+  console.log(`tree: ${tree ? `${tree[1]} on ${tree[2]}` : '(no tree line)'}`);
+  if (read.status === 'incomplete') console.log('This run did not finish. It is not a failing test, and nothing may be recorded from it.');
 }
 
 function cmdVerify(taskId) {
@@ -1192,7 +1258,8 @@ try {
     case 'submit': cmdSubmit(arg0, opts); break;
     case 'revise': cmdRevise(arg0, opts); break;
     case 'release': cmdRelease(arg0); break;
-    case 'gate': cmdGate(); break;
+    case 'gate': cmdGate(arg0); break;
+    case 'gate-read': cmdGateRead(arg0); break;
     case 'verify': cmdVerify(arg0); break;
     case 'resolve': cmdResolve(arg0, opts); break;
     default:
