@@ -15,13 +15,22 @@ water is never a step. A tile the nation owns but which is cut off - by water, b
 gap - is isolated and takes the floor, and the test pins one such tile by name rather than only asserting
 that some tile is at the floor.
 
-**Cost.** One breadth-first walk from all sources at once, over the nation's own tiles: O(tiles owned).
-No caching, no stored field, nothing to invalidate when a tile changes hands - which matters because
-T-012's conquest will start moving tiles.
+**Cost.** One breadth-first walk **per source**, over the nation's own tiles, taking the best value the
+walks give: O(sources x tiles owned), not O(tiles owned). Revision 2 of this record said "from all
+sources at once" and claimed the single-walk cost; the code walks once per source because each source's
+level changes its own reach (D-005), so a shared walk could not carry the levels. The answer is the
+same; the complexity claim was wrong and is corrected here. No caching, no stored field, nothing to
+invalidate when a tile changes hands - which matters because T-012's conquest will start moving tiles.
 
 **What is not modelled.** Supply is a value per tile, not a stock: nothing runs out, nothing is carried,
 and no convoy exists. T-010's scope says so, and this record repeats it so a later reader does not read
 the value as a ration.
+
+## Revision 3 - the cost is per source
+
+See **Cost** above: one walk per source, O(sources x tiles owned). The per-source walk is what makes
+D-005 possible, and the number of sources a nation holds is small - a handful against a few hundred
+tiles - so the factor changes the claim, not the practice.
 
 ## Revision 2 - the walk is the contract (R-0-plan note 2)
 

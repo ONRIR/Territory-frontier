@@ -170,13 +170,26 @@ test('A2: a source is full, distance costs four a step, and isolation is the flo
   assert.equal(supplyOf(cityWorld, atColumn(cityWorld.map, 0)).supply, 10, 'a city is not a supply source');
   assert.equal(supplyOf(cityWorld, atColumn(cityWorld.map, 2)).supply, 10);
 
-  // A source the nation does not own supplies nothing for it either.
-  const abroad = world(strip(10), [0, 1, 2]);
+  // A source the nation does not own supplies nothing for it: p2's warehouse two steps from
+  // p1's land is a source for p2 and invisible to p1, which stays at the floor next door. The
+  // walk's ownership filter is what enforces it; the source list filters by ownership as well,
+  // as a second guard, and deleting that second guard alone changes no answer.
+  const abroad = strip(10);
+  const splitOwners = createOwnership();
+  for (const col of [0, 1, 2]) splitOwners.claim(atColumn(abroad, col), 'p1', abroad);
+  for (const col of [4, 5, 6]) splitOwners.claim(atColumn(abroad, col), 'p2', abroad);
+  const strangerLedger = createLedger({ p1: 5000, p2: 5000 });
+  const strangerTreasury = createTreasury({ p1: {}, p2: {} });
   const strangers = createBuildings();
   assert.equal(strangers.build({
-    map: abroad.map, ownership: abroad.ownership, ledger: abroad.ledger, treasury: abroad.treasury,
-    playerId: 'p2', tile: atColumn(abroad.map, 0), type: 'warehouse',
-  }).ok, false, 'p2 does not own that tile, so it cannot build there');
+    map: abroad, ownership: splitOwners, ledger: strangerLedger, treasury: strangerTreasury,
+    playerId: 'p2', tile: atColumn(abroad, 4), type: 'warehouse',
+  }).ok, true, 'p2 builds on its own land');
+  const nextDoor = supplyAt({ map: abroad, ownership: splitOwners, buildings: strangers, playerId: 'p1', tile: atColumn(abroad, 2) });
+  assert.equal(nextDoor.ok, true);
+  assert.equal(nextDoor.supply, 10, "p2's warehouse two steps away gives p1 nothing");
+  const theirs = supplyAt({ map: abroad, ownership: splitOwners, buildings: strangers, playerId: 'p2', tile: atColumn(abroad, 5) });
+  assert.equal(theirs.supply, 96, 'and it is a source for its own nation');
 
   // A nation with no source is at the floor everywhere, and the floor is not zero.
   const bare = world(strip(10), [0, 1, 2]);
@@ -225,12 +238,19 @@ test('A3: one exported entry point and no second supply computation in src', () 
 
   // The scan's rule: a file that *defines* a supply function fails; a file that imports and holds
   // the value passes. Asserted on the detector itself so the rule is pinned, not implied.
-  const definesSupply = (source) => /(?:^|\n)\s*(?:export\s+)?(?:async\s+)?(?:function|const|let|var)\s+\w*[Ss]upply\w*/.test(source);
+  // A declaration whose initialiser calls supplyAt is a caller, not a computation: T-012 will
+  // write `const supply = supplyAt({ ... })` and that must pass.
+  const definesSupply = (source) => (
+    /(?:^|\n)\s*(?:export\s+)?(?:async\s+)?function\s+\w*[Ss]upply\w*/.test(source)
+    || /(?:^|\n)\s*(?:export\s+)?(?:const|let|var)\s+\w*[Ss]upply\w*\s*=(?![^\n]*\bsupplyAt\s*\()/.test(source)
+  );
   assert.equal(definesSupply("import { supplyAt } from './supply.mjs';\nconst v = supplyAt({ tile });\nexport function power(v) { return v.supply; }"), false, 'an importer that holds the value passes');
+  assert.equal(definesSupply("import { supplyAt } from './supply.mjs';\nconst supply = supplyAt({ map, ownership, buildings, playerId, tile });\nif (supply.supply < 50) retreat();"), false, 'a variable named supply holding the call passes');
   assert.equal(definesSupply('export function supplyAt(x) { return x; }'), true);
   assert.equal(definesSupply('export const supplyOf = (tile) => 100;'), true);
   assert.equal(definesSupply('function computeSupply(tile) { return 1; }'), true);
   assert.equal(definesSupply('  const supply = 100;'), true, 'a stored supply value is a computation too');
+  assert.equal(definesSupply('const supply = 100 + 4;'), true);
 
   // And the tree: no file under src/ other than supply.mjs defines one.
   const files = readdirSync(join(ROOT, 'src'), { recursive: true })
