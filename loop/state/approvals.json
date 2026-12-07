@@ -1277,6 +1277,21 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:33 EET",
       "note": "Main at 22:33 EET on 2026-12-07: the Reviewer confirmed the cherry-pick of its status file with its own checks and its own gate run at c7cabf0 - ancestor true, the file byte-identical between 1dff4b3 and c7cabf0, the stat single-file with authorship kept, and 297/297 in 54.3 s run by itself - so step 0 is closed from both sides and it has dropped its duplicate wake. Applied: T-025's task document section that read 'what this task is waiting on' now reads 'Status: startable', stating that the record and protocol correction is closed on main at c7cabf0, that the Reviewer confirmed it with the ancestor check, the byte-identical comparison and its own gate run, and that the owner's condition is therefore satisfied with the task second in his order; and the board gained an 'unblocked' history event recording the same, appended rather than rewriting the registration event, because the board's history is a record of what happened in order. Next piece of work is T-017b's plan with its item 6 removed, since T-025 owns that change.\n"
+    },
+    {
+      "id": "A-089",
+      "kind": "record",
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "loop/tasks/T-020c-the-ai-asks-the-engine/task.md",
+        "loop/tasks/T-020c-the-ai-asks-the-engine/acceptance.md",
+        "loop/state/board.json",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:46 EET",
+      "note": "Main at 22:46 EET on 2026-12-07: the owner ordered an independent AI task covering two separate defects, to be registered after T-019 and T-020 and before T-021, document only - affected files, tests, rollback plan, then the architect's and reviewer's passes, with nothing implemented. Registered as T-020c-the-ai-asks-the-engine with task.md and acceptance.md. The owner's seven criteria are carried as A1 to A7, and the Reviewer's four requirements of the same minute are built in rather than answered later: one predicate (canPay deleted from ai.mjs, canAfford in economy.mjs the only affordability test, with a counting wrapper and a mutation that changes the verdict so a second agreeing predicate cannot pass); the rejection path with its recorded reason and the vacuity guard that the same file must also carry an accepted build, since an AI that orders nothing would otherwise pass; which defect each size buys, stated as a table in task.md and required in the report, with 432 buying the failing build attempts, 4,096 and 8,000 keeping their 84-86% settlement cost because hoisting it is a separate item, and 16,000 said plainly to stay unplayable; and an invalidation condition a test can violate - reuse asserted inside a candidate evaluation, plus a test that accepts an order and asserts the verdict reflects the new balance, with the two-identical-steps comparison explicitly refused as evidence. The owner's two constraints are recorded: health before performance with the health tests green first, because 297 passing tests is not evidence of sound decisions while every build fails; and T-025 independent of both this task and T-017b with no core-engine change from the resource task. Only our own measured numbers are used, and the forwarded document's 63.7 s and 94.5 s at 16,000 are flagged in task.md as our two per-nation decision calls rather than a tick, with our tick figure at that size stated as 158.2 s with apply 102.57 ms and draw 16.29 ms. The fix is named with its files (ai.mjs, economy.mjs expected untouched) and the rollback is stated with what it costs: reverting restores today's behaviour and nothing persisted migrates, but AI order sets and goldens recorded after this task are not comparable to those before it.\n"
     }
   ]
 }
