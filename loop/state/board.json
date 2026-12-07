@@ -1134,6 +1134,20 @@
           "event": "task-registered"
         }
       ]
+    },
+    "T-018-churn-and-stalemate": {
+      "id": "T-018-churn-and-stalemate",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T14:22:18.392Z",
+          "event": "task-registered"
+        }
+      ]
     }
   }
 }
