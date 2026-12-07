@@ -686,6 +686,20 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 20:05 EET",
       "note": "Main at 20:05 EET on 2026-12-07, ordering the next task: the one that gets the owner a picture he can judge, because the owner is undecided between a detailed world and a clean stylised board and that decision is blocked on seeing the merged-outline rendering on his phone, so the merged border and growth front come before more screen work. In his words it is a VISUAL TEST and not an accepted solution: do not touch the cell count, do not re-scale the lattice, do not claim it delivers territorial.io's look, and keep the engine's ownership unit as it is. Registered here as T-017a so it sorts ahead of T-017b and the rest of the queue; the id keeps it in the T-017 family of picture work, and its task.md says it is the first slice of the drawing stage. The acceptance criteria are drafted by the Architect from his order and the direction document (A-043, A-044) and are labelled as drafted for him to correct, not as his own words.\n"
+    },
+    {
+      "id": "A-049",
+      "kind": "record",
+      "paths": [
+        "docs/design/direction-2026-12-07-the-feel-of-the-two-games.md",
+        "docs/design/ideas-2026-12-07-the-backlog.md",
+        "loop/state/approvals.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 20:08 EET",
+      "note": "Main at 20:08 EET on 2026-12-07, filing the owner's reference material: a systems write-up comparing OpenFront.io and Territorial.io (AI-generated, summarising both fan wikis) and two screen recordings of both games in a mobile browser, all three examined by him. He ordered a reference section in the direction document recording exactly what the recordings show (territorial.io's map info panel reading 771,168 overall pixels with a pixel-scale ownership grid, the percentage send control moving through 30, 20, 9.4 and 0 percent, and a leaderboard of Balance, Population, Max Population, Interest, Income and Loss; OpenFront.io's settings panel with HUD size, notifications size, graphics preset and performance overlay, a radial action wheel, a bottom resource bar and irregular national borders), and the load-bearing observation that neither game moves individual land units, so our march is a differentiator and not an imitation. The 771,168 figure is recorded as the answer to the border question: against our 432 cells it is about 1,785 times as many, the organic border is the shape of a pixel-scale grid rather than a rendering trick, T-017a cannot reproduce that shape on a 432-cell lattice, and the document must not claim it will. What is taken now is written down (ratio send, organic borders as the T-017a visual test, annexation as an idea only) and so is what is not (gold economy, cities, factories, ports, trade ships, naval transport, nuclear weapons and SAM, alliances and diplomacy: a different game, several times the scope, no task from that write-up joins the queue). The caveat is recorded too: the write-up's balance numbers are an AI summary of fan wikis and no rule is built on them without checking the source. Annexation is filed in the new backlog document as an idea with no task and no criteria, as he ordered. Prose and one new document; no src/ or tests/ file is in this commit.\n"
     }
   ]
 }

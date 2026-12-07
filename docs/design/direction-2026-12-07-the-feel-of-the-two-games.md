@@ -263,3 +263,47 @@ neither built:
 
 The visual stage decides this with the rest of the chrome, because both answers change what the player sees first
 and neither is a layout constant.
+
+## Reference for look and feel, and what we do not take
+
+Recorded 7 December 2026. The owner sent three pieces of reference material and asked for them to be filed: a systems
+write-up comparing OpenFront.io and Territorial.io (AI-generated, summarising both fan wikis), and two screen
+recordings of the two games played in a mobile browser. The operator examined all three. This section is **reference
+for look and feel, not a system to copy**.
+
+### What the recordings show
+
+- **Territorial.io**, on an Africa map: its own map info panel reads "Overall Pixels: 771,168", with a land and water
+  split. Its ownership grid is pixel-scale. The bottom bar carries the percentage send control, and the recording
+  moves it through 30%, 20%, 9.4% and 0%. The leaderboard carries Balance, Population, Max Population, Interest, Income
+  and Loss.
+- **OpenFront.io**, in a mobile browser: a settings panel with HUD size, notifications size, graphics preset and a
+  performance overlay; a radial action wheel on selection; a bottom resource bar; irregular national borders.
+- **Neither game moves individual land units.** In both, an attack advances an ownership front. That is the
+  load-bearing observation: our march is a differentiator, not an imitation of either game.
+
+### The 771,168 number is the answer to the border question
+
+771,168 ownership cells against our 432 is about 1,785 times as many. The organic border in territorial.io is the shape
+of a pixel-scale grid, not a rendering trick. So the merged-outline work in T-017a cannot reproduce that shape on a
+432-cell lattice, and this document must not claim it will. What T-017a establishes is how coarse 432 reads once the
+per-cell outlines are gone.
+
+### What we take now
+
+1. The ratio send, already decided.
+2. Organic borders, as the T-017a visual test and nothing more.
+3. Annexation as an idea only, filed in `docs/design/ideas-2026-12-07-the-backlog.md`: surround an enemy region on all
+   land sides, then take it without the usual troop cost. No task is created for it.
+
+### What we do not take now
+
+Gold economy, cities, factories, ports, trade ships, naval transport, nuclear weapons and SAM, alliances and
+diplomacy. These are not additions to our game, they are a different game, and they are several times the current
+scope. The owner's own priority order puts movement, combat and expansion first. No task from that write-up joins the
+queue.
+
+### Caveat on the write-up's numbers
+
+Its balance numbers (80% of the land for a win, the terrain cost table, "since update 36") are an AI summary of fan
+wikis. No rule is built on any of them without checking the source first.
