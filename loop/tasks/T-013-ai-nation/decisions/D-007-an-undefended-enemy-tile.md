@@ -1,6 +1,6 @@
 # D-007 - An undefended enemy tile is taken, and the two notes R-1 left open
 
-Status: decided, authorised by the requester 2026-12-07. Rev 2, 2026-12-07.
+Status: decided by the requester's ruling of 2026-12-07 12:50 EET. Rev 3, 2026-12-07.
 
 ## Context
 
@@ -22,16 +22,16 @@ nobody, and the enemy on 397 of the map's 400 land tiles can never take the last
 **1. The move takes an undefended enemy tile.** No fight, no casualties, no experience points: the group
 walks in, ownership transfers, the tile is the mover's.
 
-The requester ruled it on 2026-12-07, in his message to the architect at 12:50 EET, in these terms: the
-owner's win condition is one nation owning every owned tile, so if an undefended tile can never be taken,
-map control is unreachable and the match cannot be decided by the rule the owner set. A tile with nobody
-on it is a walk-in, not a battle. D-007's destination table already calls the move an attack, and an
-attack on nothing resolves as a capture.
+The ruling is the orchestrator operator's, at 12:50 EET on 2026-12-07, in his message to the architect:
+the owner's win condition is one nation owning every owned tile, so if an undefended tile can never be
+taken, map control is unreachable and the match cannot be decided by the rule the owner set. A tile with
+nobody on it is a walk-in, not a battle. D-007's destination table already calls the move an attack, and
+an attack on nothing resolves as a capture.
 
-Provenance, stated precisely because this is the one rule change in the task: the ruling is the
-requester's, which is the authority this loop gives the plan's requester, and it rests on his message
-rather than on a message from the owner that this repository holds. If the owner's own words belong in
-the record, the requester can add them and this paragraph is where they go.
+Provenance, stated precisely because this is the one rule change in the task: the owner set the win
+condition, and how a move resolves on a tile nobody holds is an engine decision under it, taken by the
+operator and attributed to him rather than to the owner. The ruling rests on the operator's message at
+12:50 EET, which is the authority this loop gives the plan's requester.
 
 So this fills a hole between two records rather than changing a fight: no fight that D-006 resolves
 changes outcome. It is still a change to the engine's behaviour, and T-013's out-of-scope list forbids

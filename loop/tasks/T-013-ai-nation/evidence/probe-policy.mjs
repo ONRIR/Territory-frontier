@@ -13,7 +13,10 @@
  * no losing behaviour, and no finish rule beyond attacking at any odds when the enemy holds five
  * tiles or fewer.
  *
- * Run: node loop/tasks/T-013-ai-nation/evidence/probe-policy.mjs
+ * Run: node loop/tasks/T-013-ai-nation/evidence/probe-policy.mjs [budget] [reserve]
+ *   the reserve is what the policy refuses to spend on land, in gold; 0 is "spend everything on land".
+ *   The plan quotes three rows and each prints the invocation it was run with, so a reader can reproduce
+ *   the row rather than guess it: `... 150 0`, `... 150 100`, `... 150 200`.
  */
 
 import { createState, step, mapController } from '../../../../src/core/simulation.mjs';
@@ -34,7 +37,7 @@ const SETUP = { width: 24, height: 18, seed: 7, players: ['p1', 'p2'], budget: B
 const TAX = 'medium';
 const LIMIT = 30;
 const ATTACK_MARGIN = 1.5;
-const RESERVE = Number(process.env.RESERVE ?? 100);
+const RESERVE = Number(process.argv[3] ?? 100);
 
 /** An exact copy of a state, built from the parts' own published entries. */
 function cloneState(state) {
@@ -170,7 +173,8 @@ function decide(state, playerId, earlier) {
 
 const state = createState(SETUP);
 const bytes = () => serializeState({ map: state.map, ownership: state.ownership, ledger: state.ledger, treasury: state.treasury, buildings: state.buildings, tick: state.tick, units: state.units });
-console.log(`demo map ${SETUP.width}x${SETUP.height} seed ${SETUP.seed}, budget ${SETUP.budget}, attack margin ${ATTACK_MARGIN}`);
+console.log(`demo map ${SETUP.width}x${SETUP.height} seed ${SETUP.seed}, budget ${SETUP.budget}, reserve ${RESERVE}, attack margin ${ATTACK_MARGIN}`);
+console.log(`run: node ${process.argv.slice(1).join(' ')}`);
 console.log('');
 console.log('step  p1 tiles  p1 units  p2 tiles  p2 units  controller  refusals');
 let refusedTotal = 0;

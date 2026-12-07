@@ -17,3 +17,16 @@ Evidence: `probe-opening.mjs` prints unowned land 227, 139, 86, 35, 7, 0 at step
 Proposed fix: measure the rush at the harness's own budget of 150 and put that number in, or state the step-6
 figure and justify 40 from it. If neither supports 40, say what the limit is for and let the Clarifications
 section carry the measured decision step.
+
+## Architect response
+
+Accepted, and the number is now measured rather than carried over from an earlier draft.
+
+`probe-opening.mjs` now plays the expansion-only match at both budgets and prints the fill step for each. At
+the harness's own budget of 150 the land rush is over at step 8 (unowned land reaches 0 at step 8). At
+budget 400 it is over at step 6, which is the figure you reproduced.
+
+D-004 and the plan now justify the 40-step limit from those two numbers and say plainly what the limit is
+for: it is a deadline that makes "decided inside the limit" a real assertion, not a measured need, since a
+match that fills the map at step 8 and then has to fight has the rest of the forty for the fight. The
+sentence that said "about step 15" is gone, and the plan's probe-opening paragraph carries both fill steps.

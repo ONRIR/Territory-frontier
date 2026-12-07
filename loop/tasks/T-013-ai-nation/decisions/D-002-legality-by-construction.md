@@ -14,9 +14,22 @@ the engine refused 45 commands in the first step alone (`probe-opening.mjs`).
 
 ## Decision
 
-Each nation's `decide` receives the state and works on a **clone** of it, applying the commands it has
-already decided for this step to that clone as it goes. A candidate command is kept only when the
-engine's own command handler accepts it on the clone.
+The signature, written out because the harness and the policy have to agree on it:
+
+```
+decide(state, playerId, seed, pending) -> command[]
+```
+
+`pending` is the orders the nations before this one have already committed in this step. Each nation's
+`decide` clones the state, applies `pending` to the clone, and then works on that clone, applying the
+commands it decides itself as it goes. A candidate command is kept only when the engine's own command
+handler accepts it on the clone.
+
+That parameter is what makes the rule true rather than nearly true. Deciding both nations from the same
+state - `[...decide(state,'p1',seed), ...decide(state,'p2',seed)]` - leaves the second nation's clone blind
+to the first nation's orders, and the engine then refuses commands the second nation had every reason to
+believe were legal: measured at 45 refusals in one step at budget 400, which is two nations buying the same
+tiles (O-1). The harness therefore decides in order and passes `pending` (D-004).
 
 The oracle is the engine, not a second copy of its rules. The clone is `cloneState`, built from the
 modules the engine already publishes; if the engine's rules change, the AI's notion of legality changes

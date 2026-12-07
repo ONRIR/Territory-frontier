@@ -15,3 +15,13 @@ Evidence: `git ls-tree -r e433b04 -- loop/tasks/T-013-ai-nation/evidence` lists 
 `probe-policy.mjs`.
 
 Proposed fix: say two, or add the third.
+
+## Architect response
+
+Accepted. There were three: the first draft of `probe-expansion-only.mjs` pre-planned every expansion against
+a stale state and printed 800 refusals that were an artefact of its own bug, so it was deleted before the
+plan was written and `probe-opening.mjs` replaced it. The sentence was not updated with it.
+
+The plan now opens "Two probe scripts under `evidence/`, both runnable", and the branch carries exactly
+those two. A third script would have been a second way to measure the same thing, which is the drift this
+objection is about.

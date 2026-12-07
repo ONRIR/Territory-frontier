@@ -3,6 +3,13 @@
 Revision 2, 2026-12-07. Sixth task of RUN-002, and the first consumer of every rule before it.
 Candidate worktree `.worktrees/architect`.
 
+Revision 3 answers R-0-plan's six objections in the record each one names: the harness now decides the two
+nations in order and passes the step's pending orders to `decide` (D-002, D-004, O-1), the undefended-tile
+ruling is folded in as decided rather than as a question (D-007, O-2), the harness call no longer passes a
+tax level `createState` does not take (D-004, O-3), the step limit is justified from the land rush measured
+at the harness's own budget (D-004, O-4), each probe row prints the invocation that reproduces it (D-001,
+O-5), and the plan says two probe scripts because the branch carries two (O-6).
+
 Revision 2 folds in the requester's ruling of this afternoon: a move onto an undefended enemy tile takes
 it, with no fight and no casualties (D-007). The ruling closes the one hole that could have made A3
 unreachable, so the harness's decision predicate no longer needs the frozen-nation fallback revision 1
@@ -39,9 +46,10 @@ what this document is for; the code is the easy part.
 
 ## What I measured before writing any of it
 
-Three probe scripts under `evidence/`, all runnable, all on the demo map (24 x 18, seed 7, two nations,
+Two probe scripts under `evidence/`, both runnable, both on the demo map (24 x 18, seed 7, two nations,
 medium tax). They exist because the plan's claims about pace are cheap to check and expensive to be
-wrong about. Every number below is printed by the script named beside it.
+wrong about. Every number below is printed by the script named beside it, and each script prints the
+invocation it was run with, so a row can be reproduced rather than guessed.
 
 **`probe-opening.mjs` - what a step of expansion is worth, and what a match of expansion alone does.**
 
@@ -59,10 +67,11 @@ the harness can begin with a match rather than with a footrace for the first til
 cannot be decided against the state as it stands, only against the state as the earlier orders will
 leave it** (D-002).
 
-The same script then plays an expansion-only nation for twenty steps at budget 400: the map is full by
-step 6 (p1 234, p2 166, seven unowned land tiles at step 5, none at step 6) and then nothing happens for
-fourteen steps - zero units, `controller null`. Expansion alone never decides a match. This is the
-requester's point, measured.
+The same script then plays an expansion-only nation for twenty steps at two budgets. At budget 400 the map
+is full by step 6 (p1 234, p2 166, seven unowned land tiles at step 5, none at step 6). At the harness's own
+budget of 150 it is full by step 8, which is the number the step limit is justified from (O-4). In both
+cases nothing happens after the fill: zero units, `controller null` to step 20. Expansion alone never
+decides a match. This is the requester's point, measured.
 
 **`probe-policy.mjs` - what a policy that spends, marches and fights actually does.**
 
@@ -71,9 +80,13 @@ it is issued:
 
 | Run | Result at step 30 | Refusals |
 |---|---|---|
-| expand first, no army reserve, attack at 1.5x | p1 397 tiles, p2 3, `controller null`, p1 0 units | 2, both `p2 has 1 gold, cannot pay 2` |
-| a fixed 100 gold army reserve | p1 11 tiles, p2 9, `controller null` | 0 |
-| a fixed 200 gold army reserve | p1 1 tile, p2 1, 16 refusals | 16 |
+| `node .../probe-policy.mjs 150 0` | p1 397 tiles, p2 3, `controller null`, p1 0 units | 2, both `p2 has 1 gold, cannot pay 2` |
+| `node .../probe-policy.mjs 150 100` | p1 11 tiles, p2 9, `controller null` | 0 |
+| `node .../probe-policy.mjs 150 200` | p1 1 tile, p2 1, 16 refusals | 16 |
+
+The second argument is the reserve the policy refuses to spend on land, in gold, so the three rows are one
+policy at three settings rather than three scripts. The first row is "spend everything on land", which is
+what a nation with no reserve does.
 
 Three findings, and each one is a rung of the ladder:
 
@@ -98,8 +111,11 @@ policy takes those tiles and the match can be decided.
 
 ## The policy
 
-One function, `decide(state, playerId, seed)`, returning a command list. Six rungs, in this order, each
-rung spending what the rung above it left. The order is the argument: it is what the measurements above
+One function, `decide(state, playerId, seed, pending)`, returning a command list: the state, the nation,
+the match seed, and the orders the nations before it have already committed this step. It clones the state,
+applies `pending` to the clone, and validates each command it decides against that clone, so the second
+nation never issues a command the first nation has already made illegal (D-002, O-1). Six rungs, in this
+order, each rung spending what the rung above it left. The order is the argument: it is what the measurements above
 say pays, not what is easiest to write.
 
 **1. Settle, if the treasury can pay for it** (D-006). `end-step` for the nation, but only when
@@ -178,16 +194,30 @@ with a fixed seed and compares the final bytes.
 
 ## The harness (D-004)
 
-`runMatch({ seed, steps })`: `createState` on the demo map (24 x 18, seed 7, two nations, budget 150,
-medium tax), then alternate `step` with each AI's command list, until the decision predicate holds or
-the step limit is reached.
+`runMatch({ seed, steps })`: `createState` on the demo map (24 x 18, seed 7, two nations, budget 150),
+then one `step` per round in which the nations decide **in order**, each seeing the orders already
+committed this step:
+
+```js
+const pending = [];
+for (const playerId of ['p1', 'p2']) pending.push(...decide(state, playerId, seed, pending));
+step({ state, commands: pending });
+```
+
+That loop is the harness's legality argument, not a detail of it: the second nation's `decide` receives the
+first nation's commands in `pending` and applies them to its clone before it chooses, which is what makes
+A2 reachable. Deciding both nations from the same state is the case `probe-opening.mjs` measures at 45
+refusals in one step (O-1). `createState` takes no tax level: every nation starts at `DEFAULT_TAX`,
+`'medium'`, in `state.taxLevels`, and a command changes it from there (O-3).
 
 - **Budget 150** because it buys a real territory in one step (44 and 37 tiles, measured) instead of
   making the match a footrace for the first tile.
 - **Step limit 40.** D-004's 16-20 steps assumes a match that starts with territory; this harness starts
-  from one tile each and the land rush alone runs to about step 15. Forty is twenty minutes of game
-  time, which is inside the owner's "eight to ten typical, fifteen for a balanced game" reading of a
-  long match, and it is the number the criterion is measured against.
+  from one tile each, and the land rush alone runs to step 8 at the harness's own budget of 150 (measured:
+  unowned land reaches 0 at step 8) and step 6 at budget 400. Forty is twenty minutes of game time, which
+  is inside the owner's "eight to ten typical, fifteen for a balanced game" reading of a long match, and
+  it is the number the criterion is measured against: the limit exists so a match has a deadline, not
+  because a measured match needs forty steps.
 - **Decided** means `mapController(state) !== null`, or a nation with no units and no income: the task's
   own two clauses. Revision 1 carried a third, frozen-nation fallback for the case where the last enemy
   tiles could not be taken at all; the requester's ruling (D-007) removes the need for it, because an
@@ -210,7 +240,7 @@ the step limit is reached.
 | Criterion | Test | What it would catch |
 |---|---|---|
 | A1 same state and seed give the same command list | `tests/unit/ai-determinism.test.mjs`: build a state, call `decide` twice, compare the two command lists byte for byte; then call it with a different seed and assert the lists differ somewhere over a match | a hidden clock, a `Math.random`, an iteration order that depends on insertion |
-| A2 every command is legal over a match of the harness's length | `tests/unit/ai-legality.test.mjs`: play a full 40-step AI-vs-AI match and assert the engine refused no command from either nation, with the refusal list named in the failure message | an order planned against stale state, a stack moved twice, a settlement a nation cannot pay |
+| A2 every command is legal over a match of the harness's length | `tests/unit/ai-legality.test.mjs`: play a full 40-step AI-vs-AI match and assert the engine refused no command from either nation, with the refusal list named in the failure message; plus a step built so both nations want the same tile, asserting the engine refuses neither because the second nation's `decide` sees the first's command in `pending` and takes a different tile | an order planned against stale state, a stack moved twice, a settlement a nation cannot pay, both nations planning from one unprojected state (O-1) |
 | A3 AI against AI decides inside the limit, and the seed reproduces it | `tests/integration/ai-match.test.mjs`: run to a decision, assert it happened before the limit and print the step; run the same seed twice and compare the final bytes; run a second seed and assert the final bytes differ | a policy that only expands, a policy that freezes itself, a hidden nondeterminism |
 | A4 the nation grows and the treasury never goes negative | same match test: assert the end tile count is greater than the start for both nations, and assert `balance >= 0` at every step for both | a policy that spends itself into a refused settlement, an army it cannot pay for |
 
