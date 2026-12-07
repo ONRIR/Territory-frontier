@@ -13,10 +13,18 @@ taken while every build fails is not a baseline.
       decision path asks `canAfford` from `src/core/economy.mjs`, the function `spend` consults. A test asserts the AI's
       decision path reaches `canAfford` (a counting wrapper, not a stub seam), and a mutation that changes `canAfford`'s
       verdict changes the AI's decision - so the test cannot pass on a second predicate that happens to agree today.
+      **All four `canPay` call sites are converted, and the fourth is not `canAfford`.** The settlement guard
+      (`ai.mjs:389`) becomes a named predicate on the settlement arithmetic, because `canAfford(state, {})` refuses an
+      empty cost by design (`economy.mjs:299`) and the guard is about income and upkeep rather than a cost; a mutation at
+      each of the four paths - expand, build, recruit, the guard - changes the AI's decision.
 - [ ] **A2 A build order the AI issues succeeds when the resources are there.** On a fixture with enough gold, the AI
       issues a build, `step` applies it, and the building is present on the tile afterwards. The fixture must have the
       cash: a fixture that cannot pay makes this criterion pass for the wrong reason, so the test asserts the balance
-      before the decision and that the build landed after it.
+      before the decision and that the build landed after it. **The state shape is the engine's**: the AI hands
+      `canAfford` the five-field shape `spend` receives with the nation's `playerId` (`buildings.mjs:147`), not the
+      `scratch` state, which carries no `playerId` at all (`simulation.mjs:27`), and the engine's own cost object
+      (`costOf(type, level)`). A test that changes only the balance the engine would charge and asserts the AI's verdict
+      flips is the proof that it is the same state and not a copy.
 - [ ] **A3 It issues no build order it knows cannot execute - with the rejection recorded.** On a fixture without the
       cash, the AI issues no build **and the refusal is asserted with its reason**, not by the absence of an error. The
       criterion passes vacuously if the AI simply orders nothing, so the same test file must also carry A2's accepted
@@ -27,7 +35,9 @@ taken while every build fails is not a baseline.
       owner approved as the first item of his order, not a deferred one. Two tests,
       and the second is the one that matters: a counting wrapper asserts reuse inside a candidate evaluation, and a test
       that accepts an order and then asserts the AI's affordability verdict reflects the **new** balance - which a cache
-      never invalidated would fail. A test that only compares two identical steps passes both a cache that is never
+      never invalidated would fail. **The invalidation covers every input the settlement reads** - ownership, balance,
+      income and upkeep - and **the cache never crosses a `decide` call**: a new decision recomputes from the state it is
+      given, and the recompute happens on accept rather than at the next candidate. A test that only compares two identical steps passes both a cache that is never
       invalidated and one invalidated every step, and is not accepted as evidence here.
 
 ## The tests themselves
@@ -44,7 +54,11 @@ taken while every build fails is not a baseline.
       `scripts/bench/` (`decide1.mjs`, `tick.mjs`, `scene3.mjs`), and the report says **which defect each size buys**: at 432
       the failing build attempts and the repeated settlement work fall; at 4,096 and 8,000 the settlement cost falls,
       because it runs once per decision instead of about 4,955 times; at 16,000 the same change applies and **whether the
-      size becomes playable is measured and reported, not promised**.
+      size becomes playable is measured and reported, not promised**. **The measurement order is fixed and is not the
+      report's to choose: a visible improvement at 4,096 and 8,000 first, then 16,000 re-measured**, with the sum of the
+      two nations' decision calls compared against the recorded **158.2 s** baseline. **63.7 s and 94.5 s are measured
+      values of two separate nations at 16,000 cells**, not estimates and not extrapolations, and a report that describes
+      them as either is refused.
 - [ ] **A7 Before and after are compared on fresh, matching cases.** Same seed, same claim prep, a fresh state per rep,
       ten reps or a GC-free run on the apply rows, and the same number of reps before and after. A comparison that reuses
       a state, or compares a three-rep row to a ten-rep row, is not accepted.
@@ -54,7 +68,9 @@ taken while every build fails is not a baseline.
 - [ ] **A8 No engine rule moves.** `buildings.mjs`, the ledger, the costs and the byte form are untouched; the only
       source files changed are `src/core/ai.mjs` and, if the predicate's home requires it, `src/core/economy.mjs`.
       `tests/unit/expansion.test.mjs` and `tests/adversarial/expansion-boundaries.test.mjs`, which prove D-003's cost
-      rule, do not change.
+      rule, do not change. **And a determinism test**: the same seed and the same starting state produce the same order
+      set and the same state bytes on two runs, so "the economy's behaviour did not change" is a measurement rather than
+      an assurance.
 - [ ] **A9 The completion report separates rule correctness and determinism, feature completeness, performance under
       load, and record correctness.** No record says the engine or the AI is sound.
 - [ ] **A10 The rollback is stated and true:** reverting the commit restores today's behaviour, nothing persisted needs
@@ -62,3 +78,7 @@ taken while every build fails is not a baseline.
       comparable to one recorded before it.
 - [ ] **A11 T-025 stays independent.** No change to the core engine comes from the resource task, and this task does not
       touch `src/ui/**` or the page.
+- [ ] **A12 The task is not complete because decision time fell.** A2 (a build the AI issues lands) and A3 (the refusal
+      is correct, with its reason) are both ticked before any completion report is written. A report that shows only a
+      faster decision, or a faster decision with the build count where it was, is refused: the two defects are one task
+      because a performance number taken on a broken build proves nothing.

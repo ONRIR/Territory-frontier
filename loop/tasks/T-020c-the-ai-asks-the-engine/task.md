@@ -52,6 +52,54 @@ moves**: `nationYield`, `nationUpkeep` and `settlement` keep their behaviour and
 untouched, and the two test files that prove D-003's cost rule (`tests/unit/expansion.test.mjs`,
 `tests/adversarial/expansion-boundaries.test.mjs`) do not change.
 
+## The owner's four questions, answered here rather than left to inference
+
+He approved the direction and set four questions the document has to answer on the record. Each answer is grounded in the
+file, and each names the test that would fail if the answer were wrong.
+
+**1. Is removing `canPay` safe on every path the AI uses?** Only if all four call sites are converted, and the fourth is
+not an affordability question at all. `canPay` is defined once (`src/core/ai.mjs:172`) and called at expand (`:255`),
+build (`:276`), recruit (`:306`) and the settlement guard (`:389`). The first three ask whether a cost is affordable, and
+`canAfford` answers those. The fourth is `canPay(0)`, which asks whether the **settlement itself** would be accepted -
+`balance + gross - upkeep >= 0`, the D-006 rule - and `canAfford` cannot answer it: `canAfford(state, {})` refuses an
+empty cost by design (`src/core/economy.mjs:299`), and the guard is about income and upkeep rather than about a cost. So
+the deletion is safe only if that guard becomes a named predicate of its own, `canSettle()`, computed from the settlement
+arithmetic the engine runs. Deleting `canPay` and rewriting the three cost sites while the guard silently becomes
+`canAfford(state, {})` would reintroduce refused settlements, which is the same class of defect this task exists to fix.
+
+**2. Does `canAfford` check the same state and the same resources execution will use?** Yes, when the AI hands it the
+same shape the engine does. The engine's build calls `spend({ map, ownership, ledger, treasury, playerId }, { gold: cost })`
+(`src/core/buildings.mjs:147`); `spend` calls `canAfford(state, cost)` (`economy.mjs:322`) and then debits `stocksOf(state)`
+(`:287`), which reads gold from `ledger.balanceOf`, population from `nationPopulation`, and the other seven from
+`treasury.balanceOf`. `canAfford` reads those same stocks through the same `stocksOf` and uses `state.playerId`. Two
+consequences the code must honour: the AI passes the **five-field shape with the nation's `playerId`**, not the whole
+`scratch` state, which carries no `playerId` field at all (`createState`, `src/core/simulation.mjs:27`), so
+`canAfford(scratch, cost)` would ask `ledger.balanceOf(undefined)`; and the cost object is the engine's own,
+`costOf(type, level)` -> `{ gold }`, not re-derived. The proof is a test that changes only the balance the engine would
+charge and asserts the AI's verdict flips.
+
+**3. Does taking the settlement out of the candidate loop keep results correct after an order is accepted?** Only if the
+invalidation covers everything the settlement reads, and it does when the recompute happens on every accepted order.
+`settlement()` reads the balance (`ledger.balanceOf`), `nationUpkeep` over ownership, buildings and units, and
+`nationYield` over ownership, tax level and buildings. Every order the AI can accept changes at least one of them: a
+settlement credits gold, a build spends gold and adds a building, a recruit spends gold and adds a unit, an expand claims
+a tile. So "recompute on accept" is exact, not conservative, because there is no other path by which the state moves
+inside one decision - a candidate that is refused leaves the state byte-identical (the economy's own A1: every resource is
+checked before any is debited), and `tryOn` restores only the tick. Two conditions follow, and A4 makes both testable: the
+cache lives inside one `decide` call and never across calls, so a new decision recomputes from the state it is given; and
+the recompute happens on accept, not at the next candidate. **A cached result must never survive a change in ownership,
+balance, income or upkeep that makes the decision stale**, and the test that proves it is one that accepts an order and
+then asserts the next verdict reflects the new numbers - a cache that is never invalidated fails it.
+
+**4. Do the tests prove performance improved without changing the economy's behaviour or breaking building?** Three
+proofs, and none substitutes for another. Performance is A6 and A7, measured on fresh matching cases at four sizes. "The
+economy did not change" is A8: `economy.mjs` untouched, `buildings.mjs` untouched, the costs, the ledger and the byte form
+unchanged, the expansion cost-rule tests unchanged, plus a determinism test that the same seed and the same starting state
+produce the same order set and the same state bytes on two runs. "Building still works" is A2 and A5: a build the AI
+issues lands on the tile, with the balance asserted before the decision and the building asserted after it, and the
+rejection proven with its reason in the same file. **The task is not complete because decision time fell.** A faster
+decision with a build that still never lands, or with a rejection that is right for the wrong reason, fails this task.
+
 ## What each size buys, stated plainly
 
 The sizes do not buy the same defect, and the document says so rather than implying one fix moves all four.
@@ -61,7 +109,7 @@ The sizes do not buy the same defect, and the document says so rather than imply
 | 432 | 0.371 s against a 6.17 ms apply row | per-candidate recomputation; 1,120 of 1,164 attempts are builds | **the build count falls, the builds succeed, and the settlement work stops repeating per candidate** |
 | 4,096 | 6.018 s (counters) / 6.169 s (timing) | settlement 84.4% of the decision, step calls 4.4% | **the settlement cost falls**, because it runs once per decision instead of about 4,955 times, and the failing attempts go |
 | 8,000 | 19.2 s | settlement 86%, step calls 5.1% | the same, and it is the number that has to move at this size |
-| 16,000 | 63.7 s for the first nation plus 94.5 s for the second - **158.2 s of decision per tick**, with 102.57 ms apply and 16.29 ms draw | settlement, at a size the design does not allow | the settlement work leaves the per-candidate loop here too; whether that is enough to make the size playable is **measured, not claimed** - the report states the measured figure and does not promise a playable tick |
+| 16,000 | 63.7 s for the first nation's decision and 94.5 s for the second's - **two measured calls, summing to the recorded 158.2 s decision phase**, with 102.57 ms apply and 16.29 ms draw | settlement, at a size the design does not allow | the settlement work leaves the per-candidate loop here too; whether that is enough to make the size playable is **measured, not claimed** - the report states the measured figure and does not promise a playable tick |
 
 **All four sizes are in this task's scope, and the number that falls at the large ones is the settlement cost.** The
 build count is what moves at 432; the settlement reuse is what moves 4,096 and 8,000, and it is the same change the owner
@@ -71,8 +119,10 @@ approved as the first item of his order. No part of this is deferred to another 
 
 Every figure above is from `scripts/bench/results.md` and `scripts/bench/NEXT.md`, and the 16,000 row is three parts of
 one tick: **63.7 s for the first nation's decision plus 94.5 s for the second, which is the 158.2 s decision phase**,
-then 102.57 ms of apply and 16.29 ms of draw. Any figure that does not match `scripts/bench/` is flagged rather than
-copied in.
+then 102.57 ms of apply and 16.29 ms of draw. **63.7 s and 94.5 s are settled measurements of two separate nations'
+decision calls at 16,000 cells. They are not estimates, not extrapolations, and not to be described as either anywhere in
+this document or in the report.** The 158.2 s is the recorded baseline the 16,000 re-measurement is compared against.
+Any figure that does not match `scripts/bench/` is flagged rather than copied in.
 
 ## Out of scope
 
@@ -91,4 +141,6 @@ comparison has to be re-run from a fresh matching case rather than reused.
 ## Definition of done
 
 Every criterion in `acceptance.md` ticked, a green gate on `main`, the before/after comparison run on fresh matching cases
-at the four sizes, and a reviewer approval that cites the mutation it ran for each criterion.
+at the four sizes in the order A6 fixes, and a reviewer approval that cites the mutation it ran for each criterion. **The
+completion report cannot rest on a lower decision time**: the build that lands and the rejection that is correct are both
+ticked before the report is written, and a report showing only a faster decision is refused.

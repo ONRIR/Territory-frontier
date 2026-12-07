@@ -1306,6 +1306,20 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:47 EET",
       "note": "Main at 22:47 EET on 2026-12-07, three corrections. Applied: the mismatch framing is removed, because the numbers are ours - the 16,000 row is stated as three parts of one tick, 63.7 s for the first nation's decision plus 94.5 s for the second which is the 158.2 s decision phase, then 102.57 ms of apply and 16.29 ms of draw, with the forwarded-document framing dropped since Main corrected it to the owner. Scope corrected: criterion 4 is the settlement reuse and it stays in this task, since it is the hoisting of settlement out of the candidate loop, the same fix the owner already approved as the first item of his order - so the document no longer says 4,096 and 8,000 keep their 84-86% settlement cost, the table now says the settlement cost falls at those sizes and that the build count is what moves at 432, the out-of-scope bullet deferring the settlement cost is removed, the fix list gains the settlement and ownedTiles lift with its invalidation on accept, the affected-files paragraph says nationYield, nationUpkeep and settlement keep their behaviour and signatures while ai.mjs does the lifting, and A4 and A6 are rewritten to match, with 16,000 stated as measured and not promised. The item-6 wording for T-017b is authorised exactly as written, to land in the authorised architect-authored commit after round 1 settles with the authorisation named in its message.\n"
-    }
+    },
+{
+    "id": "A-091",
+    "kind": "record",
+    "date": "2026-12-07",
+    "commit": "the commit that carries this entry",
+    "paths": [
+        "loop/tasks/T-020c-the-ai-asks-the-engine/task.md",
+        "loop/tasks/T-020c-the-ai-asks-the-engine/acceptance.md",
+        "loop/state/approvals.json"
+    ],
+    "approvedBy": "Main, in conversation",
+    "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 23:06 EET",
+    "note": "Main at 23:06 EET on 2026-12-07: the owner approved the direction of T-020c and gave the reviewer four questions to answer on the record, with the instruction that the document answers them explicitly rather than leaving them to inference. Applied. task.md gains 'The owner's four questions, answered here rather than left to inference', each answer grounded in the file with the test that would fail if it were wrong: (1) removing canPay is safe only if all four call sites are converted, and the fourth - the canPay(0) settlement guard at ai.mjs:389 - is not an affordability question, since it asks the D-006 rule balance + gross - upkeep >= 0 and canAfford(state, {}) refuses an empty cost by design at economy.mjs:299, so it becomes a named predicate canSettle() on the settlement arithmetic; (2) canAfford checks the same state and resources execution uses, provided the AI passes the five-field shape spend receives with the nation's playerId (buildings.mjs:147) rather than the scratch state, which carries no playerId (simulation.mjs:27), and the engine's own costOf(type, level) cost object; (3) the settlement cache stays correct because every accepted order changes at least one input the settlement reads - ownership, balance, income, upkeep - so recompute-on-accept is exact rather than conservative, the cache never crosses a decide call, and a refused candidate leaves the state byte-identical per the economy's A1; (4) three separate proofs - A6/A7 for performance, A8 plus a determinism test for the economy's behaviour, A2/A5 for building - with none substituting for another. His acceptance is recorded as acceptance.md A12: the task is not complete because decision time fell, and a faster decision with the build count unchanged is refused. A6 now fixes the measurement order he set - a visible improvement at 4,096 and 8,000 first, then 16,000 re-measured with the sum of the two nations' decision calls compared against the recorded 158.2 s baseline - and states that 63.7 s and 94.5 s are measured values of two separate nations at 16,000 cells, not estimates and not extrapolations, with a report that describes them as either refused. A8 gains the determinism test: same seed and same starting state produce the same order set and the same state bytes on two runs. No source file and no test file is touched by this commit."
+}
   ]
 }
