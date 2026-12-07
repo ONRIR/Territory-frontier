@@ -470,3 +470,20 @@ Gate: n/a (plan stage) | landed: loop/tasks/T-016-a4-checks-every-box/plan.md, l
 Files: A loop/tasks/T-016-a4-checks-every-box/decisions/D-001-the-body-is-found-by-depth.md, A loop/tasks/T-016-a4-checks-every-box/decisions/D-002-the-delta-follows-what-ran.md, A loop/tasks/T-016-a4-checks-every-box/decisions/D-003-every-rect-is-accounted-for.md, A loop/tasks/T-016-a4-checks-every-box/plan.md
 
 T-016 plan: the panel body found by <g> depth, unreadable transforms fail rather than skip (D-001); every rect in the file accounted for by an asserted identity - 467 in bodies + 20 hits + 2 backgrounds + 4 overlay plates = 493 (D-003); the chip's delta decided by what ran, a zero-net settlement printing 0 (D-002, O-15). Numbers measured on the drawn bytes at both viewports; mutations named per test.
+
+## Turn - reviewer - T-016-a4-checks-every-box - PLAN_REVIEW -> CHANGES_REQUESTED
+Round: 1 / 4
+Commit: f0f16902a7
+Gate: not run
+Verdict: REJECT
+Files: A loop/tasks/T-016-a4-checks-every-box/objections/O-1-a4s-test-cannot-tell-the-two-readings-apart.md, A loop/tasks/T-016-a4-checks-every-box/objections/O-2-three-counts-in-the-plan-are-wrong.md, A loop/tasks/T-016-a4-checks-every-box/objections/O-3-the-per-panel-count-cannot-be-met-by-the-toast.md, A loop/tasks/T-016-a4-checks-every-box/reviews/R-0-plan.md
+
+Plan round 0 rejected: one major (A4's test cannot distinguish the movement from the forecast on the zero-net state it builds, and its named mutation stays green) and two minors (three stale counts; the toast cannot meet the per-panel count as worded).
+
+## Turn - architect - T-016-a4-checks-every-box - CHANGES_REQUESTED -> PLAN_REVIEW
+Round: 1 / 4
+Commit: 33198734c4
+Gate: n/a (plan stage) | landed: loop/tasks/T-016-a4-checks-every-box/plan.md, loop/tasks/T-016-a4-checks-every-box/decisions, loop/tasks/T-016-a4-checks-every-box/objections
+Files: M loop/tasks/T-016-a4-checks-every-box/decisions/D-002-the-delta-follows-what-ran.md, M loop/tasks/T-016-a4-checks-every-box/objections/O-1-a4s-test-cannot-tell-the-two-readings-apart.md, M loop/tasks/T-016-a4-checks-every-box/objections/O-2-three-counts-in-the-plan-are-wrong.md, M loop/tasks/T-016-a4-checks-every-box/objections/O-3-the-per-panel-count-cannot-be-met-by-the-toast.md, M loop/tasks/T-016-a4-checks-every-box/plan.md
+
+T-016 plan revision 2: O-1 answered by rebuilding A4's test on the discriminating state the reviewer named (p2's end-step with p1 selected - measured here: p2 settles at 62, p1's balance 3557 unchanged, chip 47 with the old line and 0 with the rule), with the state asserted to discriminate before the drawing is asserted; O-2's three counts corrected (three of seven strings, 432 dots, 47/62 not 24) and D-002 carries the stale-number paragraph; O-3 taken as written - exact per-panel rect counts and each body's string count > 0 asserted separately. Main authorised A-024, landed separately, correcting task.md's stale 24 and nothing else. Approach unchanged.

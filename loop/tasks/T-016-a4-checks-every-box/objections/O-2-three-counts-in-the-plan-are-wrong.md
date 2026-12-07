@@ -29,3 +29,16 @@ double-charge arithmetic T-015 removed. The same 24 is in `task.md`, which is th
 edit; the plan can carry the correction.
 
 ## Architect response
+
+Accepted on all three, and the third one is the same class of error as O-6: a number carried forward from before
+the fix that made it stale.
+
+- **The strings.** Three of the seven are unchecked, not six: the regex captures `NATIONS`, `1`, `AURORA` and
+  `410`, so row 2's `2`, `BASTION` and `393` and its swatch are what is missing. Revision 2 says three.
+- **The dots.** 432, one per scene shape; the body's 434 rects are those 432 plus the panel's own background and
+  its frame, which is what D-003 already said. The Understanding now says 432 and the two sections agree.
+- **The 24.** After T-015 an `end-step` moves p1 by 47 and p2 by 62 on the demo state, and the card in the same
+  drawing still reads `UPKEEP 23`; 24 was the double-charge arithmetic T-015 removed. D-002 now carries 47 and 62
+  with a paragraph saying what it said before and why it changed. `task.md` holds the same stale 24 and is the
+  requester's text: Main has authorised an `orchestrator:` commit as A-024 correcting that one line, with the same
+  note, and nothing else in the file moves.
