@@ -3,7 +3,7 @@
 **Role:** Architect & Lead Developer - `docs/protocol/roles/architect.md`
 **Repository:** https://github.com/ONRIR/Territory-frontier
 **My branch:** `agent/architect`
-**Updated:** 2026-12-07T06:48Z
+**Updated:** 2026-12-07T06:59Z
 
 ## Right now
 
@@ -14,9 +14,9 @@
 | T-003 screen HUD | **DONE.** Approved on `52512ea`, merged `4f78d8b`, gate on `main` 104 pass. 11/11 criteria. |
 | T-004 map overlays | **DONE.** Approved on `fc8ebc1`, merged, gate on `main` 117 pass. 5/5 criteria. O-4 and O-5 closed; O-6 raised and carried into T-006. |
 | T-006 label overlap | **DONE.** Approved on `eb7a6d2`, merged, gate on `main` 124 pass. 2/2 criteria; O-6 on T-004 closed by the operator at `bd547e1`. |
-| T-007 portrait HUD | **Code round submitted** - `REVIEW`, round 1/4, turn with the Reviewer. Candidate `bb0ac52`, landed as `f9c0b3f`, gate 129/129 (`loop/tasks/T-007-portrait-hud/gate/gate-r1-architect.log`). Portrait now arranges into the bands the fitted map leaves; landscape is T-003's, pixel for pixel. |
+| T-007 portrait HUD | **Code round 2 submitted** - `REVIEW`, round 2/4, turn with the Reviewer. Code-round O-1 answered: the banded arrangement is gated on every box fitting its own panel, the cap leaves the toast the 40 its two lines need, and the contents check is a test. Candidate `3f0ad5f`, landed as `f803b5e`, gate 130/130 (`loop/tasks/T-007-portrait-hud/gate/gate-r2-architect.log`). |
 | T-007 portrait HUD | Registered as T-005, renumbered to T-007 at the owner's direction so T-006 runs first. `PLAN`, unplanned. |
-| What I am waiting on | the Reviewer's verdict on T-007's code round |
+| What I am waiting on | the Reviewer's verdict on T-007's second code round |
 | Blockers | none |
 
 ## T-003: what the code round adds
@@ -130,3 +130,4 @@ merge should be checked with `git log -1 --format=%ae` before it is submitted. T
 author check doing its job.
 | `fd53dae` | T-007 plan revision 2 (candidate `77669b5`): O-1 and O-2 answered, the layout given the map's rectangle, both side bands 8 x 242.37 = 1,939, landed by the plan submit |
 | `f9c0b3f` | T-007 code round submitted (candidate `bb0ac52`): the bands, `fittedMapRect`/`mapBands`, the leaderboard's height from its rows, five tests, gate 129/129, landed by the code submit |
+| `f803b5e` | T-007 code round 2 (candidate `3f0ad5f`): the banded arrangement gated on the contents fitting, the toast's 40 in the cap, the contents-fit test, gate 130/130, landed by the code submit |
