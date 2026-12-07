@@ -1162,7 +1162,7 @@
     },
     "T-016-a4-checks-every-box": {
       "id": "T-016-a4-checks-every-box",
-      "state": "PLAN_REVIEW",
+      "state": "IMPLEMENTING",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
       "candidate": "33198734c4633cbcfd1a7ea006dd0824531612c8",
