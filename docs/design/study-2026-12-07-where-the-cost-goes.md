@@ -156,6 +156,9 @@ engine runs the commands. The decide call is three orders of magnitude larger an
 | 8,100 | 17.36 | - | - | - |
 | 16,000 | **63.664** | - | 16.29 | 4,193 |
 
+**The smallest size that breaks the design's budget is 8,000, not 16,000.** One decide call at 8,100 cells is 17.36 s
+for one nation, so two nations is **34.7 s a tick** against the 30 seconds the design allows. The budget breaks there.
+
 **The 16,000 decide row is measured, and it settles the question the study was asked.** One decide call for one nation
 at 16,000 cells is **63.664 s** (4,193 owned, 45 orders). Two nations is about **127 s of AI per tick** against the 30
 seconds the design allows for a step. The 16,000 and 32,000 apply and draw rows are unknown **because the AI cannot get
@@ -231,6 +234,41 @@ The mechanism is therefore **1,164 single-command engine steps and 14,952 whole-
 slow sort and not the map representation. The measured exponent of the decide call is 1.31 from 432 to 8,100 cells,
 1.52 at the top of that range; on that exponent 32,000 would be about 105 s a call against 271 s by a quadratic fit.
 Both are extrapolations, and the 16,000 point is measured rather than extrapolated: 63.664 s.
+
+## 4d. The plan the Reviewer priced, recorded as a plan and not as code
+
+**The problem is not that a step is expensive. It is that the AI uses the engine as a search tool.** 1,164
+single-command steps for 44 accepted orders is **26 attempts per accepted order**, and those attempts are 74.5% of the
+call. Halving the price of a step still leaves about 2.3 s, so **the governing number is the attempt count, not the
+step price.**
+
+**Frontier growth, measured.** At 441 cells: 8,432 `ownedTiles` calls over 87 expands, **97 per expand**. At 4,096:
+14,952 over 94 expands, **53 per expand**. The candidates grow **1.6x** while the cells grow **9.5x**, which is why the
+measured exponent is 1.31 rather than 2, and why the formula needs no calibration - only one counter.
+
+**Missing input before any fix:** the 1,164 attempts distributed by order type, with per-type time.
+
+**Layer one, no new API at all.** Stop using `accepted()` as a search loop. The 26 attempts per order come from loops
+that try until something succeeds: range 4 walking every owned tile until a build succeeds (`ai.mjs:273-277`), range 5
+with 64 iterations times 3 targets (`:295-307`), and range 2 bisecting a count. Replace each loop with one judgement
+per candidate and a single `accepted()` on the winner, which takes the 1,164 attempts to roughly 50-80 and removes most
+of the 74.5%.
+
+**Layer two, only if still needed: extract guards.** `expand` already costs zero, because `canExpand` is exported and
+checks without mutating. `build` and `upgrade` need a `canBuild` extracted out of `build` - one implementation with two
+callers. `buildings.mjs` is imported by 7 test files and no existing test changes, because behaviour is identical, plus
+one new test that the guard and the implementation return the same verdict and that changing the guard alone fails.
+`recruit` is the same shape with `canRecruit`. For `move` there is no guard and acceptance depends on combat, but the AI
+already computes `powerOf` for both sides before the call (`:199-203`) and `supplyAt` is exported, so the bisection at
+`:224-230` can compute the minimum acceptable count without a step and call `accepted` once.
+
+**Separately:** `settlement` inside `canPay` is recomputed per candidate though it only changes on accept. Memoize it
+within one order. It is part of the 25.5%.
+
+**Prohibition, and it belongs in the record:** the AI must never estimate acceptance with logic written by hand inside
+`ai.mjs`. That is the same defect the repo already has a test against - a number printed by a function other than the one
+the criterion names. The guard must be the same code the implementation calls, or there are two versions that drift
+silently.
 
 ## 5. Numbers I do not have
 
