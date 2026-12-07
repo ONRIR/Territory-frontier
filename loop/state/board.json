@@ -935,6 +935,13 @@
           "role": "architect",
           "state": "IMPLEMENTING",
           "round": 1
+        },
+        {
+          "at": "2026-12-07T12:01:37.780Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "IMPLEMENTING",
+          "round": 1
         }
       ],
       "reviewBase": null
