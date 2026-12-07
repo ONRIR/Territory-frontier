@@ -13,8 +13,10 @@ inside a server tick.
 ## Where this comes from
 
 Section 14's technical rules (the server is authoritative, every match has an id, events are saved
-periodically, a match resumes after a disconnect), section 12.5 (a quick match is 25 minutes, and the
-step is what a match is made of), and `docs/design/decisions.md` D-003 (determinism is a hard rule).
+periodically, a match resumes after a disconnect), `docs/design/decisions.md` D-004 (the owner's match
+rules, which supersede the design document's 25-minute quick match in section 12.5: no fixed match time,
+a match ends on total map control, a surrender or a peace vote, typically 8 to 10 minutes), and
+`docs/design/decisions.md` D-003 (determinism is a hard rule).
 
 ## In scope
 

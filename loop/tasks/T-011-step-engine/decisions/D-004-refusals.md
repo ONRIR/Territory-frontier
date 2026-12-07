@@ -25,3 +25,32 @@ legal expand on a neighbour, and a refused build with an unknown building type -
 byte form was taken first. The test asserts both refusals report a reason, the legal one reports its cost,
 and the diff between the two byte forms is exactly three lines: the tick, the claimed tile and the
 nation's gold.
+
+## Revision 2 - which outcomes may move stocks (O-1)
+
+`ok: false` means **nothing was written**, without exception. That is the invariant A2 rests on, and it
+is now the definition rather than a description:
+
+| Outcome | Written by |
+|---|---|
+| `ok: false` | nothing - not the tick's own writes, not a settlement, not the command's rule |
+| `ok: true, idle: false` | the command applied: a tile claimed, a building placed or raised, an income paid |
+| `ok: true, idle: true` | an idle settlement: the tiles-only income less the food upkeep, no gold upkeep, no production |
+
+An idle settlement is `ok: true` because it moved the nation's stocks; a settlement that could not be
+applied at all - the food debit would go below zero - is `ok: false` because `applyIncome` refuses
+before writing anything. Revision 1 wrote the short-nation case as a refusal with untouched stocks,
+which was neither true of the code nor consistent with this record; O-1 caught it, and D-003 revision 2
+states the three outcomes.
+
+**What the step writes itself is still only the tick and the outcome list.** Every stock movement in a
+step belongs to a module that owns its rule. That is why A2's diff is exactly three lines for a step of
+one applied expand between two refusals: the tick, the claimed tile, and the nation's gold.
+
+**The `malformed:` prefix stays.** A validator reason is `malformed: <what is wrong>`; a rule's reason is
+its own words. A log reader can therefore tell a broken log from a game refusal without reading the
+message text, which is the only thing that makes the distinction useful.
+
+**One more refusal, from O-3.** A second `end-step` for a nation already settled this step is refused
+with `ok: false` and writes nothing - it is in the same class as the others: the command was well formed,
+the rule answered no, and the state is byte-identical to what it was before.

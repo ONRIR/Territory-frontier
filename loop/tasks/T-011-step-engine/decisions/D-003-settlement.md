@@ -7,7 +7,7 @@ advances by exactly one at the end of the step, whatever the commands did.
 Settlement for one nation is: `stepEconomy({ ...state, playerId, taxLevel })`, then `applyIncome` with
 the income it returns - the full yield less both upkeeps when the nation can pay, or the tiles-only
 yield less the food upkeep when it cannot, with its buildings idle. A nation that issues no `end-step`
-settles nothing this step; a nation that issues two settles twice, and the log says so.
+settles nothing this step, and a nation that issues a second one has it refused (below).
 
 **Why not settle everything at the end of every step.** Because A2 requires that a step of one legal
 command between two refused ones differ from the start only by that command and the tick. If income
@@ -25,6 +25,31 @@ same two `end-step` commands, one log with p1 first and one with p2 first, produ
 If a later rule ever makes one nation's settlement depend on another's, that rule changes this record.
 
 **What settlement cannot do.** It cannot leave a negative stock: `applyIncome` refuses a debit that would
-go below zero and the step records that refusal as the end-step's outcome. A nation that cannot pay food
-upkeep ends the step with the refusal recorded and its stocks untouched, which is the honest state of a
-nation in trouble rather than a silent clamp.
+go below zero and the step records that as the end-step's outcome, with `ok: false` and nothing written.
+
+## Revision 2 - the three settlement outcomes, and the second end-step (O-1, O-3)
+
+Revision 1 said a short nation's end-step is "the refusal recorded and its stocks untouched". That was
+wrong twice: `stepEconomy`'s shortfall branch returns an income the caller must apply, so the stocks
+*move*, and calling that a refusal contradicts A2 and D-004. The outcomes are now fixed as three, and
+only the first two write:
+
+| Case | Outcome | Writes? |
+|---|---|---|
+| the nation pays its upkeep | `{ ok: true, idle: false, income, upkeep }` | yes: the full income |
+| the nation cannot pay its gold upkeep | `{ ok: true, idle: true, shortfall: <gold>, income, upkeep }` | yes: the tiles-only income less the food upkeep |
+| the income itself cannot be applied (a food debit below zero) | `{ ok: false, reason }` | no: `applyIncome` refuses before writing |
+
+So `ok` means "this took effect", not "this went well for the player". An idle settlement is a real
+settlement: the nation's buildings produced nothing, it paid no gold upkeep, and it still fed its
+population. The shortfall is in the outcome so the log can say what happened, and the reason T-009 built
+is not dropped. `ok: false` is reserved for the case where nothing was written, which is what keeps
+A2's and D-004's sentence literally true.
+
+**A second `end-step` for one nation in one step is refused (O-3).** The step tracks which nations have
+settled and answers a repeat with `{ ok: false, reason: '<player> has already settled this step' }`,
+writing nothing. Revision 1 let a nation settle twice, which made the number of incomes in a step a
+function of how many times a caller typed the command - an income multiplier any script or AI could
+reach, in the task that fixes the command list for every later task. One settlement per nation per step
+is the rule; a nation that wants to end its turn earlier in the step simply places its `end-step` earlier
+in the log.

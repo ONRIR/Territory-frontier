@@ -3,7 +3,10 @@
     {
       "id": "A-001",
       "kind": "deletion",
-      "paths": ["hi.txt", "letter.txt"],
+      "paths": [
+        "hi.txt",
+        "letter.txt"
+      ],
       "date": "2026-12-07",
       "commit": "ec816cf",
       "approvedBy": "the owner, in conversation",
@@ -13,7 +16,9 @@
     {
       "id": "A-002",
       "kind": "protected-path change",
-      "paths": ["README.md"],
+      "paths": [
+        "README.md"
+      ],
       "date": "2026-12-07",
       "commit": "388e5bf",
       "approvedBy": "the owner, through Main",
@@ -23,7 +28,9 @@
     {
       "id": "A-003",
       "kind": "protected-path change",
-      "paths": ["README.md"],
+      "paths": [
+        "README.md"
+      ],
       "date": "2026-12-07",
       "commit": "e7756d6",
       "approvedBy": "the owner, through Main",
@@ -60,7 +67,9 @@
     {
       "id": "A-005",
       "kind": "protected-path change",
-      "paths": ["loop/tasks/T-003-screen-hud/objections/O-8-portrait-composition.md"],
+      "paths": [
+        "loop/tasks/T-003-screen-hud/objections/O-8-portrait-composition.md"
+      ],
       "date": "2026-12-07",
       "commit": "4fc3433",
       "approvedBy": "the owner, through Main",
@@ -70,7 +79,10 @@
     {
       "id": "A-006",
       "kind": "protected-path change",
-      "paths": ["loop/config.json", "loop/tasks/T-004-map-overlays/objections/O-6-the-overlap-guard-mixes-coordinates.md"],
+      "paths": [
+        "loop/config.json",
+        "loop/tasks/T-004-map-overlays/objections/O-6-the-overlap-guard-mixes-coordinates.md"
+      ],
       "date": "2026-12-07",
       "commit": "bd547e1",
       "approvedBy": "the owner, through Main",
@@ -80,12 +92,26 @@
     {
       "id": "A-007",
       "kind": "protected-path change",
-      "paths": ["docs/design/decisions.md"],
+      "paths": [
+        "docs/design/decisions.md"
+      ],
       "date": "2026-12-07",
       "commit": "8943987",
       "approvedBy": "the owner, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 10:03 EET",
       "note": "The owner's match rules recorded as design decision D-004, superseding the design document's 25-minute line."
+    },
+    {
+      "id": "A-008",
+      "kind": "protected-path change",
+      "paths": [
+        "loop/tasks/T-011-step-engine/task.md"
+      ],
+      "date": "2026-12-07",
+      "commit": "4cd0943",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 10:54 EET",
+      "note": "T-011's task.md cited the design document's section 12.5 25-minute quick match, which the owner's decision D-004 supersedes. The citation and its figure were corrected and nothing else in the file changed; nothing in T-011 depends on the figure, because the task has no time budget. Recorded one commit after the change itself, because the entry's own commit could not name itself."
     }
   ]
 }
