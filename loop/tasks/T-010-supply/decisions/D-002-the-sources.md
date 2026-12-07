@@ -29,3 +29,22 @@ own tile. Section 7.5 treats them as different contributors, and they will be on
 exists (a rail station should carry supply further than a warehouse); today there is no transport system,
 so a difference between them would be a number with nothing behind it. The record says so, and the task
 that adds transport changes this table and says what changed.
+
+## Revision 2 - the first screen, and the warehouse's own row
+
+**What a new nation sees on its first step.** Every tile at the floor, because it owns no source. That
+is the model working, not a broken screen, and it is worth saying before T-014 draws it: the first
+screen shows 10 everywhere, the player builds a warehouse for 30 gold - affordable at step 1 on
+medium tax and step 2 on low, per T-008's D-005 - and the number climbs. A screen that shows 10 and
+gives no hint why is the failure to avoid; the value being honest about it is not.
+
+**The warehouse already says it waits for this.** T-009's `BUILDING_TABLE` row for the warehouse has
+`waits: "T-010's storage"`, and this task is the one it was waiting for. What it gains here is not
+storage - T-010's scope is a value per tile, not a stock - but standing as a supply source. The row's
+wording is T-009's and this record does not change it; a later task that adds storage should read the
+row as naming this task's source role.
+
+**A source the nation does not own supplies nothing for it.** The walk and the source list both filter
+by the nation's ownership, so a building left on a tile that changes hands stops supplying its old
+owner and starts supplying the new one. T-009's D-004 records that what happens to the building itself
+on a captured tile is undecided and T-012's; for supply, the value follows the land.
