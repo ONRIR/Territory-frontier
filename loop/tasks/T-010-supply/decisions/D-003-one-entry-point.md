@@ -22,3 +22,29 @@ exactly `['supplyAt']`; it pins the function's answers on a fixture; and it read
 and fails if any file other than `supply.mjs` contains a supply computation - a `supply` identifier, or a
 distance-to-a-source walk. A second implementation added later, in T-012 or anywhere else, fails that
 test rather than being caught in a review.
+
+## Revision 2 - the scan fails a definition, not the word (O-2)
+
+**What was wrong.** Revision 1's scan failed any file under `src/` containing a supply identifier. That
+fails T-012 the moment it imports `supplyAt` and holds the result, and T-014 when it renders the
+number - both legitimate callers, neither a second computation. The criterion is a second *computation*,
+and the scan has to name that and nothing broader.
+
+**What it does now.** The test fails a file that **defines** a supply function or a supply value:
+
+```
+/(?:^|\n)\s*(?:export\s+)?(?:async\s+)?(?:function|const|let|var)\s+\w*[Ss]upply\w*/
+```
+
+A file that imports `supplyAt` and holds its result passes, because an import is not a definition. A
+file that declares `function supplyAt`, `const supplyOf`, `function computeSupply` or `const supply =`
+fails. The detector is asserted against five source strings in the test - two that must pass and three
+that must fail - so the rule itself is pinned rather than implied by however the tree happens to look
+today. Then the tree is scanned: every `.mjs` under `src/` except `supply.mjs`, with the offender list
+asserted empty so a failure names the file.
+
+**What it does not catch, and why that is the right line.** A file could compute a supply-like number
+without the word supply - a local `distanceToNearestWarehouse` inside T-012. No scan over source text
+can rule that out; the protection is that the value has exactly one definition and T-012's formula is
+reviewed against A3. The scan catches the realistic failure, which is a second implementation under a
+name that says what it is.
