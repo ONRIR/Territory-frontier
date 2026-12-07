@@ -12,7 +12,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { layoutHud, MIN_TYPE } from '../../src/ui/layout.mjs';
+import { fittedMapRect, layoutHud, MIN_TYPE } from '../../src/ui/layout.mjs';
+import { fitCamera } from '../../src/render/camera.mjs';
 import { drawHud } from '../../src/ui/draw.mjs';
 import { buildSnapshot } from '../../src/ui/snapshot.mjs';
 import { DEMO, demoWorld, demoScreen } from '../../src/ui/screen.mjs';
@@ -97,4 +98,60 @@ test('A8: the page is the build\'s own output and nothing in it is remote or cop
   const svg = demoScreen({ ...demoWorld(DEMO), viewport: VIEWPORT });
   assert.ok(svg.includes('data-screen="1"'), 'the screen export draws no screen');
   assert.ok(/data-leaderboard-row="1"/.test(svg), 'the screen export draws no leaderboard');
+});
+
+/* ------------------------------------------------------------------- T-007: the page, measured
+ *
+ * The layout tests prove the rectangles; these prove the document is drawn at them. A page that
+ * computed the bands and then drew the panels somewhere else would pass every layout test.
+ */
+
+/** The rectangle the page's own tile polygons cover, read out of the drawing. */
+function drawnMapRect(svg) {
+  const group = svg.match(/<svg[^>]*data-map="1">([\s\S]*?)<\/svg>/);
+  assert.ok(group, 'the page has no map group to measure');
+  const xs = [];
+  const ys = [];
+  for (const match of group[1].matchAll(/<polygon points="([^"]+)"/g)) {
+    for (const pair of match[1].trim().split(' ')) {
+      const [x, y] = pair.split(',').map(Number);
+      xs.push(x);
+      ys.push(y);
+    }
+  }
+  assert.ok(xs.length > 6, `the map group draws ${xs.length} coordinates, too few to be tiles`);
+  return {
+    x: Math.min(...xs),
+    y: Math.min(...ys),
+    w: Math.max(...xs) - Math.min(...xs),
+    h: Math.max(...ys) - Math.min(...ys),
+  };
+}
+
+test('A3: the page draws the map at the fitted rectangle and every panel at the layout\'s own', () => {
+  for (const viewport of [{ width: 844, height: 390 }, { width: 390, height: 844 }]) {
+    const world = demoWorld(DEMO);
+    const svg = demoScreen({ ...world, viewport });
+    const camera = fitCamera(world.map, viewport, DEMO.padding);
+    const mapRect = fittedMapRect({ map: world.map, camera, viewport });
+    const hud = layoutHud({ viewport, rows: DEMO.players.length, mapRect });
+    const near = (a, b, what) => assert.ok(Math.abs(a - b) <= 0.02,
+      `${what} at ${viewport.width}x${viewport.height}: the page has ${a}, the fit and the layout say ${b}`);
+
+    const drawn = drawnMapRect(svg);
+    near(drawn.x, mapRect.x, 'the drawn map\'s left edge');
+    near(drawn.y, mapRect.y, 'the drawn map\'s top edge');
+    near(drawn.w, mapRect.w, 'the drawn map\'s width');
+    near(drawn.h, mapRect.h, 'the drawn map\'s height');
+
+    for (const [name, panel] of Object.entries(hud.panels)) {
+      const tag = svg.match(new RegExp(`<rect x="([-\\d.]+)" y="([-\\d.]+)" width="([-\\d.]+)" height="([-\\d.]+)"[^>]*data-panel="${name}"`));
+      assert.ok(tag, `the page draws no ${name} panel at ${viewport.width}x${viewport.height}`);
+      const [x, y, w, h] = tag.slice(1, 5).map(Number);
+      near(x, panel.x, `${name}.x`);
+      near(y, panel.y, `${name}.y`);
+      near(w, panel.w, `${name}.w`);
+      near(h, panel.h, `${name}.h`);
+    }
+  }
 });

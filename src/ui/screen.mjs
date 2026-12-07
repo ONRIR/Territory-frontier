@@ -19,7 +19,7 @@ import { fitCamera } from '../render/camera.mjs';
 import { buildScene } from '../render/scene.mjs';
 import { buildOverlay } from '../render/overlay.mjs';
 import { overlayToSvg } from '../render/overlay-svg.mjs';
-import { layoutHud } from './layout.mjs';
+import { fittedMapRect, layoutHud } from './layout.mjs';
 import { drawScreen } from './draw.mjs';
 import { formatValue } from './format.mjs';
 import { buildSnapshot, nationName } from './snapshot.mjs';
@@ -84,8 +84,12 @@ export function demoScreen({ map, ownership, turn, viewport = DEMO.viewport } = 
   }
   const playerIds = [...new Set(ownership.entries().map(([, owner]) => owner))].sort();
   const snapshot = buildSnapshot({ map, ownership, turn, selectedId: playerIds[0] });
-  const hud = layoutHud({ viewport });
+  // T-007 (O-1): the camera is fitted once, the rectangle the map is drawn at is derived from it,
+  // and both the scene and the layout are given it. Before this the layout ran one line before
+  // `fitCamera` and could not see the bands the fit leaves.
   const camera = fitCamera(map, viewport, DEMO.padding);
+  const mapRect = fittedMapRect({ map, camera, viewport });
+  const hud = layoutHud({ viewport, rows: snapshot.nations.length, mapRect });
   const mapScene = buildScene({ map, ownership, camera, viewport, playerIds });
   // T-004: the overlay is built from the same camera and viewport as the scene, and drawn inside
   // the map's own `<svg>`. The name and the value it shows are the leaderboard's own
