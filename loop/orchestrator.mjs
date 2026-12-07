@@ -57,7 +57,7 @@ const CFG = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
 
 // The gate command as the roles are told to run it, derived from the config so the two can
 // never drift. A glob is quoted: the shell must not expand it before node sees it.
-import { refusesStatusEdits, statusEdits, OBJECTION_FILE, STATUS_REFUSAL } from './lib/objection-guard.mjs';
+import { refusesReviewerFieldEdits, objectionFieldChanges, OBJECTION_FILE, REVIEWER_REFUSAL } from './lib/objection-guard.mjs';
 
 const GATE_CMD = [CFG.gate.command, ...CFG.gate.args]
   .map((part) => (part.includes('*') ? `"${part}"` : part))
@@ -602,22 +602,27 @@ function cmdSubmit(role, opts) {
   assertScope(role, files);
   assertNotDestructive(files);
 
-  // L-2: the role that does the work may not close its own findings. It answers under
-  // "## Architect response"; the Status line belongs to the Reviewer.
-  if (refusesStatusEdits(role)) {
-    const objectionDiffs = files
+  // L-2: the role that does the work may not write what the Reviewer owns on an objection - its
+  // Status and its Severity. Both are parsed out of the objection's header at the diff base and at
+  // HEAD and compared, so a reformatted line is not a change and a change cannot hide behind
+  // reformatting. Answering under "## Architect response" is outside the header and passes.
+  if (refusesReviewerFieldEdits(role)) {
+    const entries = files
       .filter((f) => OBJECTION_FILE.test(f.file))
       .map((f) => {
-        const d = git(['diff', `${diffBase}...HEAD`, '--', f.file], wt, { allowFail: true });
-        // Fail closed: a diff we cannot read is not a diff we can clear.
-        if (typeof d !== 'string') die(`Refused: could not read the diff of ${f.file} to check its Status line.\n${d.out || ''}`);
-        return { file: f.file, diff: d };
+        const base = git(['show', `${diffBase}:${f.file}`], wt, { allowFail: true });
+        const head = git(['show', `HEAD:${f.file}`], wt, { allowFail: true });
+        return {
+          file: f.file,
+          before: typeof base === 'string' ? base : '',
+          after: typeof head === 'string' ? head : '',
+        };
       });
-    const edited = statusEdits(objectionDiffs);
-    if (edited.length) {
-      die(`Refused: ${role} may not change the Status of an objection:\n  ${edited.join('\n  ')}\n\n`
-        + `${STATUS_REFUSAL}. Answer under "## Architect response" and leave the Status line alone - `
-        + 'the Reviewer closes it, or reopens it.');
+    const changed = objectionFieldChanges(entries);
+    if (changed.length) {
+      die(`Refused: ${role} may not change what the Reviewer owns in an objection:\n`
+        + changed.map((entry) => `  ${entry.file}   (${entry.fields.join(', ')})`).join('\n')
+        + `\n\n${REVIEWER_REFUSAL}. Answer under "## Architect response" and leave the header alone.`);
     }
   }
 
