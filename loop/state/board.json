@@ -161,7 +161,7 @@
     },
     "T-003-screen-hud": {
       "id": "T-003-screen-hud",
-      "state": "PLAN_REVIEW",
+      "state": "IMPLEMENTING",
       "round": 2,
       "returnTo": "PLAN_REVIEW",
       "candidate": "219fb44b84a22bdf4a2fea6ad8334dfdc07be858",
