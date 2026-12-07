@@ -1,6 +1,6 @@
 # O-2 - A2's doubling is claimed for a quantity the plan says is not additive
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -33,6 +33,8 @@ Say in the plan and in D-001 that A2's doubling is asserted on `nationYield` - t
 tiles produce - and that the net is not additive because upkeep is a cost of running the state, with
 the one-line arithmetic above as the reason. Name the A2 test for the yield so a reader of the test
 cannot take it for the net.
+
+Resolved in round 1: A2 is asserted on nationYield and the same test asserts the net is not doubled with the ceilings' arithmetic (23 -> 45, not 46) - commit ffc5a77.
 
 ## Architect response
 

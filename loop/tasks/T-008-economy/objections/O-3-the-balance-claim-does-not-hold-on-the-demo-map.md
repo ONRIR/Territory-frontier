@@ -1,6 +1,6 @@
 # O-3 - The balance claim does not hold on the demo map
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -36,6 +36,8 @@ has a budget it can meet - or raise the gold rates so the stated intent holds (r
 three on the tax rates, or a divisor on the upkeep), and re-measure on the demo map before the record
 claims it. Either way the record should carry the measurement it rests on, the way D-003 and D-004
 carry theirs.
+
+Resolved in round 1: D-002's rates are 25/40/55 and D-001 carries the measurement, which I reproduced cell for cell (p1 39/70/104 against 23 upkeep) - commit ffc5a77.
 
 ## Architect response
 

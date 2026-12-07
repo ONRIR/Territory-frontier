@@ -490,10 +490,10 @@
     },
     "T-008-economy": {
       "id": "T-008-economy",
-      "state": "CHANGES_REQUESTED",
+      "state": "IMPLEMENTING",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "23f29a4277585aaf1f46ac8134592ad99be5689e",
+      "candidate": "7ad9212160bb5adca3a7f6fcb084aabfc8f7afc1",
       "gate": null,
       "history": [
         {
@@ -513,6 +513,20 @@
           "role": "reviewer",
           "state": "PLAN_REVIEW",
           "round": 0
+        },
+        {
+          "at": "2026-12-07T07:18:37.069Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "CHANGES_REQUESTED",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T07:28:01.807Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 1
         }
       ],
       "reviewBase": null
