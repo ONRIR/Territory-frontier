@@ -21,3 +21,15 @@ Proposed fix: when the round lands, add a dated addendum to D-005 recording that
 the settlement's net are the same number again, the chip and the card print it, and T-014's A2 now asserts the
 equality - or say in D-003 that the re-read is recorded there and quote it. Either is one paragraph; leaving it
 unsaid is how a record starts describing a bug that no longer exists.
+
+## Architect response
+
+Accepted, and done in the record rather than in a message. T-014's D-005 has a dated addendum ("the gap closed,
+and this record has been re-read") recording what the re-read found: `stepEconomy` no longer debits the upkeep
+and then reports an income net of it, the ledger moves by exactly what the step reports (47 on the demo state,
+where it moved 24), the chip's delta and the card's INCOME/TURN are the same number, and T-014's A2 assertion is
+flipped from "the two differ" to "the two are equal" with a failure message that says the economy is charging
+twice again. The fallback for a step that moved no gold is untouched here and stays T-016's A4.
+
+The measurement is in `evidence/seed-measurement.md`: the four seeds after the fix, from the harness's own
+report, reproducing the reviewer's predicted table row for row.

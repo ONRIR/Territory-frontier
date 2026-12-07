@@ -360,8 +360,9 @@ export function applyIncome(state, income) {
 /**
  * One step's economy for one nation (T-009's D-005): pay the upkeep whole or not at all.
  *
- *  - affordable: the gold upkeep is paid, the buildings produce, and the income is the full yield less
- *    both upkeeps;
+ *  - affordable: the buildings produce, and the income is the full yield less both upkeeps - charged here,
+ *    once, and applied by `applyIncome`; the ledger is not debited separately (T-015: it used to be, which
+ *    charged the gold upkeep twice);
  *  - short: nothing is paid, every building idles, so the yield is the tiles' alone, the gold upkeep is
  *    not charged, the food upkeep still is (it is the population's, not the buildings'), and no stock
  *    goes below zero. The refusal names the shortfall.
@@ -387,7 +388,10 @@ export function stepEconomy({ map, ownership, ledger, treasury, buildings, units
       income,
     };
   }
-  ledger.debit(playerId, full.upkeep.gold);
+  // T-015: the upkeep is charged once, inside the income below, and `applyIncome` credits that net. There used
+  // to be a `ledger.debit(playerId, full.upkeep.gold)` here as well, so gold moved by gross less twice the
+  // upkeep while the settlement reported gross less once. The AI had always planned against the one-debit
+  // arithmetic (`ai.mjs`: balance - spend + gross - upkeep), which is what the double charge contradicted.
   const gross = nationYield({ map, ownership, playerId, taxLevel, buildings });
   if (!gross.ok) return gross;
   const income = { ...gross.yield };
