@@ -26,9 +26,16 @@ The two placeholders are marked `PLACEHOLDER` in the module's own table, with th
 economy task replaces them, and this plan says so rather than letting a card of invented numbers
 look like data. A placeholder that is declared is a debt; one that is not is a lie.
 
-The five build buttons are the five build systems the design document's section 2 names - `CITY`,
-`FACTORY`, `PORT`, `DEFENSE POST`, `BARRACKS` - drawn as our own glyph plus a text label, with no
-image and no portrait, because `task.md` says the card is text and glyphs only.
+The five build buttons are the **first five of the design document's seven** build systems, in the
+document's order: `CITY`, `FACTORY`, `PORT`, `DEFENSE POST`, `MISSILE SILO`. Section 2 names seven
+- City, Factory, Port, Defense Post, Missile Silo, SAM Launcher, Warship - and this screen shows
+five, because A6 asks for five; SAM Launcher and Warship arrive with the build task that
+implements them. Round 1 of this plan said `BARRACKS` here, which the design never names: a card
+offering a building the document does not have, while three it does have are missing, is the
+interface disagreeing with the design in the one place a player looks to build.
+
+Each is drawn as our own glyph plus a text label, with no image and no portrait, because
+`task.md` says the card is text and glyphs only.
 
 Every one of those strings is pinned in `plan.md` under "The strings, pinned", and the A6 test
 asserts each field as a drawn `<text>` element carrying its label and its formatted value, with a

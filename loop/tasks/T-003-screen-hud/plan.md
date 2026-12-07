@@ -32,9 +32,12 @@ by our code rather than assembled from anything borrowed.
 
 ## Approach in one paragraph
 
-Four modules under `src/ui/`, in data order: `format` turns a number into the string a panel shows,
+Five modules under `src/ui/`, in data order: `format` turns a number into the string a panel shows,
 `snapshot` turns `{map, ownership, turn}` into the data the chrome needs, `layout` turns a viewport
-into every panel and every hit rectangle, and `draw` turns the two into an SVG string. `draw` also
+into every panel and every hit rectangle, `draw` turns the two into an SVG string, and `screen` is
+the one function the page calls: it builds the demo's world, then the snapshot, the layout and the
+drawing, and returns the page's whole SVG. The page and the tests call that same export, so what
+the page draws is a function call and not a string a test has to grep for. `draw` also
 composes the screen: T-002's map scene is fitted to the full viewport and drawn first, in a nested
 `<svg>` the size of the screen, and the chrome is drawn over it on opaque panel fills. Nothing
 under `src/ui/` touches the DOM, a clock or `Math.random`, so all of it runs under `node --test`,
@@ -91,6 +94,16 @@ by the elements it carries where the criterion is about content.
                                    -> the whole page SVG: the map in a nested <svg> the size of the
                                       viewport, then the chrome over it, then the hit rectangles
 
+`src/ui/screen.mjs`
+
+    DEMO                           -> the demo's world and viewport: 24x18, seed 7, two players,
+                                      844x390, turn 12
+    demoWorld(config)              -> { map, ownership, turn }: the same map and the same two
+                                      expanded territories the page draws, built by the same code
+    demoScreen({ map, ownership, turn, viewport })
+                                   -> the page's whole SVG: buildSnapshot, layoutHud, fitCamera,
+                                      buildScene, drawScreen, in that order
+
 ## The strings, pinned
 
 Every string a test looks for is fixed here, so the code cannot quietly rename one:
@@ -100,8 +113,11 @@ Every string a test looks for is fixed here, so the code cannot quietly rename o
 - resource chips, in order: `POPULATION`, `MONEY`, `POWER`, `TANKS`, `SHIPS`, `PLANES`.
 - nation card fields: `POPULATION`, `INCOME/TURN`, `MANPOWER`, `STABILITY`, and the nation's name
   as the card's own title.
-- build buttons on the card: `CITY`, `FACTORY`, `PORT`, `DEFENSE POST`, `BARRACKS` - the five
-  build systems the design document's section 2 names.
+- build buttons on the card: `CITY`, `FACTORY`, `PORT`, `DEFENSE POST`, `MISSILE SILO` - the first
+  five of the seven build systems the design document's section 2 names, in the document's order.
+  Section 2 names seven - City, Factory, Port, Defense Post, Missile Silo, SAM Launcher, Warship -
+  and this screen shows five; SAM Launcher and Warship arrive with the build task that implements
+  them, so no label here invents a building the design does not name.
 - action bar: `ATTACK`, `EXPAND`, `FORTIFY`, `SUPPLY`, `RETREAT`.
 - rail: `MAP`, `ARMY`, `NAVY`, `BUILD`, `STATS`.
 
@@ -135,13 +151,20 @@ names, not at files.
   swatch, name and formatted value" (A5, first clause, on a synthetic eight-nation snapshot)
 - "the leaderboard draws one row per nation, in order, when there are fewer than eight" (A5,
   second clause, on two nations and on one)
-- "the page's leaderboard draws as many rows as the demo has players" (A5, the join between the
-  two clauses: the built page, run, has one row per player in the demo snapshot)
+- "the demo screen draws one leaderboard row per player in DEMO" (A5, the join between the two
+  clauses: the test calls `demoScreen(demoWorld(DEMO))` - the same export the page calls - and
+  counts the rows it drew. No vm, no grep, and no way for the page and the test to diverge,
+  because a page that draws nothing makes this call return nothing to count)
 - "the card shows its five fields and its five build buttons as drawn text, and every hit
-  rectangle sits inside its own panel" (A6) - each field asserted as a drawn text element carrying
-  its label and its formatted value, each build button and each action-bar entry and rail button
-  asserted as a drawn text element with its label, and the negative case: a snapshot missing one
-  card field fails this test
+  rectangle sits inside its own panel and no two hit rectangles intersect" (A6) - each field
+  asserted as a drawn text element carrying its label and its formatted value; each build button,
+  action-bar entry and rail button a drawn text element with its label; every hit rectangle the
+  layout returns checked inside the panel it belongs to; and **every pair of hit rectangles
+  checked for intersection, pairwise across all of them** - the card's five build buttons, the
+  action bar's five entries and the rail's five buttons against each other, not only each against
+  its panel. A hit rectangle may not cross the edge of a panel it does not belong to, because A6's
+  words are "inside its own panel". The negative case stays: a snapshot missing one card field
+  fails the test, and so does a layout whose two build buttons are drawn on top of each other
 
 `tests/unit/hud-draw.test.mjs`
 - "every string a panel carries is a drawn text element with that content" (A9, A10, A11) - the
@@ -172,8 +195,8 @@ cannot drift apart while both stay green.
 | A2 | hud-layout "every panel is within three percentage points of the mockup's share and anchored to the same edge" |
 | A3 | hud-layout "at 390x844 every panel is inside the viewport, no two overlap, and the map area equals the viewport" |
 | A4 | hud-content "the strip shows six resources with a value and a signed delta formatted with K, M and B" |
-| A5 | hud-content "the leaderboard draws eight rows numbered 1 to 8 in descending value order...", "the leaderboard draws one row per nation...", and "the page's leaderboard draws as many rows as the demo has players" |
-| A6 | hud-content "the card shows its five fields and its five build buttons as drawn text, and every hit rectangle sits inside its own panel" |
+| A5 | hud-content "the leaderboard draws eight rows numbered 1 to 8 in descending value order...", "the leaderboard draws one row per nation...", and "the demo screen draws one leaderboard row per player in DEMO" |
+| A6 | hud-content "the card shows its five fields and its five build buttons as drawn text, and every hit rectangle sits inside its own panel and no two hit rectangles intersect" |
 | A7 | hud-draw "the same viewport and snapshot produce a byte-identical SVG" |
 | A8 | hud-draw "the page is the build's own output and nothing in it is remote or copied" |
 | A9 | hud-layout "the title starts at the strip's left edge plus its padding and clears the first chip" and hud-draw "every string a panel carries is a drawn text element with that content" |
@@ -223,3 +246,11 @@ cannot drift apart while both stay green.
 | O-4 | D-003's sentence replaced with the reason that is true of the file: A2 names the mockup's shares and no viewport, the mockup is landscape, so the shares are asserted at 844x390 and A3 governs 390x844 |
 | note: A4 formatting | The A4 test asserts the formatted string, not the raw integer |
 | note: D-004 in the module | D-004's sentence about estimates is required in `snapshot.mjs` itself, not only in the plan |
+
+## What changed in revision 2
+
+| Finding | Change |
+|---|---|
+| O-5 | The A6 test gets the clause back in its name and in its body: every hit rectangle inside its own panel, and **no two hit rectangles intersecting, pairwise across every hit the layout returns** - the card's build buttons, the action bar's entries and the rail's buttons against each other, not only each against its panel. The negative case now includes a layout whose two build buttons sit on top of each other |
+| O-6 | The card's five build buttons are the first five of the design document's seven, in its order: `CITY`, `FACTORY`, `PORT`, `DEFENSE POST`, `MISSILE SILO`. D-008 and the plan's pinned strings say the same five, and both now say that section 2 names seven and this screen shows five |
+| O-7 | A fifth module, `src/ui/screen.mjs`, exports `DEMO`, `demoWorld(config)` and `demoScreen({ map, ownership, turn, viewport })`. The page calls `demoScreen(demoWorld(DEMO))`, and the A5 join test calls the same export and counts the rows it drew. No vm, no grep, and a page that draws nothing fails the test because the function returns nothing to count. D-010 records the choice |

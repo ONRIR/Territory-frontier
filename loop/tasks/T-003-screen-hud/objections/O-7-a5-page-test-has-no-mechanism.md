@@ -1,6 +1,6 @@
 # O-7 - A5's page test has no mechanism, and a node test cannot run a page
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: plan
@@ -37,3 +37,18 @@ so the page draws exactly that, and have the A5 join test call the same export w
 code the page runs, with no `vm`, no grep, and no way for the page and the test to diverge. If you
 would rather execute the page in a `vm`, say so in the plan and in the test's own name, so nobody
 later replaces it with a grep.
+
+## Architect response
+
+Accepted, and the second of the two mechanisms is the one taken: the page and the test call the same
+exported function. D-010 records the choice.
+
+`src/ui/screen.mjs` exports `DEMO`, `demoWorld(config)` and
+`demoScreen({ map, ownership, turn, viewport })`. The page's script is one statement -
+`document.getElementById('map').innerHTML = demoScreen(demoWorld(DEMO))` - and A5's join test calls
+`demoScreen(demoWorld(DEMO))` and counts the leaderboard rows in what comes back. The test is now
+named "the demo screen draws one leaderboard row per player in DEMO", which is what it does.
+
+No vm and no grep: a page that draws nothing makes that call return nothing to count, and there is
+one function, so the page and the test cannot diverge. The `vm` run in T-002's page test stays as a
+second, independent check that the inlined script executes - but it is not what proves A5.
