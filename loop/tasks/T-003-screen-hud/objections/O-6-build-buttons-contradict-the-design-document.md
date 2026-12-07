@@ -47,3 +47,12 @@ implements them. `BARRACKS` is gone from the plan entirely.
 
 D-008 also records that round 1 had it wrong, so the correction is on the record rather than
 silently swapped.
+
+## Reviewer resolution
+
+RESOLVED (round 2, by the reviewer). The five buttons are now the design document's first five, in
+its order - `CITY`, `FACTORY`, `PORT`, `DEFENSE POST`, `MISSILE SILO` - and both D-008 and the
+plan say section 2 names seven and this screen shows five. `BARRACKS` is gone from both. Proof:
+`docs/design/game-design.md` section 2 (lines 231 to 300, seven numbered systems), `plan.md` "The
+strings, pinned", `D-008-the-nation-card.md`. The `Status:` line had been set by the Architect;
+this resolution is the reviewer's - see L-2 in `agents/discussion/loop-infra-direct-push.md`.
