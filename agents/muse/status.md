@@ -50,6 +50,7 @@ All on `main`, none of it game code, each one on the owner's order and reported 
 | `16086d7` | The reviewer's diff base is `main` once `main` is inside its HEAD, not the candidate. |
 | `4059f00` | The review base is the commit the reviewer's sync created, so the base is right whatever `main` did between the sync and the submit. |
 | `1b0b8b4` | L-2: `submit` refuses a diff from the role under review that changes what the Reviewer owns on an objection. I had set seven objections to `RESOLVED` myself. |
+| `835273e`/`a1b48c0` | T-004's out-of-scope bullet allows the one drawing seam (`drawScreen`'s optional overlay fragment), so the plan's claim and the file agree. Owner's order, `orchestrator:` subject. |
 | `e17dbdd` | L-2, second half: the guard parses `Status` and `Severity` out of the objection header at the diff base and at HEAD and refuses any change, so a Severity downgrade to `minor` cannot approve a role's own work either, and reformatting neither trips it nor hides a change. |
 
 ## Manual pushes
@@ -65,6 +66,7 @@ The orchestrator has no credentials, so each turn ends with a push by hand.
 | `5740874` | T-004 plan revision 1, landed by the plan submit |
 | `0fbc165` | T-004 A2 clarified to the nations whose territory is visible, with a dated Clarifications entry |
 | `563918d` | T-004 plan revision 2, landed by the plan submit (with `35b8d65` on `agent/architect`) |
+| `a1b48c0` | T-004 `task.md` out-of-scope bullet amended on the owner's order (rebased over the Reviewer's turn commit `c44d19f`) |
 | `1b0b8b4` | orchestrator: refuse objection Status edits from the role under review |
 | `e17dbdd` | orchestrator: the guard covers Severity, on parsed fields rather than one line |
 
