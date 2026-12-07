@@ -161,11 +161,16 @@
     },
     "T-003-screen-hud": {
       "id": "T-003-screen-hud",
-      "state": "IMPLEMENTING",
+      "state": "REVIEW",
       "round": 2,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "219fb44b84a22bdf4a2fea6ad8334dfdc07be858",
-      "gate": null,
+      "candidate": "52512ea71c0dde18cb050fc297a1a731b9573919",
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-07T05:23:41.301Z",
+        "log": "loop/tasks/T-003-screen-hud/gate/gate-r2-architect.log",
+        "summary": "pass=97 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-07T04:40:48.942Z",
