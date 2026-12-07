@@ -614,9 +614,22 @@
           "role": "architect",
           "state": "IMPLEMENTING",
           "round": 0
+        },
+        {
+          "at": "2026-12-07T08:29:28.618Z",
+          "event": "review-base",
+          "base": "bfd8d358652d2b9274957696d385dd48ff91b6f0",
+          "candidate": "cd5b69ec3b79eab6e80b03a59c0d6c077e935590"
+        },
+        {
+          "at": "2026-12-07T08:29:28.622Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 0
         }
       ],
-      "reviewBase": null
+      "reviewBase": "bfd8d358652d2b9274957696d385dd48ff91b6f0"
     },
     "T-010-supply": {
       "id": "T-010-supply",
