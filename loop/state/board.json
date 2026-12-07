@@ -752,7 +752,14 @@
         }
       ],
       "reviewBase": "70834e2ed59fd398d7acbc3c650107e4de9c3bf0",
-      "mergedSha": "ca8b5d5"
+      "mergedSha": "ca8b5d5",
+      "supersededGates": [
+        {
+          "log": "loop/tasks/T-011-step-engine/gate/gate-r1-main.log",
+          "summary": "pass=145 fail=0",
+          "note": "Ran on an integration tree that never had T-011's code (the candidate's gate ran 157). Green by absence; superseded by gate-repair-main.log at ca8b5d5."
+        }
+      ]
     },
     "T-012-land-combat": {
       "id": "T-012-land-combat",

@@ -1,3 +1,5 @@
+SUPERSEDED. This gate ran on an integration tree that never had T-011's code: 145 tests against the candidate's 157, all green by absence. It is history, not the landing proof. The landing proof is gate-repair-main.log, run at ca8b5d5 (157 tests, 157 pass). See the board's landing-repaired event.
+
 $ node --test tests/**/*.test.mjs    (cwd: /home/sandbox/Territory-frontier)
 
 TAP version 13
