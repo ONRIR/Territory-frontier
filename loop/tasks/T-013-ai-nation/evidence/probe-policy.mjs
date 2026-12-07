@@ -23,7 +23,7 @@ import { createState, step, mapController } from '../../../../src/core/simulatio
 import { tilesInOrder } from '../../../../src/core/map.mjs';
 import { neighbors, key, distance } from '../../../../src/core/hex.mjs';
 import { expansionCost } from '../../../../src/core/expansion.mjs';
-import { nationIncome } from '../../../../src/core/economy.mjs';
+import { nationIncome, nationUpkeep } from '../../../../src/core/economy.mjs';
 import { powerOf } from '../../../../src/core/combat.mjs';
 import { recordsAt, recordsOf } from '../../../../src/core/army.mjs';
 import { createOwnership } from '../../../../src/core/ownership.mjs';
@@ -50,23 +50,44 @@ function cloneState(state) {
     const [q, r] = k.split(',').map(Number);
     ownership.setStart(playerId, { q, r }, state.map);
   }
+  // Buildings are rebuilt through the module's own `build`, which charges gold and checks the tile's owner.
+  // Both checks are worked around rather than skipped: the payer is a ledger with room in it, so a rebuild
+  // cannot drop a building silently, and each building is placed on a throwaway ownership that gives its
+  // owner the tile - because a captured tile keeps the building the previous owner raised on it, and that
+  // building has to be in the clone even though its owner no longer owns the ground.
+  const payer = createLedger(Object.fromEntries(Object.keys(state.taxLevels).map((playerId) => [playerId, 1_000_000_000])));
+  const payerTreasury = createTreasury();
+  const buildings = createBuildings();
+  for (const entry of state.buildings.entries()) {
+    const holder = createOwnership();
+    const claimed = holder.claim({ q: entry.q, r: entry.r }, entry.playerId, state.map);
+    if (!claimed.ok) throw new Error(`cannot place ${entry.type} at ${entry.q},${entry.r} in the clone: ${claimed.reason}`);
+    const placed = buildings.build({
+      map: state.map,
+      ownership: holder,
+      ledger: payer,
+      treasury: payerTreasury,
+      playerId: entry.playerId,
+      tile: { q: entry.q, r: entry.r },
+      type: entry.type,
+      level: entry.level,
+    });
+    if (!placed.ok) throw new Error(`cannot rebuild ${entry.type} at ${entry.q},${entry.r} in the clone: ${placed.reason}`);
+  }
   const ledger = createLedger(Object.fromEntries(state.ledger.entries()));
   const treasury = createTreasury();
   for (const [playerId, resource, amount] of state.treasury.entries()) treasury.credit(playerId, resource, amount);
-  const buildings = createBuildings();
-  for (const entry of state.buildings.entries()) buildings.build({ ...entry, map: state.map, ownership, ledger, treasury, playerId: entry.playerId });
   return {
     map: state.map,
     ownership,
     ledger,
     treasury,
     buildings,
-    units: state.units.map((u) => ({ ...u })),
+    units: state.units.map((unit) => ({ ...unit })),
     taxLevels: { ...state.taxLevels },
     tick: state.tick,
   };
 }
-
 const at = (q, r) => ({ q, r });
 const enemyTiles = (state, playerId) => tilesInOrder(state.map).filter((t) => {
   const owner = state.ownership.ownerOf(t);
@@ -186,7 +207,7 @@ for (let i = 0; i < LIMIT; i += 1) {
   refusedTotal += refused.length;
   const units = (id) => state.units.filter((u) => u.playerId === id).reduce((s, u) => s + u.count, 0);
   console.log(`${String(state.tick).padStart(4)}  ${String(state.ownership.ownedTiles('p1').length).padStart(8)}  ${String(units('p1')).padStart(8)}  ${String(state.ownership.ownedTiles('p2').length).padStart(8)}  ${String(units('p2')).padStart(8)}  ${String(mapController({ map: state.map, ownership: state.ownership })).padStart(10)}  ${String(refused.length).padStart(8)}`);
-  if (refused.length) console.log(`   refused: ${refused.slice(0, 3).map((o) => o.reason).join(' | ')}`);
+  if (refused.length) console.log(`   refused: ${refused.slice(0, 3).map((o) => JSON.stringify(o)).join(' | ')}  debug ${JSON.stringify({ bal: state.ledger.balanceOf('p2'), up: nationUpkeep({ map: state.map, ownership: state.ownership, playerId: 'p2', buildings: state.buildings, units: state.units }).upkeep.gold, ends: orders.filter((c) => c.type === 'end-step' && c.playerId === 'p2').length, idx: orders.findIndex((c) => c.type === 'end-step' && c.playerId === 'p2') })}`);
   if (mapController({ map: state.map, ownership: state.ownership }) !== null) break;
   if (state.ownership.ownedTiles('p1').length === 0 || state.ownership.ownedTiles('p2').length === 0) break;
 }

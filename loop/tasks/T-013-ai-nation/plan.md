@@ -1,6 +1,6 @@
 # T-013 plan - one AI nation that can play a whole match
 
-Revision 2, 2026-12-07. Sixth task of RUN-002, and the first consumer of every rule before it.
+Revision 3, 2026-12-07. Sixth task of RUN-002, and the first consumer of every rule before it.
 Candidate worktree `.worktrees/architect`.
 
 Revision 3 answers R-0-plan's six objections in the record each one names: the harness now decides the two
