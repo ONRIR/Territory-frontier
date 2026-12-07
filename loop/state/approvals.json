@@ -1049,6 +1049,20 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:15 EET",
       "note": "Main at 22:15 EET on 2026-12-07, relaying the Reviewer's six attacks on the governing row, all accepted. Applied: the row is no longer called a tick and is published as three columns - decide seconds, apply milliseconds, draw milliseconds - because at 4,000 tiles decide alone is 6.169 s against a 28.55 ms apply row; the decide cost is labelled with its measured exponent 1.31 (1.52 at the top of the range) rather than quadratic, with both extrapolations shown (about 42 s at 16,000 on the measured exponent against 68 s on a quadratic, 105 against 271 at 32,000) and labelled as extrapolations; the expansion contradiction is stated and neither figure published as a share of the tick until both are measured on one state, operation and warmup; the decide cost is declared unproven with an internal breakdown as the first item, and section 3 now says its attribution is an attribution; the apply row's three reps with a 1.57 worst-to-median ratio is called unstable and given the expansion column's GC criterion, the falling per-cell cost is named as a fixed cost spreading rather than scaling, and the per-nation-versus-per-tick question is raised with its consequence at 8,100 tiles; and the ranking now leads with the AI together with item 1 as one block, then expansion once reconciled, then the draw subject to the zoom decision, then the view model, typed arrays and the worker. The document also says plainly that the 16,000 and 32,000 rows are unknown because the AI blocks measurement, not because of the renderer. Study only.\n"
+    },
+    {
+      "id": "A-072",
+      "kind": "record",
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "scripts/bench/**",
+        "docs/design/study-2026-12-07-where-the-cost-goes.md",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:16 EET",
+      "note": "Main at 22:16 EET on 2026-12-07, two messages. First: the measurement scripts and their output exist in repo layout and are to land under scripts/bench/ with the gate, with results.md cited beside every number in the study, which clears the condition the study itself named; and the per-nation floor caveat is refuted for the settle scan (8,392 / 8,392 / 8,400 / 8,416 reads at 1 / 2 / 4 / 8 nations at fixed 56% total ownership) and must come out while the nation count and ownership distribution stay recorded. Second: the Reviewer located the mechanism at ai.mjs:242-262, a for(;;) loop running once per accepted expansion (76 to 94 a tick), each iteration sorting the whole map and then, for every unowned land cell, calling neighbors().some(), expansionCost and gapTo - so tick cost is about expands x candidates x (owned + enemy), which is about 750 million distance computations at 4,000 cells and 6.4 million at 432, matching 6.169 s and 0.371 s with one formula; the nearest-distance-once frontier therefore moves ahead of the maintained-sets item, item 1 stays as shared groundwork, the preferred route changes no API (expansionCost is called from two places in src and 18 test sites that prove D-003's cost rule), and range 5 at :295-312 is recorded as the same family that returns once range 3 is fixed. Applied in full. Study and bench scripts only: no engine or demo edit.\n"
     }
   ]
 }

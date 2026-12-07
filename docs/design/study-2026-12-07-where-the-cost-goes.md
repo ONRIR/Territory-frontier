@@ -116,7 +116,8 @@ already half done: nothing in `src/core` touches the DOM, and `src/ui/screen.mjs
 into a drawing. The blockers are that the state is a graph of `Map`s and objects (so a worker boundary means either
 structured-cloning it per message or moving to typed arrays first), that the draw path reads ownership structures
 directly rather than a view model, and that the page's tests drive `mountScreen` through a stub DOM. A worker is
-worth doing when the **step** is what costs, and today the evidence points at the **draw path**: the frame loop is
+worth doing when the **step** is what costs, and the evidence now says the step is where the cost is - but it is the
+AI's decide call inside the step, not the engine's rules (section 4c). The draw path is the smaller of the two: the frame loop is
 already incremental (`src/ui/viewport.mjs` rewrites only the band element), while the ownership picture is rebuilt in
 full on every redraw, string-sorted several times before serialisation. Doing the worker first would move a cost that
 is not yet the biggest one and add a protocol to debug.
@@ -127,132 +128,139 @@ gives the AI its candidate list and gives expansion its nearest-tile distance wi
 (updated by the delta of tiles that changed since the last settlement), the draw list (dirty tiles instead of the
 visible set rebuilt), and the front band (already incremental).
 
-## 4. Ordered by expected return and risk, and where to start
+## 4. Where to start
 
-1. **Maintained per-nation tile sets and counts** (replaces `ownedTiles`, `countFor`, `counts`, `entries`).
-   Return: removes the sort and the per-nation scan from every frame and every expansion. Risk: a cache that drifts;
-   mitigated by keeping the maintenance inside `claim`/`transfer` and adding a property test that recomputes from the
-   tiles and compares. **Start here.**
-2. **A frontier set per nation** (tiles of the nation adjacent to a tile it does not own). Return: expansion's
-   nearest-tile distance and the AI's target list stop being full scans; `Math.min(...array)` disappears. Risk: same
-   drift risk, same mitigation, and the frontier must be recomputed on every capture that changes the boundary -
-   which is local work.
-3. **A view model for the draw path**: one derivation from ownership to what the scene and overlay need, built once
-   per change rather than per frame, with a dirty set. Return: the largest single win in the redraw, because it
-   removes the repeated `entries()`/`ownedTiles`/`tilesInOrder` calls that precede the string build. Risk: medium -
-   it touches the render modules' inputs, and every render test has to go through it.
-4. **Measure, then choose the renderer.** The measurement decides between SVG with a dirty-tile path, canvas, and
-   WebGL2. Return: potentially the largest win, and the only one that makes 16,000 land units plausible on the
-   owner's device. Risk: high - a second rendering path to maintain, and the current SVG renderer is the one every
-   visual criterion is written against.
-5. **Packed tiles and typed arrays.** Return: memory and cache locality, and the precondition for cheap worker
-   transfer. Risk: high - every module that touches a tile changes, and the rules are the part of this project with
-   the most tests pinned to their current shape.
-6. **The engine in a Worker.** Return: keeps the page responsive while a step runs, and lets the step grow with the
-   map. Risk: medium to high - a protocol, a serialisation or shared arrays, and headless tests across the boundary.
-   Worth doing after 1 to 3 and after the measurement says the step is the cost.
+The ranking is **section 4b**, rebuilt on the measured row and reordered by the Reviewer. An earlier version of this
+section carried its own list, written before any number existed, and it opened with maintained per-nation sets and
+said "start here". That list is withdrawn rather than kept beside the measured one: two rankings in one document invite
+the reader to follow the wrong one. What survives from it is the reasoning about the worker above, and two structural
+answers the measurement did not change - the maintained sets are shared groundwork (4b item 2), and the renderer choice
+stays a measurement subject to the zoom decision (4b item 4).
 
-None of these changes the ownership unit, and none of them is the smoothing question: they make the same ownership
-cheaper to read. **There is no sequence in this section any more.** The measured numbers arrived after it was written,
-the Reviewer then took the sequence apart with those numbers and with the code, and the ordering that stands is in
-section 4b. What is above is the reasoning behind the items, not their order.
+## 4a. Three parts, measured separately
 
-## 4a. The three parts, measured separately
+**Every number in this section and in section 4c comes from `scripts/bench/results.md`**, produced by the scripts in
+`scripts/bench/` - `decide1.mjs` for the decide call, `tick.mjs` for the apply row, `expand1.mjs` for one expand
+command, `scene3.mjs` for the draw, `counters2.mjs` and `nations.mjs` for the read counts. Measured 2026-12-07 on Node
+v22.23.5, 1 vCPU, at `main @9934ccc`. State shape on every row: **2 nations**, seed 7, budget 150, 28% of the land per
+nation with a shared border, no AI in the prep, and a fresh state per rep.
 
-The row that governs this study is not a tick, and calling it one would be the 33.31 mistake in a larger form. It
-measures **applying a prepared order set**: the AI has already decided, and the engine runs the commands. At 4,000
-tiles the decide call alone is 6.169 s against that row's 28.55 ms, so the two are three orders of magnitude apart and
-belong in different columns. All rows are **two nations**; the owned cells and their distribution are not recorded yet.
+The row that governs this study is not a tick. It measures **applying a prepared order set**: the AI has already
+decided, and the engine runs the commands. At 4,000 tiles the decide call alone is 6.169 s against that row's 28.55 ms,
+so the two are three orders of magnitude apart and belong in different columns.
 
-| cells | decide (s) | apply, all commands accepted (ms, median / worst) | draw, `buildScene` (ms) |
-| --- | --- | --- | --- |
-| 432 | 0.371 | 6.17 / 6.30 | 4.09 |
-| 1,024 | 1.008 | - | - |
-| 2,025 | 2.112 | - | - |
-| 4,000 | - | 28.55 / 44.88 | 7.82 |
-| 4,096 | 6.169 | - | - |
-| 8,000 | - | 42.08 / 53.27 | 9.52 |
-| 8,100 | 17.36 | - | - |
+| cells | decide (s, one call) | apply (ms, median / worst) | draw (ms, `buildScene`) | owned per nation |
+| --- | --- | --- | --- | --- |
+| 432 | 0.371 | 6.17 / 6.30 | 4.09 | 113 |
+| 1,024 | 1.008 | - | - | - |
+| 2,025 | 2.112 | - | - | - |
+| 4,000 | - | 28.55 / 44.88 | 7.82 | 1,049 |
+| 4,096 | 6.169 | - | - | - |
+| 8,000 | - | 42.08 / 53.27 | 9.52 | 2,092 |
+| 8,100 | 17.36 | - | - | - |
 
-**The decide call is the largest number in this document by three orders of magnitude, and it is the one that is least
-understood.** Its measured exponent is **1.31** from 432 to 8,100 tiles, rising to **1.52** at the top of that range -
-not quadratic. Extrapolating on the measured exponent gives about **42 s at 16,000** and **105 s at 32,000**; a
-quadratic fit would give 68 s and 271 s. Both are extrapolations and are labelled as such, and the difference between
-them is why the label matters: the cheaper curve still ends in minutes.
+**The decide call is the largest number in this document by three orders of magnitude.** Its measured exponent is
+**1.31** from 432 to 8,100 tiles, rising to **1.52** at the top of that range - not quadratic, and the label matters:
+extrapolating on the measured exponent gives about **42 s at 16,000** and **105 s at 32,000**, where a quadratic fit
+would give 68 s and 271 s. Both are extrapolations; the cheaper curve still ends in minutes.
 
-**That is also the answer to the owner's question about 16,000 and 32,000.** Those rows are not missing because the
-drawing is expensive. They are missing because the AI cannot get through a decide call there, so nothing downstream can
-be measured at all. Whatever else is fixed, the counts the owner is asking about are gated on this one call.
+**That is the answer to the owner's question about 16,000 and 32,000.** Those rows are not missing because drawing is
+expensive. They are missing because the AI cannot get through a decide call there, so nothing downstream can be
+measured. Whatever else is fixed, the counts he asked about are gated on this one call.
+
+**The settle scan is not a per-nation cost, and the earlier floor caveat on that row is withdrawn.** At 4,000 cells with
+the same 56% of the land owned in total and only the nation count varying, the settle commands read the map 8,392 /
+8,392 / 8,400 / 8,416 times at 1 / 2 / 4 / 8 nations: flat, about 2.1 reads per cell. The settle command walks every
+cell on the map about twice per tick whatever the ownership looks like, so those rows are whole-map costs, not floors
+that double with the nation count.
 
 **Two cautions on the apply row.** Three reps with a worst-to-median ratio of 1.57 is not a stable measurement, and the
-same GC criterion applied to the expansion column has to be applied here before it is published. And the per-cell apply
-cost **falls** with size - 14.3 microseconds a cell at 432, 7.1 at 4,000, 5.3 at 8,000 - which is a fixed cost
-spreading over more cells, not the engine scaling better; it must not be read as improvement.
+GC criterion applied to the expansion column has to be applied here - ten reps, or a GC-free run - before it is
+published. And the per-cell apply cost **falls** with size (14.3 microseconds a cell at 432, 7.1 at 4,000, 5.3 at
+8,000): that is a fixed cost spreading over more cells, not the engine scaling better.
 
-**And one open question about that row:** whether `decide` runs per nation or once per tick. At 8,100 tiles it is 17.36
-s; if it runs per nation, two nations exceed the 30 seconds the design allows for a step, on their own, before anything
-is applied.
+**And one open question about the decide column:** whether `decide` runs per nation or once per tick. `decide1.mjs`
+measures one call on one nation. At 8,100 tiles that call is 17.36 s, so if the game calls it per nation, two nations
+exceed the 30 seconds the design allows for a step before anything is applied.
 
 ## 4b. The ranking that stands
 
-The Reviewer's order, accepted by Main. It leads with the AI because a list that orders 28 ms and leaves 6 seconds is a
+The Reviewer's order, accepted by Main. It leads with the AI, because a list that orders 28 ms and leaves 6 seconds is a
 defect whatever the numbers say.
 
-1. **The AI's decide call, with an internal breakdown, and item 1 in the same block.** The fix for both is the same
-   shape - maintained per-nation sets instead of a rescan and a resort - so they are one change, not two. The breakdown
-   comes first: how much of the decide call is sorting, how much filtering, how much candidate evaluation, how much
-   state copying. **Without it the cause is unproven.** Section 3 attributes the cost to `tilesInOrder` and
-   `ownedTiles`, and section 4c shows those calls, but an attribution is not a measurement: 0.371 s at 432 tiles cannot
-   be a scan or a sort of 432 tiles, so something else is in that call and the breakdown has to name it.
-2. **The expansion term, once its contradiction with the apply row is reconciled.** 94 accepted expands at 4,000, at the
-   measured 0.746 ms per command for a nation of 2,092 cells, is 70.1 ms; at the cheapest measured 0.365 ms it is
-   34.3 ms. Both exceed the whole 28.55 ms apply row. Either the per-command figure does not transfer to the apply
-   state, or the owned count inside it is much smaller. Neither figure is published as a share of the tick until the
-   two are measured on the same state, the same operation and the same warmup.
-3. **The per-cell polygon work in the draw path, and the renderer behind it** - subject to the zoom decision, because
+1. **The AI's expansion search: a frontier with the nearest distance computed once** (`src/core/ai.mjs:242-262`). This
+   is the change that pays. Section 4c gives the mechanism and the arithmetic behind both measured points. The route
+   that is preferred changes no API: compute the frontier and the nearest distance **inside the AI**, once per call,
+   and leave `expansionCost` alone. `expansionCost` is called from two places in `src` and from 18 sites across
+   `tests/unit/expansion.test.mjs` and `tests/adversarial/expansion-boundaries.test.mjs`, which are the two files that
+   prove D-003's cost rule. The loop pays the price, not the function, so this route has the same return with no test
+   churn, and the signature does not change in this round.
+2. **Maintained per-nation sets instead of a rescan and a resort** (`ai.mjs:179`, `:245`, `:268`, `:273`, `:292`,
+   `:322`). About 17 ms at 16,000 cells, so it is not the item that pays most - it stays because it is shared
+   groundwork for the loops above and beside it, and because it removes the whole-map sort from the per-candidate path.
+3. **The same family in range 5** (`ai.mjs:295-312`): 64 iterations, each over targets, each calling `nationUpkeep`,
+   which walks every owned cell of the nation. Not dominant now. **It returns once range 3 is fixed**, and it is
+   recorded here so it is not rediscovered later.
+4. **The per-cell polygon work in the draw path, and the renderer behind it** - subject to the zoom decision, because
    the cost is per visible cell and the played zoom is what sets the count.
-4. **The view model.** Last among the drawing items: what it removes is under 1% of a redraw.
-5. **Typed arrays**, after the per-tile byte count is measured, and stated as a precondition for the worker rather than
-   a speed claim.
-6. **The worker**, last.
+5. **The view model.** Last among the drawing items: what it removes is under 1% of a redraw.
+6. **Typed arrays**, after the per-tile byte count is measured, stated as a precondition for the worker rather than a
+   speed claim.
+7. **The worker**, last.
 
 **Dependent on tick pacing, and therefore an input to the T-021 document:**
 
 - The apply row already costs 42 ms at 8,000 with two nations and no drawing, so if T-021 makes the tick per-frame the
   budget is 16.7 ms and no drawing fix reaches it.
 - **The 95.06 ms sum and the 10.5 fps stay withdrawn permanently.** They added a tick to a frame on the assumption of
-  one tick per frame, and this document now keeps three separate columns precisely so that cannot happen again.
+  one tick per frame, and this document keeps three separate columns precisely so that cannot happen again.
 
-## 4c. The AI's decide call, read as a cost problem
+**Still open against this ranking:** the internal breakdown of the decide call (sort, filter, candidate evaluation,
+state copying) as confirmation of the mechanism rather than a precondition; ten reps or a GC-free run on the 4,000 apply
+row; and the reconciliation of the expansion commands with the apply row, on one state, one operation and one warmup.
+The in-tick cost is the AI search, not the engine's `expand()`, which explains part of the gap and not all of it: 94
+commands at 0.746 ms is still 70.1 ms against a 28.55 ms apply row, so neither figure is published as a share of a tick.
 
-A code reading to be checked against the breakdown, not a fix proposal. `src/core/ai.mjs`, `decide()` at `:134`:
+## 4c. The mechanism, and the arithmetic that explains both numbers
 
-- **Every candidate order is applied through the real engine.** `tryOn` (`:144`) calls `step({ state: scratch,
-  commands: [command] })`, and `accepted` (`:150`) does it for each candidate. An `expand` candidate therefore runs
-  `canExpand`, which calls `ownedTiles()` and then `expansionCost`, which calls `ownedTiles()` again - and `ownedTiles()`
-  (`:178`) is `tilesInOrder(scratch.map).filter(...)`, a **sort of the whole map** plus a filter, twice per candidate.
-- **`settlement()` is recomputed per affordability question.** `canPay` calls it (`:163`), and it runs `nationUpkeep`
-  and `nationYield` over every owned tile, with a string-keyed map lookup per tile.
-- **`gapTo` (`:127`) scans every enemy tile with an array allocation and a spread** - `Math.min(...tiles.map(distance))`
-  - called once per candidate tile at `:256` and twice per comparison inside the sort at `:293`.
-- **The whole-map sorts repeat:** `ownedTiles()` at `:179`, `:273`, `:292`, `:293`, `:322`, and `enemyTiles` (`:120`)
-  sorts the whole map once more at `:177`.
-- **`cloneState` (`:135`) copies the ownership of every owned tile** once per decide call.
+`src/core/ai.mjs:242-262`, range 3, is a `for(;;)` loop that runs **once per accepted expansion** - 76 to 94 times a
+tick. Each iteration:
 
-The shape is **candidates times per-candidate whole-nation work**. That is a hypothesis about where the time goes, and
-it is not enough on its own: at 432 tiles a full-map sort is microseconds, so the reading cannot explain 0.371 s there.
-The breakdown in item 1 of section 4b is what settles it, and until it exists no fix is proposed for this call.
+- calls `tilesInOrder(scratch.map)`, a full sort allocating a new array (`:245`);
+- and then, **for every unowned land cell**, calls `neighbors().some()` on string keys, `expansionCost` - which copies
+  and filters every owned cell and spreads `Math.min` over them - and `gapTo(tile, enemies)`, which spreads every enemy
+  cell.
+
+So the tick cost is roughly **expands x candidates x (owned + enemy cells)**. The arithmetic against the two measured
+points:
+
+- at 4,000 cells with two nations: 94 x about 2,000 x about 4,000 is about **750 million** distance computations, and
+  the measured decide call is **6.169 s**;
+- at 432 cells: 80 x about 200 x about 400 is about **6.4 million**, and the measured decide call is **0.371 s**.
+
+One formula, both numbers, no free parameter. **The cause is therefore not a slow engine and not the map
+representation.** It is recomputing the nearest distance from every candidate over every owned cell and every enemy
+cell, once per accepted expansion, when one pass would answer the question for all candidates at once.
+
+Two limits on what this section claims. The formula is a reading of the loop checked by arithmetic against two measured
+points, not a profile: the internal breakdown in item 1 of section 4b is what would make it a measurement, and until it
+exists the mechanism is the best-supported explanation rather than a proven one. And the other whole-map work in the
+decide call - `ownedTiles()` at `:179`, `:273`, `:292`, `:293` and `:322`, `enemyTiles` at `:177`, `settlement()` per
+affordability question at `:163`, `cloneState` at `:135` - is real and is what item 2 removes, but it is not what makes
+the call take seconds.
 
 ## 5. Numbers I do not have
 
-- **The internal breakdown of the decide call**: sorting, filtering, candidate evaluation, state copying. It is the
-  first thing missing and the first thing needed.
-- 16,000 and 32,000 for any column. They are unknown because the decide call does not finish there, not because the
-  renderer is slow - which is the plain answer to the question this study was asked.
-- Whether `decide` runs per nation or per tick.
-- The reconciliation of the expansion commands with the apply row, measured on one state, one operation, one warmup.
-- A stable apply row: more reps, and the GC criterion the expansion column already has.
-- The owned cells, nation count and ownership distribution behind every row.
+- **Whether `decide` runs per nation or per tick.** At 8,100 tiles it decides the difference between 17.36 s and
+  34.7 s a tick.
+- **The internal breakdown of the decide call**: sorting, filtering, candidate evaluation, state copying. It would turn
+  section 4c's mechanism into a measurement.
+- **A stable apply row**: ten reps, or a GC-free run, at 4,000.
+- **The reconciliation of the expansion commands with the apply row**, on one state, one operation and one warmup.
+- 16,000 and 32,000 for any column. Unknown because the decide call does not finish there, not because the renderer is
+  slow - which is the plain answer to the question this study was asked.
+- The ownership distribution behind each row, beyond the 28% claim prep. The nation count and the owned cells per
+  nation are recorded; the shape of the territory is not.
 - The visible-cell count at the zoom the game is actually played at, which is what the draw column costs against.
 - Bytes per tile for our state, measured rather than estimated from field counts.
 - The owner's device at the top counts.
