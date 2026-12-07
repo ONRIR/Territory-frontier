@@ -625,3 +625,12 @@ the treasury. Second, Main's premise on the same-tree skip measured differently 
 already failed the existing end-to-end test on the log path, so that direction was pinned once, not unpinned; the
 new fixture pins the four things he named - the log's name, its first line, both hashes and the absence of a
 `gate-r1-main.log`.
+
+## 2026-12-07 15:03 - the operator's rule on orchestrator: commits, recorded
+
+`main` at `f23b38e`: `agents/discussion/loop-infra-direct-push.md` now carries the operator's 15:02 rule - an
+`orchestrator:` commit may carry loop files, records, state and authorised acceptance wording, and never `src/`
+or `tests/` - with `506fa7b` (A-014) as its worked example and the reason it is a hole: "the operator ordered
+it" is a judgement a role can make about its own work. The guard that would enforce it is recorded as **owed, not
+done**: it needs a test file of its own, which the same rule keeps out of an `orchestrator:` commit, so it lands
+through a role's submit - the first commit of T-014's code round unless the operator authorises it first.
