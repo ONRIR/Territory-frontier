@@ -176,6 +176,30 @@ The same rule for the human operating the loop: repair the machinery, never the 
 state that the machine failed to record is reconciled as a reconciliation, labelled as one in
 the board's history - it is never passed off as a normal transition.
 
+## 7b. The one operator grant: task registration for T-003
+
+`loop/tasks/*/task.md` and `acceptance.md` are the requester's, not either role's: a role that
+could write its own acceptance criteria could write itself an easy task, so both paths are
+protected and `submit` refuses them for both roles. That is the rule, and it holds.
+
+One exception exists, and it is recorded here so it is visible rather than looking like a scope
+leak. On 2026-12-07 the operator granted the Architect the write to
+`loop/tasks/T-003-screen-hud/task.md` and `loop/tasks/T-003-screen-hud/acceptance.md`, so the loop
+could start its own next task from the owner's mockup without waiting for a human to type the
+task note. The grant is:
+
+- **specific** - those two paths, that one task id, nothing else;
+- **one-way** - it does not extend to any later task, and a new task needs a new grant;
+- **content-neutral** - the operator reviewed the eight criteria before granting it, and the
+  Reviewer still verifies every one of them independently, so the grant moves who types the
+  criteria, not who checks them.
+
+The files were first committed at `f38bb0c` by the Architect acting as requester before the grant
+was written down; the operator granted it afterwards, having read them. The sequence is recorded
+as it happened rather than tidied into a clean order. Every other task's `task.md` and
+`acceptance.md` remain outside both roles' write scopes, and the Reviewer's objection that no role
+may give itself a task stands as the reason this section exists.
+
 ## 8. What a human still has to do
 
 - Approve money, data deletion and repository-level changes. The loop is designed to stop
