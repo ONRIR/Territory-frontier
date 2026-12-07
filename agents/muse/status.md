@@ -1148,3 +1148,21 @@ the no-argument form, which `tests/unit/orchestrator-gate-skip.test.mjs` pins; m
 the smoothness a gradient band that lands on it; per-frame animation redraws only the moving band; and at every frame
 the drawn ownership must equal the engine's. That belongs in the direction document under the drawing stage, and it is
 the next thing I write.
+
+## 19:11 EET - The band's source of truth, and a red main now stops a round
+
+Two orchestrator commits, both Main's orders.
+
+- **A-039 (`48ac0dc`)**: the gliding growth front is in the direction document under the drawing stage, with the
+  sentence that was easy to miss - the band is derived from the same owner map the engine settles, one source of
+  truth, so the animation cannot drift ahead of the truth it is drawing.
+- **A-040 (`819d6d2`)**: `cmdSubmit`'s architect code branch now runs the full gate on the integration checkout before
+  the round's own gate and before anything is merged, under the label `gate-r<round>-main` the reviewer already looks
+  for, so a main that has not moved is gated once and reused. A red main refuses the submit, records an
+  `integration-red` event, commits state, lands nothing, and says the integration branch is the operator's to fix.
+  Proved by the four orchestrator test files (14 green) and by running it; **the refusal branch has no test**, because
+  no fixture in `tests/unit` builds an architect submit. That is stated in the approval entry rather than implied.
+
+I also dry-ran the built page at all three sizes before the reviewer's verdict and looked at the pictures: the drawing
+fills the frame in portrait and landscape, no letterbox, no clipped right edge. That is a self-check, not the
+deliverable - the renders I send will be at device scale 2 and inspected as a set.
