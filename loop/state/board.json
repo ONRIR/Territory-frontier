@@ -161,15 +161,15 @@
     },
     "T-003-screen-hud": {
       "id": "T-003-screen-hud",
-      "state": "REVIEW",
+      "state": "DONE",
       "round": 2,
       "returnTo": "PLAN_REVIEW",
       "candidate": "52512ea71c0dde18cb050fc297a1a731b9573919",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T05:23:41.301Z",
-        "log": "loop/tasks/T-003-screen-hud/gate/gate-r2-architect.log",
-        "summary": "pass=97 fail=0"
+        "at": "2026-12-07T05:26:26.445Z",
+        "log": "loop/tasks/T-003-screen-hud/gate/gate-r2-main.log",
+        "summary": "pass=104 fail=0"
       },
       "history": [
         {
@@ -239,7 +239,8 @@
           "round": 2
         }
       ],
-      "reviewBase": "de05b946b7f79c02427aff991a2bc09d47adf94a"
+      "reviewBase": "de05b946b7f79c02427aff991a2bc09d47adf94a",
+      "mergedSha": "eb25a72c16d0e78e7ea620415da0e4f0dc52b617"
     },
     "T-004-map-overlays": {
       "id": "T-004-map-overlays",
