@@ -143,10 +143,11 @@ export function nationPopulation({ map, ownership, playerId }) {
 }
 
 /**
- * The gross income a nation's territory produces at a tax level (A2, A4). A sum of per-tile floors,
- * so it is exactly additive over disjoint territory.
+ * The gross income a nation's holdings produce at a tax level (A2, A4): a sum of per-tile floors, so
+ * the tile half is exactly additive over disjoint territory, plus what its buildings produce (T-009's
+ * D-003). With no `buildings` argument the numbers are the tile half alone.
  */
-export function nationYield({ map, ownership, playerId, taxLevel }) {
+export function nationYield({ map, ownership, playerId, taxLevel, buildings }) {
   const tax = taxOf(taxLevel);
   if (!tax.ok) return tax;
   const totals = Object.fromEntries(INCOME_RESOURCES.map((resource) => [resource, 0]));
@@ -154,11 +155,20 @@ export function nationYield({ map, ownership, playerId, taxLevel }) {
     const one = yieldOfTile(tile, tax.level);
     for (const resource of INCOME_RESOURCES) totals[resource] += one[resource];
   }
+  if (buildings) {
+    for (const [resource, amount] of Object.entries(buildings.productionOf(playerId))) {
+      if (!Object.hasOwn(totals, resource)) return { ok: false, reason: `${resource} is not an income resource` };
+      totals[resource] += amount;
+    }
+  }
   return { ok: true, yield: totals };
 }
 
-/** What the state costs to run (D-001): ceilings on the totals, so the net is not additive. */
-export function nationUpkeep({ map, ownership, playerId }) {
+/**
+ * What the state costs to run (D-001): ceilings on the totals, so the net is not additive, plus the gold
+ * a nation's buildings cost at their levels (T-009's D-003).
+ */
+export function nationUpkeep({ map, ownership, playerId, buildings }) {
   const tiles = tilesOf({ map, ownership, playerId });
   const population = tiles.reduce((sum, tile) => sum + tile.population, 0);
   const upkeep = {};
@@ -168,14 +178,15 @@ export function nationUpkeep({ map, ownership, playerId }) {
       Math.ceil((tiles.length * row.perTile) / row.perTileDivisor) +
       Math.ceil((population * row.perPopulation) / row.perPopulationDivisor);
   }
+  if (buildings) upkeep.gold += buildings.upkeepOf(playerId);
   return { ok: true, upkeep };
 }
 
 /** The net: the yield less the upkeep, for the two resources upkeep covers. */
-export function nationIncome({ map, ownership, playerId, taxLevel }) {
-  const gross = nationYield({ map, ownership, playerId, taxLevel });
+export function nationIncome({ map, ownership, playerId, taxLevel, buildings }) {
+  const gross = nationYield({ map, ownership, playerId, taxLevel, buildings });
   if (!gross.ok) return gross;
-  const cost = nationUpkeep({ map, ownership, playerId });
+  const cost = nationUpkeep({ map, ownership, playerId, buildings });
   if (!cost.ok) return cost;
   const income = { ...gross.yield };
   for (const resource of Object.keys(cost.upkeep)) income[resource] = gross.yield[resource] - cost.upkeep[resource];
@@ -340,4 +351,43 @@ export function applyIncome(state, income) {
     }
   }
   return { ok: true, stocks: stocksOf(state) };
+}
+
+/**
+ * One step's economy for one nation (T-009's D-005): pay the upkeep whole or not at all.
+ *
+ *  - affordable: the gold upkeep is paid, the buildings produce, and the income is the full yield less
+ *    both upkeeps;
+ *  - short: nothing is paid, every building idles, so the yield is the tiles' alone, the gold upkeep is
+ *    not charged, the food upkeep still is (it is the population's, not the buildings'), and no stock
+ *    goes below zero. The refusal names the shortfall.
+ *
+ * T-011's step engine calls this once per nation per step; nothing here ticks.
+ */
+export function stepEconomy({ map, ownership, ledger, treasury, buildings, playerId, taxLevel }) {
+  const full = nationUpkeep({ map, ownership, playerId, buildings });
+  if (!full.ok) return full;
+  const balance = ledger.balanceOf(playerId);
+  if (balance < full.upkeep.gold) {
+    const tilesOnly = nationYield({ map, ownership, playerId, taxLevel });
+    if (!tilesOnly.ok) return tilesOnly;
+    const income = { ...tilesOnly.yield };
+    income.food -= full.upkeep.food;
+    return {
+      ok: false,
+      reason: `${playerId} has ${balance} gold, cannot pay ${full.upkeep.gold} upkeep`,
+      idle: true,
+      short: full.upkeep.gold - balance,
+      upkeep: full.upkeep,
+      yield: tilesOnly.yield,
+      income,
+    };
+  }
+  ledger.debit(playerId, full.upkeep.gold);
+  const gross = nationYield({ map, ownership, playerId, taxLevel, buildings });
+  if (!gross.ok) return gross;
+  const income = { ...gross.yield };
+  income.gold -= full.upkeep.gold;
+  income.food -= full.upkeep.food;
+  return { ok: true, idle: false, upkeep: full.upkeep, yield: gross.yield, income };
 }
