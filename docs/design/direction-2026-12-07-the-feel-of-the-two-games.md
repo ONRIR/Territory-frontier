@@ -203,6 +203,33 @@ What that changes, and what it does not:
 - If a later task proposes more cells, it comes with a measured cost for the engine step and for the drawing, in
   the counted terms used for T-021, not with an estimate.
 
+### The target he has now set: the fidelity of the land and the shape of the borders
+
+Recorded 7 December 2026. The owner has decided the target, and it is not what this document said before it: a map
+close to territorial.io in the fidelity of the land and the shape of the borders, not hexes hidden behind smooth
+lines. Free and irregular national borders, not constrained to the hexagon; territory that grows and shrinks in
+natural shapes following the direction of attack; coastlines, islands, rivers and small regions that are possible;
+no hexes visible to the player. Hexes may stay in the engine if they suit the calculations, but they are not
+necessarily the drawing units or the final ownership units.
+
+That reframes the drawing stage rather than adding to it. Three things follow, and they are the plan:
+
+1. **The merged-border stage is a visual test, not the accepted solution.** It is built, rendered and shown to him
+   on his phone to establish how coarse 432 cells (24 by 18) reads. It is not written up as the fix, and no later
+   task may treat it as settled.
+2. **Then a measured comparison, which he asked for, of three cases**, on borders, detail and performance: 432 cells
+   as today; a much finer hex grid, in the region of 4000 cells or more; and a finer ownership grid beneath the
+   hexes, where the hex stays a grouping for economy, commands and the march while ownership lives on the finer
+   grid. The numbers come from the engine step at each density, measured, not extrapolated: a linear estimate for
+   ten times the cells is not a finding.
+3. **The measurement that decides it is whether the step can be made dirty-cell.** If the engine step recomputes
+   only the cells whose state changed, a denser grid may cost little more than the coarse one. That is measured
+   before anyone concludes a finer grid is unaffordable, and it is measured first because it changes the answer.
+
+What does not happen now: the board is not re-scaled, the finer grid is not started, and no plan claims a count. The
+order is merged borders as a visual test, then the comparison with real numbers, then the owner chooses between a
+finer hex grid and a finer grid under the hexes. That choice is his, put to him with the numbers in front of him.
+
 ### Known item for the drawing stage: in landscape the panels sit over the board
 
 Measured on the round that closed the portrait void (T-017, 7 December 2026), at 844x390, where the map is drawn

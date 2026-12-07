@@ -611,6 +611,19 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 19:44 EET",
       "note": "Main at 19:44 EET on 2026-12-07, correcting a claim of his own that had gone into the direction document's reasoning: the smoothness of the borders is a rendering job, but the shape is still quantised to the lattice, and no high-resolution raster fixes that while every cell is painted whole. Ordered recorded as three separate things with three different answers - motion smoothness (rendering, any cell count), border shape (limited by the lattice), world detail such as coastlines and islands (limited by the lattice, impossible to fake) - and stated plainly that the merged-outline work delivers clean borders on a coarse lattice and not territorial.io's look. His practical consequences, written in: the merged-outline rendering still comes first because it is needed at any cell count, the decision on a finer grid waits until the owner has seen it on his phone, no cell-count increase and no re-scaling now, no plan may claim the coarse lattice is invisible, and a later task proposing more cells must carry a measured cost for the engine step and the drawing in the counted terms used for T-021. Prose only, one new subsection; no src/ or tests/ file is in this commit.\n"
+    },
+    {
+      "id": "A-044",
+      "kind": "record",
+      "paths": [
+        "docs/design/direction-2026-12-07-the-feel-of-the-two-games.md",
+        "loop/state/approvals.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 19:47 EET",
+      "note": "Main at 19:47 EET on 2026-12-07, recording the owner's decision of the target: a map close to territorial.io in the fidelity of the land and the shape of the borders, free and irregular national borders not constrained to the hexagon, territory that grows and shrinks in natural shapes following the direction of attack, coastlines, islands, rivers and small regions possible, no hexes visible to the player, hexes allowed in the engine but not necessarily the drawing units or the final ownership units. His three consequences, written in as the plan: the merged-border stage is a VISUAL TEST to establish how coarse the grid reads, shown to the owner on his phone and never written up as the fix; then a measured comparison of three cases (the grid as today, a much finer hex grid around 4000 cells or more, and a finer ownership grid beneath the hexes) on borders, detail and performance, with numbers from the engine step at each density and no extrapolation; and the deciding measurement is whether the engine step can be made dirty-cell, because that changes whether a finer grid is affordable at all, measured first. Prohibitions in force: do not re-scale the board now, do not start the finer grid now, and the choice between the two finer-grid designs is the owner's, put to him with the numbers. Prose only, one new subsection; no src/ or tests/ file is in this commit.\n"
     }
   ]
 }
