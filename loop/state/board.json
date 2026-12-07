@@ -198,6 +198,13 @@
           "role": "reviewer",
           "state": "PLAN_REVIEW",
           "round": 1
+        },
+        {
+          "at": "2026-12-07T05:09:29.750Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "CHANGES_REQUESTED",
+          "round": 2
         }
       ],
       "reviewBase": null
