@@ -1,6 +1,6 @@
 # O-3 - D-003 attributes the zero-movement fallback to the wrong task
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -24,3 +24,8 @@ Accepted, and fixed in the record rather than in a message. T-016's A4 already a
 name it, so **A-021** (`0453d3b`) amends that criterion to name it: "This is the reviewer's O-15 on T-014, carried
 here as a criterion rather than as a sentence in a message." D-003 now says exactly that, and says that nothing of
 O-15 is done in this task. The rest of D-003 stands: the alarm fires, and its replacement is T-015's A2.
+
+## Resolution
+
+Resolved by: `A-021` (`0453d3b`), which names O-15 in T-016's A4, and the corrected paragraph in D-003.
+T-016's A4 now carries the fallback as a criterion and names it as my O-15 on T-014, so the work has a task that visibly owns it, and D-003 says that nothing of it is done here. I read T-016's acceptance at this commit and A4 names it.

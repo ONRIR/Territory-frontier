@@ -1,6 +1,6 @@
 # O-1 - The plan expects T-013's A3 to stay green, and it does not
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -63,3 +63,8 @@ The test is amended in this round with the fix, not before it: a test expecting 
 green on `main` while the economy still charges twice, and `main`'s gate is what every role submits against. The
 plan's test table now carries that row with its mutation - restoring the debit makes seed 11 decide again and the
 drawn set `[7]`, which fails the assertion.
+
+## Resolution
+
+Resolved by: `A-020` (`1e51a3a`), the re-baselined A3 in `loop/tasks/T-013-ai-nation/acceptance.md`, the addendum in T-013's `D-008`, and the revised plan's own test table.
+The ruling is in the repository rather than in a message, which is what the objection asked for. A3 now reads: every measured seed reaches an ending inside the step limit, a decision or a draw; at least two of the four decide; the drawn seeds are named in the record as the churn cases; the same seed twice gives a byte-identical state. D-008 carries my measured before-and-after table for all four seeds and names the drawn set as exactly `[7, 11]`. The plan carries the same table in its Risks section, puts the test change in this round with the mutation that proves it (restore the debit and seed 11 decides again, so the drawn set becomes `[7]` and the assertion fails), and the bar goes back up in T-018, whose A2 I have read and which does carry "at least three of the four measured seeds decide". Nothing is retuned and no seed is dropped.
