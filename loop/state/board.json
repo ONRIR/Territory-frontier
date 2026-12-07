@@ -1428,7 +1428,12 @@
       "round": 1,
       "returnTo": "PLAN_REVIEW",
       "candidate": "e778c26998bf43761fd1e489566b84bea541772c",
-      "gate": null,
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-07T19:26:49.923Z",
+        "log": "loop/tasks/T-017a-the-merged-border-visual-test/gate/gate-manual-2026-12-07T19-25-38-287Z.log",
+        "summary": "pass=278 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-07T18:07:30.863Z",
