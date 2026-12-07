@@ -23,7 +23,7 @@ the thing the tests compare byte for byte.
 | D-002 | The camera is `{ center, size }` and culling is exact: a candidate window from lattice arithmetic, then a real polygon-versus-rectangle intersection (separating axis theorem), never a bounding-box approximation. `fitCamera` is `fitViewport`'s result expressed as a camera, and the demo uses `fitCamera` |
 | D-003 | Colour is two layers: a terrain base colour for every tile, and an owner colour that replaces the fill of an owned tile. Terrain and owner are also written as `data-` attributes, so the terrain of an owned tile is still readable and testable. Players are coloured by their position in the sorted player list, and the ninth and later players repeat the palette |
 | D-004 | The output is an SVG string with fixed attribute order and every number formatted to two decimals; one `<polygon>` per visible tile, ordered by row then column |
-| D-005 | No dependencies, no build step, no TypeScript, no PixiJS and no React in this task; the design document's section 12 choice is deferred to the client task that consumes this core |
+| D-005 | No dependencies, no TypeScript, no PixiJS and no React in this task. The one build step is `demo/build.mjs`, which inlines the modules into `demo/index.html` and is what the A11 test compares against; the design document's section 12 choice is deferred to the client task that consumes this core |
 | D-006 | The page the owner opens is a **generated artifact**: `demo/build.mjs` inlines the modules into one `demo/index.html` with a single inline `<script type="module">` and no imports, no `src=`, no `href=` and no `fetch(`. The modules stay ES modules and keep running under `node --test`; the build is the only thing that knows about the page |
 
 ## Module APIs
@@ -117,7 +117,7 @@ names, not at files.
 - "the draw list is ordered by row then column whatever order tiles were claimed" (A10)
 
 `tests/unit/demo-page.test.mjs`
-- "the demo page imports only local files and no network resources": the committed
+- "the committed demo page is the built page and needs nothing from the network": the committed
   `demo/index.html` contains no `src=`, no `href=`, no `import` and no `fetch(`, and is
   byte-identical to `buildPage()` from `demo/build.mjs` - so the page cannot drift from the
   modules it was built from, and cannot need a server to open (A11)
@@ -136,7 +136,7 @@ names, not at files.
 | A8 | palette.test.mjs "owned tiles take the owner's colour and unowned tiles their terrain's" |
 | A9 | svg.test.mjs "the same inputs produce a byte-identical SVG" |
 | A10 | svg.test.mjs "the draw list is ordered by row then column whatever order tiles were claimed" |
-| A11 | demo-page.test.mjs "the demo page imports only local files and no network resources" |
+| A11 | demo-page.test.mjs "the committed demo page is the built page and needs nothing from the network" |
 
 ## Risks, and what is done about them
 
@@ -165,8 +165,10 @@ names, not at files.
   input layer is a later task.
 - No HUD, minimap, menus, labels, borders between empires, textures, sprites or animation.
 - No game loop, no tick, no clock.
-- No dependency, no build step, no TypeScript. The design document's React and PixiJS choice is
-  for the client that will consume this core, and D-005 says why it is not in this task.
+- No dependency, no TypeScript, no bundler, no framework. The only build step is `demo/build.mjs`,
+  which produces the single page from the same modules the tests run; the design document's React
+  and PixiJS choice is for the client that will consume this core, and D-005 says why it is not in
+  this task.
 - No change to `src/core/`: T-001 is DONE and its modules are read-only from here.
 
 ## What changed in revision 2
@@ -180,3 +182,11 @@ names, not at files.
 | note: `buildScene` player ids | `playerIds` is optional and defaults to the sorted distinct owners in `ownership`, so the list the palette sorts is the list the map contains |
 | note: A4 map sizes | Named: 6x4, 24x18 and 40x40, with 844x390, 390x844 and 1280x720 |
 | note: ninth player | The palette is assigned by position in the sorted player list, modulo eight, so the ninth player repeats the first player's colour; the rule is stated in D-003 and asserted in the A8 test |
+
+## Wording fixed while implementing
+
+Two statements in revision 2 were wrong about the plan itself, and are corrected above without
+changing any criterion: D-005 and "Not doing" said "no build step" after `demo/build.mjs` became
+a step the A11 test depends on, and A11's test name said "imports only local files and no network
+resources" where the test also compares the committed page byte for byte with `buildPage()`. The
+acceptance criteria in `acceptance.md` are untouched.

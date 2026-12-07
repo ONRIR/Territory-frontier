@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Territory Frontier - map</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #0b1015; }
+  #map { display: block; width: 100%; }
+  #map svg { display: block; width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<script type="module">
+/* ---- src/core/hex.mjs ---- */
+/**
+ * Axial hex coordinates (D-001).
+ *
+ * A tile is addressed by two integers (q, r) and identified by the string key "q,r".
+ * Six neighbours, one integer distance, no floating point in any rule.
+ */
+
+const DIRECTIONS = Object.freeze([
+  [1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1],
+]);
+
+/** The identity of a tile. Everything that stores per-tile data is keyed by this. */
+function key(q, r) {
+  return `${q},${r}`;
+}
+
+function parseKey(k) {
+  const comma = k.indexOf(',');
+  if (comma < 0) throw new Error(`not a tile key: ${k}`);
+  return { q: Number(k.slice(0, comma)), r: Number(k.slice(comma + 1)) };
+}
+
+function sameTile(a, b) {
+  return a.q === b.q && a.r === b.r;
+}
+
+/** The six tiles at distance 1, in a fixed order so nothing depends on iteration order. */
+function neighbors(q, r) {
+  return DIRECTIONS.map(([dq, dr]) => ({ q: q + dq, r: r + dr }));
+}
+
+/** Hex distance in steps: zero to itself, one to a neighbour, symmetric, a metric. */
+function distance(a, b) {
+  const dq = a.q - b.q;
+  const dr = a.r - b.r;
+  return (Math.abs(dq) + Math.abs(dr) + Math.abs(dq + dr)) / 2;
+}
+
+/** Every tile at exactly `radius` steps from the centre: 6 * radius tiles for radius > 0. */
+function ring(center, radius) {
+  if (!Number.isInteger(radius) || radius < 0) throw new Error('radius must be a non-negative integer');
+  if (radius === 0) return [{ q: center.q, r: center.r }];
+  const out = [];
+  let tile = {
+    q: center.q + DIRECTIONS[4][0] * radius,
+    r: center.r + DIRECTIONS[4][1] * radius,
+  };
+  for (let side = 0; side < 6; side += 1) {
+    for (let step = 0; step < radius; step += 1) {
+      out.push({ q: tile.q, r: tile.r });
+      tile = { q: tile.q + DIRECTIONS[side][0], r: tile.r + DIRECTIONS[side][1] };
+    }
+  }
+  return out;
+}
+
+/**
+ * Offset (column/row) conversion for rendering later: odd-r layout, where odd rows are
+ * shifted right. Round-trips exactly, including for negative coordinates.
+ */
+function toOffset(tile) {
+  const { q, r } = tile;
+  return { col: q + (r - (r & 1)) / 2, row: r };
+}
+
+function toAxial(offset) {
+  const { col, row } = offset;
+  return { q: col - (row - (row & 1)) / 2, r: row };
+}
+
+/** The neighbours of a tile that fall inside a width x height offset grid, in a fixed order. */
+function neighborsOnGrid(q, r, width, height) {
+  return neighbors(q, r).filter((t) => {
+    const { col, row } = toOffset(t);
+    return col >= 0 && col < width && row >= 0 && row < height;
+  });
+}
+
+/* ---- src/core/map.mjs ---- */
+/**
+ * Deterministic map generation (A4, A5, A6).
+ *
+ * The map is immutable after generation (D-002): a tile holds terrain, population and
+ * resource, and never an owner. Everything here is a pure function of the seed.
+ */
+
+
+
+/** The terrain table (D-004). difficulty feeds the expansion cost, movement is for later. */
+const TERRAINS = Object.freeze({
+  plains: { difficulty: 1, movement: 1, population: [6, 14], resource: [0, 4] },
+  forest: { difficulty: 2, movement: 2, population: [2, 8], resource: [2, 8] },
+  desert: { difficulty: 3, movement: 2, population: [0, 3], resource: [0, 2] },
+  mountains: { difficulty: 4, movement: 3, population: [0, 2], resource: [4, 12] },
+  river: { difficulty: 2, movement: 1, population: [4, 10], resource: [1, 5] },
+  water: { difficulty: 3, movement: 3, population: [0, 0], resource: [0, 3] },
+});
+
+const TERRAIN_NAMES = Object.freeze(Object.keys(TERRAINS));
+
+/** A 32-bit integer hash. The only source of variation in the generator. */
+function hash32(q, r, seed) {
+  let h = (seed >>> 0) ^ Math.imul(q, 0x27d4eb2d) ^ Math.imul(r, 0x165667b1);
+  h = Math.imul(h ^ (h >>> 15), 0x2545f491);
+  h = Math.imul(h ^ (h >>> 13), 0x27d4eb2d);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
+function classify(elevation, moisture) {
+  if (elevation < 14) return 'water';
+  if (elevation >= 82) return 'mountains';
+  if (moisture >= 66) return 'forest';
+  if (moisture <= 18) return 'desert';
+  if (elevation % 29 === 0 && elevation < 82) return 'river';
+  return 'plains';
+}
+
+/**
+ * One smoothing pass: a tile takes the most common terrain among itself and its on-grid
+ * neighbours, ties going to its own terrain. This turns per-tile noise into regions, which is
+ * what the design's "small adjacent regions" means.
+ */
+function smooth(initial, width, height) {
+  const out = new Map();
+  for (const [k, tile] of initial) {
+    const tally = new Map();
+    const bump = (name, weight) => tally.set(name, (tally.get(name) || 0) + weight);
+    bump(tile.terrain, 2); // the tile counts double, so a tie keeps its own terrain
+    for (const n of neighborsOnGrid(tile.q, tile.r, width, height)) {
+      const other = initial.get(key(n.q, n.r));
+      if (other) bump(other.terrain, 1);
+    }
+    let best = tile.terrain;
+    let bestScore = -1;
+    for (const name of TERRAIN_NAMES) {
+      const score = tally.get(name) || 0;
+      if (score > bestScore) { best = name; bestScore = score; }
+    }
+    out.set(k, { ...tile, terrain: best });
+  }
+  return out;
+}
+
+/**
+ * A map always carries more than one terrain once it is larger than a handful of tiles (A5).
+ * If noise and smoothing ever collapse to a single terrain, the lowest tile becomes water and
+ * the highest becomes mountains. Deterministic, and stated here rather than left to chance.
+ */
+function ensureVariety(tiles) {
+  const seen = new Set();
+  for (const tile of tiles.values()) seen.add(tile.terrain);
+  if (seen.size > 1 || tiles.size < 5) return tiles;
+  const ordered = [...tiles.values()].sort((a, b) => (a.q - b.q) || (a.r - b.r));
+  const first = ordered[0];
+  const last = ordered[ordered.length - 1];
+  tiles.set(key(first.q, first.r), { ...first, terrain: 'water' });
+  tiles.set(key(last.q, last.r), { ...last, terrain: 'mountains' });
+  return tiles;
+}
+
+function values(rngIndex, tile, seed, field) {
+  const [min, max] = TERRAINS[tile.terrain][field];
+  if (max === min) return min;
+  return min + (hash32(tile.q, tile.r, seed + rngIndex) % (max - min + 1));
+}
+
+/** The sum of every tile's population and resource, overall and per terrain (A6). */
+function mapTotals(map) {
+  const totals = { population: 0, resource: 0, byTerrain: {} };
+  for (const name of TERRAIN_NAMES) totals.byTerrain[name] = { population: 0, resource: 0, tiles: 0 };
+  for (const tile of map.tiles.values()) {
+    totals.population += tile.population;
+    totals.resource += tile.resource;
+    const t = totals.byTerrain[tile.terrain];
+    t.population += tile.population;
+    t.resource += tile.resource;
+    t.tiles += 1;
+  }
+  return totals;
+}
+
+function generateMap({ width, height, seed }) {
+  if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1) {
+    throw new Error(`a map needs positive integer width and height, got ${width}x${height}`);
+  }
+  if (!Number.isInteger(seed)) throw new Error(`a map needs an integer seed, got ${seed}`);
+
+  const initial = new Map();
+  for (let row = 0; row < height; row += 1) {
+    for (let col = 0; col < width; col += 1) {
+      const { q, r } = toAxial({ col, row });
+      const elevation = hash32(q, r, seed) % 100;
+      const moisture = hash32(q, r, seed + 101) % 100;
+      initial.set(key(q, r), { q, r, terrain: classify(elevation, moisture) });
+    }
+  }
+
+  const smoothed = ensureVariety(smooth(initial, width, height));
+
+  const tiles = new Map();
+  for (const [k, tile] of smoothed) {
+    tiles.set(k, {
+      q: tile.q,
+      r: tile.r,
+      terrain: tile.terrain,
+      population: values(7, tile, seed, 'population'),
+      resource: values(13, tile, seed, 'resource'),
+    });
+  }
+
+  const map = { width, height, seed, tiles };
+  map.totals = mapTotals(map);
+  return map;
+}
+
+function tileAt(map, q, r) {
+  return map.tiles.get(key(q, r)) || null;
+}
+
+/** Every tile in a fixed order: ascending q, then r. Used by the serializer. */
+function tilesInOrder(map) {
+  return [...map.tiles.values()].sort((a, b) => (a.q - b.q) || (a.r - b.r));
+}
+
+/* ---- src/core/ledger.mjs ---- */
+/** Money, in one place (D-005, A11). Integers only. */
+
+function createLedger(initialBalances = {}) {
+  const balances = new Map();
+  for (const [playerId, amount] of Object.entries(initialBalances)) {
+    if (!Number.isInteger(amount) || amount < 0) {
+      throw new Error(`balance for ${playerId} must be a non-negative integer, got ${amount}`);
+    }
+    balances.set(String(playerId), amount);
+  }
+
+  const balanceOf = (playerId) => balances.get(String(playerId)) || 0;
+
+  function credit(playerId, amount) {
+    if (!Number.isInteger(amount) || amount < 0) {
+      return { ok: false, reason: `credit needs a non-negative integer, got ${amount}` };
+    }
+    balances.set(String(playerId), balanceOf(playerId) + amount);
+    return { ok: true, balance: balanceOf(playerId) };
+  }
+
+  function debit(playerId, amount) {
+    if (!Number.isInteger(amount) || amount < 0) {
+      return { ok: false, reason: `debit needs a non-negative integer, got ${amount}` };
+    }
+    const current = balanceOf(playerId);
+    if (current < amount) {
+      return { ok: false, reason: `${playerId} has ${current}, cannot pay ${amount}`, balance: current };
+    }
+    balances.set(String(playerId), current - amount);
+    return { ok: true, balance: current - amount };
+  }
+
+  /** Sorted [playerId, balance] pairs, for the serializer (D-006). */
+  function entries() {
+    return [...balances.entries()].sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+  }
+
+  return { balanceOf, credit, debit, entries };
+}
+
+/* ---- src/core/ownership.mjs ---- */
+/**
+ * Who owns what (A7, A8, A9).
+ *
+ * The map never holds an owner (D-002). This is the only structure that does, and counts are
+ * recomputed from the tiles on every read rather than cached, so they cannot drift.
+ */
+
+
+
+function createOwnership() {
+  const owners = new Map(); // tile key -> player id
+  const starts = new Map(); // player id -> tile key
+
+  function ownerOf(tile) {
+    return owners.get(key(tile.q, tile.r)) ?? null;
+  }
+
+  function countFor(playerId) {
+    let n = 0;
+    for (const owner of owners.values()) if (owner === playerId) n += 1;
+    return n;
+  }
+
+  function counts() {
+    const m = new Map();
+    for (const owner of owners.values()) m.set(owner, (m.get(owner) || 0) + 1);
+    return m;
+  }
+
+  function ownedTiles(playerId) {
+    return [...owners.entries()].filter(([, o]) => o === playerId).map(([k]) => parseKey(k));
+  }
+
+  /**
+   * Claim an unowned tile. Used by expansion; refuses a tile that already has an owner.
+   * Pass the map and it also refuses a tile that is not on it and a water tile, so the
+   * invariant "no owner on water" holds for every caller, not only the one that remembers.
+   */
+  function claim(tile, playerId, map) {
+    const k = key(tile.q, tile.r);
+    if (map) {
+      const t = map.tiles.get(k);
+      if (!t) return { ok: false, reason: `tile ${k} is not on the map` };
+      if (t.terrain === 'water') return { ok: false, reason: `tile ${k} is water` };
+    }
+    if (owners.has(k)) return { ok: false, reason: `tile ${k} already has an owner` };
+    owners.set(k, playerId);
+    return { ok: true };
+  }
+
+  /**
+   * Move a tile from one player to another. A8: an unowned tile or a tile the player already
+   * owns is a no-op, and a tile owned by someone else is refused.
+   */
+  function transfer(tile, fromPlayerId, toPlayerId) {
+    const k = key(tile.q, tile.r);
+    const actual = owners.get(k) ?? null;
+    if (actual === null) return { ok: true, noop: true, reason: `tile ${k} is owned by nobody` };
+    if (actual === toPlayerId) return { ok: true, noop: true, reason: `${toPlayerId} already owns ${k}` };
+    if (actual !== fromPlayerId) return { ok: false, reason: `${fromPlayerId} does not own ${k}` };
+    owners.set(k, toPlayerId);
+    return { ok: true, noop: false };
+  }
+
+  /** One designated start tile per player (A9). */
+  function setStart(playerId, tile, map) {
+    const k = key(tile.q, tile.r);
+    const t = map.tiles.get(k);
+    if (!t) return { ok: false, reason: `tile ${k} is not on the map` };
+    if (t.terrain === 'water') return { ok: false, reason: `tile ${k} is water` };
+    const held = owners.get(k) ?? null;
+    if (held !== null) return { ok: false, reason: `tile ${k} is already owned by ${held}` };
+    for (const [other, otherKey] of starts) {
+      if (other !== playerId && otherKey === k) {
+        return { ok: false, reason: `tile ${k} is already ${other}'s start` };
+      }
+    }
+    // Set once (O-11). Re-setting the same tile is a no-op that succeeds; a different tile is
+    // refused, or a player with no tiles could move their start to wherever it pays off.
+    const existing = starts.get(playerId);
+    if (existing !== undefined && existing !== k) {
+      return { ok: false, reason: `${playerId} already has start ${existing}; a start tile is set once` };
+    }
+    starts.set(playerId, k);
+    return { ok: true };
+  }
+
+  function startOf(playerId) {
+    const k = starts.get(playerId);
+    return k ? parseKey(k) : null;
+  }
+
+  /** Sorted entries, for the serializer (D-006). */
+  function entries() {
+    return [...owners.entries()].sort((a, b) => {
+      const A = parseKey(a[0]);
+      const B = parseKey(b[0]);
+      return (A.q - B.q) || (A.r - B.r);
+    });
+  }
+
+  function startEntries() {
+    return [...starts.entries()].sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+  }
+
+  return {
+    ownerOf, countFor, counts, ownedTiles, claim, transfer,
+    setStart, startOf, entries, startEntries,
+    totalOwned: () => owners.size,
+  };
+}
+
+/* ---- src/core/expansion.mjs ---- */
+/**
+ * The expansion rule (A9, A10, A11).
+ *
+ * Five refusals in a fixed order, then an exact integer cost, then one deduction. Every check
+ * happens before any mutation, so a refused expansion changes nothing at all.
+ */
+
+
+
+
+const BASE_COST = 10;
+
+/** The cost of taking a tile, from D-003. Always a positive integer for a legal target. */
+function expansionCost({ map, ownership, playerId, tile }) {
+  const t = map.tiles.get(key(tile.q, tile.r));
+  if (!t) throw new Error(`tile ${key(tile.q, tile.r)} is not on the map`);
+
+  const owned = ownership.ownedTiles(playerId);
+  let nearest = 0; // a player's first tile is at distance 0 from the nearest tile it owns
+  if (owned.length > 0) {
+    nearest = Math.min(...owned.map((o) => distance(o, t)));
+  }
+
+  const distanceFactor = 1 + 2 * Math.max(0, nearest - 1); // clamped: 0 and 1 cost the same
+  const terrainFactor = TERRAINS[t.terrain].difficulty;
+  const valueFactor = 1 + Math.floor(t.resource / 4);
+  return Math.ceil((BASE_COST * distanceFactor * terrainFactor * valueFactor) / 4);
+}
+
+/** Whether the player may take this tile, and if not, why. Pure: changes nothing. */
+function canExpand({ map, ownership, ledger, playerId, tile }) {
+  const k = key(tile.q, tile.r);
+  const t = map.tiles.get(k);
+  if (!t) return { ok: false, reason: `tile ${k} is not on the map` };
+  if (t.terrain === 'water') return { ok: false, reason: `tile ${k} is water; land expansion cannot take it` };
+  if (ownership.ownerOf(t) === playerId) return { ok: false, reason: `${playerId} already owns ${k}` };
+  const held = ownership.ownerOf(t);
+  if (held !== null) return { ok: false, reason: `tile ${k} is already owned by ${held}; expansion takes unowned tiles` };
+
+  const owned = ownership.ownedTiles(playerId);
+  if (owned.length === 0) {
+    const start = ownership.startOf(playerId);
+    if (!start) return { ok: false, reason: `${playerId} has no start tile and owns nothing` };
+    if (start.q !== t.q || start.r !== t.r) {
+      return { ok: false, reason: `${playerId} owns nothing, so it may only take its start tile ${key(start.q, start.r)}` };
+    }
+  } else {
+    const adjacent = neighbors(t.q, t.r).some((n) => ownership.ownerOf(n) === playerId);
+    if (!adjacent) return { ok: false, reason: `tile ${k} is not adjacent to any tile ${playerId} owns` };
+  }
+
+  const cost = expansionCost({ map, ownership, playerId, tile: t });
+  if (ledger.balanceOf(playerId) < cost) {
+    return { ok: false, reason: `${playerId} has ${ledger.balanceOf(playerId)}, cannot pay ${cost} for ${k}`, cost };
+  }
+  return { ok: true, cost };
+}
+
+/** Take the tile. Returns { ok, cost, balance } or { ok: false, reason }, changing nothing on refusal. */
+function expand({ map, ownership, ledger, playerId, tile }) {
+  const verdict = canExpand({ map, ownership, ledger, playerId, tile });
+  if (!verdict.ok) return verdict;
+
+  const t = map.tiles.get(key(tile.q, tile.r));
+  const payment = ledger.debit(playerId, verdict.cost);
+  if (!payment.ok) return { ok: false, reason: payment.reason }; // unreachable, canExpand checked
+
+  const claimed = ownership.claim(t, playerId, map);
+  if (!claimed.ok) {
+    // Unreachable while canExpand refuses an owned tile. If it ever happens, the money goes back.
+    ledger.credit(playerId, verdict.cost);
+    return { ok: false, reason: claimed.reason };
+  }
+
+  return { ok: true, cost: verdict.cost, balance: payment.balance };
+}
+
+/* ---- src/render/layout.mjs ---- */
+/**
+ * Where a tile is on the screen (A1, A2, A3, A4).
+ *
+ * Pointy-top hexes in the odd-r layout T-001 already uses (D-001), and every vertex comes from
+ * the corner's integer lattice, so the two tiles that meet at a corner evaluate the same
+ * expression from the same integers and their coordinates are bit-identical, not merely close.
+ */
+
+
+
+const SQRT3 = Math.sqrt(3);
+
+/** The six corners, as integer offsets in the lattice. Fixed order, so nothing depends on it. */
+const CORNERS = Object.freeze([
+  Object.freeze([1, -1]), Object.freeze([1, 1]), Object.freeze([0, 2]),
+  Object.freeze([-1, 1]), Object.freeze([-1, -1]), Object.freeze([0, -2]),
+]);
+
+const originOf = (options = {}) => options.origin || { x: 0, y: 0 };
+
+function tileCenter(tile, options = {}) {
+  const { size } = options;
+  const origin = originOf(options);
+  return {
+    x: origin.x + SQRT3 * size * (tile.q + tile.r / 2),
+    y: origin.y + 1.5 * size * tile.r,
+  };
+}
+
+/** The six vertices of a tile, in CORNERS order, from the integer lattice. */
+function tilePolygon(tile, options = {}) {
+  const { size } = options;
+  const origin = originOf(options);
+  return CORNERS.map(([a, b]) => ({
+    x: origin.x + (SQRT3 / 2) * size * ((2 * tile.q + tile.r) + a),
+    y: origin.y + (size * (3 * tile.r + b)) / 2,
+  }));
+}
+
+/** The tile that contains a pixel: the inverse of tileCenter, with axial rounding. */
+function pixelToTile(point, options = {}) {
+  const { size } = options;
+  const origin = originOf(options);
+  const px = (point.x - origin.x) / size;
+  const py = (point.y - origin.y) / size;
+  const qf = (SQRT3 / 3) * px - (1 / 3) * py;
+  const rf = (2 / 3) * py;
+  return axialRound(qf, rf);
+}
+
+function axialRound(qf, rf) {
+  const xf = qf;
+  const zf = rf;
+  const yf = -xf - zf;
+  let x = Math.round(xf);
+  let y = Math.round(yf);
+  let z = Math.round(zf);
+  const dx = Math.abs(x - xf);
+  const dy = Math.abs(y - yf);
+  const dz = Math.abs(z - zf);
+  if (dx > dy && dx > dz) x = -y - z;
+  else if (dy > dz) y = -x - z;
+  else z = -x - y;
+  // A zero has no sign here: `-0` would leak into a coordinate and make two equal tiles differ.
+  return { q: x === 0 ? 0 : x, r: z === 0 ? 0 : z };
+}
+
+/** The pixel box that contains every tile of the map. */
+function mapBounds(map, options = {}) {
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const tile of map.tiles.values()) {
+    for (const p of tilePolygon(tile, options)) {
+      if (p.x < minX) minX = p.x;
+      if (p.x > maxX) maxX = p.x;
+      if (p.y < minY) minY = p.y;
+      if (p.y > maxY) maxY = p.y;
+    }
+  }
+  return { minX, minY, maxX, maxY };
+}
+
+/**
+ * The hex size and origin that put the whole map inside a viewport with the given padding.
+ * The map fills the tighter of the two dimensions exactly, so it always covers at least half of
+ * the smaller side once the padding is small.
+ */
+function fitViewport({ map, viewport, padding = 0 }) {
+  const unit = mapBounds(map, { size: 1, origin: { x: 0, y: 0 } });
+  const width = unit.maxX - unit.minX;
+  const height = unit.maxY - unit.minY;
+  const usableW = viewport.width - 2 * padding;
+  const usableH = viewport.height - 2 * padding;
+  if (!(usableW > 0) || !(usableH > 0)) {
+    throw new Error(`fitViewport needs a viewport bigger than twice the padding, got ${viewport.width}x${viewport.height} and ${padding}`);
+  }
+  const size = Math.min(usableW / width, usableH / height);
+  return {
+    size,
+    origin: {
+      x: padding + (usableW - width * size) / 2 - unit.minX * size,
+      y: padding + (usableH - height * size) / 2 - unit.minY * size,
+    },
+  };
+}
+
+/** Whether a convex polygon and an axis-aligned rectangle share any area or edge. Exact. */
+function polygonIntersectsRect(polygon, rect) {
+  const box = [
+    { x: rect.x0, y: rect.y0 },
+    { x: rect.x1, y: rect.y0 },
+    { x: rect.x1, y: rect.y1 },
+    { x: rect.x0, y: rect.y1 },
+  ];
+  const axes = [{ x: 1, y: 0 }, { x: 0, y: 1 }];
+  for (let i = 0; i < polygon.length; i += 1) {
+    const a = polygon[i];
+    const b = polygon[(i + 1) % polygon.length];
+    const edge = { x: b.x - a.x, y: b.y - a.y };
+    const length = Math.hypot(edge.x, edge.y);
+    if (length === 0) continue;
+    const axis = { x: -edge.y / length, y: edge.x / length };
+    if (!axes.some((other) => Math.abs(other.x - axis.x) < 1e-12 && Math.abs(other.y - axis.y) < 1e-12)) {
+      axes.push(axis);
+    }
+  }
+  for (const axis of axes) {
+    const p = project(polygon, axis);
+    const r = project(box, axis);
+    if (p.max < r.min || r.max < p.min) return false;
+  }
+  return true;
+}
+
+function project(points, axis) {
+  let min = Infinity;
+  let max = -Infinity;
+  for (const p of points) {
+    const v = p.x * axis.x + p.y * axis.y;
+    if (v < min) min = v;
+    if (v > max) max = v;
+  }
+  return { min, max };
+}
+
+/** Row then column, the total order the draw list is sorted by (D-004). */
+function rowCol(tile) {
+  const { col, row } = toOffset(tile);
+  return { row, col };
+}
+
+/* ---- src/render/camera.mjs ---- */
+/**
+ * What the screen can see (A5, A6).
+ *
+ * A camera is the world point at the centre of the screen plus the hex radius in pixels (D-002).
+ * Culling is exact: a candidate window from lattice arithmetic, then a real polygon-versus-
+ * rectangle test, never a bounding box.
+ */
+
+
+
+function createCamera({ center, size }) {
+  if (!center || !Number.isFinite(center.x) || !Number.isFinite(center.y)) {
+    throw new Error('a camera needs a centre with finite x and y');
+  }
+  if (!Number.isFinite(size) || size <= 0) throw new Error(`a camera needs a positive size, got ${size}`);
+  return { center: { x: center.x, y: center.y }, size };
+}
+
+function visibleRect(camera, viewport) {
+  const halfW = viewport.width / 2;
+  const halfH = viewport.height / 2;
+  return {
+    x0: camera.center.x - halfW,
+    y0: camera.center.y - halfH,
+    x1: camera.center.x + halfW,
+    y1: camera.center.y + halfH,
+  };
+}
+
+/**
+ * Every tile whose polygon intersects the visible rectangle, ordered by row then column.
+ * The window is a prefilter only: it is widened by a whole tile on each side so it cannot miss
+ * one, and the decision is polygonIntersectsRect.
+ */
+function visibleTiles(map, camera, viewport) {
+  const rect = visibleRect(camera, viewport);
+  const size = camera.size;
+  const rowLo = Math.floor((rect.y0 - size) / (1.5 * size)) - 1;
+  const rowHi = Math.ceil((rect.y1 + size) / (1.5 * size)) + 1;
+  const out = [];
+  for (let r = rowLo; r <= rowHi; r += 1) {
+    const colLo = Math.floor((rect.x0 - (Math.sqrt(3) / 2) * size) / (Math.sqrt(3) * size) - r / 2) - 1;
+    const colHi = Math.ceil((rect.x1 + (Math.sqrt(3) / 2) * size) / (Math.sqrt(3) * size) - r / 2) + 1;
+    for (let q = colLo; q <= colHi; q += 1) {
+      const tile = map.tiles.get(`${q},${r}`);
+      if (!tile) continue;
+      if (polygonIntersectsRect(tilePolygon(tile, { size }), rect)) out.push(tile);
+    }
+  }
+  out.sort((a, b) => {
+    const A = rowCol(a);
+    const B = rowCol(b);
+    return (A.row - B.row) || (A.col - B.col);
+  });
+  return out;
+}
+
+/** The camera that shows the whole map, built from fitViewport so the two cannot disagree. */
+function fitCamera(map, viewport, padding = 0) {
+  const { size } = fitViewport({ map, viewport, padding });
+  const bounds = mapBounds(map, { size, origin: { x: 0, y: 0 } });
+  return createCamera({
+    center: { x: (bounds.minX + bounds.maxX) / 2, y: (bounds.minY + bounds.maxY) / 2 },
+    size,
+  });
+}
+
+/* ---- src/render/palette.mjs ---- */
+/**
+ * Colour (A7, A8).
+ *
+ * Two layers (D-003): a terrain colour for every tile, and an owner colour that replaces the fill
+ * of an owned tile. Terrain and owner travel with each shape as data attributes, so an owned tile
+ * still knows what land it is.
+ */
+
+
+
+/** One colour per terrain in the design's six, all distinct and dark enough for light text. */
+const TERRAIN_COLORS = Object.freeze({
+  plains: '#6f9c4a',
+  forest: '#2f6b3a',
+  desert: '#c8a86a',
+  mountains: '#7b7468',
+  river: '#3f7fa6',
+  water: '#1d4b73',
+});
+
+/** Eight distinct player colours. The ninth player repeats the first (D-003). */
+const PLAYER_COLORS = Object.freeze([
+  '#d1495b', '#00798c', '#edae49', '#30638e',
+  '#8f2d56', '#2a9d8f', '#e76f51', '#6a4c93',
+]);
+
+const HEX = /^#[0-9a-f]{6}$/;
+
+function assertColor(color, what) {
+  if (!HEX.test(color)) throw new Error(`${what} is not a #rrggbb colour: ${color}`);
+  return color;
+}
+
+for (const name of TERRAIN_NAMES) {
+  if (!TERRAIN_COLORS[name]) throw new Error(`no colour for terrain ${name}`);
+}
+
+/** The player's colour, by position in the sorted player list, modulo the palette (D-003). */
+function playerColor(playerId, playerIds = []) {
+  const ids = [...new Set([...playerIds, playerId])].sort();
+  const index = ids.indexOf(playerId);
+  return assertColor(PLAYER_COLORS[index % PLAYER_COLORS.length], `colour for ${playerId}`);
+}
+
+/** Darken a #rrggbb colour by `amount` (0..1), for the stroke that keeps terrain legible. */
+function darken(color, amount = 0.35) {
+  assertColor(color, 'darken');
+  const n = Math.round(Math.min(1, Math.max(0, amount)) * 255);
+  const channel = (offset) => Math.max(0, parseInt(color.slice(offset, offset + 2), 16) - n)
+    .toString(16).padStart(2, '0');
+  return `#${channel(1)}${channel(3)}${channel(5)}`;
+}
+
+/** The fill for a tile: its owner's colour when it has one, its terrain's colour when it does not. */
+function tileFill(tile, owner, playerIds = []) {
+  const terrain = assertColor(TERRAIN_COLORS[tile.terrain], `colour for terrain ${tile.terrain}`);
+  return owner === null || owner === undefined ? terrain : playerColor(owner, playerIds);
+}
+
+/** The stroke for a tile: the terrain colour, darkened, whoever owns the tile. */
+function tileStroke(tile) {
+  return darken(assertColor(TERRAIN_COLORS[tile.terrain], `colour for terrain ${tile.terrain}`));
+}
+
+/* ---- src/render/scene.mjs ---- */
+/**
+ * The draw list (A5, A8, A10).
+ *
+ * One pass: ask the camera what it can see, then turn each visible tile into a shape with its
+ * fill, its stroke and the facts a test or a later layer needs. Read-only: nothing here writes
+ * to the map or to the ownership.
+ */
+
+
+
+
+
+/** The page background, behind every tile. */
+const BACKGROUND = '#0b1015';
+
+/** The sorted distinct owners in an ownership, the list the palette indexes into (D-003). */
+function ownersOf(ownership) {
+  const ids = new Set();
+  for (const [, owner] of ownership.entries()) ids.add(owner);
+  return [...ids].sort();
+}
+
+function checkViewport(viewport) {
+  if (!viewport || !(viewport.width > 0) || !(viewport.height > 0)) {
+    throw new Error(`a scene needs a viewport with positive width and height, got ${JSON.stringify(viewport)}`);
+  }
+}
+
+/**
+ * { viewport, background, shapes, stats }.
+ *
+ * `playerIds` is optional: omitted, it is the sorted distinct owners, so the list the palette
+ * sorts is the list the map actually contains.
+ */
+function buildScene({ map, ownership, camera, viewport, playerIds }) {
+  if (!map || !map.tiles) throw new Error('a scene needs a map');
+  if (!ownership) throw new Error('a scene needs an ownership');
+  checkViewport(viewport);
+  const ids = playerIds ? [...playerIds].map(String).sort() : ownersOf(ownership);
+  const tiles = visibleTiles(map, camera, viewport);
+  // The camera's centre is the middle of the screen (D-002), so the draw list is written in
+  // screen pixels: world coordinates shifted by the difference. Without this the page would draw
+  // the map at the origin and clip it.
+  const dx = viewport.width / 2 - camera.center.x;
+  const dy = viewport.height / 2 - camera.center.y;
+
+  const shapes = tiles.map((tile) => {
+    const owner = ownership.ownerOf(tile);
+    const polygon = tilePolygon(tile, { size: camera.size });
+    const { row, col } = rowCol(tile);
+    return {
+      tile: { q: tile.q, r: tile.r },
+      row,
+      col,
+      points: polygon.map((p) => [p.x + dx, p.y + dy]),
+      fill: tileFill(tile, owner, ids),
+      stroke: tileStroke(tile),
+      terrain: tile.terrain,
+      owner,
+    };
+  });
+
+  shapes.sort((a, b) => (a.row - b.row) || (a.col - b.col));
+
+  return {
+    viewport: { width: viewport.width, height: viewport.height },
+    background: BACKGROUND,
+    shapes,
+    stats: {
+      total: map.tiles.size,
+      drawn: shapes.length,
+      size: camera.size,
+      players: ids.length,
+      owned: shapes.filter((s) => s.owner !== null).length,
+    },
+  };
+}
+
+/* ---- src/render/svg.mjs ---- */
+/**
+ * The draw list as a string (A9, A10).
+ *
+ * Fixed attribute order, every number to two decimals, `-0` written as `0`, one polygon per
+ * shape in the order the scene already sorted. Nothing here reads a clock, a locale or a random
+ * number, so the same scene is the same string.
+ */
+
+/** Two decimals, with `-0` and `-0.00` written as `0.00`. */
+function formatNumber(value) {
+  if (!Number.isFinite(value)) throw new Error(`a coordinate must be finite, got ${value}`);
+  const rounded = Math.round(value * 100) / 100;
+  return (rounded === 0 ? 0 : rounded).toFixed(2);
+}
+
+const escapeAttribute = (value) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+/**
+ * The whole SVG document for a scene. `data-tile` is `q,r`, so every element names its tile.
+ */
+function toSvg(scene) {
+  if (!scene || !Array.isArray(scene.shapes)) throw new Error('toSvg needs a scene with shapes');
+  const { viewport, background, shapes } = scene;
+  const w = formatNumber(viewport.width);
+  const h = formatNumber(viewport.height);
+  const lines = [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" data-shapes="${shapes.length}">`,
+    `<rect x="0.00" y="0.00" width="${w}" height="${h}" fill="${escapeAttribute(background)}"/>`,
+  ];
+  for (const shape of shapes) {
+    const points = shape.points.map(([x, y]) => `${formatNumber(x)},${formatNumber(y)}`).join(' ');
+    lines.push(
+      `<polygon points="${points}" fill="${escapeAttribute(shape.fill)}" stroke="${escapeAttribute(shape.stroke)}"`
+      + ` data-tile="${escapeAttribute(`${shape.tile.q},${shape.tile.r}`)}" data-terrain="${escapeAttribute(shape.terrain)}"`
+      + ` data-owner="${escapeAttribute(shape.owner === null || shape.owner === undefined ? '' : shape.owner)}"/>`,
+    );
+  }
+  lines.push('</svg>');
+  return `${lines.join('\n')}\n`;
+}
+
+/* ---- the demo ---- */
+const VIEWPORT = { width: 844, height: 390 };
+const map = generateMap({ width: 24, height: 18, seed: 7 });
+const ownership = createOwnership();
+const ledger = createLedger({"p1":4000,"p2":4000});
+const land = tilesInOrder(map).filter((tile) => tile.terrain !== 'water');
+const playerIds = ["p1","p2"];
+
+playerIds.forEach((playerId, index) => {
+  const start = land[Math.floor((land.length * (index + 1)) / (playerIds.length + 1))];
+  if (ownership.setStart(playerId, start, map).ok) {
+    expand({ map, ownership, ledger, playerId, tile: start });
+  }
+});
+
+for (let pass = 0; pass < 40; pass += 1) {
+  let grew = false;
+  for (const playerId of playerIds) {
+    if (ownership.countFor(playerId) >= 40) continue;
+    for (const tile of land) {
+      if (ownership.countFor(playerId) >= 40) break;
+      if (expand({ map, ownership, ledger, playerId, tile }).ok) grew = true;
+    }
+  }
+  if (!grew) break;
+}
+
+const camera = fitCamera(map, VIEWPORT, 8);
+const scene = buildScene({ map, ownership, camera, viewport: VIEWPORT, playerIds });
+document.getElementById('map').innerHTML = toSvg(scene);
+</script>
+</body>
+</html>
