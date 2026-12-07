@@ -723,3 +723,19 @@ disagreement T-015 exists to remove, and the operator has the numbers.
 Not sent yet, on purpose: the render goes to the operator once the round is approved, re-rendered against the
 approved commit and looked at again, so he never receives a picture of a round that did not land.
 
+## 2026-12-07 15:56 - T-014 DONE, the render sent, and T-016 registered behind T-015
+
+T-014 was approved at round 2 (`4f5a703`), six criteria ticked, each proved by its own mutation. The render went
+to the operator from the approved tree at 15:56: the page at its own 844x390, 2x, as it opens (TURN 12, MONEY
+3.6K +47, the card's ARMY and UPKEEP real) and after five end-steps (TURN 17, MONEY 3.7K **+24** - the O-12
+measurement visible on the screen, 3557 to 3677 is 120 over five steps). Both images inspected before sending.
+
+The reviewer left two minors open and the operator ordered both registered as their own task, not folded into
+T-015: `1fe47e0` registers T-016 (A-018). O-14 is A4's blind spot - the panel body is found by the first `</g>`,
+so the leaderboard's seven strings read as four and nothing but strings and hits is checked in any panel, the
+minimap's 434 tiles included, and a map shifted 120 px out of its panel passes. O-15 is the chip's delta
+fallback decided from the number instead of from whether an accepted end-step ran. T-016 is queued behind T-015
+and lands before any renderer task builds on the A4 pattern.
+
+Board: T-014 DONE, **T-015 PLAN and my turn**, T-016 PLAN queued.
+
