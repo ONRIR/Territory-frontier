@@ -67,3 +67,20 @@ must not be absorbed by the display. Until T-015 lands the settlement's `income.
 movement: the card's INCOME/TURN prints that forecast and the chip prints the measurement, and T-015 makes them
 the same number. A2 asserts that the two differ, so the day T-015 lands that assertion is the alarm that says
 D-005 needs re-reading.
+
+## Addendum, 2026-12-07 16:56 - the gap closed, and this record has been re-read
+
+The round-2 correction above said: "A2 asserts that the two differ, so the day T-015 lands that assertion is the
+alarm that says D-005 needs re-reading." T-015 landed (`b7976cf`), the alarm fired exactly as designed, and this
+is the re-read.
+
+- `stepEconomy` no longer debits the gold upkeep and then reports an income already net of it, so the ledger moves
+  by exactly what the step reports: 47 on the demo state, where it moved 24 before.
+- The chip's delta is still the movement the step made, and the movement now **is** the settlement's reported net.
+  The card's INCOME/TURN prints the same number, so the three surfaces agree - T-015's A2.
+- T-014's A2 assertion is flipped: `screen-step.test.mjs` now asserts that the movement and the settlement's
+  reported net are equal, and its failure message says the economy is charging upkeep twice again. The old
+  `notEqual` was the alarm; the `equal` is the guard.
+
+The fallback for a step that moved no gold is unchanged here and belongs to T-016's A4 (the reviewer's O-15).
+Nothing in this record describes an open bug any more.
