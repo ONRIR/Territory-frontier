@@ -1,4 +1,4 @@
-# T-005 acceptance criteria
+# T-007 acceptance criteria
 
 Fixed by the requester. The Architect may not edit this file; the Reviewer ticks a box only after
 verifying it. Every box needs at least one test that would fail without the work.
@@ -24,3 +24,5 @@ verifying it. Every box needs at least one test that would fail without the work
       rectangle is what T-002's `fitViewport` returns for the demo map and the page's padding, and
       it is the rectangle the page actually draws. At 844x390 every panel is exactly where T-003
       put it, so the landscape composition does not move.
+- **Renumbered**, 2026-12-07, at the operator's direction: this task was registered as T-005 and is
+  now T-007, so that T-006-label-overlap runs first. The criteria above are unchanged.

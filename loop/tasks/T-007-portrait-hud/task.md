@@ -1,4 +1,4 @@
-# T-005 - Portrait composition: the leaderboard's height, and the bands the map leaves
+# T-007 - Portrait composition: the leaderboard's height, and the bands the map leaves
 
 **Requester:** the orchestrator operator, on the owner's instruction. It is the one thing left open
 from T-003 (the reviewer's finding O-8), split out at the operator's direction so it does not ride
@@ -47,5 +47,12 @@ the leaderboard is, and what sits in the bands.
 
 ## Definition of done
 
-`loop/tasks/T-005-portrait-hud/acceptance.md`, every box ticked, a green gate on `main`, and a
+`loop/tasks/T-007-portrait-hud/acceptance.md`, every box ticked, a green gate on `main`, and a
 reviewer approval that cites the tests it ran.
+
+## Why this id
+
+Registered as T-005 and renumbered to T-007 at the operator's direction on 2026-12-07, so that
+T-006-label-overlap - a one-line fix to the label placement this task's tests would otherwise
+encode - runs first. The loop works the lowest task id that is not done, so the order is the id.
+Nothing else about the task changed.

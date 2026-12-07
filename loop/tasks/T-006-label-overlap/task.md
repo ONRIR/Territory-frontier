@@ -1,8 +1,9 @@
 # T-006 - The label overlap guard: one coordinate space, and the fixture that proves it
 
 **Requester:** the orchestrator operator, on the owner's instruction. It is T-004's O-6, split out
-at the operator's direction so it does not ride in T-005: a render fix does not belong inside a
-portrait-layout task, which is the same reason O-1 was separated.
+at the operator's direction so it does not ride in T-007 (registered as T-005): a render fix does
+not belong inside a portrait-layout task, which is the same reason O-1 was separated. It also runs
+before T-007, because that task's tests would otherwise encode the wrong label positions.
 **Depends on:** T-004 (the overlay the guard lives in).
 
 ## Goal
@@ -45,7 +46,7 @@ can prove rather than for an unchanged page.
 
 - Anything else in the overlay: borders, icons, ratios, culling, the label's box sizes, its layout
   or its words.
-- T-005's portrait layout, the camera, the fit, `src/core/`, and the chrome.
+- T-007's portrait layout, the camera, the fit, `src/core/`, and the chrome.
 - Changing the placement rule itself. Step 3 as the plan wrote it is right; it is not being run.
 
 ## Rules that apply to this task

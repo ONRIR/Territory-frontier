@@ -318,8 +318,22 @@
       "reviewBase": "41f2f1a8fcfd94d92ca70d0898e16b8aeff0ae6b",
       "mergedSha": "8057a2ee1c433e8d66062f38ef9a2abb02315dff"
     },
-    "T-005-portrait-hud": {
-      "id": "T-005-portrait-hud",
+    "T-006-label-overlap": {
+      "id": "T-006-label-overlap",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T05:44:00.000Z",
+          "event": "task-registered"
+        }
+      ]
+    },
+    "T-007-portrait-hud": {
+      "id": "T-007-portrait-hud",
       "state": "PLAN",
       "round": 0,
       "returnTo": null,
@@ -336,20 +350,11 @@
           "role": "architect",
           "state": "PLAN",
           "round": 0
-        }
-      ]
-    },
-    "T-006-label-overlap": {
-      "id": "T-006-label-overlap",
-      "state": "PLAN",
-      "round": 0,
-      "returnTo": null,
-      "candidate": null,
-      "gate": null,
-      "history": [
+        },
         {
-          "at": "2026-12-07T05:44:00.000Z",
-          "event": "task-registered"
+          "at": "2026-12-07T05:47:00.000Z",
+          "event": "renamed",
+          "note": "T-005-portrait-hud -> T-007-portrait-hud at the operator's direction, so T-006-label-overlap runs first"
         }
       ]
     }

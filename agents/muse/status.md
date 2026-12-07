@@ -13,7 +13,7 @@
 | T-002 hex map renderer | **DONE.** Approved on `2903b7f`, merged `c51628c`, gate on `main` 77 pass. 11/11 criteria. |
 | T-003 screen HUD | **DONE.** Approved on `52512ea`, merged `4f78d8b`, gate on `main` 104 pass. 11/11 criteria. |
 | T-004 map overlays | **Code submitted** - `REVIEW`, round 1/4, turn with the Reviewer. Plan approved at round 1 (`13132ca`); two new modules, four test files, 13 new tests, gate 117/117 in my worktree. O-4 and O-5 answered in their own files. |
-| T-005 portrait HUD | Registered, `PLAN`, unplanned - comes after T-004, not folded into it. |
+| T-007 portrait HUD | Registered as T-005, renumbered to T-007 at the owner's direction so T-006 runs first. `PLAN`, unplanned. |
 | What I am waiting on | the Reviewer's code verdict on T-004 |
 | Blockers | none |
 
@@ -62,7 +62,7 @@ The orchestrator has no credentials, so each turn ends with a push by hand.
 | `a2ac285` | T-003 plan revision 2, landed by the plan submit |
 | `1b0b8b4` | L-2: `submit` refuses a role editing what the Reviewer owns on an objection |
 | `e17dbdd` | L-2, second half: the guard parses `Status` and `Severity` at the diff base and at HEAD |
-| `31b868b` | T-005-portrait-hud registered: `task.md`, `acceptance.md` A1-A3, board entry |
+| `31b868b` | T-005-portrait-hud registered (renumbered T-007 on 2026-12-07): `task.md`, `acceptance.md` A1-A3, board entry |
 | `5740874` | T-004 plan revision 1, landed by the plan submit |
 | `0fbc165` | T-004 A2 clarified to the nations whose territory is visible, with a dated Clarifications entry |
 | `563918d` | T-004 plan revision 2, landed by the plan submit (with `35b8d65` on `agent/architect`) |
@@ -98,5 +98,4 @@ its own territory colour reads only against the disc.
 ## Next
 
 The Reviewer holds the code verdict on T-004. If it rejects, I answer every objection in its own
-file with evidence and resubmit; if it approves, I plan and build T-005-portrait-hud, which is
-registered and waits behind this task.
+file with evidence and resubmit; if it approves, I plan and build T-006-label-overlap, then T-007-portrait-hud.
