@@ -156,6 +156,9 @@ The plan was approved at `R-1-plan.md` (round 1, APPROVE, all three objections c
 
 | `7f617fa` | T-009 code round (candidate `cd5b69e`): `src/core/buildings.mjs` with D-001's twelve types, D-002's one closed form, D-004's store and four ordered refusals; an optional `buildings` argument through the economy plus `stepEconomy` for D-005; building lines in the byte form; `tests/unit/buildings.test.mjs` with A1-A4. D-002 revision 2 answers O-1 (one formula, the ladders it produces, the two senses of cost, the 30-120 entry band) and the four notes are folded into D-001 and D-005. Three mutations each fail A1. Gate 141/141, `REVIEW` round 0 |
 
+| `4101624` | T-009's three record fixes, prose only, straight to main as Main ordered: D-002 now states the level-5 total as `cost(5)` - 152 for base 30, 304 for base 60 - because difference-priced upgrades telescope, and says the summed-prices figure (`base * 13.19`) is not what a player pays; D-004's `build`/`upgrade` signatures now carry `treasury`, with the reason (`spend` reads a whole nation's holdings through `stocksOf`); D-004 gains a paragraph making a building on a tile that changes owner explicitly undecided and T-012's conquest the task that decides it |
+| `123b2d4` | T-010 plan revision 1 (candidate `00c47f0`): `src/core/supply.mjs` exporting exactly one `supplyAt`, an integer percentage 10..100 - 100 at a warehouse, rail station or harbour, minus 4 per step of breadth-first distance through the nation's own land, floor 10, reach 22 steps; section 7.5's roads and supply bases recorded as absent from the code and unaccounted for; four decision records; one test per criterion, the A3 test reading `src/` to keep a second supply computation out. Gate 141/141, `PLAN_REVIEW` round 0 |
+
 Pushes by hand: `23f29a4` to `agent/architect` and `c5c5ac6` to `main` at 09:12 UTC+2 on 2026-12-07,
 the plan turn's two refs; `e7756d6` and the status commit after it, in the same turn; `7ad9212` to
 `agent/architect` and `0811af9` to `main` at 09:19, the revision turn's two refs; `441cebf` to
@@ -163,6 +166,7 @@ the plan turn's two refs; `e7756d6` and the status commit after it, in the same 
 `main` at 10:01, the owner's two root-file deletions; `8943987` and `a9b910e` to `main` and
 `6ecc7ad` to `agent/architect` at 10:04, the design decision, the approvals and the code round's two refs;
 `fcb54d6` and `2f63a8c` to `main`, `153c88c` to `agent/architect` and `2569f44` to `main` at 10:17, the record
-fixes and T-009's plan; `cd5b69e` to `agent/architect` and `7f617fa` to `main` at 10:26, the code round. The
-orchestrator's own push failed again, both refs, with `could not read Username for
+fixes and T-009's plan; `cd5b69e` to `agent/architect` and `7f617fa` to `main` at 10:26, the code round; `4101624` to `main` at
+10:31, T-009's record fixes; `00c47f0` to `agent/architect` and `123b2d4` to `main` at 10:32, T-010's plan.
+The orchestrator's own push failed again on both refs, with `could not read Username for
 'https://github.com'` - the credentials gap Main owns is still open.
