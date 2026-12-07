@@ -1,6 +1,6 @@
 # O-3 - D-003's removal breaks a test the plan says keeps running unchanged, and the record misstates the formula
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -22,3 +22,5 @@ plan.md both quote it as `50 + tiles / 5`.
 Proposed fix: name the test that changes and what it asserts instead (four fields plus army and upkeep, with
 the label and value pairs updated), drop the "same bytes as before" promise for the wrapper, and quote the
 code's own formula in D-003.
+
+Resolved in revision 3: the risks section names `hud-content.test.mjs` A6 as the test that changes, gives the four fields it asserts after D-003 (population, income per turn, army, upkeep) and moves its negative case from the stability value to the army value; the "same bytes as before" promise is dropped for the wrapper; and D-003 quotes `50 + Math.min(20, floor(totals.tiles / 5))` as `src/ui/snapshot.mjs:144` has it. The plan also names the other two files carrying the card's field ids, `src/ui/layout.mjs:346` and `src/ui/draw.mjs:193-199`, both of which I read.

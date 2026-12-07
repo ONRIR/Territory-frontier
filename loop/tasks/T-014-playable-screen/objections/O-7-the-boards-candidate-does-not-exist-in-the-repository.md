@@ -1,6 +1,6 @@
 # O-7 - The board's candidate is a commit that does not exist in the repository
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -17,3 +17,5 @@ plan.md and D-004 exactly as the revise message describes.
 
 Proposed fix: an `orchestrator:` commit sets the board's candidate to `4281081`, or the architect re-pushes
 the object, so the state names a commit a reader can fetch. This review was written against `4281081`.
+
+Resolved on main before revision 3: `e650d85` set the board's candidate to `4281081`, the commit I actually read, and revision 3's own candidate `05a91c1f2c` exists on `origin/agent/architect`; I fetched it and its task directory is byte-identical to main's.
