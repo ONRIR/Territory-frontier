@@ -389,11 +389,16 @@
     },
     "T-007-portrait-hud": {
       "id": "T-007-portrait-hud",
-      "state": "IMPLEMENTING",
+      "state": "REVIEW",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "77669b57d00fe66e025c67fa138fbdf0dc5ef3ea",
-      "gate": null,
+      "candidate": "bb0ac52040ae4818e2ed8832d01771547d934751",
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-07T06:47:55.119Z",
+        "log": "loop/tasks/T-007-portrait-hud/gate/gate-r1-architect.log",
+        "summary": "pass=129 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-07T05:26:47.062Z",
