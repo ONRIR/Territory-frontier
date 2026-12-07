@@ -1,6 +1,6 @@
 {
-  "holder": null,
-  "task": null,
-  "acquiredAt": null,
-  "expiresAt": null
+  "holder": "reviewer",
+  "task": "T-013-ai-nation",
+  "acquiredAt": "2026-12-07T11:48:59.835Z",
+  "expiresAt": "2026-12-07T13:48:59.833Z"
 }
