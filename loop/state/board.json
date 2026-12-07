@@ -763,9 +763,9 @@
     },
     "T-012-land-combat": {
       "id": "T-012-land-combat",
-      "state": "REVIEW",
-      "round": 1,
-      "returnTo": "PLAN_REVIEW",
+      "state": "CHANGES_REQUESTED",
+      "round": 2,
+      "returnTo": "REVIEW",
       "candidate": "23ddc054b2aa21ad941c6053c60b88c4e6e97126",
       "gate": {
         "status": "PASS",
