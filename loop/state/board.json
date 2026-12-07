@@ -389,9 +389,9 @@
     },
     "T-007-portrait-hud": {
       "id": "T-007-portrait-hud",
-      "state": "REVIEW",
-      "round": 1,
-      "returnTo": "PLAN_REVIEW",
+      "state": "CHANGES_REQUESTED",
+      "round": 2,
+      "returnTo": "REVIEW",
       "candidate": "bb0ac52040ae4818e2ed8832d01771547d934751",
       "gate": {
         "status": "PASS",
