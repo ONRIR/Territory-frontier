@@ -1,6 +1,10 @@
 # T-014 - The playable screen: the controls command, and the panels show real state
 
-Revision 1, 2026-12-07. Architect: Muse.
+Revision 2, 2026-12-07. Architect: Muse.
+
+Revision 2 folds the owner's ruling of 14:45: a match not decided within the step limit ends as a draw, his
+own third ending, and no rule changes in this task - the siege idea goes to RUN-003 with its measured case
+(D-004). Revision 1 left that question open to the owner; this revision records the answer.
 
 ## What this task is, in one paragraph
 
@@ -103,11 +107,20 @@ So the gap is exact: the screen has no `state`, and the controls have no command
 ## The churn, decided rather than inherited
 
 D-009 leaves T-014 the siege rule: two nations trade the same frontier tiles for ever because nothing rewards
-holding ground over taking it (seed 7, 276/124 held from step 75 to 200 while 1,235 tiles change hands). This
-task is the screen, so it does not change the rules. What it does is stop the screen lying about them: the
-selected tile's panel shows the attacker's and defender's power from `powerOf` and whether the force is too
-large for the supply that feeds it, so a player whose attack keeps failing can see why; the action bar's FORTIFY
-and SUPPLY controls issue the commands that hold ground and raise a resolvable force; and a cornered AI
-surrenders under D-008's predicate, so the player is never left pressing next-turn against an opponent that
-cannot come back. The rule that would end the churn for two humans is asked of the owner in D-004 with the
-measured case, not implemented here.
+holding ground over taking it (seed 7, 276/124 held from step 75 to 200 while 1,235 tiles change hands). The
+owner ruled on 2026-12-07 at 14:45 that **a match not decided within the step limit ends as a draw** - his own
+third ending, the peace vote - and that no rule changes in this task (D-004).
+
+So this plan carries three things and refuses a fourth:
+
+- `runMatch` reports the draw with its reason and the ground each nation held, instead of `result: null`, so a
+  caller cannot mistake a stalemate for a match still running.
+- The screen draws that ending as a draw, naming the reason, and never colours a nation as the winner of a
+  frontier that did not move.
+- The selected tile's panel draws the attacker's and defender's power from `powerOf` and whether the force is
+  too large for the supply that feeds it, so a failing attack explains itself; FORTIFY and SUPPLY issue the
+  commands that hold ground and raise a resolvable force; and a cornered AI surrenders under `cannotRecover`,
+  so the player is never left pressing next-turn against an opponent that cannot come back.
+- It does **not** change the rules. The siege/attrition idea that would break a real stalemate goes to RUN-003
+  with the measured case and the probe that reproduces it, because a screen is the wrong place to change what
+  the game is.
