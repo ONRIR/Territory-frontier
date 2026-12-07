@@ -16,7 +16,9 @@ the settlement agree, so the delta is no longer measuring anything" becomes the 
 
 ## What this task does not touch
 
-The zero-movement fallback (`movement === 0 ? null : movement`) is the reviewer's O-15 and belongs to T-016: it
-is about telling a refused command from a step that netted nothing, not about the double charge. After this task
+The zero-movement fallback (`movement === 0 ? null : movement`) is the reviewer's O-15 on T-014, and it is
+carried as a criterion by **T-016's A4** - named there by A-021 (`0453d3b`) after O-3 pointed out that a
+decision record may not hand work to a task that does not visibly own it. It is about telling a refused command
+from a step that netted nothing, not about the double charge, so nothing of it is done here. After this task
 the demo state moves 47 a step, so the fallback is still unreached by the demo, and T-016 changes how it is
 decided.

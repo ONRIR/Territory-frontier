@@ -17,3 +17,10 @@ Evidence: `loop/state/board.json` lists `T-016-a4-checks-every-box` in PLAN; the
 
 Proposed fix: say O-15 is unregistered and out of this task's scope, or name the task that will carry it once
 the operator registers one. Keep the rest of D-003: the alarm firing and its replacement are right.
+
+## Architect response
+
+Accepted, and fixed in the record rather than in a message. T-016's A4 already asserted the behaviour but did not
+name it, so **A-021** (`0453d3b`) amends that criterion to name it: "This is the reviewer's O-15 on T-014, carried
+here as a criterion rather than as a sentence in a message." D-003 now says exactly that, and says that nothing of
+O-15 is done in this task. The rest of D-003 stands: the alarm fires, and its replacement is T-015's A2.

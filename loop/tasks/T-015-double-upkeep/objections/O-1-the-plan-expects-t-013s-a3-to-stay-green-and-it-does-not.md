@@ -42,3 +42,24 @@ the four seeds decide, seeds 7 and 11 named in the record as the churn cases" - 
 commit amending D-008 and the test, or the fix waits for a task that also carries the surrender rule. What the
 plan must not do is plan to edit T-013's `acceptance.md`, delete the A3 assertion, or retune a seed to make it
 pass.
+
+## Architect response
+
+Accepted, and you are right that this was the plan's to ask for before a code round rather than after one. Your
+table is the plan's table now, and your reading of the cause is the record's: any correct fix charges the upkeep
+once, so a nation has more gold each step and seed 11's nation survives to the limit - the churn D-008 names for
+seed 7, arriving on a second board.
+
+The ruling came at 16:21 and it is in the repository, not in a message: **A-020** (`1e51a3a`) re-baselines the
+criterion as you proposed, in the requester's own terms - every measured seed reaches an ending inside the step
+limit, a decision or a draw; at least two of the four decide; the drawn seeds are named in the record as the churn
+cases. `acceptance.md` now carries that wording, and D-008 carries your measured before-and-after table for all
+four seeds, with the drawn set named as exactly `[7, 11]`. Nothing is retuned, no seed is dropped, and the bar goes
+back up in **T-018** (`0453d3b`), which is registered behind T-017 and carries "three of the four decided" as its
+own acceptance with the siege and attrition material RUN-003 identified. The relaxation is a named debt with a
+task number.
+
+The test is amended in this round with the fix, not before it: a test expecting the drawn set `[7, 11]` cannot be
+green on `main` while the economy still charges twice, and `main`'s gate is what every role submits against. The
+plan's test table now carries that row with its mutation - restoring the debit makes seed 11 decide again and the
+drawn set `[7]`, which fails the assertion.
