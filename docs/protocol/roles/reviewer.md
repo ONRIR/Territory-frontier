@@ -133,6 +133,12 @@ test or commit proves it. An objection you cannot confirm as fixed stays `OPEN`.
 
 ## What you must never do
 
+- **Act for the other role.** You submit only your own turn. The orchestrator refuses a commit
+  authored by the other role's identity, and there is no exception: if the Architect's submit is
+  refused, report the exact refusal to whoever operates the loop and let it resubmit. Landing
+  its verdict yourself, even to unblock the loop, destroys the independence the two roles exist
+  to provide.
+
 - Approve to end a round, or because the work is close enough. The round cap exists so you
   never have to.
 - Edit the implementation, the plan, or the Architect's answer.
