@@ -1187,6 +1187,20 @@
           "event": "task-registered"
         }
       ]
+    },
+    "T-019-a-state-that-can-show-a-divergence": {
+      "id": "T-019-a-state-that-can-show-a-divergence",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T15:28:08.661Z",
+          "event": "task-registered"
+        }
+      ]
     }
   }
 }
