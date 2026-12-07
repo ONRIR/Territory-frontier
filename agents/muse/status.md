@@ -183,6 +183,8 @@ The plan was approved at `R-1-plan.md` (round 1, APPROVE, all three objections c
 
 | `3ffec41` | orchestrator: the landing guard's **third check** - `boardTransitionRefusal({ board, taskId, expectedState })` in `loop/lib/landing-guard.mjs`, wired into `cmdSubmit` between the state commit and `pushUp`, reading the board with `git show <INTEGRATION>:loop/state/board.json` so it judges the tree about to be pushed and not the checkout the process stands in. Refuses a tree with no board, a board that is not JSON, no entry for the task, or a different state. Authorised by Main at 11:30 EET. Protected paths touched: none. Gate 166/166. Proved against this repository's own history: `7a4b46a`'s board is refused ("says T-012-land-combat is PLAN, not PLAN_REVIEW"), `main`'s passes; three mutations each caught (guard returns null, wiring deleted, check moved after the push) |
 
+| `2147e58` | orchestrator: the landing guard's **fourth check** - `stateSyncRefusal({ localOnlyCommits, uncommittedState, localBoard, remoteBoard })`, asked by `syncFromOrigin` before its fast-forward merge, looking at `git rev-list origin/main..HEAD -- loop/state` so a checkout that merely lags is not refused and the merge adopts origin's state as the truth. A checkout holding state origin does not carry is refused, and the message names both boards task by task where they differ. Authorised by Main at 11:32 EET. Protected paths touched: none. Gate 171/171. Reproduced on this repository's own objects (`22a8a39` against `c7edae6`: "T-012-land-combat: here PLAN_REVIEW round 0 candidate 7a4b46ae2d, origin PLAN round 0"); three mutations each caught, including one that exposed the wiring test passing on a 'merge' further down the file until it was narrowed to syncFromOrigin's own body |
+
 
 Pushes by hand: `23f29a4` to `agent/architect` and `c5c5ac6` to `main` at 09:12 UTC+2 on 2026-12-07,
 the plan turn's two refs; `e7756d6` and the status commit after it, in the same turn; `7ad9212` to
@@ -202,7 +204,8 @@ at 11:05, the repaired landing; `84ef899` to `main` at 11:06, the landing guard;
 11:07, the superseded-gate annotation; `8f7ea96` to `main` at 11:09, T-011's cleanup; `7a4b46a` to
 `main` at 11:11, T-012's plan; `5cee9c2` to `main` at 11:29, the plan submission's board and
 transcript; `3ffec41` to `main` at 11:31, the landing guard's third check, rebased onto the reviewer's
-turn commit `4d48a70` after the first push was refused as a non-fast-forward. That push of
+turn commit `4d48a70` after the first push was refused as a non-fast-forward; `2147e58` to `main` at
+11:34, the fourth check, rebased over the reviewer's `CHANGES_REQUESTED` commit `f978fdf`. That push of
 `agent/architect` was refused as a non-fast-forward: the code round began by resetting the worktree to
 `origin/main` (the orchestrator's own merge left it on another identity), so the branch no longer had its
 plan-revision tip `9eb1d40` as an ancestor even though that content is on main as `282d22a`. Rather than
