@@ -19,7 +19,12 @@
  *
  * The Reviewer keeps the write, because closing a finding is its act - a guard that stopped both
  * roles would leave nothing able to close one, and the loop would deadlock on its own first
- * finding. An answer appended under `## Architect response` is outside the header, so it passes.
+ * finding. An answer appended under `## Architect response` is outside the header, so it passes -
+ * but a reviewer-owned field written *there* does not. T-012's plan round 2 appended six
+ * `## Resolution` sections each carrying `Status: RESOLVED` into the Reviewer's files. Nothing was
+ * falsely approved, because the comparison reads the header only, but a later reader or parser
+ * taking the last `Status:` line would see six objections closed before anyone checked them. So the
+ * header is the only place those fields may appear at all, and one in the body is refused outright.
  */
 
 /** An objection file, anywhere under a task's `objections/` directory. */
@@ -82,4 +87,43 @@ export function objectionFieldChanges(entries) {
     .filter((entry) => entry && OBJECTION_FILE.test(String(entry.file)))
     .map((entry) => ({ file: entry.file, fields: changedReviewerFields(entry.before, entry.after) }))
     .filter((entry) => entry.fields.length > 0);
+}
+
+/**
+ * Reviewer-owned fields written outside the header, as `key: value` strings.
+ *
+ * An answer belongs under `## Architect response`; a status does not. The header is where the
+ * Reviewer's fields live, and a second copy of one in the body is the same claim in a place the
+ * comparison above does not read - so it is refused rather than compared.
+ */
+export function strayReviewerFields(text) {
+  const lines = String(text ?? '').split('\n');
+  let i = 0;
+  for (; i < lines.length; i += 1) if (/^##\s/.test(lines[i])) break;
+  const stray = [];
+  for (const line of lines.slice(i)) {
+    const match = /^\s*([A-Za-z][A-Za-z -]*?)\s*:\s*(.+?)\s*$/.exec(line);
+    if (!match) continue;
+    const key = match[1].toLowerCase().replace(/\s+/g, '-');
+    if (REVIEWER_FIELDS.includes(key)) stray.push(`${key}: ${match[2]}`);
+  }
+  return stray;
+}
+
+/**
+ * The objection files whose body gained a reviewer-owned field this turn. Separate from
+ * `objectionFieldChanges` because it is a different question - not "did a value change" but "is a
+ * value written where the Reviewer's fields do not live" - and the two are refused with different
+ * sentences.
+ */
+export function objectionStrayFields(entries) {
+  if (!Array.isArray(entries)) return [];
+  return entries
+    .filter((entry) => entry && OBJECTION_FILE.test(String(entry.file)))
+    .map((entry) => {
+      const before = strayReviewerFields(entry.before);
+      const after = strayReviewerFields(entry.after);
+      return { file: entry.file, stray: after.filter((line) => !before.includes(line)) };
+    })
+    .filter((entry) => entry.stray.length > 0);
 }

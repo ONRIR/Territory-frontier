@@ -57,7 +57,7 @@ const CFG = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
 
 // The gate command as the roles are told to run it, derived from the config so the two can
 // never drift. A glob is quoted: the shell must not expand it before node sees it.
-import { refusesReviewerFieldEdits, objectionFieldChanges, OBJECTION_FILE, REVIEWER_REFUSAL } from './lib/objection-guard.mjs';
+import { refusesReviewerFieldEdits, objectionFieldChanges, objectionStrayFields, OBJECTION_FILE, REVIEWER_REFUSAL } from './lib/objection-guard.mjs';
 import { refusesCriterionEdits, acceptanceFileChanges, ACCEPTANCE_FILE, ACCEPTANCE_REFUSAL } from './lib/acceptance-guard.mjs';
 import { landingRefusal, boardTransitionRefusal, stateSyncRefusal } from './lib/landing-guard.mjs';
 
@@ -642,10 +642,13 @@ function cmdSubmit(role, opts) {
         };
       });
     const changed = objectionFieldChanges(entries);
-    if (changed.length) {
+    const strayed = objectionStrayFields(entries);
+    if (changed.length || strayed.length) {
       die(`Refused: ${role} may not change what the Reviewer owns in an objection:\n`
-        + changed.map((entry) => `  ${entry.file}   (${entry.fields.join(', ')})`).join('\n')
-        + `\n\n${REVIEWER_REFUSAL}. Answer under "## Architect response" and leave the header alone.`);
+        + [...changed.map((entry) => `  ${entry.file}   (${entry.fields.join(', ')})`),
+          ...strayed.map((entry) => `  ${entry.file}   (written in the body: ${entry.stray.join(', ')})`)].join('\n')
+        + `\n\n${REVIEWER_REFUSAL}. Answer under "## Architect response" and leave the header alone - `
+        + 'the fields belong in the header, and a second copy in the body is refused whether or not it changes one.');
     }
   }
 
