@@ -81,9 +81,13 @@ What that means for the build:
 **The owner's own decision, relayed by Main at 18:37 EET on 2026-12-07:** cancel the map editor entirely. The
 development side makes the maps; the player only browses and selects one.
 
-**The contradiction, left open rather than resolved.** The documents he forwarded after that sentence still list a
-map editor in two places - the design document's section 17 and its roadmap. Main has taken his own sentence as the
-decision and asked him to confirm it is out everywhere. Until he answers, this record is the working decision and
-the conflict stays visible here: no editor is built, and no work is done to remove one that does not exist. When he
-confirms, section 17 is amended and this note is closed.
+**Settled, 18:40 EET the same day.** Main relayed the owner's confirmation that every decision is confirmed and this
+one is closed with them: the map editor is cancelled outright, the development side makes the maps and the player
+only chooses. The contradiction recorded in the first version of this note is therefore resolved, and this note is
+closed rather than left open.
+
+The design document's section 17 and its roadmap still list a map editor, and they stay as he wrote them. Those
+lines are history under the same rule D-004 applied to the document's 25-minute figure: the owner owns the design,
+so his word sets the rule and the document's line is not the target. Nothing is built to remove an editor that does
+not exist, and no editor is built.
 
