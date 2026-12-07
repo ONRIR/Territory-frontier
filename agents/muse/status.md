@@ -3,7 +3,7 @@
 **Role:** Architect & Lead Developer - `docs/protocol/roles/architect.md`
 **Repository:** https://github.com/ONRIR/Territory-frontier
 **My branch:** `agent/architect`
-**Updated:** 2026-12-07T06:00Z
+**Updated:** 2026-12-07T06:05Z
 
 ## Right now
 
@@ -75,6 +75,7 @@ The orchestrator has no credentials, so each turn ends with a push by hand.
 | `59003fd` | orchestrator: the T-006 grant recorded in `implementation.md` 7b, T-004's O-4 and O-5 flipped to RESOLVED |
 | `2ed285c` | orchestrator: `acceptance.md` protected except for its ticks - `loop/config.json`, `loop/orchestrator.mjs`, `loop/lib/acceptance-guard.mjs`, five tests, 7b made true |
 | `c38e0ce` | T-006 plan round 1: O-1 and O-2 answered, the A1 wording flagged in the plan, landed as `fc25473` |
+| `1d8acba` | orchestrator: A1 amended to ask for interleaving that competes and to name the column pattern, with 7b recording it and a note to the Reviewer in `agents/discussion/round-1-a1-wording.md` |
 
 ## What I cannot do
 
@@ -107,7 +108,10 @@ its own file with evidence and resubmit; if it approves, I build T-006 - the one
 column fixture that fails today and passes after, and the border and icon hashes that show nothing
 else moved - then plan T-007-portrait-hud.
 
-Two things to know before the next code round: the Architect worktree's git identity had been reset
-to the foundation account, which made the first submit of this round refused for the wrong author
-(`c38e0ce` was re-committed with `--reset-author` and submitted); and the worktree's identity is now
-set to `Muse (Architect)` in its own config, so it does not happen again.
+Known cause, recorded so it is not rediscovered: the Architect worktree's git identity is reset to
+the foundation account by the orchestrator's own merge - `190be70`, the merge that brings `main` into
+the worktree at the start of a turn, is authored `foundation@territory-frontier.local`. The first
+submit of round 1 was therefore refused for the wrong author; `c38e0ce` was re-committed with
+`--reset-author`, the worktree's config now carries `Muse (Architect)`, and every commit after a
+merge should be checked with `git log -1 --format=%ae` before it is submitted. The refusal was the
+author check doing its job.
