@@ -11,8 +11,11 @@ import assert from 'node:assert/strict';
 import { key, neighborsOnGrid } from '../../src/core/hex.mjs';
 import { tilesInOrder } from '../../src/core/map.mjs';
 import { createOwnership } from '../../src/core/ownership.mjs';
-import { nationYield, nationUpkeep, TREASURY_RESOURCES, RESOURCES } from '../../src/core/economy.mjs';
+import { nationYield, nationUpkeep, createTreasury, TREASURY_RESOURCES, RESOURCES } from '../../src/core/economy.mjs';
+import { createLedger } from '../../src/core/ledger.mjs';
 import { createState, step, mapController } from '../../src/core/simulation.mjs';
+import { createBuildings } from '../../src/core/buildings.mjs';
+import { generateMap } from '../../src/core/map.mjs';
 import { serializeState } from '../../src/core/serialize.mjs';
 import { serializeLog, parseLog, replay } from '../../src/core/commandlog.mjs';
 
@@ -150,6 +153,7 @@ test('A2: an idle settlement is applied, not refused (O-1)', () => {
   assert.equal(outcome.idle, true);
   assert.equal(typeof outcome.shortfall, 'number');
   assert.ok(outcome.shortfall > 0, `the shortfall is named: ${outcome.shortfall}`);
+  assert.deepEqual(outcome.upkeep, upkeep.upkeep, 'the outcome carries the upkeep that explains the shortfall');
 
   // The stocks move by exactly the tiles-only income less the food upkeep: no building produced, and
   // no gold upkeep was charged.
@@ -162,6 +166,42 @@ test('A2: an idle settlement is applied, not refused (O-1)', () => {
   for (const resource of RESOURCES.filter((r) => r !== 'population')) {
     assert.ok(stock(state, resource) >= 0, `${resource} stays at or above zero`);
   }
+});
+
+test('A2: a settlement that cannot be applied is refused and writes nothing (D-003\'s third outcome)', () => {
+  // Reachable with today's rates, in a desert: a desert tile yields no food and its population still
+  // eats, so a nation with an empty treasury cannot feed itself. Its gold is under its upkeep, so the
+  // settlement goes idle, and the idle income's food debit would go below zero - `applyIncome` refuses
+  // it and nothing is written.
+  const map = generateMap({ width: 24, height: 18, seed: 7 });
+  const desert = tilesInOrder(map).find((tile) => tile.terrain === 'desert' && tile.population > 0);
+  assert.ok(desert, 'the fixture map has an inhabited desert');
+
+  const ownership = createOwnership();
+  assert.equal(ownership.setStart('p1', desert, map).ok, true);
+  assert.equal(ownership.claim(desert, 'p1', map).ok, true);
+  const state = {
+    map,
+    ownership,
+    ledger: createLedger({ p1: 0 }),
+    treasury: createTreasury({ p1: {} }),
+    buildings: createBuildings(),
+    units: [],
+    taxLevels: { p1: 'medium' },
+    tick: 0,
+  };
+
+  const tilesOnly = nationYield({ map, ownership, playerId: 'p1', taxLevel: 'medium' });
+  const upkeep = nationUpkeep({ map, ownership, playerId: 'p1' });
+  assert.equal(tilesOnly.yield.food, 0, 'a desert yields no food');
+  assert.ok(upkeep.upkeep.food > 0, 'and its people still eat');
+  assert.ok(state.ledger.balanceOf('p1') < upkeep.upkeep.gold, 'the nation is short of its gold upkeep too');
+
+  const before = bytes(state);
+  const { outcomes } = step({ state, commands: [{ type: 'end-step', playerId: 'p1' }] });
+  assert.equal(outcomes[0].ok, false, 'nothing was written, so the settlement is refused');
+  assert.match(outcomes[0].reason, /cannot pay/);
+  assert.deepEqual(changedLines(before, bytes(state)), [['tick:0', 'tick:1']], 'only the tick moved');
 });
 
 test('O-3: a second end-step in one step is refused and settles nothing', () => {
@@ -192,9 +232,11 @@ test('A3: a log replays to the same bytes and round-trips through its own text',
   const firstRun = bytes(state);
   assert.equal(state.tick, 3);
 
-  // The text form round-trips exactly.
+  // The text form round-trips exactly, and a gapped log is refused by the writer as well as the
+  // reader, so the two never disagree about what a log is (R-1 note 1).
   const text = serializeLog(log);
   assert.deepEqual(parseLog(text), log);
+  assert.throws(() => serializeLog([{ tick: 1, commands: [] }, { tick: 3, commands: [] }]), /consecutive/);
 
   // Replaying from the seed through the parsed log reproduces the same bytes.
   const replayed = replay({ setup: SETUP, log: parseLog(text) });

@@ -72,3 +72,18 @@ valid type of its own.
 `createState` throws rather than refusing when a nation cannot pay for its start tile: a setup that cannot
 produce a playable state is a bug in the caller, not a game event, and a refusal there would let a match
 begin with a nation owning nothing.
+
+## Revision 4 - the four notes R-1 left, taken
+
+**The outcomes carry `upkeep`.** Revision 2's table said the two applied shapes include the upkeep and the
+code did not return it. The code now does, in both: `{ ok: true, idle: false, income, upkeep }` and
+`{ ok: true, idle: true, shortfall, income, upkeep }`. It is the number that explains the shortfall, and
+T-013's AI will want it without recomputing `nationUpkeep` itself.
+
+**The third outcome is reachable, not a guard.** R-1 note 4 could not reach it with large territories,
+where food yield exceeds food upkeep at every tax level. It is reachable at the other end: a single
+inhabited **desert** tile yields **0 food** and its population still eats **1**, so a nation with an empty
+treasury and gold under its upkeep goes idle with a food debit it cannot pay, and `applyIncome` refuses
+it. The test builds exactly that state and asserts the outcome is `ok: false` and that the byte form
+differs from the start by only the tick line. So the record's third outcome is a case today's numbers
+produce, and the guard is exercised rather than described.

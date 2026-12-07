@@ -81,6 +81,12 @@ export function parseCommandLine(line) {
   if (typeof line !== 'string') throw new Error('a command line must be a string');
   const parts = line.trim().split(/\s+/);
   const [type, playerId] = parts;
+  // A line carries exactly the tokens its type names (R-1 note 2): a trailing token is refused, not
+  // ignored, because a log is data and a parser that drops what it does not understand is guessing.
+  const tokens = { expand: 3, upgrade: 3, build: 5, 'end-step': 2 };
+  if (tokens[type] !== undefined && parts.length !== tokens[type]) {
+    throw new Error(`malformed: ${type} takes ${tokens[type]} tokens, got ${parts.length} (in "${line}")`);
+  }
   const tileAt = (text) => {
     const [q, r] = text.split(',');
     return { q: Number(q), r: Number(r) };

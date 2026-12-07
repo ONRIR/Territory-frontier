@@ -92,8 +92,8 @@ function applyCommand(state, command, settled) {
       if (!applied.ok) return { ok: false, reason: applied.reason };
       settled.add(playerId);
       return economy.idle
-        ? { ok: true, idle: true, shortfall: economy.short, income: economy.income }
-        : { ok: true, idle: false, income: economy.income };
+        ? { ok: true, idle: true, shortfall: economy.short, income: economy.income, upkeep: economy.upkeep }
+        : { ok: true, idle: false, income: economy.income, upkeep: economy.upkeep };
     }
   }
 }

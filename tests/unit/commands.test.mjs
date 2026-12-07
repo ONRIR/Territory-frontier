@@ -70,6 +70,13 @@ test('the text line reads back as the same command, for all four types', () => {
   assert.equal(commandLine(commands[3]), 'end-step p2');
 });
 
+test('a trailing token is refused, not dropped (R-1 note 2)', () => {
+  assert.throws(() => parseCommandLine('expand p1 3,4 5'), /expand takes 3 tokens, got 4/);
+  assert.throws(() => parseCommandLine('build p1 3,4 city 1 junk'), /build takes 5 tokens, got 6/);
+  assert.throws(() => parseCommandLine('end-step p1 p2'), /end-step takes 2 tokens, got 3/);
+  assert.throws(() => parseCommandLine('expand p1'), /malformed: /);
+});
+
 test('a line that is not a command throws rather than guessing', () => {
   assert.throws(() => parseCommandLine('recruit p1 3,4'), /not a command line/);
   assert.throws(() => parseCommandLine('build p1 3,4 temple 1'), /malformed: /);

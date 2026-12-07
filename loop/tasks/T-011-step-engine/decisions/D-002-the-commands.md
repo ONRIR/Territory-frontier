@@ -47,3 +47,11 @@ end-step p1
 `commandLine` validates before it writes, so a broken command can never reach a log; `parseCommandLine`
 validates what it read, so a broken line throws instead of producing a command that would be refused later
 with the wrong reason. Both directions round-trip for all four types, including negative coordinates.
+
+## Revision 2 - the parser counts tokens (R-1 note 2)
+
+`parseCommandLine` dropped trailing tokens: `expand p1 3,4,5` parsed and validated, with the extra token
+ignored, while the module's own comment says a log is data and not a guess. Each type now has a token
+count - `expand` 3, `upgrade` 3, `build` 5, `end-step` 2 - and a line with any other count is refused as
+`malformed:` with the count it got. The canonical lines were already right; the parser is now as strict as
+its doc, and a log with a stray field fails where it was written rather than where it was replayed.

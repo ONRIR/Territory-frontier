@@ -14,9 +14,14 @@ import { createState, step } from './simulation.mjs';
 export function serializeLog(log) {
   if (!Array.isArray(log)) throw new Error('a log must be an array of step entries');
   const lines = [];
+  let expected = 1;
   for (const entry of log) {
     if (!entry || typeof entry !== 'object') throw new Error('a log entry must be an object');
     if (!Number.isInteger(entry.tick) || entry.tick < 1) throw new Error(`a log entry needs a positive integer tick, got ${entry.tick}`);
+    // A log is a run of consecutive steps (R-1 note 1): writing a gap would produce text that
+    // `parseLog` refuses, so the writer refuses it here rather than disagreeing with the reader.
+    if (entry.tick !== expected) throw new Error(`a log's first step is 1 and its steps are consecutive: expected step ${expected}, got ${entry.tick}`);
+    expected += 1;
     if (!Array.isArray(entry.commands)) throw new Error(`step ${entry.tick} needs an array of commands`);
     lines.push(`step ${entry.tick}`);
     for (const command of entry.commands) lines.push(commandLine(command));
