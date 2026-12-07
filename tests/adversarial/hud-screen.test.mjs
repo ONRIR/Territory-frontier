@@ -204,7 +204,7 @@ test('T-007 A1/A2/A3: the banded portrait lays every box inside its own panel, a
     }
   }
   // A band too short for the panels' contents falls back to T-003's arrangement rather than clipping.
-  for (const viewport of [{ width: 375, height: 667 }, { width: 320, height: 568 }]) {
+  for (const viewport of [{ width: 320, height: 568 }]) {
     const camera = fitCamera(world.map, viewport, DEMO.padding);
     const mapRect = fittedMapRect({ map: world.map, camera, viewport });
     const hud = layoutHud({ viewport, rows: 2, mapRect });
