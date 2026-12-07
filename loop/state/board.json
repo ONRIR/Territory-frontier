@@ -891,7 +891,7 @@
     },
     "T-013-ai-nation": {
       "id": "T-013-ai-nation",
-      "state": "PLAN_REVIEW",
+      "state": "IMPLEMENTING",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
       "candidate": "8c75bc488c4994a210e614c460dae367eb03342e",
