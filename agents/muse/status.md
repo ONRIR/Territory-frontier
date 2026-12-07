@@ -1070,3 +1070,33 @@ The render estimate, given to Main twice over: T-014's measured plan-submission 
 took 11 minutes after that, so T-017 is estimated at 55 to 70 minutes from plan approval to DONE and the three renders
 in his hands about 70 to 80 minutes after approval, with each extra round adding its own time and the estimate
 re-stated then.
+
+## 18:56 EET - Main's three follow-ups after T-016, and the owner's visual direction
+
+All three landed as `orchestrator:` commits naming Main as authoriser, none of them touching `src/` or `tests/`.
+
+**1. The gate no longer fails on a truncated log (`A-032`, `6326b8b`).** `gateOutcome` now returns three states, not
+two: a run with no `# pass`/`# fail` summary is `incomplete`, not `fail`. `runGate` streams the run straight into its
+log so a killed run leaves a partial log naming its tree, retries an incomplete run once, and refuses the submit with
+the log path if the second attempt is unreadable. The heavy run is split out of the submit: `gate [role]` runs it on
+that role's own worktree under the label the submit looks for, and `runGate` reuses a readable log whose header names
+the same sha. The new read-only verb `gate-read` proves all three cases against the real logs: the truncated
+`gate-r1-main.log` reads `INCOMPLETE`, the reviewer's `gate-r1-reviewer.log` reads `PASS pass=246 fail=0`, and a
+synthetic failing log reads `FAIL pass=1 fail=1`.
+
+**2. O-4 is its own task (`A-033`, `3529d2f`).** `T-020b-the-mutation-recipe-names-its-failure`, written from the
+reviewer's measurement: one dropped `</g>` does not reach the unclosed-panel branch, it fails the exact count at 455
+rects against 434, and the branch needs the minimap's `</g>` and the `data-hud` group's `</g>` dropped together. It
+sorts after T-020 and before T-021, so it does not disturb `next`. Its single criterion changes docstring prose only.
+
+**3. The owner's visual direction is recorded (`A-033`).** He resolved the clash himself at 18:56: the two
+descriptions are two layers of one screen, not a contradiction. The world is muted (terrain, nation colours, borders,
+as `game-design.md` already has them) and that line stands; the chrome is near-black with dark gold. At the visual
+stage, which stays last, the player and terrain palettes are re-baselined together to a muted set with borders
+slightly darker than their fills. Also recorded: no time buttons at all, no turn counter, no end-turn, no play, pause
+or fast-forward, the game runs on its own, and the resource bar's income is per second.
+
+**Open, for Main:** the plan's page loop still has pause and a speed control, and lists "pausing to think" as an
+exploit it closes. The owner's direction removes the controls, so that part of the plan needs amending and I have not
+touched the plan. The amendment I would make: drop the pause and speed controls from the page loop, re-word the stage
+5 checks that assume them, and note that the pause exploit is closed by construction rather than by a rule.
