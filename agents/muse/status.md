@@ -950,3 +950,37 @@ Recorded, on Main's order, as one orchestrator commit `94da239`:
 
 One correction for the record: the ruling says 57 test files; `find tests -name '*.test.mjs' | wc -l` measures
 **52**. The plan will use the measured number with the command beside it.
+
+## 18:45 EET - The T-021 plan drafted, out of band, as a document and not as a task advance
+
+Main's order at 18:40: T-016 is in the reviewer's hands, so write the T-021 document now rather than waiting for the
+gap after T-017's plan. If the reviewer hands T-016 back, the document is dropped and those objections come first.
+The owner judges the document on three levels - whether the proposed engine can do movement, combat and real time;
+whether the result moves us toward the feel of the two games; whether it keeps hex, the existing systems and local
+play on the phone - and on his own rule that a plan looking good on paper is not approval, so every stage in it is
+written to be tested and reversible.
+
+Where it is: `agents/muse/plan-t021-2026-12-07.md`. It carries its own measurements, and each one is a command in
+the document:
+
+- `agents/muse/evidence/t021-share-and-clock.mjs` plays the harness's own match (seed 7, 40 steps), measures the
+  clock, the share and the growth arithmetic, and draws tick 12 at 393x852. Its run is kept beside it as
+  `t021-share-and-clock.out.txt`.
+- `agents/muse/evidence/t021-criteria.mjs` lists the 14 re-baselined criteria, checks each name against its
+  `acceptance.md`, and prints the 42 criteria in those eight files as the denominator. Its run is kept as
+  `t021-criteria.out.txt`.
+
+It is deliberately **not** at `loop/tasks/T-021-the-feel-of-the-two-games/plan.md`, for two mechanical reasons: the
+loop's plan round diffs against main, so a plan.md already on main would make that submit an empty diff; and a commit
+on `agent/architect` now would ride into T-016's candidate, because `submit` takes HEAD of the branch. When T-021's
+plan round comes, `plan.md` is written from this document.
+
+The numbers a stranger needs, all measured today: the change touches 10 source modules (9 existing and one new,
+`src/core/clock.mjs`); 26 of the 52 test files import one of them and the other 26 must pass unchanged, which is the
+proof the hex systems are untouched; 14 existing criteria would be re-baselined, of 42 in the eight files that own
+them; and one full screen redraw costs 42.9 ms and 216,174 bytes at 393x852, against 3.65 ms for a whole step of 44
+commands. The drawing is the expensive half of the arc, not the simulation.
+
+Also recorded: A-030 closes D-005. The map editor is settled cancelled on the owner's own confirmation, the
+development side makes the maps, and the design document's section 17 stays as he wrote it, history under the same
+rule D-004 applied to the document's 25-minute figure.

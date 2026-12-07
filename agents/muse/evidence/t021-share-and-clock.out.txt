@@ -1,0 +1,141 @@
+{
+  "seed": 7,
+  "secondsPerStep": 30,
+  "match": {
+    "steps": 40,
+    "result": null,
+    "ordersTotal": 1744,
+    "ordersPerStep": {
+      "min": 22,
+      "mean": 43.6,
+      "max": 94
+    },
+    "settlementsPerStep": 2,
+    "stepCostUs": {
+      "median": 3647.641,
+      "max": 10971.365
+    },
+    "usPerCommand": 79.53634903748733,
+    "stackObservations": 1065,
+    "largestStack": 88,
+    "landTiles": 400,
+    "tilesAtEnd": {
+      "p1": 258,
+      "p2": 142
+    },
+    "armyAtEndP1": 274
+  },
+  "share": {
+    "rows": [
+      {
+        "percent": 25,
+        "stackObservations": 1065,
+        "notWholeNumber": 885,
+        "shareOfStacksAffected": "83.1%",
+        "meanShortfallOfTheFloor": 0.3629107981220657,
+        "zeroAfterFloor": 520
+      },
+      {
+        "percent": 50,
+        "stackObservations": 1065,
+        "notWholeNumber": 660,
+        "shareOfStacksAffected": "62.0%",
+        "meanShortfallOfTheFloor": 0.30985915492957744,
+        "zeroAfterFloor": 268
+      },
+      {
+        "percent": 75,
+        "stackObservations": 1065,
+        "notWholeNumber": 885,
+        "shareOfStacksAffected": "83.1%",
+        "meanShortfallOfTheFloor": 0.468075117370892,
+        "zeroAfterFloor": 268
+      },
+      {
+        "percent": 100,
+        "stackObservations": 1065,
+        "notWholeNumber": 0,
+        "shareOfStacksAffected": "0.0%",
+        "meanShortfallOfTheFloor": 0,
+        "zeroAfterFloor": 0
+      }
+    ],
+    "refusals": [
+      {
+        "label": "a move that names a share instead of a count",
+        "verdict": {
+          "ok": false,
+          "reason": "malformed: move takes count,from,playerId,to,type,unit, got from,playerId,share,to,type,unit"
+        }
+      },
+      {
+        "label": "a move that names half a unit",
+        "verdict": {
+          "ok": false,
+          "reason": "malformed: a move needs a positive integer count, got 3.5"
+        }
+      },
+      {
+        "label": "a recruit that names a share instead of a count",
+        "verdict": {
+          "ok": false,
+          "reason": "malformed: recruit takes count,playerId,tile,type,unit, got playerId,share,tile,type,unit"
+        }
+      }
+    ]
+  },
+  "clock": {
+    "goldNetPerStep": {
+      "mean": 393.7,
+      "min": 128,
+      "max": 552
+    },
+    "goldNetPerSecond": 13.123333333333333,
+    "naiveFloorPerSecondTotalGold": 503,
+    "exactPerSecondTotalGold": 524.9333333333333,
+    "lostByFlooringOverTheMatch": 21.93333333333328,
+    "lostPercent": "4.2%",
+    "firstLandTile": {
+      "q": -7,
+      "r": 14,
+      "terrain": "desert",
+      "population": 0,
+      "goldPerStep": 0
+    }
+  },
+  "drawing": {
+    "viewport": {
+      "width": 393,
+      "height": 852
+    },
+    "tick": 12,
+    "svgBytes": 216174,
+    "svgBytesLandscape": 215981,
+    "drawUsMedian": 42977.175,
+    "textElements": 62,
+    "p1Stacks": [
+      "supply 6 at 5,16",
+      "supply 6 at 5,17",
+      "supply 6 at 7,10",
+      "supply 6 at 7,11",
+      "supply 6 at 7,12",
+      "supply 6 at 7,13",
+      "infantry 2 at 5,16",
+      "supply 5 at 8,12",
+      "supply 5 at 9,5",
+      "supply 5 at 9,6",
+      "supply 4 at 7,8",
+      "supply 4 at 7,9",
+      "supply 4 at 8,7",
+      "supply 3 at 11,3",
+      "supply 2 at 8,9",
+      "supply 2 at 9,4",
+      "supply 2 at 9,7",
+      "supply 2 at 10,3",
+      "supply 7 at 10,8",
+      "supply 3 at 13,1"
+    ],
+    "p1Army": 86,
+    "html": "/tmp/t021-render/state-393.html"
+  }
+}
