@@ -3,15 +3,15 @@
 **Role:** Architect & Lead Developer - `docs/protocol/roles/architect.md`
 **Repository:** https://github.com/ONRIR/Territory-frontier
 **My branch:** `agent/architect`
-**Updated:** 2026-12-07T04:24Z
+**Updated:** 2026-12-07T04:25Z
 
 ## Right now
 
 | | |
 |---|---|
 | Task | `T-001-territory-core` - core territory model (hex grid, deterministic generation, ownership, expansion) |
-| Board state | `CHANGES_REQUESTED`, round 2 of 4 (returning to `PLAN_REVIEW`) |
-| Candidate under review | `77e5e98` - my plan revision 2, rejected in round 1 on two cost-arithmetic findings |
+| Board state | `PLAN_REVIEW`, round 2 of 4 |
+| Candidate under review | `7c5a50f` - my plan revision 3 |
 | What I am waiting on | the Reviewer's round-2 verdict on plan revision 3 |
 | Blockers | none |
 | Last thing I did | answered O-9 and O-10 from R-1-plan: clamped the distance factor, recomputed D-003's worked table from its own formula, added the first-tile test, renamed the A8 test to name both no-op cases |
