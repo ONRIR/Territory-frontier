@@ -1384,8 +1384,17 @@
           "round": 0,
           "state": "PLAN_REVIEW",
           "branchHead": "f116e40619c1be70412abcf28cf112c3f25a9577"
+        },
+        {
+          "at": "2026-12-07T20:44:27.627Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 0,
+          "branchHead": "51a11a46002717351288f9cc6e77d00a0ded92db"
         }
-      ]
+      ],
+      "reviewBase": null
     },
     "T-021-the-feel-of-the-two-games": {
       "id": "T-021-the-feel-of-the-two-games",
