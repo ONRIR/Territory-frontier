@@ -94,7 +94,9 @@ export function decided(state) {
  * every command the engine refused - which must be none (A2).
  */
 export function runMatch({ seed = MATCH_SETUP.seed, steps = STEP_LIMIT, setup = {} } = {}) {
-  const state = createState({ ...MATCH_SETUP, ...setup });
+  // The seed is the harness's parameter, not only the setup's: a run asked for a seed must be that seed,
+  // or every measurement reports the demo seed's match under a different name.
+  const state = createState({ ...MATCH_SETUP, ...setup, seed });
   const players = Object.keys(state.taxLevels);
   const refusals = [];
   const log = [];
@@ -109,4 +111,27 @@ export function runMatch({ seed = MATCH_SETUP.seed, steps = STEP_LIMIT, setup = 
     if (result) return { state, steps: state.tick, result, refusals, log };
   }
   return { state, steps: state.tick, result: null, refusals, log };
+}
+
+/**
+ * A3's evidence: play the seeds the record measures, and report every one of them - the outcome, the step,
+ * the reason and the ground each nation holds at the limit - so a seed that does not decide is printed
+ * next to the ones that do rather than dropped from the table.
+ */
+export function reportMatches(seeds = [7, 5, 11, 23], steps = STEP_LIMIT) {
+  return seeds.map((seed) => {
+    const match = runMatch({ seed, steps });
+    return {
+      seed,
+      outcome: match.result ? 'decided' : 'not decided',
+      step: match.result ? match.steps : steps,
+      reason: match.result ? match.result.reason : 'the frontier churns (D-009)',
+      winner: match.result ? match.result.winner : null,
+      tiles: {
+        p1: match.state.ownership.ownedTiles('p1').length,
+        p2: match.state.ownership.ownedTiles('p2').length,
+      },
+      refusals: match.refusals.length,
+    };
+  });
 }

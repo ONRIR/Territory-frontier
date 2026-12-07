@@ -86,3 +86,31 @@ A3 asks that the harness decide a match inside its step limit, on the demo seed.
 and the surrender rule cannot make it decide, because seed 7 is a mutual stalemate rather than a one-sided
 end. That is a question for the owner, not for this record: the criterion, the demo seed and the limit are
 his to change, and T-013 does not change them on its own.
+
+## Addendum, 14:06 - the garrison rule was tried, and what it measured
+
+The owner authorised one attempt at the churn inside T-013: garrison captured ground, so a tile taken and
+left empty cannot flip back every step. It is implemented - a stack takes one tile per step and the stack
+that took a tile stays on it, in the fight rung of `src/core/ai.mjs` - and it changes nothing measurable:
+
+| seed | before garrison | with garrison |
+| --- | --- | --- |
+| 23 | decided, step 9, map control | decided, step 9, map control |
+| 5 | decided, step 14, surrender | decided, step 14, surrender |
+| 11 | decided, step 40, surrender | decided, step 40, surrender |
+| 7 | not decided, 257/143 at 40 | not decided, 257/143 at 40 |
+
+Seed 7 at 200 steps is 276/124 either way. The reason is that the stacks doing the capturing are the front
+stacks, which the march rung already keeps in place (`here <= 1`), so the empty tiles in the churn are not
+abandoned by the capturer - the other nation takes back a tile the capturer never occupied. Garrisoning the
+capturer cannot fix that. It stays in because it is the behaviour a player expects and it costs nothing
+measurable, and the churn itself stays with T-014 as D-009 says.
+
+## Addendum, 14:06 - a defect found while measuring: `runMatch` ignored its seed
+
+`runMatch({ seed })` built the state from `{ ...MATCH_SETUP, ...setup }`, and `MATCH_SETUP` carries the demo
+seed, so every call played seed 7 whatever seed it was asked for. Every seed table produced through
+`runMatch` before this fix was the demo seed's match under four different labels - including my first
+attempt to measure the garrison rule, which is why it first looked as if garrisoning broke all four seeds.
+The fix passes `seed` last, and A3's test now fails if the harness stops honouring it: the seeds report
+different steps and different reasons, and a seed that is silently ignored reports the demo seed's outcome.

@@ -209,7 +209,11 @@ export function decide(state, playerId, seed = 0, pending = []) {
     }
   }
   fights.sort((a, b) => (b.free - a.free) || (b.ratio - a.ratio) || (a.tile.q - b.tile.q) || (a.tile.r - b.tile.r));
+  // Garrison: one move per stack per step, and the stack that takes a tile stays on it.
+  const committed = new Set();
   for (const fight of fights) {
+    const stackKey = `${fight.stack.q},${fight.stack.r},${fight.stack.type}`;
+    if (committed.has(stackKey)) continue;
     const record = recordsAt(scratch.units, playerId, at(fight.stack.q, fight.stack.r)).find((unit) => unit.type === fight.stack.type);
     if (!record) continue;
     // A stack can be too big to supply: the engine's power refuses a force it cannot feed, and a stack
@@ -226,6 +230,7 @@ export function decide(state, playerId, seed = 0, pending = []) {
       }
       if (!issued) count = Math.floor(count / 2);
     }
+    if (issued) committed.add(stackKey);
   }
 
   // Rung 3: free land, cheapest first, tie-broken towards the enemy. The land budget is what the
@@ -337,6 +342,7 @@ export function decide(state, playerId, seed = 0, pending = []) {
       const from = at(stack.q, stack.r);
       const here = field.get(key(from.q, from.r));
       if (here === undefined || here <= 1) continue;
+      if (committed.has(`${stack.q},${stack.r},${stack.type}`)) continue;
       let best = null;
       for (const neighbour of neighbors(from.q, from.r)) {
         const tile = scratch.map.tiles.get(key(neighbour.q, neighbour.r));
@@ -360,6 +366,7 @@ export function decide(state, playerId, seed = 0, pending = []) {
       if (here === undefined || here <= 1) continue;
       const mineHere = recordsAt(scratch.units, playerId, from).find((entry) => entry.type === stack.type);
       if (!mineHere) continue;
+      if (committed.has(`${stack.q},${stack.r},${stack.type}`)) continue;
       let join = null;
       for (const neighbour of neighbors(from.q, from.r)) {
         const tile = scratch.map.tiles.get(key(neighbour.q, neighbour.r));
