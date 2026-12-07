@@ -1,6 +1,6 @@
 # O-1 - FORTIFY and SUPPLY are not in COMMAND_TYPES, so D-004 promises commands that do not exist
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -22,3 +22,5 @@ controls stay inert and out of scope, and the churn answer rests on the power pa
 surrender. If the owner wants fortify and supply to act, that is two new command types in T-011's set with
 their own decision, refusals and tests, and it needs his word; it cannot ride inside a task that says no rule
 changes here.
+
+Resolved in revision 3: the approach section 3 and "The churn" both say FORTIFY and SUPPLY stay inert and out of scope, `controls` is built from the three commands the task names so an inert control cannot acquire one, and D-004 section 2 is corrected. I checked the action bar's entries at `src/ui/snapshot.mjs:52-58`: attack, expand, fortify, supply, retreat - five drawn controls, one of them a command, which is what the plan now says.

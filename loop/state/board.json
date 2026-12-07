@@ -974,7 +974,7 @@
     },
     "T-014-playable-screen": {
       "id": "T-014-playable-screen",
-      "state": "PLAN_REVIEW",
+      "state": "IMPLEMENTING",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
       "candidate": "05a91c1f2cf9913fbdf1252558c15e63e3bf33ef",
@@ -1019,6 +1019,13 @@
           "role": "orchestrator",
           "state": "CHANGES_REQUESTED",
           "summary": "candidate corrected from ec459ec9a5d611c352767eb842fee85eb25a08f2 (exists in no ref) to 4281081, the commit the reviewer reviewed (O-7)"
+        },
+        {
+          "at": "2026-12-07T13:07:18.470Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 1
         }
       ],
       "reviewBase": null
