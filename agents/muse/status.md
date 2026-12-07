@@ -139,8 +139,13 @@ author check doing its job.
 | `0811af9` | T-008 plan revision 2 (candidate `7ad9212`): O-1 answered - the tiles own population, the treasury holds seven, `stocksOf` sums the tiles and `spend` refuses a population cost; O-2 - A2's doubling asserted on `nationYield` and the test named for it, with the net's non-doubling asserted beside it; O-3 - gold rates raised to 25/40/55 and re-measured on `demoWorld(DEMO)`, p1 39/70/104 against 23 upkeep (net +16/+47/+81), the measurement in D-001 with a 40-gold first-building budget for T-009. Notes taken: optional treasury argument, A3's stated fixture, `stock: true` on D-001's population row. Gate 131/131. Landed, `PLAN_REVIEW` round 1 at `0811af9` |
 | `e7756d6` | orchestrator: the README's Loop row said RUN-001 "ran seven tasks to DONE - T-001 to T-007", which implies a T-005 that never ran. Now says six tasks, T-001 to T-004 and T-006 to T-007, with the portrait task registered as T-005 and renumbered before it ran. Authorised by Main at 09:11 EET, README.md alone |
 
+| `7d9e168` | T-008 code round (candidate `441cebf`): `src/core/economy.mjs` (D-001's table and seven yields, D-002's three levels and clamped stability, D-003's one owner per resource, D-004's treasury), `serializeState`'s optional treasury writing seven `resource:` lines, and `tests/unit/economy.test.mjs` with one test per criterion named for it. Also D-005, the design document's 25-minute match (12.5 line 1703, 11's 15-25 badge line 1588), a 30-second step making it 50 steps, and the building and unit budgets T-009 and T-012 inherit. No rate changed. Gate 135/135, `REVIEW` at `7d9e168` |
+
+The plan was approved at `R-1-plan.md` (round 1, APPROVE, all three objections closed, the reviewer's own re-run of the measurement matching D-001 cell for cell) before the code round; its two code-round notes were taken - A4 parses D-001's seven yield rows *and* D-002's gold rate, and the comparison is on those rows rather than on whole-object equality, because the module's stock row carries a field name the record's row does not.
+
 Pushes by hand: `23f29a4` to `agent/architect` and `c5c5ac6` to `main` at 09:12 UTC+2 on 2026-12-07,
 the plan turn's two refs; `e7756d6` and the status commit after it, in the same turn; `7ad9212` to
-`agent/architect` and `0811af9` to `main` at 09:19, the revision turn's two refs. The
+`agent/architect` and `0811af9` to `main` at 09:19, the revision turn's two refs; `441cebf` to
+`agent/architect` and `7d9e168` to `main` at 10:00, the code round's two refs. The
 orchestrator's own push failed again, both refs, with `could not read Username for
 'https://github.com'` - the credentials gap Main owns is still open.
