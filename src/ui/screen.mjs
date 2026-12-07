@@ -17,9 +17,12 @@ import { createOwnership } from '../core/ownership.mjs';
 import { expand } from '../core/expansion.mjs';
 import { fitCamera } from '../render/camera.mjs';
 import { buildScene } from '../render/scene.mjs';
+import { buildOverlay } from '../render/overlay.mjs';
+import { overlayToSvg } from '../render/overlay-svg.mjs';
 import { layoutHud } from './layout.mjs';
 import { drawScreen } from './draw.mjs';
-import { buildSnapshot } from './snapshot.mjs';
+import { formatValue } from './format.mjs';
+import { buildSnapshot, nationName } from './snapshot.mjs';
 
 /** The demo's map, its two players, its turn and the screen it is fitted to. Fixed, so it is stable. */
 export const DEMO = Object.freeze({
@@ -84,5 +87,17 @@ export function demoScreen({ map, ownership, turn, viewport = DEMO.viewport } = 
   const hud = layoutHud({ viewport });
   const camera = fitCamera(map, viewport, DEMO.padding);
   const mapScene = buildScene({ map, ownership, camera, viewport, playerIds });
-  return drawScreen({ hud, snapshot, mapScene });
+  // T-004: the overlay is built from the same camera and viewport as the scene, and drawn inside
+  // the map's own `<svg>`. The name and the value it shows are the leaderboard's own
+  // (`nationName`, `formatValue`), so the two places cannot print different words for one nation.
+  const overlay = buildOverlay({
+    map,
+    ownership,
+    camera,
+    viewport,
+    nameOf: nationName,
+    formatValue,
+    seed: DEMO.seed,
+  });
+  return drawScreen({ hud, snapshot, mapScene, overlay: overlayToSvg(overlay, { viewport }) });
 }
