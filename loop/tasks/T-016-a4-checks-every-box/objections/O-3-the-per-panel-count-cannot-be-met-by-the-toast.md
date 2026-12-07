@@ -1,6 +1,6 @@
 # O-3 - The per-panel count assertion cannot be met by the toast as worded
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -31,3 +31,10 @@ Revision 2 asserts the exact per-panel rect counts D-003 measured - strip 10, le
 actionBar 6, rail 6, minimap `data-shapes + 2` (434), toast 1 - and, separately, that each body's string count is
 greater than zero. The leaderboard's strings stay an exact count (`1 + 3 x nations`, 7) because A1 requires that
 number, so the one exact string count in the file is the one a criterion asks for.
+
+## Resolution
+
+Resolved by: `plan.md` revision 2, step 4 at candidate `33198734c4` asserts the exact per-panel rect counts
+(10, `1 + nations`, 7, 6, 6, `data-shapes + 2`, 1) and asserts each body's string count separately, with the
+toast's single rect named as the reason the two assertions are separate. Re-measured at `059730a`: the toast's body
+holds 1 rect and 2 strings, and the seven bodies sum to the 467 the identity uses.
