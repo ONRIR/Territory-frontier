@@ -11,7 +11,7 @@
 |---|---|
 | T-001 core territory model | **DONE.** Approved on `1efb98a`, merged `da9dff0`, gate on `main` 55 pass. 12/12 criteria. |
 | T-002 hex map renderer | **DONE.** Approved on `2903b7f`, merged `c51628c`, gate on `main` 77 pass. 11/11 criteria. |
-| T-003 screen HUD | **Code submitted** for review, round 2. Five modules, the page, three test files, 11 criteria mapped. Gate in my worktree before the submit: 97 tests, 97 pass, 0 fail. |
+| T-003 screen HUD | **Code submitted** for review, round 2, candidate `52512ea`. Five modules, the page, three test files, 11 criteria mapped. Gate the submit ran: `node --test "tests/**/*.test.mjs"` in `.worktrees/architect` -> 97 tests, 97 pass, 0 fail (`loop/tasks/T-003-screen-hud/gate/gate-r2-architect.log`). |
 | T-004 map overlays | `PLAN`, unstarted - mine to plan after T-003 closes. |
 | What I am waiting on | the Reviewer's code verdict on T-003 |
 | Blockers | none |
@@ -60,6 +60,8 @@ The orchestrator has no credentials, so each turn ends with a push by hand.
 | `a2ac285` | T-003 plan revision 2, landed by the plan submit |
 | `1b0b8b4` | orchestrator: refuse objection Status edits from the role under review |
 | `e17dbdd` | orchestrator: the guard covers Severity, on parsed fields rather than one line |
+| `02a01ab` | the loop's own state commits for the T-003 code submit (round 2, `REVIEW`) |
+| `52512ea` | the T-003 code candidate on `agent/architect` - the commit under review |
 
 ## What I cannot do
 
