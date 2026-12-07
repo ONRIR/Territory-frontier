@@ -265,3 +265,36 @@ What the fixture taught, and it matters beyond this test: a `node --test` starte
 report and exits 0, so a gate nested inside a test counts zero tests and reads green by absence. The
 fixture strips the variable before spawning the orchestrator, and its count assertion is what fails if it
 does not.
+
+## T-013 plan, 2026-12-07 12:49 EET
+
+Plan submitted for T-013 (one AI nation): `loop/tasks/T-013-ai-nation/plan.md` plus seven decision
+records. It is argued from four measurements, not from what is easy to implement. Expansion alone fills
+the demo map by step 6 and then stands still for fourteen steps, `controller null`, zero units. A nation
+that expands before recruiting reaches 397 of the map's 400 land tiles by step 21; the first draft
+recruited first and stalled at about seven tiles. A fixed coin reserve is the wrong instrument: 100
+blocks growth to eleven tiles, 200 to one. And a nation refused its settlement never earns again - p2 sat
+on four tiles with one gold from step 3 to step 30. Validating every command on a clone advanced by this
+step's orders gave 0-2 refusals over thirty steps where planning against the unprojected state gave 45 in
+one step.
+
+One question goes to the requester with the plan: an enemy tile with no units on it cannot be taken at
+all, because D-007's destination table calls the move an attack and D-006 refuses a fight with no
+defender. A bankrupt nation's last tiles therefore never fall and map control is unreachable. The fix -
+the move takes an undefended tile - is a rule change, and T-013's out-of-scope list forbids those, so it
+waits for a yes.
+
+R-1's two open notes are cleared in the records that made the claims, each with a dated Clarification:
+T-012's D-007 now states the refusal, and T-012's D-005 says plainly that `parseUnitLine` has no caller in
+a load path and names save and load as the task that will call it.
+
+Gate 203/203 on the candidate tree.
+
+Pushes this turn, all by hand with `GIT_ASKPASS=/tmp/askpass.sh`:
+
+| Branch | Range | What |
+|---|---|---|
+| `main` | `1a7373b..1e88eb1` | the T-013 turn lock, which `submit` refused until it was on origin |
+| `agent/architect` | `f6f8077..e433b04` | the plan and its seven records |
+| `main` | `1e88eb1..10c0d30` | the board's `PLAN -> PLAN_REVIEW` transition, printed by `submit` |
+| `agent/architect` | `e433b04..cce9d81` | this record moved out of the candidate and back onto `main` |
