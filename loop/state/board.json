@@ -764,14 +764,14 @@
     "T-012-land-combat": {
       "id": "T-012-land-combat",
       "state": "REVIEW",
-      "round": 1,
-      "returnTo": "PLAN_REVIEW",
-      "candidate": "23ddc054b2aa21ad941c6053c60b88c4e6e97126",
+      "round": 2,
+      "returnTo": "REVIEW",
+      "candidate": "f6f8077445504952c90500f588e0cb7dcf760524",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T10:12:10.214Z",
-        "log": "loop/tasks/T-012-land-combat/gate/gate-r1-architect.log",
-        "summary": "pass=184 fail=0"
+        "at": "2026-12-07T10:27:55.110Z",
+        "log": "loop/tasks/T-012-land-combat/gate/gate-r2-architect.log",
+        "summary": "pass=196 fail=0"
       },
       "history": [
         {
@@ -812,9 +812,29 @@
           "role": "architect",
           "state": "IMPLEMENTING",
           "round": 1
+        },
+        {
+          "at": "2026-12-07T10:15:47.239Z",
+          "event": "review-base",
+          "base": "03d30bb435631427955ba56b85d9d320b69ec258",
+          "candidate": "23ddc054b2aa21ad941c6053c60b88c4e6e97126"
+        },
+        {
+          "at": "2026-12-07T10:15:47.246Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T10:20:54.402Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "CHANGES_REQUESTED",
+          "round": 2
         }
       ],
-      "reviewBase": null
+      "reviewBase": "03d30bb435631427955ba56b85d9d320b69ec258"
     },
     "T-013-ai-nation": {
       "id": "T-013-ai-nation",
