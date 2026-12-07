@@ -47,4 +47,14 @@ small nation's income is small and a threshold in coins strangles exactly the na
 ## Evidence
 
 `evidence/probe-opening.mjs` and `evidence/probe-policy.mjs`, both runnable, both printing the numbers
-above. The probe is a crude version of the ladder, not the implementation.
+above and the invocation they were run with. The three reserve rows are one script at three settings, not
+three scripts (O-5):
+
+```
+node loop/tasks/T-013-ai-nation/evidence/probe-policy.mjs 150 0      # 397 / 3, 2 refusals
+node loop/tasks/T-013-ai-nation/evidence/probe-policy.mjs 150 100    # 11 / 9, 0 refusals
+node loop/tasks/T-013-ai-nation/evidence/probe-policy.mjs 150 200    # 1 / 1, 16 refusals
+```
+
+The second argument is the reserve in gold, so a reader reproduces the row rather than guessing what
+distinguishes it. The probe is a crude version of the ladder, not the implementation.
