@@ -24,4 +24,5 @@ Every box needs at least one test that would fail without the work.
 
 - [ ] **A4** The money chip's delta is the movement when an accepted `end-step` ran and the nation's forecast only
       when no settlement ran at all; a step whose settlement nets zero draws `0`, and a refused command still
-      leaves the screen unchanged apart from the turn.
+      leaves the screen unchanged apart from the turn. This is the reviewer's O-15 on T-014, carried here as a
+      criterion rather than as a sentence in a message.
