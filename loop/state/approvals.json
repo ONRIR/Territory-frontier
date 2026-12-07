@@ -531,6 +531,19 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 18:54 EET, inside the A-032 authorisation",
       "note": "A correction to A-032, found by my own full gate run during T-017's code round and recorded here because it reddened main for about nine minutes. A-032 rewrote cmdGate to always run on a role's worktree, which dropped the no-argument form: `gate` with no role used to gate the integration checkout itself, and tests/unit/orchestrator-gate-skip.test.mjs pins exactly that (\"a dirty tree is refused before the gate runs\" writes an uncommitted src/stray.mjs into the integration checkout and expects the refusal to name it). With A-032 that test failed on main: 1 failure of 246 at 6326b8b, and the refusal it got named the architect worktree instead of the tree the reader is looking at. The fix restores the no-argument branch unchanged from before A-032 (ROOT, a timestamped gate-manual-<time> log, the same board record and state commit) and keeps the role form added by A-032 for the gate a code round is judged on. Proved: node --test tests/unit/orchestrator-gate-skip.test.mjs -> 5 pass 0 fail, and all four orchestrator test files -> 14 pass 0 fail. Authorisation: Main's A-032 authorisation was \"fix the orchestrator so a truncated gate log is not a failure, and split the gate out of the submit\"; this commit only makes that change not break the command it already had, so it is inside the same authorisation rather than a new one.\n"
+    },
+    {
+      "id": "A-038",
+      "kind": "record",
+      "paths": [
+        "docs/design/direction-2026-12-07-the-feel-of-the-two-games.md",
+        "loop/state/approvals.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 19:02 EET",
+      "note": "Main's order at 19:02 EET on 2026-12-07: record the gliding growth front in the direction document under the drawing stage, which stays last. Recorded in a new subsection of docs/design/direction-2026-12-07-the-feel-of-the-two-games.md, from his message: when ownership spreads the drawn edge moves continuously instead of popping tile by tile; the settled border stays the exact merged hex edge because a player must never see ground that is not his painted as his; the smoothness is a soft gradient band travelling ahead of the settling edge and landing on it exactly, so the animation is a rendering effect over true ownership and never a different truth; it is per-frame animation, so only the moving band and the tiles it touches are redrawn, since a full redraw is already 42.9 ms and 216,174 bytes at 393x852 measured; and the hard test attached to it is that at every frame the tiles the picture claims as owned equal the engine's owner map, and at the end the drawn edge is pixel-identical to the settled border, with a frame that cannot pass being the wrong frame rather than the wrong test. The note says this is T-023's work with its own plan, band, test and counted cost. It records a rendering requirement and changes nothing in the engine: the march rules, the clock and the ownership model stay as the real-time plan has them. Nothing visual is built and no src/ or tests/ file is in this commit.\n"
     }
   ]
 }
