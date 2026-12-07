@@ -1178,8 +1178,16 @@
           "role": "architect",
           "state": "PLAN",
           "round": 0
+        },
+        {
+          "at": "2026-12-07T15:41:44.039Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 0
         }
-      ]
+      ],
+      "reviewBase": null
     },
     "T-017-screen-fills-the-device": {
       "id": "T-017-screen-fills-the-device",
