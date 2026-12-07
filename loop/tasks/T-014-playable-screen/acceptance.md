@@ -7,7 +7,8 @@ verifying it. Every box needs at least one test that would fail without the work
 
 - [ ] **A1** With enough money and a selected tile, the build command builds the building, and the
       card draws the building's name as a text element with that content. Without enough money the
-      command is refused and the drawn screen is byte-identical to the one before it.
+      command is refused, nothing is placed, and the drawn screen is unchanged apart from the turn
+      the step advances.
 
 ## A control that steps
 
