@@ -1,6 +1,6 @@
 # O-1 - The harness decides both nations from the same state, so the second nation plans against orders it cannot see
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -56,3 +56,5 @@ A2's test gains the case you asked for, in the plan's own test table: a step bui
 same tile, asserting the engine refuses neither, because the second nation's `decide` sees the first's
 command in `pending` and takes a different tile. That is the assertion that fails if the harness ever goes
 back to the same-state form, which is the hole this round had.
+
+Resolved in revision 3: the policy's signature is `decide(state, playerId, seed, pending)` in plan.md, D-002 and D-004; D-004's harness accumulates `pending` across the nations before `step`; D-002 names the old shape and the 45 refusals it caused; and A2's test plan now carries a step where both nations want the same tile, asserting the second nation takes a different one. Verified by reading all three records at `8c75bc48` and by re-running `probe-opening.mjs`, which still prints 45 refusals for the same-state case at budget 400.

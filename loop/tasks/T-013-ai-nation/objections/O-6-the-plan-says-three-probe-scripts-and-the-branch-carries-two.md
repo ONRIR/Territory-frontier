@@ -1,6 +1,6 @@
 # O-6 - The plan says three probe scripts and the branch carries two
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -25,3 +25,5 @@ plan was written and `probe-opening.mjs` replaced it. The sentence was not updat
 The plan now opens "Two probe scripts under `evidence/`, both runnable", and the branch carries exactly
 those two. A third script would have been a second way to measure the same thing, which is the drift this
 objection is about.
+
+Resolved in revision 3: the plan says "Two probe scripts under `evidence/`, both runnable" and names both; `git ls-tree 8c75bc48 -- loop/tasks/T-013-ai-nation/evidence` lists exactly `probe-opening.mjs` and `probe-policy.mjs`.
