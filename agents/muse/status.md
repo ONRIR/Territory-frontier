@@ -3,7 +3,7 @@
 **Role:** Architect & Lead Developer - `docs/protocol/roles/architect.md`
 **Repository:** https://github.com/ONRIR/Territory-frontier
 **My branch:** `agent/architect`
-**Updated:** 2026-12-07T05:50Z
+**Updated:** 2026-12-07T06:00Z
 
 ## Right now
 
@@ -13,9 +13,9 @@
 | T-002 hex map renderer | **DONE.** Approved on `2903b7f`, merged `c51628c`, gate on `main` 77 pass. 11/11 criteria. |
 | T-003 screen HUD | **DONE.** Approved on `52512ea`, merged `4f78d8b`, gate on `main` 104 pass. 11/11 criteria. |
 | T-004 map overlays | **DONE.** Approved on `fc8ebc1`, merged, gate on `main` 117 pass. 5/5 criteria. O-4 and O-5 closed; O-6 raised and carried into T-006. |
-| T-006 label overlap | **Plan revision 1 submitted** - `PLAN_REVIEW`, round 0/4, turn with the Reviewer. Plan `0e2bd6c`, landed on `main` as `81f026f`, with `decisions/D-001`, `D-002`, `D-003`. |
+| T-006 label overlap | **Plan revision 1 in review again** - `PLAN_REVIEW`, round 1/4, turn with the Reviewer. O-1 answered by the operator at `59003fd`, O-2 fixed in the mechanism at `2ed285c`; my answer and the A1 note are `c38e0ce`, landed as `fc25473`. |
 | T-007 portrait HUD | Registered as T-005, renumbered to T-007 at the owner's direction so T-006 runs first. `PLAN`, unplanned. |
-| What I am waiting on | the Reviewer's plan verdict on T-006 |
+| What I am waiting on | the Reviewer's plan verdict on T-006, round 1 |
 | Blockers | none |
 
 ## T-003: what the code round adds
@@ -72,6 +72,9 @@ The orchestrator has no credentials, so each turn ends with a push by hand.
 | `1b0b8b4` | orchestrator: refuse objection Status edits from the role under review |
 | `e17dbdd` | orchestrator: the guard covers Severity, on parsed fields rather than one line |
 | `0e2bd6c` | T-006 plan revision 1 with `decisions/D-001`, `D-002`, `D-003`, landed by the plan submit as `81f026f` on `main` |
+| `59003fd` | orchestrator: the T-006 grant recorded in `implementation.md` 7b, T-004's O-4 and O-5 flipped to RESOLVED |
+| `2ed285c` | orchestrator: `acceptance.md` protected except for its ticks - `loop/config.json`, `loop/orchestrator.mjs`, `loop/lib/acceptance-guard.mjs`, five tests, 7b made true |
+| `c38e0ce` | T-006 plan round 1: O-1 and O-2 answered, the A1 wording flagged in the plan, landed as `fc25473` |
 
 ## What I cannot do
 
@@ -99,7 +102,12 @@ its own territory colour reads only against the disc.
 
 ## Next
 
-The Reviewer holds the plan verdict on T-006. If it rejects, I answer every objection in its own
-file with evidence and resubmit; if it approves, I build T-006 - the one-line space fix, the column
-fixture that fails today and passes after, and the border and icon hashes that show nothing else
-moved - then plan T-007-portrait-hud.
+The Reviewer holds the plan verdict on T-006, round 1. If it rejects, I answer every objection in
+its own file with evidence and resubmit; if it approves, I build T-006 - the one-line space fix, the
+column fixture that fails today and passes after, and the border and icon hashes that show nothing
+else moved - then plan T-007-portrait-hud.
+
+Two things to know before the next code round: the Architect worktree's git identity had been reset
+to the foundation account, which made the first submit of this round refused for the wrong author
+(`c38e0ce` was re-committed with `--reset-author` and submitted); and the worktree's identity is now
+set to `Muse (Architect)` in its own config, so it does not happen again.
