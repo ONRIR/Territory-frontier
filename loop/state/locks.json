@@ -1,6 +1,6 @@
 {
-  "holder": null,
-  "task": null,
-  "acquiredAt": null,
-  "expiresAt": null
+  "holder": "reviewer",
+  "task": "T-001-territory-core",
+  "acquiredAt": "2026-12-07T04:25:55.060Z",
+  "expiresAt": "2026-12-07T06:25:55.059Z"
 }
