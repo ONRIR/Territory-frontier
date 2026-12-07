@@ -61,6 +61,12 @@ page.
 6. **The send control is in the list** and its command passes `validateCommand`; a press dispatches an exact count equal
    to the panel's number.
 
+## How the evidence is run
+
+`node --test tests/unit/input.test.mjs` for the pure parts, the page test for the press itself, and the mutation as a
+recorded pair of commands: the test green, then the handler removed by a one-line edit, the same test red, then the edit
+reverted. The renders come from the existing evidence script pattern in `agents/muse/evidence/`, one pair per size.
+
 ## Evidence to attach
 
 Renders before and after a press at each of the three sizes, with the provisional palette labelled, plus the mutation run
