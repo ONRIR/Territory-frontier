@@ -170,6 +170,8 @@ The plan was approved at `R-1-plan.md` (round 1, APPROVE, all three objections c
 | `57caa11` | orchestrator: `loop/state/approvals.json` gains A-008 for the task-file correction, one commit after the change because an entry cannot name its own commit |
 | `b2441b8` | T-011's D-007 now says, in a paragraph naming T-012, T-013 and T-014, that a one-nation match reads as controlled from tick 0 and a caller ending a match on the predicate must also know the nation count. Main's instruction: once in the record, not in the review thread. No behaviour change |
 
+| `2de395d` | T-011 code round (candidate `f97447a`): `src/core/commands.mjs` (four types, `validateCommand` with the `malformed:` prefix and an exact key set per type, `commandLine`/`parseCommandLine` round-tripping including negative coordinates), `src/core/simulation.mjs` (`createState` from a seed, `step` in log order mutating in place with one outcome per command and the tick advancing by one whatever happened, `mapController` as D-007's derived predicate walking the map's tiles), `src/core/commandlog.mjs` (`serializeLog`/`parseLog`/`replay` from a setup, an out-of-order entry refused), and `serializeState` gaining optional `tick:` first line and `unit:` lines with `count` in the key and a duplicate refused. `tests/unit/commands.test.mjs` (5) and `tests/unit/simulation.test.mjs` (7) cover A1-A4, the idle settlement, the second end-step and the predicate. Ten mutations each fail their own test, tabulated in the plan. Gate 157/157, `REVIEW` round 1 |
+
 Pushes by hand: `23f29a4` to `agent/architect` and `c5c5ac6` to `main` at 09:12 UTC+2 on 2026-12-07,
 the plan turn's two refs; `e7756d6` and the status commit after it, in the same turn; `7ad9212` to
 `agent/architect` and `0811af9` to `main` at 09:19, the revision turn's two refs; `441cebf` to
@@ -182,6 +184,7 @@ fixes and T-009's plan; `cd5b69e` to `agent/architect` and `7f617fa` to `main` a
 `agent/architect` and `d1f37c3` to `main` at 10:38, T-010's code round; `e1736df` to `main` at 10:42,
 T-010's follow-up; `9eaf676` to `agent/architect` and `f2210db` to `main` at 10:43, T-011's plan; `9eb1d40` to
 `agent/architect` and `282d22a` to `main` at 10:54, T-011's plan revision 2; `4cd0943`, `57caa11` and
-the D-007 clarification to `main` at 10:55, the task-file citation correction and its approval record.
+the D-007 clarification to `main` at 10:55, the task-file citation correction and its approval record;
+`f97447a` to `agent/architect` and `2de395d` to `main` at 11:00, T-011's code round.
 The orchestrator's own push failed again on both refs, with `could not read Username for
 'https://github.com'` - the credentials gap Main owns is still open.
