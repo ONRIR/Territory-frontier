@@ -731,9 +731,22 @@
           "role": "architect",
           "state": "IMPLEMENTING",
           "round": 1
+        },
+        {
+          "at": "2026-12-07T09:03:01.193Z",
+          "event": "review-base",
+          "base": "70834e2ed59fd398d7acbc3c650107e4de9c3bf0",
+          "candidate": "f97447a0e8ed8d265168e079436ac23d81593976"
+        },
+        {
+          "at": "2026-12-07T09:03:01.198Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 1
         }
       ],
-      "reviewBase": null
+      "reviewBase": "70834e2ed59fd398d7acbc3c650107e4de9c3bf0"
     },
     "T-012-land-combat": {
       "id": "T-012-land-combat",
