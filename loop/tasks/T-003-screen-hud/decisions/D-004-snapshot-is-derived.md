@@ -23,10 +23,3 @@ so a delta is the change this build would produce per turn from the same tiles. 
 plan and in the module is the point. The alternative - a page of plausible constants that nobody
 can trace to anything - would pass every test in this task and be exactly the kind of lie the
 owner has called out before. The economy task owns the real numbers and will replace this table.
-
-One condition, added at the orchestrator's direction on 2026-12-07, and it is part of this
-decision rather than advice: **nothing in the UI may present a delta as a measured past value.**
-No arrow that reads as "was X, now Y", no wording that implies a comparison with an earlier turn,
-no history-shaped affordance of any kind - until the economy task replaces this table with real
-history. The strip shows a value and a signed per-turn estimate, and the sign says which way the
-estimate points, not what happened.

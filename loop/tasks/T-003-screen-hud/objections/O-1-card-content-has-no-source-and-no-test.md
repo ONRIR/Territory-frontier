@@ -1,0 +1,57 @@
+# O-1 - The nation card's content has no source and no proving test
+
+Status: OPEN
+Raised by: reviewer
+Round: 0
+Target: plan
+Severity: major
+
+Reason: A6 says the nation card "shows the selected nation's name, population, income per turn,
+manpower and stability, and its five build buttons". Three things are missing from the plan, and
+each one alone would let the code round pass with a card that shows nothing.
+
+First, there is no source for four of the five fields. The model has no nation name, no manpower,
+no stability and no income: `src/core/map.mjs` gives each tile `{ q, r, terrain, population,
+resource }`, and `src/core/ownership.mjs` is a tile-key map of player ids. D-004 documents a
+derivation for the six strip resources and says nothing about the card's fields, and the plan's
+snapshot API returns `selected` without saying what is inside it. An implementation that has to
+invent them will invent them, and the plan is the only place the invented values could be
+declared and explained.
+
+Second, the A6 test in the test plan is a geometry test: "the card, the action bar and the rail
+carry their entries with hit rectangles inside their own panel ... every hit rectangle inside its
+own panel and overlapping no other hit rectangle". A card drawn with five empty rectangles in the
+right places passes it. That is exactly the failure the owner named: a panel that "carries"
+something has to draw the something.
+
+Third, the drawn-text test in `hud-draw` covers only the title, the turn number and the three
+control labels (A9, A10, A11). Nothing asserts that the card's five values, the five build button
+labels, the action bar's five entries or the rail's five buttons are drawn as text at all.
+
+Evidence: `plan.md`, the snapshot API (`buildSnapshot(...) -> { turn, resources[6], nations[<=8],
+selected, toast }` - no shape for `selected`), the A6 test bullet under `hud-content`, and the
+hud-draw bullet "every string a panel carries is a drawn text element with that content (A9, A10,
+A11) - the title, the turn number and the three control labels". D-004's table lists population,
+money, power, tanks, ships and planes only. `src/core/map.mjs` and `src/core/ownership.mjs` as
+above. `acceptance.md` A6.
+
+Proposed fix:
+
+1. Give `selected` an exact shape in the plan and in `snapshot.mjs`:
+   `{ id, name, color, population, incomePerTurn, manpower, stability }`.
+2. Add a documented derivation table for it, the same way D-004 does for the strip, one row per
+   field. Population and income can come from the owned tiles (population sum; the money delta the
+   plan already defines). Manpower and stability cannot be derived from anything in the model yet,
+   so declare them as documented placeholders - a stated function of owned tiles, or a fixed value
+   per nation with a comment saying the economy task replaces it - and say in the plan that they
+   are placeholders, the way D-004 already says the deltas are estimates.
+3. Pin the strings: the five card field labels, the five build button labels, the action bar's
+   five entries, the rail's five buttons, and the game's title for A9. A label the test can look
+   for is a label the code cannot silently drop.
+4. Extend the A6 proving test so it asserts content, not only geometry: each of the five card
+   fields appears as a drawn `<text>` element carrying its label and its formatted value, and each
+   of the five build buttons, five action-bar entries and five rail buttons is a drawn text
+   element with its label. Add a negative case - a snapshot missing one card field must fail that
+   test - so the test cannot pass on an empty card.
+
+That keeps the criterion's word "shows" measurable without touching `acceptance.md`.

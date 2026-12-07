@@ -161,17 +161,32 @@
     },
     "T-003-screen-hud": {
       "id": "T-003-screen-hud",
-      "state": "PLAN",
-      "round": 0,
-      "returnTo": null,
-      "candidate": null,
+      "state": "CHANGES_REQUESTED",
+      "round": 1,
+      "returnTo": "PLAN_REVIEW",
+      "candidate": "5016ae5ff5ead308ad780459af9b4e3c60128c50",
       "gate": null,
       "history": [
         {
           "at": "2026-12-07T04:40:48.942Z",
           "event": "task-registered"
+        },
+        {
+          "at": "2026-12-07T04:51:52.923Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "PLAN",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T04:57:19.325Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 0
         }
-      ]
+      ],
+      "reviewBase": null
     },
     "T-004-map-overlays": {
       "id": "T-004-map-overlays",

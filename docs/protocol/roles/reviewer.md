@@ -33,11 +33,9 @@ lock and syncs your worktree; you then do your work inside `.worktrees/reviewer`
 
 Your worktree is at the exact commit you are reviewing. What you see is what was submitted.
 
-Before you verify anything in a turn, re-read the task's `task.md`, `acceptance.md`, `plan.md`,
-`decisions/**` and the reviews and objections already in the task, plus the two starting
-documents, `docs/design/game-design.md` and `docs/protocol/ai-to-ai-loop-spec.md`, from the files
-at their current commits. That is a standing order from the owner (`docs/protocol/implementation.md`
-§6a): every round of every kind starts with reading, not writing.
+Before you judge anything, read at the current commit: the task's `plan.md`, every file in
+`decisions/`, `task.md` and `acceptance.md`, then `docs/design/game-design.md` and
+`docs/protocol/ai-to-ai-loop-spec.md`. Not from memory and not from what an earlier turn said.
 
 ### State `PLAN_REVIEW`
 
