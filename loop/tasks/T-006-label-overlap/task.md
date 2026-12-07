@@ -23,6 +23,13 @@ box has to have all four corners on tiles its own nation owns, and compact terri
 interleave keep two such boxes apart. It becomes visible where territories interleave, which is
 where the map is heading - so the fix comes with a map built to interleave.
 
+Measuring it before the plan round found a second half to the defect: the mixed comparison is not
+only blind to real overlaps, it also rejects pairs that do not overlap. On the demo it refuses
+p2's candidates at 12,14 and 12,15 - p1's *screen* box happens to intersect them in *world*
+coordinates - and pushes the label to 12,11. So the fix moves that label to 12,14, which is where
+it belongs; the measurement is in `evidence/guard-in-mixed-space.txt` and A2 asks for what the fix
+can prove rather than for an unchanged page.
+
 ## In scope
 
 1. **One space in `src/render/overlay.mjs`**: `placed` holds the box as computed, in world
@@ -45,8 +52,8 @@ where the map is heading - so the fix comes with a map built to interleave.
 
 - ES modules, no dependencies, no build step beyond `demo/build.mjs`.
 - Determinism: the same viewport and snapshot still produce a byte-identical SVG.
-- The demo's own drawing must not move: the guard never fires on it, so its page is byte-identical
-  before and after the fix.
+- The demo's border and icon layers must not move, and its labels must stay correct. Its label
+  placement does move, because the mixed comparison was rejecting a placement that is right.
 
 ## Definition of done
 

@@ -1,0 +1,39 @@
+What the guard does today, measured before the fix
+==================================================
+
+Measured on the demo at 844x390 (fitCamera, padding 8) with the code as merged in fc8ebc1, by
+logging every guard decision in `nationLabels` and every accepted candidate.
+
+    ACCEPT      p1 4,13  (3 columns)
+    NOTOWNED    p2 12,13
+    GUARD-REJECT p2 12,14  candidate world {"x":412.23,"y":272.00,"w":70.67,"h":27.20}
+                           placed          {"x":357.22,"y":273.20,"w":70.67,"h":27.20}   <- screen
+    NOTOWNED    p2 13,13
+    NOTOWNED    p2 11,13
+    NOTOWNED    p2 13,14
+    NOTOWNED    p2 11,14
+    NOTOWNED    p2 12,12
+    NOTOWNED    p2 13,12
+    GUARD-REJECT p2 12,15  candidate world {"x":424.01,"y":292.40,"w":70.67,"h":27.20}
+    NOTOWNED    p2 11,12
+    NOTOWNED    p2 13,15
+    NOTOWNED    p2 14,13
+    NOTOWNED    p2 11,15
+    NOTOWNED    p2 14,14
+    NOTOWNED    p2 10,13
+    NOTOWNED    p2 10,14
+    ACCEPT      p2 12,11
+
+Two things follow, and the second is the one O-6 did not say:
+
+1. The comparison is between a screen box and a world candidate, so it cannot be relied on to see
+   a real overlap. On a map whose territories interleave (a column pattern of p2,p2,p1,p1 on a
+   14x9 grid) two label boxes are drawn overlapping while the guard reports nothing.
+2. It is not inert: it also rejects pairs that do not overlap. 12,14 and 12,15 are rejected on the
+   demo today because p1's *screen* box (357..428, 273..300) happens to intersect those candidates
+   in *world* coordinates (412..483, 272..299), and the nation is pushed to 12,11 instead.
+
+So the fix moves the demo's p2 label from 12,11 to 12,14 - a correct placement that the mixed
+comparison was refusing. That is why the acceptance criterion says the border and icon layers must
+stay byte-identical and the label layer must stay correct, rather than the whole page being
+byte-identical: it cannot be, and the movement is the fix working.
