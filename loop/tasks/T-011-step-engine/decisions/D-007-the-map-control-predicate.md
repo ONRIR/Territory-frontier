@@ -34,6 +34,14 @@ and every byte comparison from T-001 to T-010 are untouched by it.
   and expansion takes land), so requiring every tile would make the predicate unreachable.
 - **Two or more nations own tiles** - `null`, whatever the proportions.
 
+**Read this before you decide a match is over - T-012's conquest, T-013's AI, T-014's screen.** Because
+the predicate is the owner's exactly, a match with one nation reads as controlled from tick 0: that nation
+owns every owned tile the moment it owns one. So a caller that ends a match on `mapController(...) !== null`
+must also know how many nations the match has, and must not end a one-nation match. His rule is about a
+nation taking the map from another, not about a match that never had one. The end-of-match commands - a
+surrender, a peace vote - land with T-014's screen and are not modelled here; this predicate is the check
+they will call, and it is the only place a "does one nation hold everything" question is answered.
+
 **The consequence, stated rather than hidden.** A one-nation match answers with that nation from tick 0,
 because it owns every owned tile the moment it owns one. That is the predicate the owner asked for, not a
 bug, and it means a caller deciding "the match is over" must also know how many nations the match has.
