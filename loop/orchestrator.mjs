@@ -61,7 +61,7 @@ import { refusesReviewerFieldEdits, objectionFieldChanges, objectionStrayFields,
 import { refusesCriterionEdits, acceptanceFileChanges, ACCEPTANCE_FILE, ACCEPTANCE_REFUSAL } from './lib/acceptance-guard.mjs';
 import { landingRefusal, boardTransitionRefusal, stateSyncRefusal } from './lib/landing-guard.mjs';
 import { landReviewArtifacts, gateLogHeader } from './lib/review-landing.mjs';
-import { shouldSkipSecondGate, gateSkipLog } from './lib/gate-skip.mjs';
+import { maySkipSecondGate, gateSkipLog } from './lib/gate-skip.mjs';
 
 const GATE_CMD = [CFG.gate.command, ...CFG.gate.args]
   .map((part) => (part.includes('*') ? `"${part}"` : part))
@@ -782,6 +782,9 @@ function cmdSubmit(role, opts) {
   const before = task.state;
   let gateNote = 'not run';
   let verdictNote = '';
+  // The reviewer's own gate, kept in this scope: the skip below needs its summary and its log, and the gate
+  // itself is declared inside the reviewer branch.
+  let reviewerGate = null;
 
   if (role === 'architect') {
     if (!readPlan(task.id, wt)) die(`Refused: loop/tasks/${task.id}/plan.md is missing in your worktree.`);
@@ -862,6 +865,7 @@ function cmdSubmit(role, opts) {
         }
         candidateGateSummary = task.gate ? task.gate.summary : null;
         const gate = runGate(wt, task.id, `gate-r${task.round}-reviewer`);
+        reviewerGate = gate;
         task.gate = { status: gate.ok ? 'PASS' : 'FAIL', at: nowIso(), log: gate.logRel, summary: gate.summary };
         if (!gate.ok) {
           task.history.push({ at: nowIso(), event: 'gate-failed', role, state: task.state, summary: gate.summary });
@@ -887,20 +891,26 @@ function cmdSubmit(role, opts) {
         // tree - one file the reviewer did not gate - and the second gate runs as it always did.
         const gatedTree = git(['rev-parse', 'HEAD^{tree}'], wt).trim();
         const mergedTree = git(['rev-parse', 'HEAD^{tree}'], ROOT).trim();
+        // A-012: the whitelist decides, not a judgement about which files matter. A difference that cannot
+        // be computed is passed as null, and null is never a skip.
+        const diffed = git(['diff', '--name-only', gatedTree, mergedTree], ROOT, { allowFail: true });
+        const differingPaths = typeof diffed === 'string' ? diffed.split('\n').map((line) => line.trim()).filter(Boolean) : null;
+        const skipDecision = maySkipSecondGate({ gatedTree, mergedTree, differingPaths });
         let mainGate;
-        if (shouldSkipSecondGate(gatedTree, mergedTree)) {
+        if (skipDecision.skip) {
           const logRel = `loop/tasks/${task.id}/gate/gate-r${task.round}-main-skipped.log`;
           const logPath = path.join(ROOT, logRel);
           fs.mkdirSync(path.dirname(logPath), { recursive: true });
           fs.writeFileSync(logPath, gateSkipLog({
             gatedTree,
             mergedTree,
-            gatedSummary: gate.summary,
-            gatedLog: gate.logRel,
+            differingPaths: skipDecision.paths,
+            gatedSummary: reviewerGate.summary,
+            gatedLog: reviewerGate.logRel,
             integration: INTEGRATION,
             candidate: head,
           }));
-          mainGate = { ok: true, summary: gate.summary, logRel, skipped: true };
+          mainGate = { ok: true, summary: reviewerGate.summary, logRel, skipped: true };
         } else {
           mainGate = runGate(ROOT, task.id, `gate-r${task.round}-main`);
         }

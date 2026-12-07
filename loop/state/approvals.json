@@ -151,6 +151,21 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 14:37 EET",
       "note": "Skip the gate on the integration branch when the merge produced exactly the tree the reviewer gated - same hash, same content - because the two runs together exceed the command budget an agent gets and a run killed after its merge left the board unmoved. Main's two conditions: the log prints both tree hashes, and a merge that brings anything the reviewer did not gate still runs the second gate, with no exceptions."
+    },
+    {
+      "id": "A-012",
+      "kind": "protected-path change",
+      "paths": [
+        "loop/orchestrator.mjs",
+        "loop/lib/gate-skip.mjs",
+        "tests/unit/orchestrator-gate-skip.test.mjs",
+        "tests/unit/orchestrator-approve.test.mjs"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 14:40 EET",
+      "note": "A-011's strict tree equality almost never held, because the orchestrator writes a board commit after the reviewer syncs. A-012 replaces it with a whitelist and no judgement: skip the integration gate only when every differing path is under loop/state/ or is a gate log; anything else runs both gates; a difference that cannot be computed is never a skip. The log prints both tree hashes and the full differing path list."
     }
   ]
 }

@@ -201,10 +201,17 @@ test('a code-round APPROVE reaches DONE and lands the reviewer\'s work', () => {
   assert.equal(read(root, 'src/thing.mjs'), 'export const thing = 1;\n');
   assert.equal(read(root, 'tests/unit/thing.test.mjs'), CANDIDATE_TEST);
   assert.equal(read(root, 'tests/adversarial/extra.test.mjs'), REVIEWER_TEST);
-  // The gate ran on the integration branch and its count is on the board, with the tree it ran on.
+  // The gate's count is on the board. The log is either the gate that ran on the integration branch or, when
+  // the merge reproduced a tree that differed only in loop state, the skip record naming both hashes (A-012).
   const log = read(root, board.tasks[TASK].gate.log);
   assert.match(board.tasks[TASK].gate.summary, /pass=2 fail=0/, `the gate log says:\n${log}`);
-  assert.match(log.split('\n')[1], /^tree: [0-9a-f]{40} on main$/);
+  if (/main-skipped\.log$/.test(board.tasks[TASK].gate.log)) {
+    assert.match(log, /^skipped:/m);
+    assert.match(log, /gated tree:\s+[0-9a-f]{40}/);
+    assert.match(log, /merged tree:\s+[0-9a-f]{40}/);
+  } else {
+    assert.match(log.split('\n')[1], /^tree: [0-9a-f]{40} on main$/);
+  }
 });
 
 test('an APPROVE from a worktree without the candidate is refused, not landed', () => {

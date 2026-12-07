@@ -506,3 +506,27 @@ Gate on main is 206 tests, 205 pass, 1 fail - the corrected adversarial assertio
 units on it is taken" waits for the capture branch that lands with T-013's round. On `agent/architect`, with
 main merged in, the gate is 211 tests, 0 fail. T-013 itself is untouched and still in REVIEW round 1/4 on
 candidate 3be5b0dfaf; the verb is not part of that round.
+
+## 2026-12-07 14:40 - T-013 DONE, the gate skip landed (A-011), and O-8/O-9/O-10 answered
+
+T-013 is DONE round 1/4, verdict APPROVE, acceptance 4/4, gate PASS 211/211 on both trees. Main `ea52761`;
+the merge that landed the round is `85f1726` - the reviewer's reported `a89ec3c` never reached origin, and the
+candidate was unmerged on main until the operator submit did the merge. The loop's reviewer worktree was
+reset to `origin/agent/reviewer` (`7a40c33`) first; it had been sitting on an unrelated old commit.
+
+`dfb8360` on main is A-011: `loop/lib/gate-skip.mjs` decides whether the integration gate may be skipped when
+the merge reproduced the tree the reviewer gated, `shouldSkipSecondGate` is a pure function over two object
+ids, the skip log prints both hashes, and anything that is not an object id skips nothing. Two tests:
+the pure decision and its log, and an end-to-end fixture where main carries a commit the reviewer never
+gated and both gates run. Gate on main: 213 tests, 0 fail.
+
+The honest limit, in the commit message and here: strict equality only fires when the integration branch's
+tip is an ancestor of the reviewer's branch, and the board commit written after the reviewer syncs breaks
+that. So today's submit ran both gates and this change would not have saved it. The narrower rule - skip when
+every differing path is `loop/state/**` or a gate log - would fire; it is not what was authorised, so it is
+not what landed. It is Main's call.
+
+O-8, O-9 and O-10 are answered in their files and in D-008: `runMatch` records each nation's gold per step and
+A4 asserts over those balances, D-008's A3 table gains a board column and the sentence that each seed builds
+its own map, and D-008 carries A3's replacement criterion as a dated decision quoting the owner. On
+`agent/architect` at `807a212`.
