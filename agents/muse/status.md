@@ -1217,3 +1217,24 @@ HEAD's t016 is byte-identical to the reviewer's `5f8b882` version, so the tree c
 none of mine. The check is behaving exactly as specified (a commit touching the path, made by the architect, is
 refused); the open question is whether it should judge the net content instead of every commit in the range, and that
 is the operator's to rule.
+
+## 2026-12-07 20:07 - T-017 is DONE, the numbers are corrected, and T-017a is the next task
+
+T-017 closed: the reviewer gated 2bcf053b89 (273/273 at that content) and approved, and origin/main carries the state
+at d76ef02. The attribution question the reviewer raised was ruled net-empty ALLOWED, which is what A-046 already
+does, so nothing was tightened.
+
+**A-047 (ed4735a) lands the three corrections of record.** The landscape numbers now come from the polygons the screen
+actually draws rather than a fit computed beside it: at 844x390 the map's drawn rect is [133.44, 8, 577.12, 374],
+which is the layout's own fit, and of the 432 hexes 91 touch a panel, 6 are entirely hidden (all six under the card)
+and 46 have their centre under one, identical at the round's base 28ac89f and at the tip. The old "90 touching, 17
+hidden, 6 under the card and 11 under the action bar" was wrong in the count and in the attribution; the direction
+document's table and sentence are replaced, the correction is stated in the document rather than silently
+overwritten, and the evidence file now carries its own runnable script,
+agents/muse/evidence/t017-landscape-unchanged.mjs. hud-layout's comment said 51.5px where D-006 and the assertion say
+55.8; it is a comment only, no assertion moved.
+
+**A-048 (0314f26) registers T-017a, the merged border and the gliding front as a visual test**, ahead of T-017b and
+the rest of the queue because the owner's choice between a detailed world and a clean stylised board is blocked on
+seeing it on his phone. The acceptance criteria are drafted from the operator's 20:05 order and labelled as drafted
+for him to correct, not as his own words. Next: the plan turn on T-017a.
