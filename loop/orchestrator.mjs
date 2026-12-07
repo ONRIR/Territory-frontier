@@ -592,6 +592,97 @@ function cmdRelease(role) {
   console.log(`Lock released by ${role}.`);
 }
 
+/**
+ * Revise a submission that is already in review, while the reviewer has not started its turn on it.
+ *
+ * T-013 lost a whole round to the gap this closes (O-2): a plan correction was ready on the branch but
+ * PLAN_REVIEW has no verb to resubmit, so the reviewer kept reading the stale candidate and the correction
+ * could only land after a rejection. The owner asked for the verb on 2026-12-07 at 13:50.
+ *
+ * What it may do is narrow on purpose: the role that submitted may move the candidate to a new commit of
+ * its own, the state does not change, the superseded candidate is recorded in the history with the message
+ * that says what the revision corrects, and the gate runs on the new commit before it becomes the candidate.
+ * Once the reviewer has taken its round turn, nothing may move: it has read a candidate, and that candidate
+ * is what it will judge.
+ */
+function cmdRevise(role, opts) {
+  if (!CFG.roles[role]) die(`Unknown role "${role}".`);
+  if (role !== 'architect') {
+    die(`Refused: only the architect revises its own submission; the ${role} answers with a verdict.`);
+  }
+  syncFromOrigin();
+
+  const board = loadBoard();
+  const task = activeTask(board);
+  if (task.state !== 'PLAN_REVIEW' && task.state !== 'REVIEW') {
+    die(`Refused: ${task.id} is ${task.state}; a revision is only for a submission awaiting review.`);
+  }
+
+  const reviewerStarted = (task.history || []).some((entry) => entry.event === 'turn-started'
+    && entry.role === 'reviewer' && entry.round === task.round && entry.state === task.state);
+  if (reviewerStarted) {
+    die(`Refused: the reviewer has already taken its round ${task.round} turn on this submission.\n`
+      + 'It has read a candidate and that candidate is what it will judge; moving it now would move the ground\n'
+      + 'under a review in progress. Answer the verdict instead.');
+  }
+
+  const message = (opts.message || '').trim();
+  if (!message) die('Refused: --message is required. It says what the revision corrects, and the record keeps it.');
+
+  const { worktree } = CFG.roles[role];
+  const wt = path.join(ROOT, worktree);
+  const dirty = git(['status', '--porcelain'], wt).trim();
+  if (dirty) die(`Refused: uncommitted changes in ${worktree}:\n${dirty}\nCommit first - the other side reads commits, not your working directory.`);
+
+  const head = git(['rev-parse', 'HEAD'], wt).trim();
+  if (head === task.candidate) die(`Refused: the branch is at the candidate ${task.candidate.slice(0, 10)} already; there is nothing to revise.`);
+
+  const authorEmail = git(['log', '-1', '--format=%ae', 'HEAD'], wt).trim();
+  const expectedEmail = `${role}@territory-frontier.local`;
+  if (authorEmail !== expectedEmail) {
+    die(`Refused: the commit being submitted is authored by ${authorEmail}, not ${expectedEmail}.\n`
+      + `Only the ${role} can revise the ${role}'s own submission.`);
+  }
+
+  const files = changedFiles(wt, task.candidate);
+  if (!files.length) die(`Refused: nothing changed since the candidate ${task.candidate.slice(0, 10)}.`);
+  assertScope(role, files);
+  assertNotDestructive(files);
+
+  const gate = runGate(wt, task.id, `gate-r${task.round}-${role}-revise`);
+  if (!gate.ok) {
+    task.history.push({ at: nowIso(), event: 'gate-failed', role, state: task.state, round: task.round, summary: gate.summary });
+    saveBoard(board);
+    commitState(`loop(${task.id}): ${role} revision gate FAIL`);
+    pushUp([INTEGRATION]);
+    console.log(`FAIL ${gate.summary} -> ${gate.logRel}`);
+    process.stdout.write(gate.out.split('\n').slice(-40).join('\n') + '\n');
+    process.exitCode = 1;
+    return;
+  }
+
+  const superseded = task.candidate;
+  task.history.push({
+    at: nowIso(),
+    event: 'revision-superseded',
+    role,
+    state: task.state,
+    round: task.round,
+    candidate: superseded,
+    replacement: head,
+    message,
+  });
+  task.candidate = head;
+  task.gate = { status: 'PASS', at: nowIso(), log: gate.logRel, summary: gate.summary };
+  saveBoard(board);
+  commitState(`loop(${task.id}): ${role} revised the candidate in ${task.state} (${head.slice(0, 10)})`);
+  pushUp([INTEGRATION]);
+
+  console.log(`Revised: ${task.id} candidate ${head.slice(0, 10)}, superseding ${superseded.slice(0, 10)} (recorded).`);
+  console.log(`state: ${task.state} round ${task.round} - turn ${roleOwner(task.state) || 'the owner'}`);
+  console.log(`gate: PASS ${gate.summary} -> ${gate.logRel}`);
+}
+
 function cmdSubmit(role, opts) {
   if (!CFG.roles[role]) die(`Unknown role "${role}".`);
   syncFromOrigin();
@@ -1044,6 +1135,7 @@ try {
     case 'packet': cmdPacket(arg0); break;
     case 'turn': cmdTurn(arg0); break;
     case 'submit': cmdSubmit(arg0, opts); break;
+    case 'revise': cmdRevise(arg0, opts); break;
     case 'release': cmdRelease(arg0); break;
     case 'gate': cmdGate(); break;
     case 'verify': cmdVerify(arg0); break;
@@ -1057,6 +1149,7 @@ try {
   packet <role>               the handoff packet for a separate agent: facts, no reasoning
   turn <role>                 take the lock, sync the worktree, print the brief
   submit <role> --message     validate the turn, run the gate, advance the state
+  revise <role> --message     replace a candidate that is still in review, before the reviewer's turn
   release <role>              give the turn back without submitting
   gate                        run the test gate on the integration branch
   verify [task]               check a task's completion conditions

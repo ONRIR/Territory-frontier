@@ -120,10 +120,23 @@
         "tests/adversarial/army-combat-boundaries.test.mjs"
       ],
       "date": "2026-12-07",
-      "commit": "this commit",
+      "commit": "65370f6",
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 14:12 EET",
       "note": "One assertion in one file: the test asserted that a move onto an undefended enemy tile is refused, which the owner's ruling of 12:50 reversed. Authorised because the ruling moved the rule under a test whose owner (the reviewer) cannot act while the task sits in IMPLEMENTING, so the loop had no path. The assertion and the comment beside it changed; the file's structure and its other four tests are untouched."
+    },
+    {
+      "id": "A-010",
+      "kind": "protected-path change",
+      "paths": [
+        "loop/orchestrator.mjs",
+        "tests/unit/orchestrator-revise.test.mjs"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 14:17 EET",
+      "note": "The `revise` verb the owner asked for at 13:50: a role may replace a candidate that is still in review, before the reviewer takes its round turn, recording the revision it superseded. It closes the gap that cost T-013 a whole round (O-2). Landed as one orchestrator: commit on main, not on a role's branch, because an orchestrator: commit is inside the diff base and a role's diff must never contain one."
     }
   ]
 }
