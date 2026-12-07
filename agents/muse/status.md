@@ -921,3 +921,13 @@ Their ids sort after T-017b and after T-018, T-019 and T-020, because those ids 
 ahead of the internal three without renumbering them or an order field, which Main has already refused.
 
 T-016 is still in the reviewer's hands (REVIEW, round 1). T-017 does not yield to the arc.
+
+## Standing instruction, 18:31 EET - the T-021 plan comes out of band
+
+Main's order: the T-021 plan must not wait for the queue to reach T-021. Draft it out of band as a document only -
+counted numbers (source files, test files, criteria re-baselined, each with the command that produced the count) and
+the demonstration on today's engine - and send it to him as a plan, not as a task advance. Slot: in the gap after
+T-017's plan is approved and before T-017's code starts, or after T-017 lands if there is no gap. If doing it there
+would put T-017's renders at risk, say so and it waits. T-017 first, always. He takes the cost to the owner before
+anything in `src/` moves.
+
