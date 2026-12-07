@@ -1243,6 +1243,13 @@
         {
           "at": "2026-12-07T14:18:25.111Z",
           "event": "task-registered"
+        },
+        {
+          "at": "2026-12-07T16:52:27.567Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "PLAN",
+          "round": 0
         }
       ]
     },
