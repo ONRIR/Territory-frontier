@@ -212,6 +212,13 @@
           "role": "reviewer",
           "state": "PLAN_REVIEW",
           "round": 2
+        },
+        {
+          "at": "2026-12-07T05:21:44.062Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "IMPLEMENTING",
+          "round": 2
         }
       ],
       "reviewBase": null
