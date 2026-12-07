@@ -1,6 +1,6 @@
 # O-11 - A4 is asserted against the viewport, not against the panels
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: code
@@ -42,3 +42,8 @@ The mutation you ran now fails, at both viewports, and I ran it again: `layoutCa
 `panel.y + PAD - 30`, then `node --test tests/unit/screen-arrangement.test.mjs` reports
 `"AURORA" is drawn outside the card panel: x=20 y=530.5 w=37.2 h=10 is not inside x=0 y=554 w=160 h=211`
 (390x844) and `x=18 y=268.15 w=33.48 h=9 is not inside x=0 y=292 w=186 h=98` (844x390), 2 pass 2 fail. Reverted.
+
+## Resolution
+
+Resolved by: `tests/unit/screen-arrangement.test.mjs` at `e4bd2083bc`, and the mutation that used to pass.
+The drawing now groups each panel in a `<g data-panel="...">` and every hit carries the panel it belongs to, so the test checks each drawn string and each hit rectangle against its own panel's rectangle, and checks the seven panel rectangles pairwise at both viewports. My own mutation - `layoutCard`'s contents starting 30 px above their own panel, which stayed green at 2 pass 0 fail last round - now fails the file at 2 pass 2 fail.

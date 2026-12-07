@@ -1,6 +1,6 @@
 # O-13 - A1's byte-identity clause cannot be met, and the test normalises it away
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: code
@@ -40,3 +40,8 @@ the turn the step advances`, 1 pass 1 fail. Reverted.
 unchanged apart from the turn the step advances", as he did for A3 at 14:03. When he answers, the only change
 left is that clause's wording in `acceptance.md`, which is the requester's file and not mine to edit; the test
 already asserts the wording he is being asked to approve.
+
+## Resolution
+
+Resolved by: `loop/tasks/T-014-playable-screen/decisions/D-007-a1s-clause-says-unchanged-apart-from-the-turn.md`, the reworded A1 in `acceptance.md` (commit `f8451a1`, A-017), and `tests/unit/screen-build.test.mjs`.
+The clause now says the drawn screen is unchanged apart from the turn the step advances, which a step-based engine can meet, and the test asserts it directly: every string that prints the turn advanced by exactly one, the count of those strings did not change, and the drawing with only those strings removed matches byte for byte. Mutation: a refused step that draws one extra string fails the file, 1 pass 1 fail. The wording is what I asked for and the delegation is recorded with its time and its route.

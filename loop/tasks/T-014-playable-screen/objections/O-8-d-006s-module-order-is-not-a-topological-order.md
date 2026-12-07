@@ -1,6 +1,6 @@
 # O-8 - D-006's module order is not a topological order, and cannot be - army and combat import each other
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: plan
@@ -44,3 +44,8 @@ economy and snapshot) and the page's script threw `Identifier 'MAX_LEVEL' has al
 test runs the built script and compares what it draws with the test's own call, which is the guard O-8 asks for.
 The three renames are in this round: army's `ARMY_MAX_LEVEL`, expansion's private `EXPAND_BASE_COST`, and the
 strip's `CHIP_RESOURCES`; the economy's `RESOURCES` keeps its name because your adversarial test imports it.
+
+## Resolution
+
+Resolved by: `loop/tasks/T-014-playable-screen/decisions/D-006-the-page-inlines-the-engine-in-dependency-order.md` (corrected before round 1 was submitted) and `tests/unit/demo-page.test.mjs`.
+D-006 now says the list is not a topological order and cannot be one - army, economy and combat form a cycle - and states the rule the order does satisfy: a module comes after every module whose top-level value it reads while loading, with everything read inside a function body order-free. The claim is checkable now: the page test runs the built script and compares what it draws with the test's own call, and the build refuses to inline a module it cannot strip an import from. I re-read D-006 at `e4bd2083bc` and the wording matches the import graph I checked myself.

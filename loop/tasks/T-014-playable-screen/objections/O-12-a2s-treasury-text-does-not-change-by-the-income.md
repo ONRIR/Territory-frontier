@@ -1,6 +1,6 @@
 # O-12 - A2's treasury text does not change by the income, because the economy charges upkeep twice
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: code
@@ -47,3 +47,8 @@ settlement's reported net are **different** numbers - so the test that guards th
 that says T-015 has landed. Mutation that must fail it, and does: `const goldDelta = null` (the delta back to the
 settlement's forecast) gives `the money chip does not print the movement the ledger made (+24)`, 0 pass 1 fail.
 Reverted.
+
+## Resolution
+
+Resolved by: `tests/unit/screen-step.test.mjs` and the round-2 correction in `D-005`.
+`demoScreen` reads the starting balance before it steps and the snapshot takes the movement as its delta, so the chip's value and its delta describe the same change. A2 asserts the drawn delta against the two balances the test holds rather than against the settlement's report, and asserts the two numbers still differ so T-015 has an alarm. Mutation: putting the chip's delta back to the settlement's net fails the file, 0 pass 1 fail. The engine is untouched and T-015 owns the double charge.
