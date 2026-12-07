@@ -1424,9 +1424,9 @@
     },
     "T-017a-the-merged-border-visual-test": {
       "id": "T-017a-the-merged-border-visual-test",
-      "state": "PLAN_REVIEW",
-      "round": 0,
-      "returnTo": null,
+      "state": "CHANGES_REQUESTED",
+      "round": 1,
+      "returnTo": "PLAN_REVIEW",
       "candidate": "ca2d68e66e55c896bd654558130b9142460a07a5",
       "gate": null,
       "history": [
