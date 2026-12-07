@@ -96,3 +96,57 @@ test('A2: with an army in the state, the card, the chip and the ledger still pri
   assert.equal(one(after.svg, 'data-resource="money" data-part="value"'), formatValue(after.state.ledger.balanceOf('p1')),
     'the chip is not the ledger balance');
 });
+
+test('A4: the chip prints the movement a settlement made, and the forecast only when none ran at all', () => {
+  // T-016's O-15: the fallback used to be decided by the number (`movement === 0 ? null : movement`), so a step
+  // that legitimately netted nothing was indistinguishable from no step at all and the chip printed the nation's
+  // forecast where the truth was 0. Since T-015 the forecast and the settlement's net are the same arithmetic, so
+  // a zero-net settlement cannot tell the two readings apart - it draws 0 either way. The state that can is
+  // another nation's `end-step` with this one selected: p1's balance does not move, and its forecast is 47.
+  const state = demoState();
+  const before = demoScreen({ state, viewport: VIEWPORT });
+  const goldBefore = state.ledger.balanceOf('p1');
+  const after = demoScreen({ state, viewport: VIEWPORT, commands: [{ type: 'end-step', playerId: 'p2' }] });
+
+  const settlement = after.outcomes.find((entry) => entry.type === 'end-step' && entry.playerId === 'p2');
+  assert.ok(settlement && settlement.ok, 'p2 did not settle, so this state does not discriminate');
+  assert.equal(settlement.income.gold, 62, "p2's settlement does not net 62 on the demo state");
+
+  const movement = after.state.ledger.balanceOf('p1') - goldBefore;
+  assert.equal(movement, 0, 'p1 moved gold, so this state cannot tell the two readings apart');
+
+  // The state discriminates before anything about the drawing is asserted: with no step the chip draws p1's
+  // forecast, 47, and the two readings print different numbers.
+  assert.equal(one(before.svg, 'data-resource="money" data-part="delta"'), formatDelta(47),
+    "p1's forecast is not 47, so the two readings would print the same number and this test would prove nothing");
+  assert.notEqual(formatDelta(47), formatDelta(0), 'the two readings print the same number on this state');
+
+  assert.equal(one(after.svg, 'data-resource="money" data-part="delta"'), formatDelta(0),
+    "the chip printed the forecast for a nation whose balance did not move while another nation's settlement ran");
+  assert.equal(one(after.svg, 'data-resource="money" data-part="value"'), formatValue(goldBefore),
+    "the chip's value moved, so this state cannot tell the two readings apart");
+});
+
+test('A4: a settlement that nets exactly zero draws 0, and the balance it describes did not move', () => {
+  // The second assertion O-1 asked for, and nothing more: this state's forecast is 0 as well, so on its own it
+  // proves nothing about the fallback. What it does prove is that a real settlement reporting a net of zero moves
+  // the ledger by zero - so the `0` the test above asserts is the movement and not a coincidence.
+  const state = demoState();
+  state.taxLevels.p1 = 'medium';
+  let zeroNet = null;
+  for (let count = 0; count <= 200 && zeroNet === null; count += 1) {
+    const candidate = demoState();
+    candidate.taxLevels.p1 = 'medium';
+    candidate.units.push({ playerId: 'p1', type: 'infantry', count });
+    const before = candidate.ledger.balanceOf('p1');
+    const stepped = demoScreen({ state: candidate, viewport: VIEWPORT, commands: [{ type: 'end-step', playerId: 'p1' }] });
+    const outcome = stepped.outcomes.find((entry) => entry.type === 'end-step' && entry.playerId === 'p1');
+    if (outcome && outcome.ok && outcome.income.gold === 0) {
+      zeroNet = { count, movement: stepped.state.ledger.balanceOf('p1') - before, drawn: one(stepped.svg, 'data-resource="money" data-part="delta"') };
+    }
+  }
+  assert.ok(zeroNet, 'no army size in 0..200 makes the settlement net zero, so the search or the arithmetic is wrong');
+  assert.equal(zeroNet.movement, 0, 'a settlement that reports a net of zero moved the balance');
+  assert.equal(zeroNet.drawn, formatDelta(0), 'a settlement that netted zero did not draw 0 as its delta');
+  assert.equal(state.ledger.balanceOf('p1'), demoState().ledger.balanceOf('p1'), 'the search leaked state into the demo');
+});
