@@ -682,10 +682,10 @@
     },
     "T-011-step-engine": {
       "id": "T-011-step-engine",
-      "state": "PLAN",
+      "state": "PLAN_REVIEW",
       "round": 0,
       "returnTo": null,
-      "candidate": null,
+      "candidate": "9eaf676698f4f7fd79e2acfe5895730bf258750c",
       "gate": null,
       "history": [
         {
