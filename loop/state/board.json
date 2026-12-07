@@ -1250,8 +1250,16 @@
           "role": "architect",
           "state": "PLAN",
           "round": 0
+        },
+        {
+          "at": "2026-12-07T16:54:29.086Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 0
         }
-      ]
+      ],
+      "reviewBase": null
     },
     "T-018-churn-and-stalemate": {
       "id": "T-018-churn-and-stalemate",
