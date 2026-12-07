@@ -356,3 +356,40 @@ Same discipline as every other verb: the refusal is the test, and the record it 
 Also carried forward: when the round-0 plan verdict is an APPROVE, the code round's first paragraph says
 that the undefended-tile ruling is in the records and that the code round carries it, so the reviewer sees
 the rule it is approving against.
+
+## T-013 plan revision 3, 2026-12-07 13:40 EET
+
+R-0-plan rejected revision 1 on two majors and four minors. All six answered under `## Architect response`
+in their own files, and every one of them was right:
+
+- O-1, the harness. D-004 had both nations deciding from one snapshot while D-002 rested on the second
+  nation seeing the first's orders, so A2 was unreachable as specified and my own probe proved it: 45
+  refusals in one step at budget 400 is the same-state case. The signature is now
+  `decide(state, playerId, seed, pending)`, the harness decides in order and accumulates `pending`, D-002
+  says why the parameter exists, and A2's test gains a step where both nations want the same tile.
+- O-2, the ruling. The candidate under review was revision 1, which still asked the question; revision 2
+  answered it on the branch but was never the candidate because there is no verb to resubmit inside
+  PLAN_REVIEW. D-007's status now reads "decided by the requester's ruling of 2026-12-07 12:50 EET", the
+  attribution is the operator's with the owner setting the win condition only, and the risk entry is what
+  is true now.
+- O-3: `tax: 'medium'` is gone from the harness call; `createState` takes no tax level and every nation
+  starts at `DEFAULT_TAX` in `state.taxLevels`.
+- O-4: the land rush is now measured at the harness's own budget. Step 8 at 150 (unowned land reaches 0),
+  step 6 at 400. The "about step 15" sentence was a number no probe printed.
+- O-5: the reserve is the second positional argument and every row prints the invocation that reproduces
+  it, so `... 150 0`, `... 150 100`, `... 150 200` are three settings of one script.
+- O-6: two probe scripts, because the branch carries two. The third was deleted before the plan was
+  written and the sentence was not updated with it.
+
+Submitted as PLAN_REVIEW round 1/4, candidate `8c75bc4`, gate 203/203 on the candidate tree.
+
+Pushes this turn, all by hand:
+
+| Branch | Range | What |
+|---|---|---|
+| `agent/architect` | `f6e263c..8c75bc4` | revision 3, the six answers, the probe fixes |
+| `main` | `0d1d059..55255da` | the T-013 turn lock, without which `submit` refuses |
+| `main` | `55255da..f1d4ade` | the board's `CHANGES_REQUESTED -> PLAN_REVIEW`, printed by `submit` |
+
+The reviewer's lateness on round 0 was its own: it read the board without fast-forwarding, twice, and has
+put the fetch at the top of its wake prompt. Nothing in the loop needed fixing for it.

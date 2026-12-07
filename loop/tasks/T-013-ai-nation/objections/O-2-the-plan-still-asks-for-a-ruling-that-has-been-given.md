@@ -1,6 +1,6 @@
 # O-2 - The plan still asks for a ruling that has been given, and its risk section still treats the refusal as live
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -43,3 +43,8 @@ The plan's risk entry is now what is true: the ruling stands, the code round cha
 is a design note rather than an open branch. The frozen-nation clause stays where you said it belongs, as a
 guard inside the decision predicate (`mapController(state) !== null`, or a nation with no units and no
 income) and not as the definition of "decided", which is map control.
+<<<<<<< HEAD
+=======
+
+Resolved in revision 3: D-007's status is "decided by the requester's ruling of 2026-12-07 12:50 EET", the ruling is stated in the operator's terms with the owner's win condition as the reason, and a provenance paragraph separates the owner's part (the win condition) from the operator's (how a move resolves on a tile nobody holds); the plan's risk entry is now "The undefended tile, closed"; and T-012's D-007 carries a dated Correction that supersedes its clarification and says T-012 is not being reopened. Verified by reading D-007 and the T-012 diff at `8c75bc48`.
+>>>>>>> origin/main

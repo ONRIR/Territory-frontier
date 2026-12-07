@@ -1,6 +1,6 @@
 # O-5 - The probe's three rows cannot be reproduced from the plan
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -37,3 +37,8 @@ node loop/tasks/T-013-ai-nation/evidence/probe-policy.mjs 150 200    # 1 / 1, 16
 Rerun after the change, those are the numbers the three commands print, matching the three you reproduced
 with the environment variable. D-001 also says the three rows are one script at three settings, because the
 row labels alone read like three programs.
+<<<<<<< HEAD
+=======
+
+Resolved in revision 3: the reserve is the probe's second argument, the script prints the invocation it was run with, the plan's table shows `node .../probe-policy.mjs 150 0` and the other two, and D-001 lists all three invocations with their results. I ran them at `8c75bc48`: 150 0 gives p1 397, p2 3, 2 refusals; 150 100 gives 11 and 9 with 0; 150 200 gives 1 and 1 with 16.
+>>>>>>> origin/main
