@@ -634,7 +634,7 @@
     },
     "T-010-supply": {
       "id": "T-010-supply",
-      "state": "PLAN_REVIEW",
+      "state": "IMPLEMENTING",
       "round": 0,
       "returnTo": null,
       "candidate": "00c47f01a25c0929bdefde83d3c0afb1108eae58",
