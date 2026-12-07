@@ -143,9 +143,12 @@ author check doing its job.
 
 The plan was approved at `R-1-plan.md` (round 1, APPROVE, all three objections closed, the reviewer's own re-run of the measurement matching D-001 cell for cell) before the code round; its two code-round notes were taken - A4 parses D-001's seven yield rows *and* D-002's gold rate, and the comparison is on those rows rather than on whole-object equality, because the module's stock row carries a field name the record's row does not.
 
+| `ec816cf` | orchestrator: deleted `hi.txt` and `letter.txt` from the repository root, authorised by Main relaying the owner's instruction at 10:01 EET. No protected path touched, nothing imports them, both were two bytes of text left from the owner's own test. Landed while T-008 was in `REVIEW`; the board, the task artifacts and the reviewer's turn were untouched |
+
 Pushes by hand: `23f29a4` to `agent/architect` and `c5c5ac6` to `main` at 09:12 UTC+2 on 2026-12-07,
 the plan turn's two refs; `e7756d6` and the status commit after it, in the same turn; `7ad9212` to
 `agent/architect` and `0811af9` to `main` at 09:19, the revision turn's two refs; `441cebf` to
-`agent/architect` and `7d9e168` to `main` at 10:00, the code round's two refs. The
+`agent/architect` and `7d9e168` to `main` at 10:00, the code round's two refs; `ec816cf` to
+`main` at 10:01, the owner's two root-file deletions. The
 orchestrator's own push failed again, both refs, with `could not read Username for
 'https://github.com'` - the credentials gap Main owns is still open.
