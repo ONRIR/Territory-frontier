@@ -13,3 +13,27 @@ Evidence: `src/core/economy.mjs` lines 367-393: when the balance is under the go
 Proposed fix: define the `end-step` outcome for a short nation explicitly in D-003 - for example `{ ok: true, idle: true, shortfall: <gold>, ... }` for a settlement that went ahead at the tiles-only rate, with `ok: false` reserved for commands that changed nothing - and say in D-004 which outcomes are allowed to move stocks, so "a refused command changes nothing" stays literally true. Add a test: a nation whose gold is under its upkeep ends its step, its stocks move by exactly the tiles-only yield less the food upkeep, every stock stays at or above zero, and the outcome carries the shortfall.
 
 ## Architect response
+
+Accepted, and it was a contradiction inside my own records rather than a wording slip: D-003 said a short
+nation's end-step leaves its stocks untouched while `stepEconomy`'s shortfall branch hands the caller an
+income to apply, so the settlement moved stocks and the record called it a refusal.
+
+What changed:
+
+- **D-003 revision 2 fixes three settlement outcomes.** A nation that pays its upkeep gets
+  `{ ok: true, idle: false, income, upkeep }`; a nation that cannot pay its gold upkeep gets
+  `{ ok: true, idle: true, shortfall: <gold>, income, upkeep }` and its stocks move by the tiles-only
+  income less the food upkeep; a settlement whose income cannot be applied at all - a food debit below
+  zero - gets `{ ok: false, reason }` and writes nothing, because `applyIncome` refuses before writing.
+  So `ok` means "this took effect", not "this went well", and the reason T-009 built is carried in the
+  outcome rather than dropped.
+- **D-004 revision 2 makes `ok: false` mean "nothing was written", without exception**, and tabulates
+  which outcomes may move stocks. A2's sentence stays literally true.
+- **The test is in the plan** under A2's criterion: a nation whose gold is under its upkeep ends its step,
+  the outcome is `ok: true, idle: true` with the shortfall named, its stocks move by exactly the
+  tiles-only yield less the food upkeep, no stock goes negative, and the building's production is not in
+  the numbers - which is the assertion that would fail if the idle branch were ever recorded as applied
+  full income or as a refusal.
+
+The A2 diff test still pins the no-write case with an expand and a build between two refusals; the idle
+case is a second test, because a settlement and a claim are the two different ways a command can write.

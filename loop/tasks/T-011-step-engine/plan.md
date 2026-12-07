@@ -1,6 +1,7 @@
 # T-011 plan - the step engine: one deterministic step, and a log that replays it
 
-Revision 1, 2026-12-07. Fourth task of RUN-002. Candidate worktree `.worktrees/architect`.
+Revision 2, 2026-12-07. Fourth task of RUN-002. Answers R-0-plan's four objections in the records and
+adds the owner's map-control predicate this task was assigned. Candidate worktree `.worktrees/architect`.
 
 ## What the task asks for
 
@@ -10,6 +11,19 @@ log produce the same bytes, so a match can be replayed and later run inside a se
 criteria: one step and byte-identical determinism, refusals that change nothing and do not stop the
 rest, a replayable log that round-trips, and a byte form that carries the tick, the buildings, the
 stocks and the units.
+
+## What changed in revision 2
+
+- **O-1**: a settlement that goes idle is an *applied* settlement with a shortfall, not a refusal. The
+  outcome shapes are now fixed in D-003 and D-004 says exactly which outcomes may move stocks.
+- **O-2**: `mapController({ map, ownership })`, the owner's win-condition predicate, is in the plan, in
+  D-007, and in the test list. It is derived, so it is in neither the state nor the byte form.
+- **O-3**: a second `end-step` for a nation already settled in the same step is refused.
+- **O-4**: `step` mutates the state in place and returns that same object, stated in D-001 and asserted
+  in A1.
+- **Notes**: `task.md`'s section 12.5 citation is superseded by the owner's rule and nothing here depends
+  on it (see the last section); unit lines sort with `count` in the key and the serialiser refuses a
+  duplicate; D-002's `malformed:` prefix is kept exactly.
 
 ## What exists
 
@@ -25,66 +39,85 @@ holds the systems together.
 units, taxLevels, tick }`. `createState({ width, height, seed, players, budget })` builds one from a
 seed alone - map from the seed, one start tile per nation, an empty building store, no units, a medium
 tax level for every nation, tick 0 - so a replay needs nothing but the setup arguments and the log.
+`step` **mutates the state it is given and returns that same object**; a caller that needs the previous
+bytes serialises before stepping.
 
 **2. The commands** (D-002). `src/core/commands.mjs` defines the four types in scope - `expand`,
 `build`, `upgrade`, `end-step` - as plain objects with a type, a player and their arguments, plus one
-validator that checks the shape before anything is applied and one canonical text line per command.
-`recruit` and `move` are not in the list: their rules arrive with T-012, and the task's own rule says a
-command type joins the list only when its rule exists.
+validator that checks the shape before anything is applied (its reasons all start `malformed:`) and one
+canonical text line per command. `recruit` and `move` are not in the list: their rules arrive with
+T-012, and the task's own rule says a command type joins the list only when its rule exists.
 
 **3. The step** (D-003, D-004). `step({ state, commands })` applies each command in order through the
-module that owns its rule, records `{ index, type, playerId, ok, reason?, ... }` per command, settles
-income and upkeep for the nations that issued `end-step`, and advances the tick by exactly one. A
-refused command writes nothing and the step continues; the step never leaves a half-applied command
-because every command is a single call into a module whose own refusals are decided before its writes.
+module that owns its rule and records one outcome per command. The outcome's `ok` is `true` when the
+command took effect - **including an idle settlement, which takes effect at the tiles-only rate** - and
+`false` only when nothing was written. A refused command never stops the ones after it. The tick
+advances by exactly one at the end of the step whatever happened, including a step where every command
+was refused.
 
-**4. The log** (D-006). `serializeLog(log)` and `parseLog(text)` in `src/core/commandlog.mjs`: one line
+**4. The map-control predicate** (D-007). `mapController({ map, ownership })` answers the owner's win
+condition - the nation that owns every tile that has an owner, or `null` - as a pure function of the map
+and the ownership. It is derived, so it is in neither the state nor the byte form, and T-012, T-013 and
+T-014 read it from here.
+
+**5. The log** (D-006). `serializeLog(log)` and `parseLog(text)` in `src/core/commandlog.mjs`: one line
 per command, one `step` header per step, integers only, and `parseLog(serializeLog(log))` deep-equals
 `log`. `replay({ setup, log })` builds a state from the setup and applies every entry, so a replayed
 match and the original produce the same bytes.
 
-**5. The byte form** (D-005). `serializeState` gains an optional `tick` and an optional `units` list:
-`tick:` as the first line when present, `unit:` lines after the building lines. Both are optional, so a
-caller that passes neither gets exactly the bytes T-001 to T-010 produced, and the existing tests do not
-move.
+**6. The byte form** (D-005). `serializeState` gains an optional `tick` and an optional `units` list:
+`tick:` as the first line when present, `unit:` lines after the building lines, sorted by player, `q`,
+`r`, type and count, with a duplicate key refused. Both are optional, so a caller that passes neither
+gets exactly the bytes T-001 to T-010 produced.
 
 ## Decisions
 
 | Id | Decision |
 |---|---|
-| D-001 | The state object, what `createState` derives from a seed, and why the tax level lives in the state rather than in a command. |
-| D-002 | The four command types, their argument shapes, and the validator that runs before anything is applied. |
-| D-003 | Where settlement happens: the `end-step` command, one nation at a time, in sorted order, with the tick advancing regardless. |
-| D-004 | Refusal atomicity: what a refused command may not change, and why the step continues past it. |
-| D-005 | The byte form's two new lines, their positions and order, and what a unit record is here while T-012 owns what a unit does. |
+| D-001 | The state object, what `createState` derives from a seed, why the tax level lives in the state, and the mutation contract: `step` mutates in place and returns the same object. |
+| D-002 | The four command types, their argument shapes, and the validator that runs before anything is applied, with its `malformed:` prefix. |
+| D-003 | Where settlement happens, the three settlement outcomes (paid, idle with a shortfall, refused), and why a second `end-step` in one step is refused. |
+| D-004 | Refusal atomicity: `ok: false` means nothing was written, which outcomes may move stocks, and why the step continues past a refusal. |
+| D-005 | The byte form's two new lines, their positions and order, the unit key, and the duplicate refusal. |
 | D-006 | The log's text form, its round-trip, and what replay equality means. |
+| D-007 | The map-control predicate: the owner's rule, its edge cases (no owner at all, one nation, unowned tiles), why it is derived, and who reads it. |
 
 ## Test plan
 
 `tests/unit/commands.test.mjs` and `tests/unit/simulation.test.mjs`, one test per criterion, named for it:
 
 - **A1**: two states built from the same seed, stepped with the same command list, produce byte-identical
-  state; the tick is exactly one higher; and a second step on the same state lands on tick 2.
+  state; the tick is exactly one higher; and the mutation contract holds - `step` returns the very object
+  it was given, a byte snapshot taken before the step still reads the old tick afterwards, and a second
+  step on that same object lands on tick 2.
 - **A2**: a log of a refused expand, a legal expand and a refused build applies exactly the legal one -
   both refusals report a reason and the byte difference between start and end is exactly the tick line,
   the one tile line the expand claimed and the one player line its cost changed.
-- **A3**: two `end-step` commands in opposite orders produce the same final bytes (settlement order is
-  the log's, and nothing reads another nation's stocks); a three-step log run through the engine, then
-  replayed from the same setup through
+- **O-1's case, inside A2's criterion**: a nation whose gold is under its upkeep ends its step and the
+  outcome is `ok: true, idle: true` with the shortfall named; its stocks move by exactly the tiles-only
+  yield less the food upkeep, no stock goes negative, and the building's production is not in the numbers.
+- **O-3's case**: two `end-step` commands for one nation in one step settle once; the second is refused
+  with a reason and the stocks are what the first settlement left.
+- **A3**: two `end-step` commands for different nations in opposite orders produce the same final bytes; a
+  three-step log run through the engine, then replayed from the same setup through
   `parseLog(serializeLog(log))`, reproduces the same bytes; the parsed log deep-equals the original; and
-  a log with a step at the wrong tick is refused rather than silently applied out of order.
+  a log with a step at the wrong tick is refused rather than applied out of order.
 - **A4**: two states differing only in the tick, only in one building, only in one stock and only in one
-  unit each produce different bytes, and two identical states are byte-identical; a state with no tick
-  and no units still serialises to exactly what T-010's tests assert.
+  unit each produce different bytes; two identical states are byte-identical; a duplicate unit key is
+  refused rather than written twice; and a state with no tick and no units still serialises to exactly
+  what T-010's tests assert.
+- **D-007's predicate**: one nation owning every owned tile answers that nation even with unowned land
+  left; two nations answer `null`; no owner at all answers `null`.
 
 ## Acceptance mapping
 
 | Criterion | Proving test |
 |---|---|
-| A1 | simulation "A1: one step advances the tick and the same seed and log give the same bytes" |
-| A2 | simulation "A2: a refused command changes nothing and does not stop the one after it" |
+| A1 | simulation "A1: one step advances the tick, the same seed and log give the same bytes, and the step mutates the state it is given" |
+| A2 | simulation "A2: a refused command changes nothing and does not stop the one after it" + "A2: an idle settlement is applied, not refused" |
 | A3 | simulation "A3: a log replays to the same bytes and round-trips through its own text" |
 | A4 | simulation "A4: the byte form carries the tick, the buildings, the stocks and the units" |
+| D-007 | simulation "mapController: the owner's win condition, with one nation, two nations and unowned land" |
 
 ## Risks, and what is done about it
 
@@ -94,14 +127,24 @@ move.
 - **Two meanings of "the demo world".** `src/ui/screen.mjs` builds a display fixture with 40-tile
   territories. `createState` is the match opening and is not that fixture; D-001 says which is which, so
   T-014 cannot open a match through the demo's shortcut by accident.
+- **A refusal that moves stocks.** This is what O-1 found. The outcome shapes in D-003 and the rule in
+  D-004 now make `ok: false` mean "nothing was written", and the idle-settlement test pins the case that
+  no other test could reach.
 - **Settlement hidden inside a step.** If income settled on every step regardless of commands, A2's
   "differs only by that command and the tick" could not hold and a log would not describe its own
   economy. D-003 makes settlement the `end-step` command's, which is why it is a command at all.
-- **Order dependence between nations.** Two nations settling in map-iteration order would make bytes
-  depend on insertion order. D-003 sorts by player id, and the test runs the same log with the players
-  given in the opposite order and asserts the same bytes.
+- **A win condition that fires at tick 0.** `mapController` answers the owner's predicate exactly, and a
+  one-nation match is that nation's from the start. That is the rule, not a bug; D-007 says so and says
+  that what *ends* a match - the command, the screen, the vote - is not this task's.
 - **A second determinism claim that is only a claim.** The A1 test compares serialised bytes, not object
   identity, and the A3 test compares a replay against the first run's bytes rather than against itself.
+
+## On `task.md`'s section 12.5 citation
+
+`task.md`'s "Where this comes from" cites section 12.5's 25-minute quick match. `docs/design/decisions.md`
+D-004, the owner's own rule, supersedes it, and T-008's D-005 revision 3 already says so. Nothing in this
+plan depends on the figure - T-011 has no time budget at all - so this task does not change the file, which
+is the requester's and a protected path. The stale citation is reported to Main rather than edited here.
 
 ## Not doing
 
