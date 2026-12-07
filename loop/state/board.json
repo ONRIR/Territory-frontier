@@ -389,10 +389,10 @@
     },
     "T-007-portrait-hud": {
       "id": "T-007-portrait-hud",
-      "state": "PLAN",
+      "state": "PLAN_REVIEW",
       "round": 0,
       "returnTo": null,
-      "candidate": null,
+      "candidate": "f9f07b1a1cd11e570120b321129c1ada03a46e39",
       "gate": null,
       "history": [
         {
