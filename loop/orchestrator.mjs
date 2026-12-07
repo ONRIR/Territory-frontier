@@ -57,6 +57,8 @@ const CFG = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
 
 // The gate command as the roles are told to run it, derived from the config so the two can
 // never drift. A glob is quoted: the shell must not expand it before node sees it.
+import { refusesStatusEdits, statusEdits, OBJECTION_FILE, STATUS_REFUSAL } from './lib/objection-guard.mjs';
+
 const GATE_CMD = [CFG.gate.command, ...CFG.gate.args]
   .map((part) => (part.includes('*') ? `"${part}"` : part))
   .join(' ');
@@ -599,6 +601,25 @@ function cmdSubmit(role, opts) {
   if (!files.length) die(`Refused: nothing changed since ${diffBase.slice(0, 10)}. An empty turn is not a turn.`);
   assertScope(role, files);
   assertNotDestructive(files);
+
+  // L-2: the role that does the work may not close its own findings. It answers under
+  // "## Architect response"; the Status line belongs to the Reviewer.
+  if (refusesStatusEdits(role)) {
+    const objectionDiffs = files
+      .filter((f) => OBJECTION_FILE.test(f.file))
+      .map((f) => {
+        const d = git(['diff', `${diffBase}...HEAD`, '--', f.file], wt, { allowFail: true });
+        // Fail closed: a diff we cannot read is not a diff we can clear.
+        if (typeof d !== 'string') die(`Refused: could not read the diff of ${f.file} to check its Status line.\n${d.out || ''}`);
+        return { file: f.file, diff: d };
+      });
+    const edited = statusEdits(objectionDiffs);
+    if (edited.length) {
+      die(`Refused: ${role} may not change the Status of an objection:\n  ${edited.join('\n  ')}\n\n`
+        + `${STATUS_REFUSAL}. Answer under "## Architect response" and leave the Status line alone - `
+        + 'the Reviewer closes it, or reopens it.');
+    }
+  }
 
   const before = task.state;
   let gateNote = 'not run';
