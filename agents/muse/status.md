@@ -168,7 +168,7 @@ The plan was approved at `R-1-plan.md` (round 1, APPROVE, all three objections c
 
 | `4cd0943` | orchestrator: T-011's `task.md` no longer cites the design document's section 12.5 25-minute quick match; the citation now names `docs/design/decisions.md` D-004 and his rule (no fixed match time, ends on total map control, a surrender or a peace vote, typically 8-10 minutes). Authorised by Main at 10:54 EET. Nothing else in the file changed and nothing in T-011 depends on the figure. Recorded as A-008 |
 | `57caa11` | orchestrator: `loop/state/approvals.json` gains A-008 for the task-file correction, one commit after the change because an entry cannot name its own commit |
-| `8ee` | T-011's D-007 now says, in a paragraph naming T-012, T-013 and T-014, that a one-nation match reads as controlled from tick 0 and a caller ending a match on the predicate must also know the nation count. Main's instruction: once in the record, not in the review thread. No behaviour change |
+| `b2441b8` | T-011's D-007 now says, in a paragraph naming T-012, T-013 and T-014, that a one-nation match reads as controlled from tick 0 and a caller ending a match on the predicate must also know the nation count. Main's instruction: once in the record, not in the review thread. No behaviour change |
 
 Pushes by hand: `23f29a4` to `agent/architect` and `c5c5ac6` to `main` at 09:12 UTC+2 on 2026-12-07,
 the plan turn's two refs; `e7756d6` and the status commit after it, in the same turn; `7ad9212` to
