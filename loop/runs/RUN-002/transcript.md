@@ -334,3 +334,12 @@ The two PLACEHOLDER fields are removed rather than renamed (D-003): manpower as 
 The churn D-009 hands to T-014 is decided as far as a screen task can decide it (D-004). The selected tile's panel draws the attacker's and defender's power from powerOf and whether the force is too large for its supply, so a failing attack explains itself; FORTIFY and SUPPLY issue the commands that hold ground and raise a resolvable force; a cornered AI surrenders under cannotRecover, so the player is never left pressing next-turn against an opponent that cannot come back. The rule that would end a churn between two nations that can both still gain ground changes what the game is, so it is asked of the owner with the measured case and its probe, not implemented inside a UI task.
 
 Test plan maps A1 to A5 to five test files, each with the mutation that would make it fail, and A4 is asserted per panel from the first commit rather than added at the end - T-007's O-1 is the reason.
+
+## Turn - reviewer - T-014-playable-screen - PLAN_REVIEW -> CHANGES_REQUESTED
+Round: 1 / 4
+Commit: 65be4dfa27
+Gate: last gate: PASS pass=215 fail=0
+Verdict: REJECT
+Files: A loop/tasks/T-014-playable-screen/objections/O-1-fortify-and-supply-are-not-in-command-types.md, A loop/tasks/T-014-playable-screen/objections/O-2-the-draw-ending-has-no-criterion-and-no-test.md, A loop/tasks/T-014-playable-screen/objections/O-3-the-removed-card-fields-break-a-test-the-plan-calls-unchanged.md, A loop/tasks/T-014-playable-screen/objections/O-4-a2s-treasury-text-does-not-exist-on-the-screen.md, A loop/tasks/T-014-playable-screen/objections/O-5-a3s-list-of-numbers-is-not-the-numbers-the-screen-draws.md, A loop/tasks/T-014-playable-screen/objections/O-6-a5-has-no-mechanism-the-pages-module-list-carries-no-engine.md, A loop/tasks/T-014-playable-screen/objections/O-7-the-boards-candidate-does-not-exist-in-the-repository.md, A loop/tasks/T-014-playable-screen/reviews/R-0-plan.md
+
+REJECT round 0: seven objections, six major - FORTIFY and SUPPLY are not in COMMAND_TYPES, the owner's draw ending has no criterion, D-003 breaks hud-content A6, A2 has no treasury text to read, A3 traces five of seventeen numbers, A5's page has no engine module, and the board's candidate does not exist.
