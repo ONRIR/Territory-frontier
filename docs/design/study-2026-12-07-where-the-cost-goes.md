@@ -223,6 +223,36 @@ Above 8,000 tiles the AI decides the answer before the drawing or the settlement
 more nations pays more; the state behind each row - nation count, owned cells, ownership distribution - belongs beside
 the number and is not recorded for all of them yet.
 
+## 4c. The AI's decide call, read as a cost problem
+
+A code reading to be checked against the profile, not a fix proposal. `src/core/ai.mjs`, `decide()` at `:134`:
+
+- **Every candidate order is applied through the real engine.** `tryOn` (`:144`) calls `step({ state: scratch,
+  commands: [command] })`, and `accepted` (`:150`) does it for each candidate. An `expand` candidate therefore runs
+  `canExpand`, which calls `ownedTiles()` and then `expansionCost`, which calls `ownedTiles()` again - and `ownedTiles()`
+  (`:178`) is `tilesInOrder(scratch.map).filter(...)`, a **sort of the whole map** plus a filter, twice per candidate.
+- **`settlement()` is recomputed per affordability question.** `canPay` calls it (`:163`), and it runs `nationUpkeep`
+  and `nationYield` over every owned tile, with a string-keyed map lookup per tile. Every candidate that asks "can I
+  pay" pays for two full walks of the nation's tiles.
+- **`gapTo` (`:127`) is a scan of every enemy tile with an array allocation and a spread** -
+  `Math.min(...tiles.map(distance))` - and it is called once per candidate tile at `:256`, and twice per comparison
+  inside the sort at `:293`. That last one is `O(m log m)` calls of an `O(enemies)` function.
+- **The whole-map sorts repeat.** `ownedTiles()` is called at `:179`, `:273`, `:292`, `:293` and `:322`; `enemyTiles`
+  (`:120`) sorts the whole map once more at `:177`.
+- **`cloneState` (`:135`) copies the ownership of every owned tile** once per decide call, which is linear and fine on
+  its own, and is the reason a decide call cannot be made cheaper by reusing the live state naively.
+
+The shape this describes is **candidates times per-candidate whole-nation work**, which is quadratic in the nation's
+size if the candidate count grows with it - and the measured curve (0.371 s at 432 tiles to 17.36 s at 8,100, roughly
+4x per doubling) is what that shape produces.
+
+**But the reading does not add up to the measurement on its own, and it should not be presented as if it did.** At
+8,100 tiles a full-map sort is a few milliseconds at most, so a few hundred candidates times a few milliseconds is
+under a second, not 17. Something larger is inside the decide call that this reading does not name - the fight and
+target loops (`:273`, `:322`, and the `gapTo` inside the sort at `:293`) are the first places to look, because they
+combine a per-candidate loop with a scan over all enemies or a re-sort. **The profile has to say which of these terms
+dominates**; until it does, the fix is not designed and the study does not propose one.
+
 ## 5. Numbers I do not have
 
 - 16,000 and 32,000 full ticks. They are missing because the AI's decide call does not finish a tick there, not because

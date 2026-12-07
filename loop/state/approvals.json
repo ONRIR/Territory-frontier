@@ -1023,6 +1023,19 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:15 EET",
       "note": "Main at 22:15 EET on 2026-12-07, delivering the governing row and ordering the ranking rebuilt on it: a real tick with the AI's own order set, fresh prepped state per rep, every command accepted, three reps, two nations, giving 6.17 (6.30) / 28.55 (44.88) / 42.08 (53.27) ms at 432 / 4,000 / 8,000 tiles. The end-step-only rows are not tick costs and are withdrawn as such; expansion dominates the command work at 80 / 94 / 76 accepted commands a tick at about 1 microsecond per owned cell; and the AI's decide call is quadratic in tiles (0.371 s at 432 to 17.36 s at 8,100), extrapolating - not measured - to about a minute at 16,000, which is why no full tick exists there. Applied: sections 4a and 4b are rewritten on the real tick, the AI is the first item with its own number rather than a footnote, the extrapolation is labelled as an extrapolation, the two-nation floor caveat is on every row, the expansion arithmetic conflict between the per-command figure and the commands a tick makes is stated rather than resolved, and the missing list now leads with the 16,000 and 32,000 ticks and an AI profile. Study only; no engine or demo edits.\n"
+    },
+    {
+      "id": "A-070",
+      "kind": "record",
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "docs/design/study-2026-12-07-where-the-cost-goes.md",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:15 EET",
+      "note": "Main at 22:15 EET on 2026-12-07, ordering the AI treated as a candidate first item with its own number rather than a footnote, and the study kept to reading code and designing rather than measuring. Done as section 4c: the decide call read as a cost problem with line references (every candidate applied through the real engine at ai.mjs:144, ownedTiles as a whole-map sort at :178 called at :179, :273, :292, :293 and :322, settlement recomputed per affordability question at :163, gapTo as an enemy-tile scan at :127 called per candidate at :256 and twice per sort comparison at :293, cloneState at :135), the shape named as candidates times per-candidate whole-nation work, and the honest limit stated: the reading does not add up to the measured 17.36 s at 8,100 tiles on its own, so the profile has to say which term dominates and no fix is proposed until it does. Study only.\n"
     }
   ]
 }
