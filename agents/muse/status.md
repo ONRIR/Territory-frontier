@@ -756,3 +756,19 @@ The only `ledger.debit` calls in `src/` are spend (322), applyIncome's negative 
 
 Board: T-015 PLAN_REVIEW 0/4, turn reviewer. State on main `521fa9b`, pushed.
 
+## 2026-12-07 16:18 - T-017 registered: the screen fills the device
+
+The owner answered the first render asking for portrait and landscape support that fills the phone's own
+dimensions. Measured before registering: `layoutHud`'s two arrangements already lay out with no panel outside
+the viewport and no overlap at 844x390, 393x852, 390x844 and 360x800. The map share is 65.6% landscape and
+26.6-27.5% portrait - the portrait figure is the whole-map fit's ceiling for a 24x18 board in a portrait
+viewport, not a defect. What is missing is the page: `demo/index.html` draws at `DEMO.viewport` (844x390) and
+CSS scales it, which is a landscape drawing squeezed into a portrait screen.
+
+T-017 (`825a7f0`, A-019) is queued behind T-015 and T-016, because its arrangement criteria are proved with
+T-016's depth-aware panel check. Its criteria: the page draws at the device's own viewport at each of the three
+sizes with no letterboxing; every panel inside the screen at each size; the map share at least 60% landscape and
+25% portrait, measured from the layout; the build control still works by touch at each size; and it is automatic
+- no toggle, a resize redraws. The plan went to the operator before any build, including the one call that is
+his: a bigger portrait map needs cropping or zooming the board, which changes what the player sees.
+
