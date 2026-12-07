@@ -1124,3 +1124,27 @@ later than the commit that delivered it (`a5edf7a`, 18:43 EET). It reads 18:43 a
 
 The direction document's note that "the plan needs amending, the amendment is with Main" is now false, so it was
 brought into line in a second small commit (`A-035`, `87d8cbf`). Nothing under `src/` or `tests/` is in either commit.
+
+## 19:09 EET - T-017 implemented, and one test only the reviewer can fix
+
+The page now reads its own viewport and draws at it (`src/ui/viewport.mjs`, `demo/build.mjs`, the page's style block
+no longer scales the svg). Gate on the round's first commit: 270/270. Both minors answered in the objections. A2's
+first two clauses had no test behind them, so they have one now, at all three sizes, with the walk restated in
+`tests/unit/viewport.test.mjs` because `tests/adversarial/**` is excluded for the architect.
+
+**Blocked, and it is not mine to clear.** `tests/adversarial/render-culling-output.test.mjs`'s A11 runs the page's
+script in a `vm` sandbox that carries `{ document, console }` and no `window`. The page asks its window how big it is
+now, so that test fails with `window is not defined`, and `tests/adversarial/**` is excluded for the architect. The
+fix is one line in that file: give the sandbox a stub window -
+`document.documentElement = { clientWidth: 844, clientHeight: 390 };` and
+`vm.runInNewContext(script[1], { document, window: { innerWidth: 844, innerHeight: 390, document, addEventListener() {} }, console }, ...)`.
+Either the reviewer takes it, or the operator authorises the architect to touch that file for it.
+
+**Also: I reddened main's gate and fixed it.** A-032 rewrote `cmdGate` to always run on a role's worktree and dropped
+the no-argument form, which `tests/unit/orchestrator-gate-skip.test.mjs` pins; main was 245/246 from `6326b8b` until
+`7f19a13` (A-037) restored it. Found by my own full gate run, not by anyone else.
+
+**New direction, not yet recorded:** the growth front glides, with the settled border still the exact merged hex edge,
+the smoothness a gradient band that lands on it; per-frame animation redraws only the moving band; and at every frame
+the drawn ownership must equal the engine's. That belongs in the direction document under the drawing stage, and it is
+the next thing I write.
