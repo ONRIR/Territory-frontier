@@ -1,6 +1,10 @@
 # T-008 plan - the economy: nine resources, income, upkeep and the tax level
 
-Revision 1, 2026-12-07. First task of RUN-002. Candidate worktree `.worktrees/architect`.
+Revision 2, 2026-12-07. Answers O-1 (population has one owner), O-2 (A2's doubling is asserted on the
+yield, not the net) and O-3 (the rates are raised and re-measured on the demo map), plus the three
+notes from R-0. Revision 1 was rejected on those three objections; `git log` on this file has it.
+
+First task of RUN-002. Candidate worktree `.worktrees/architect`.
 
 ## What the task asks for
 
@@ -24,25 +28,29 @@ stability as PLACEHOLDER - it is a display, not a model, and this task does not 
 
 ## Approach
 
-One module, `src/core/economy.mjs`, and one small extension to the serialiser.
+One module, `src/core/economy.mjs`, and one optional argument on the serialiser.
 
 1. **A resource table**, exported and frozen, that says for each of the nine resources which tile
    field feeds it, at what rate, on which terrains, and what it funds (D-001). Every yield is a pure
    function of one tile's own data, so the nation's total is a sum over the tiles it owns - which is
-   what makes income additive and, with it, "twice the same land earns twice as much".
-2. **A treasury**: the eight resources that are not money, held as non-negative integers per nation
-   with `credit`, `debit` and `entries` shaped exactly like the ledger's, so there is one idiom for
-   stocks in the codebase (D-004).
-3. **One money**: gold is the ledger's balance, not a ninth stock in a second place. The treasury
-   reads and writes it through the ledger, and `spend` is all-or-nothing across gold and the other
-   eight (D-003).
-4. **Tax levels**: exactly three, each a gold rate and a stability delta, with stability a real
+   what makes the yield additive and, with it, "twice the same land earns twice as much".
+2. **One owner per resource** (D-003). Gold is the ledger's balance. Population is the tiles': it is
+   summed from the map on every read and has no counter anywhere. The treasury holds the other seven
+   as non-negative integers with the ledger's own idiom and refusals (D-004). `stocksOf` reads all
+   nine from their owners; `spend` is all-or-nothing across the resources a cost names, and refuses a
+   cost that names population, because nothing in this task recruits.
+3. **Tax levels**: exactly three, each a gold rate and a stability delta, with stability a real
    clamped quantity in the model (D-002). A level that is not one of the three is refused.
-5. **Income and upkeep**: `nationYield`, `nationUpkeep`, `nationIncome` = yield - upkeep, and
-   `stabilityOf`. Upkeep is gold and food, and it grows with the state's size, which is section
-   12.1's rule that a bigger state costs more to administer.
-6. **Serialisation**: `serializeState` gains one sorted line per nation per resource, so a refused
-   spend can be asserted byte-identical (A1) and T-011 has somewhere to add the tick and the units.
+4. **Income and upkeep**: `nationYield` (gross, a sum over tiles), `nationUpkeep` (gold and food, from
+   the state's size), `nationIncome` = yield - upkeep, and `stabilityOf`. The yield is additive; the
+   net is not, because upkeep's ceilings are taken on the totals - A2's doubling is asserted on the
+   yield and the test is named for it.
+5. **Serialisation**: `serializeState` takes the treasury as an optional argument and, when it is
+   given, writes one sorted `resource:` line per nation per resource. Existing callers pass no
+   treasury and get today's bytes.
+6. **The opening position is measured, not asserted** (D-001): the rates are chosen against the demo
+   map's two 40-tile nations and the measurement is in the record, with the first-building budget
+   T-009 has to meet.
 
 Nothing here ticks. T-011's step engine is what calls `nationIncome` and credits it.
 
@@ -50,10 +58,10 @@ Nothing here ticks. T-011's step engine is what calls `nationIncome` and credits
 
 | Id | Decision |
 |---|---|
-| D-001 | The nine resources, their tile source, their rate and what they fund, in one table, with the JSON form the A4 test parses. |
-| D-002 | Three tax levels, their gold rate and their stability delta, and stability as a clamped integer with a stated base. |
-| D-003 | One money: gold is the ledger's balance; the treasury holds the other eight; `spend` is all-or-nothing across all nine. |
-| D-004 | The treasury store's shape, its refusals, and the two lines it adds to the canonical byte form. |
+| D-001 | The nine resources, their tile source, their rate, what they fund, and which store owns each; the measured opening position; the budget handed to T-009. |
+| D-002 | Three tax levels at 25/40/55 percent, their stability deltas, stability as a clamped integer with a stated base, and the state A3 is asserted on. |
+| D-003 | One owner per resource: gold the ledger's, population the tiles', seven in the treasury; `spend` all-or-nothing and refusing population. |
+| D-004 | The treasury store's shape, its refusals, the optional serialiser argument and the seven byte-form lines. |
 
 ## Test plan
 
@@ -61,39 +69,47 @@ Nothing here ticks. T-011's step engine is what calls `nationIncome` and credits
 
 - **A1**: every stock is a non-negative integer after a run of credits and debits; a spend larger than
   a stock is refused with a reason, and the serialised state after the refusal is byte-identical to
-  the state before it. The test also asserts a refused spend of *one* resource leaves the other eight
-  untouched, which is the all-or-nothing half of D-003.
-- **A2**: income and upkeep are pure (called twice on the same state, the same numbers); a nation
-  with no tiles earns zero of every resource; income is additive over disjoint territory, so a nation
-  owning twice the same land earns twice as much gold at the same tax level.
+  the state before it. The test also asserts a refused spend of *one* resource leaves the other six
+  and the ledger untouched, and that population's balance is the tiles' sum before and after - the
+  all-or-nothing half of D-003 and O-1's single owner.
+- **A2**: the yield and the upkeep are pure (called twice on the same state, the same numbers); a
+  nation with no tiles earns zero of every resource; the yield is additive over disjoint territory, so
+  a nation owning twice the same land earns twice as much gold at the same tax level. The test is
+  named for the yield and also asserts the net is *not* doubled, with the ceilings' arithmetic, so the
+  distinction is visible in the test rather than in a footnote.
 - **A3**: the three levels are the only accepted values; from low to medium to high, gold income rises
   and stability falls, each asserted separately with the other held still; a fourth value is refused
-  rather than clamped.
-- **A4**: the test reads D-001's fenced JSON table, parses it, asserts it equals the module's exported
-  table, and recomputes a nation's expected income from the map's own tiles with the record's rates -
-  then compares that with what the module reports.
+  rather than clamped. The fixture is stated: the demo map's p1 territory, seed 7, 40 tiles, 222
+  population, where gold is 39 / 70 / 104 and stability 70 / 60 / 45.
+- **A4**: the test reads D-001's fenced JSON table, parses it, asserts the seven yield rows and gold's
+  tax rate equal the module's exported table, skips the stock row by its `"stock": true` marker, and
+  recomputes a nation's expected income from the map's own tiles with the record's rates - then
+  compares that with what the module reports.
 
 ## Acceptance mapping
 
 | Criterion | Proving test |
 |---|---|
 | A1 | economy "A1: every stock is a non-negative integer and a refused spend changes no byte" |
-| A2 | economy "A2: income is a pure, additive function of the tiles a nation owns" |
+| A2 | economy "A2: the yield is a pure, additive function of the tiles a nation owns" |
 | A3 | economy "A3: the three tax levels move gold up and stability down, and a fourth is refused" |
 | A4 | economy "A4: every rate the code uses is the rate the record states" |
 
 ## Risks, and what is done about it
 
-- **Two moneys.** The ledger already holds money and the economy needs a gold stock. D-003 makes the
-  ledger the only home for gold and the treasury a view over it, and the A1 test asserts a spend moves
-  the ledger's balance and not a second copy.
-- **Rounding that breaks additivity.** A nation's income is a sum of per-tile floors, never a floor of
-  a sum, so additivity holds exactly and A2's doubling is a consequence rather than a coincidence.
+- **Two homes for one resource.** Revision 1 had population in two places; D-001's table names one
+  owner per resource, population is summed from the tiles and has no counter, and the treasury refuses
+  to touch gold or population at all.
+- **Rounding that breaks additivity.** A nation's yield is a sum of per-tile floors, never a floor of
+  a sum, so additivity holds exactly and A2's doubling is a consequence rather than a coincidence. The
+  cost is measured in D-001: per-tile floors give about a third less gold than the same rate on the
+  total, which is why the rates are 25/40/55 rather than 10/15/22.
 - **A rate the record and the code disagree on.** A4 parses the record and compares it with the
   exported table, so the two cannot drift the way a prose table can.
-- **Population as a stock and as a yield.** Population is read from the tiles, not produced by this
-  module; growth is a later task's. D-001 says so in the table rather than leaving a zero that looks
-  like a placeholder.
+- **A balance claim that is not measured.** D-001 carries the measurement, the method and the
+  territory it was taken on, so the next reviewer can re-run it rather than trust it.
+- **Population as a stock and as a yield.** Population is read from the tiles, not produced here;
+  growth is a later task's. D-001 says so in the table itself, not only in prose.
 
 ## Not doing
 
