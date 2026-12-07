@@ -1,6 +1,6 @@
 # O-4 - The plan never says whether a step mutates the state it is given
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -11,6 +11,13 @@ Reason: `task.md` asks for `step({ state, commands })` "returning the new state"
 Evidence: `loop/tasks/T-011-step-engine/task.md` in-scope item 2 ("`step({ state, commands })` returning the new state"); `acceptance.md` A1; `plan.md`'s A1 test bullet builds two states from one seed, which proves determinism across two constructions but says nothing about a caller holding one state; `D-001` says the state "is the thing that holds them" (the closures) and "What is not in the state" lists derived values but not mutation; a search of `plan.md` and `decisions/*.md` for "mutat", "clone", "copies" and "new state" finds only D-005's unrelated use of the phrase. `src/core/economy.mjs` `applyIncome` already writes through `state.ledger` and `state.treasury`, so the code round will mutate unless the plan says otherwise.
 
 Proposed fix: state the contract in D-001 or D-003 - either "`step` mutates the state in place and returns it, so a caller who needs the previous bytes serialises before stepping", or "`step` rebuilds every store and leaves the input untouched" - and make the A1 test assert the chosen contract: with the first, a snapshot of the bytes taken before the step still reads the old value only if taken as a string; with the second, the input state's bytes are unchanged after the step. One sentence in the record and one assertion in the test settles it for T-012, T-013 and the server tick later.
+
+Resolved in round 1: D-001 revision 2 states the contract - `step({ state, commands })` mutates the state in
+place and returns that same object, `returned.state === state` always, and a caller that needs the previous
+bytes takes them as a string before stepping - with the reason (every store is a closure, so a "new" state
+would either share the maps or be a second implementation of every rule) and the note that `applyIncome`
+already writes through `state.ledger` and `state.treasury`. The plan carries the same sentence in its approach
+and its A1 test list, and the acceptance mapping names the test that asserts it. Candidate 9eb1d40f1c.
 
 ## Architect response
 
