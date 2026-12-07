@@ -1084,6 +1084,20 @@
           "event": "task-registered"
         }
       ]
+    },
+    "T-016-a4-checks-every-box": {
+      "id": "T-016-a4-checks-every-box",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T13:56:32.064Z",
+          "event": "task-registered"
+        }
+      ]
     }
   }
 }
