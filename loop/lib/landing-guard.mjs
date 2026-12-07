@@ -1,6 +1,7 @@
 /**
- * The landing guard: the reviewer's APPROVE has to land the candidate, the gate has to prove it, and
- * the tree that gets pushed has to carry the state the turn is claiming.
+ * The landing guard: the reviewer's APPROVE has to land the candidate, the gate has to prove it, the
+ * tree that gets pushed has to carry the state the turn is claiming, and a turn must not start on
+ * state the other side cannot see.
  *
  * T-011 shipped a code round that never reached main. The reviewer's submit merged its own branch
  * into main, which carried the review files but not the candidate's source, and the gate on main then
@@ -71,4 +72,57 @@ export function boardTransitionRefusal({ board, taskId, expectedState }) {
       + 'the state was written somewhere that is not being pushed';
   }
   return null;
+}
+
+/** Parse a board, or null when there is nothing usable there. */
+function parseBoard(board) {
+  if (board === null || board === undefined || !String(board).trim()) return null;
+  try {
+    const parsed = JSON.parse(String(board));
+    return parsed && parsed.tasks ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+/** One readable line per task that differs between two boards, or a note that neither could be read. */
+export function boardDiffSummary(localBoard, remoteBoard) {
+  const here = parseBoard(localBoard);
+  const there = parseBoard(remoteBoard);
+  if (!here || !there) {
+    return `here ${here ? Object.keys(here.tasks).length + ' tasks' : '(no readable board)'}, `
+      + `origin ${there ? Object.keys(there.tasks).length + ' tasks' : '(no readable board)'}`;
+  }
+  const describe = (t) => (t ? `${t.state} round ${t.round}${t.candidate ? ` candidate ${String(t.candidate).slice(0, 10)}` : ''}` : '(absent)');
+  const ids = [...new Set([...Object.keys(here.tasks), ...Object.keys(there.tasks)])].sort();
+  const lines = [];
+  for (const id of ids) {
+    const a = here.tasks[id];
+    const b = there.tasks[id];
+    const same = describe(a) === describe(b);
+    if (!same) lines.push(`  ${id}: here ${describe(a)}, origin ${describe(b)}`);
+  }
+  return lines.length ? lines.join('\n') : '  (the two boards agree task for task)';
+}
+
+/**
+ * Why a turn must not start, or null when the checkout's state is one the other side can see.
+ *
+ * Both sides push to the integration branch, so a checkout that merely LAGS is normal and is fixed by
+ * the merge that follows this check - that is the sync, not a refusal. What is refused is state this
+ * checkout holds and origin does not: the 11:29 shape, where the board was written into a checkout
+ * nobody pushed, so `origin/main` still said `PLAN` while this one said `PLAN_REVIEW`. The refusal
+ * names both boards so the difference is visible without opening either file.
+ */
+export function stateSyncRefusal({ localOnlyCommits = [], uncommittedState = '', localBoard, remoteBoard }) {
+  const commits = (localOnlyCommits || []).filter(Boolean);
+  const dirty = String(uncommittedState || '').trim();
+  if (!commits.length && !dirty) return null;
+  const where = commits.length
+    ? `${commits.length} commit${commits.length === 1 ? '' : 's'} (${commits.slice(0, 3).map((c) => String(c).slice(0, 10)).join(', ')}${commits.length > 3 ? ', ...' : ''})`
+    : 'uncommitted changes';
+  return `this checkout holds loop state that origin does not carry: ${where}.\n`
+    + `${boardDiffSummary(localBoard, remoteBoard)}\n`
+    + 'The other side reads origin, so a turn started here would run on state nobody else can see.\n'
+    + 'Push this checkout first - the submit prints the exact commit - then take the turn again.';
 }

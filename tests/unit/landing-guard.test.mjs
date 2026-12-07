@@ -11,7 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-import { boardTransitionRefusal, gateCounts, landingRefusal } from '../../loop/lib/landing-guard.mjs';
+import { boardDiffSummary, boardTransitionRefusal, gateCounts, landingRefusal, stateSyncRefusal } from '../../loop/lib/landing-guard.mjs';
 
 const CANDIDATE = 'f97447a0e8ed8d265168e079436ac23d81593976';
 
@@ -102,4 +102,58 @@ test('the submit asks the guard about the pushed tree, before it pushes', () => 
   assert.ok(src.includes('expectedState: task.state'), 'the guard is not asked about the state the turn claims');
   const push = src.indexOf('pushUp([INTEGRATION, branch])', call);
   assert.ok(push > call, 'the guard is asked after the push, so it cannot refuse one');
+});
+
+/**
+ * The fourth check, at turn start: a checkout that merely lags origin is normal and must not refuse
+ * every turn, and a checkout holding state origin does not carry is the 11:29 shape and must.
+ */
+test('a lagging checkout is not refused, because the sync that follows adopts origin as the truth', () => {
+  const here = BOARD('PLAN', null);
+  const there = BOARD('PLAN_REVIEW', '7a4b46ae2d5059e1b0b295950edd496c425bb209');
+  assert.equal(stateSyncRefusal({ localOnlyCommits: [], uncommittedState: '', localBoard: here, remoteBoard: there }), null);
+  assert.equal(stateSyncRefusal({ localOnlyCommits: [], uncommittedState: '  \n', localBoard: null, remoteBoard: null }), null);
+});
+
+test('the 11:29 state is refused, and the message names both boards', () => {
+  const here = BOARD('PLAN_REVIEW', '7a4b46ae2d5059e1b0b295950edd496c425bb209');
+  const there = BOARD('PLAN', null);
+  const refusal = stateSyncRefusal({
+    localOnlyCommits: ['22a8a39c71a0b5d0a4b1a0c3c2b3d4e5f6071829', '2658a1fb7e0d1c2b3a4958677685940322110fed'],
+    uncommittedState: '',
+    localBoard: here,
+    remoteBoard: there,
+  });
+  assert.match(refusal, /holds loop state that origin does not carry: 2 commits/);
+  assert.match(refusal, /T-012-land-combat: here PLAN_REVIEW round 0 candidate 7a4b46ae2d, origin PLAN round 0/);
+  assert.match(refusal, /Push this checkout first/);
+});
+
+test('uncommitted state in the checkout is refused the same way, with no commit to name', () => {
+  const refusal = stateSyncRefusal({ localOnlyCommits: [], uncommittedState: ' M loop/state/board.json\n', localBoard: BOARD('PLAN_REVIEW', null), remoteBoard: BOARD('PLAN', null) });
+  assert.match(refusal, /uncommitted changes/);
+  assert.match(refusal, /T-012-land-combat: here PLAN_REVIEW/);
+});
+
+test('boardDiffSummary says so when the two boards agree, and when neither can be read', () => {
+  assert.match(boardDiffSummary(BOARD('PLAN', null), BOARD('PLAN', null)), /agree task for task/);
+  assert.match(boardDiffSummary(null, null), /here \(no readable board\), origin \(no readable board\)/);
+});
+
+test('the turn syncs from origin before it reads the board, and asks the guard before it merges', () => {
+  const src = fs.readFileSync(new URL('../../loop/orchestrator.mjs', import.meta.url), 'utf8');
+  const turn = src.indexOf('function cmdTurn(role) {');
+  const syncCall = src.indexOf('syncFromOrigin();', turn);
+  const read = src.indexOf('loadBoard();', turn);
+  assert.ok(syncCall > turn && read > syncCall, 'cmdTurn reads the board before syncing from origin');
+
+  // Order inside syncFromOrigin's own body, so a later 'merge' elsewhere in the file cannot satisfy it.
+  const sync = src.indexOf('function syncFromOrigin() {');
+  const body = src.slice(sync, src.indexOf('\nfunction ', sync + 10));
+  const ask = body.indexOf('stateSyncRefusal({');
+  const merge = body.indexOf("'merge'");
+  assert.ok(ask > 0, 'syncFromOrigin never asks the guard');
+  assert.ok(merge > ask, 'the sync asks the guard after it has already merged, so it cannot refuse');
+  assert.ok(body.includes('origin/${INTEGRATION}..HEAD'), 'the check does not look at commits origin lacks');
+  assert.ok(body.includes("origin/${INTEGRATION}:loop/state/board.json"), 'the check does not read origin\'s board');
 });

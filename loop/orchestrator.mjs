@@ -59,7 +59,7 @@ const CFG = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
 // never drift. A glob is quoted: the shell must not expand it before node sees it.
 import { refusesReviewerFieldEdits, objectionFieldChanges, OBJECTION_FILE, REVIEWER_REFUSAL } from './lib/objection-guard.mjs';
 import { refusesCriterionEdits, acceptanceFileChanges, ACCEPTANCE_FILE, ACCEPTANCE_REFUSAL } from './lib/acceptance-guard.mjs';
-import { landingRefusal, boardTransitionRefusal } from './lib/landing-guard.mjs';
+import { landingRefusal, boardTransitionRefusal, stateSyncRefusal } from './lib/landing-guard.mjs';
 
 const GATE_CMD = [CFG.gate.command, ...CFG.gate.args]
   .map((part) => (part.includes('*') ? `"${part}"` : part))
@@ -118,6 +118,22 @@ function syncFromOrigin() {
   const remote = revParseOrNull(`refs/remotes/origin/${INTEGRATION}`);
   if (!remote) return false;
   const local = revParseOrNull(`refs/heads/${INTEGRATION}`);
+
+  // State this checkout holds and origin does not is state the other side cannot see. A checkout that
+  // only lags is normal - both sides push - and the merge below adopts origin's state as the truth.
+  // The refused shape is T-012's plan turn: the board written into a checkout nobody pushed, so
+  // origin/main said PLAN while this one said PLAN_REVIEW.
+  const localOnly = git(['rev-list', `origin/${INTEGRATION}..HEAD`, '--', 'loop/state'], ROOT, { allowFail: true });
+  const dirtyState = git(['status', '--porcelain', '--', 'loop/state'], ROOT, { allowFail: true });
+  const remoteBoardRaw = git(['show', `origin/${INTEGRATION}:loop/state/board.json`], ROOT, { allowFail: true });
+  const unsynced = stateSyncRefusal({
+    localOnlyCommits: localOnly.failed ? [] : localOnly.split('\n').map((l) => l.trim()).filter(Boolean),
+    uncommittedState: dirtyState.failed ? '' : dirtyState,
+    localBoard: readText(BOARD_PATH),
+    remoteBoard: remoteBoardRaw.failed ? null : remoteBoardRaw,
+  });
+  if (unsynced) die(`Refused: ${unsynced}`);
+
   if (local === remote) return true;
   const m = git(['merge', '--ff-only', '-q', `origin/${INTEGRATION}`], ROOT, { allowFail: true });
   if (m.failed) {
