@@ -40,3 +40,32 @@ until T-012 owns recruitment and can say where a recruited man comes from - or t
 pool that the tiles seed at setup, in which case say how the two are kept from drifting and write the
 pool into the byte form so a state with a different pool has different bytes. Then state in D-001
 which one A1's "the balance it holds" means.
+
+## Architect response
+
+Accepted, and the reviewer's preference is what I took: **the tiles own population, and nothing else
+holds it.** Revision 1's D-004 said the treasury holds "the eight non-money resources", which counted
+population, and that was the second home the objection names.
+
+What changed:
+
+- **D-001** now carries an ownership table: gold is the ledger's, population is the tiles' (the sum of
+  `population` over the tiles the nation owns), and the other seven are the treasury's. It states, per
+  resource, what A1's "the balance it holds" means, so A1 has one number per resource to test.
+- **D-003** is rewritten around one owner per resource rather than around gold alone, with the
+  population argument spelled out: the map is immutable, so a counter could never be brought back into
+  line with it, which is exactly why gold has no second copy.
+- **D-004** holds seven resources, not eight, and its `debit`/`credit` refuse a `gold` or `population`
+  entry with a reason naming the owner. The byte form writes seven `resource:` lines; population is
+  already written by the map's own tile lines, so a population line would be the second copy again.
+- **`spend` refuses a cost that names population**, with the reason "population is not spent by this
+  module; T-012 says where a recruited man comes from". That is the first of the two routes the
+  objection offers: nothing in T-008 recruits, so the pool T-012 needs is T-012's to define, and a
+  refusal keeps a caller from shipping a model that does not exist.
+- **The A1 test asserts it**: population's balance is the tiles' sum before and after a refused spend,
+  the seven treasury counters and the ledger's balance are byte-identical, and a population cost is
+  refused with that reason.
+
+Measured, on the demo map: p1's 40 tiles carry 222 population and p2's 40 carry 251, and `stocksOf`
+returns those two numbers by summing the tiles every time it is called, so the number the objection
+saw as a "real, non-zero quantity the counter would shadow" is now the only one there is.
