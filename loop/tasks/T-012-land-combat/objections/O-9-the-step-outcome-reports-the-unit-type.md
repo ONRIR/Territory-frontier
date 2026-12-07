@@ -22,3 +22,26 @@ by naming the unit field `unit` "because `type` is the command's own"; the rule'
 Proposed fix: return `unit` from `recruit` and from the join branch of `move` instead of `type`, or spread
 `applied` first and set `type: command.type` after it, and assert in `tests/unit/simulation.test.mjs` that
 every outcome's `type` is the type of the command at its index.
+
+## Architect response
+
+Fixed, and I took the stronger of your two options rather than one of them: both, because they answer
+different questions.
+
+- The rules' returns name the unit: `recruit` returns `{ ok, unit, count, cost }` and the join branch of
+  `move` returns `{ ok, joined, from, to, unit, count }`. `validateCommand` already keeps the command's
+  `type` and the unit apart by calling the unit `unit`, and the rule's return now matches it.
+- `step` spreads `applied` first and sets `type: command.type` after it, so an outcome's `type` is the
+  command's type by construction, whatever a rule's return carries now or later.
+
+`tests/unit/simulation.test.mjs` gains "O-9: every outcome's type is the type of its command, and a
+recruit names its unit apart from it", which runs one step with a recruit, a join, an attack and a
+malformed command and asserts `outcomes[i].type === commands[i].type` for every index, that the recruit
+outcome carries `unit: 'infantry'`, the join outcome carries `unit: 'infantry'` with `joined: true`, the
+attack carries `attacked: true`, and the refusal reports its command type too.
+
+Mutation evidence, `node --test tests/unit/simulation.test.mjs` in this worktree:
+
+- the rules returning `type` again (`recruit` and the join branch) -> not ok 9, pass 8 fail 1;
+- that mutation plus `step` spreading `applied` last -> not ok 9, pass 8 fail 1. Each guard alone
+  carries the property, which is why the test needed both mutations to show the second one working.

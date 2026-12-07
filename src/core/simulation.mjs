@@ -122,7 +122,9 @@ export function step({ state, commands = [] }) {
       return;
     }
     const applied = applyCommand(state, command, settled);
-    outcomes.push({ index, type: command.type, playerId: command.playerId, ...applied });
+    // `applied` is spread first: a rule's return carries its own facts (`unit`, `count`, `attacked`),
+    // and `type` in an outcome means the type of the command at this index, for every outcome.
+    outcomes.push({ index, playerId: command.playerId, ...applied, type: command.type });
   });
 
   state.tick += 1;

@@ -14,8 +14,9 @@ import { createOwnership } from '../../src/core/ownership.mjs';
 import { createLedger } from '../../src/core/ledger.mjs';
 import { createTreasury } from '../../src/core/economy.mjs';
 import { createBuildings } from '../../src/core/buildings.mjs';
-import { powerOf } from '../../src/core/combat.mjs';
-import { move } from '../../src/core/army.mjs';
+import { ENGINEER_BONUS, POINTS_PER_WIN, powerOf, terrainFactor } from '../../src/core/combat.mjs';
+import { experienceLevel, move, unitType } from '../../src/core/army.mjs';
+import { serializeState } from '../../src/core/serialize.mjs';
 
 /**
  * A two-tile arena: `p1` owns (0,0), `p2` owns (gap,0). A warehouse on a side's tile puts its supply at
@@ -197,4 +198,119 @@ test('A4 and D-006: a won fight beyond one hex bombards and takes nothing; a typ
   const cannot = move(short, { playerId: 'p1', from: { q: 0, r: 0 }, to: { q: 2, r: 0 }, unit: 'infantry', count: 6 });
   assert.equal(cannot.ok, false);
   assert.match(cannot.reason, /infantry shoots 1 hexes, 2,0 is 2 away/);
+});
+
+/** The canonical bytes of a match state, as `serialize.mjs` writes them. */
+function bytes(state) {
+  return serializeState({
+    map: state.map,
+    ownership: state.ownership,
+    ledger: state.ledger,
+    treasury: state.treasury,
+    buildings: state.buildings,
+    tick: state.tick,
+    units: state.units,
+  });
+}
+
+test('A5 and D-005: a won fight moves the winner\'s points by POINTS_PER_WIN, the loser gains nothing, and 100 is the cap', () => {
+  // A record at 20 points that wins lands on 20 + 25 = 45, which is level 2 (25-49).
+  const won = arena({ p1Warehouse: true, p2Warehouse: true });
+  won.units.push(stack('p1', 0, 0, 'tanks', 6, 20));
+  won.units.push(stack('p2', 1, 0, 'infantry', 2));
+  const result = move(won, { playerId: 'p1', from: { q: 0, r: 0 }, to: { q: 1, r: 0 }, unit: 'tanks', count: 6 });
+  assert.equal(result.ok, true);
+  assert.equal(result.attackerWon, true);
+  assert.equal(result.recordsGained, 1, 'exactly one surviving record gained');
+  const winners = won.units.filter((unit) => unit.playerId === 'p1');
+  assert.equal(winners.length, 1);
+  assert.equal(winners[0].points, 20 + POINTS_PER_WIN);
+  assert.equal(winners[0].points, 45);
+  assert.equal(experienceLevel(winners[0].points), 2, 'A5: 45 points is level 2');
+  assert.equal(won.units.filter((unit) => unit.playerId === 'p2').length, 0, 'the beaten side holds nothing to gain');
+
+  // A beaten attacker gains nothing, and the defender that held the tile does.
+  const lost = arena({ p1Warehouse: false, p2Warehouse: true });
+  lost.units.push(stack('p1', 0, 0, 'infantry', 10, 20));
+  lost.units.push(stack('p2', 1, 0, 'infantry', 6, 20));
+  const beaten = move(lost, { playerId: 'p1', from: { q: 0, r: 0 }, to: { q: 1, r: 0 }, unit: 'infantry', count: 10 });
+  assert.equal(beaten.attackerWon, false);
+  assert.equal(beaten.recordsGained, 1, 'the defender that won gained');
+  const attackers = lost.units.filter((unit) => unit.playerId === 'p1');
+  assert.ok(attackers.length >= 1, 'the attacker has survivors to check');
+  assert.deepEqual(attackers.map((unit) => unit.points), attackers.map(() => 20), 'a beaten attacker gained nothing');
+  assert.equal(lost.units.filter((unit) => unit.playerId === 'p2')[0].points, 45, 'the defender that held is at 45');
+
+  // A winner already at 100 stays at 100 and reports no gain, rather than climbing past the cap.
+  const capped = arena({ p1Warehouse: true, p2Warehouse: true });
+  capped.units.push(stack('p1', 0, 0, 'tanks', 6, 100));
+  capped.units.push(stack('p2', 1, 0, 'infantry', 2));
+  const atCap = move(capped, { playerId: 'p1', from: { q: 0, r: 0 }, to: { q: 1, r: 0 }, unit: 'tanks', count: 6 });
+  assert.equal(atCap.attackerWon, true);
+  assert.equal(atCap.recordsGained, 0, 'nothing was gained at the cap');
+  assert.equal(capped.units.filter((unit) => unit.playerId === 'p1')[0].points, 100);
+});
+
+test('A2 and D-003: engineers raise the defender\'s terrain factor by 10 each up to a cap of 30, and never the attacker\'s', () => {
+  const on = (state, units, role = 'defender') => powerOf({
+    map: state.map,
+    ownership: state.ownership,
+    buildings: state.buildings,
+    playerId: 'p1',
+    tile: state.map.tiles.get('0,0'),
+    units,
+    role,
+  });
+  const infantry = stack('p1', 0, 0, 'infantry', 6);
+  const engineers = (count) => stack('p1', 0, 0, 'engineers', count);
+
+  const none = on(arena({ p1Warehouse: true }), [infantry]);
+  const two = on(arena({ p1Warehouse: true }), [infantry, engineers(2)]);
+  const three = on(arena({ p1Warehouse: true }), [infantry, engineers(3)]);
+  const four = on(arena({ p1Warehouse: true }), [infantry, engineers(4)]);
+
+  assert.equal(none.T, 100, 'plains with no engineers is 100');
+  assert.equal(two.T, 120, 'two engineers add 2 x 10');
+  assert.equal(two.T, terrainFactor(1, 'defender', 2 * ENGINEER_BONUS), 'the factor is the one the derivation gives for two engineers');
+  assert.equal(three.T, 130, 'three engineers reach the cap of 30 exactly');
+  assert.equal(four.T, 130, 'a fourth engineer adds nothing past the cap');
+
+  // B moves too, because an engineer's own defence is part of the stack; P therefore rises by more
+  // than the terrain ratio alone, and 1.2x is the floor that shows the bonus reached the product.
+  assert.equal(two.B - none.B, 2 * unitType('engineers').defence);
+  assert.ok(two.P >= none.P * 1.2, `P ${two.P} is at least 1.2x the same stack without engineers (${none.P})`);
+
+  // The same stack attacking gets no bonus: the factor belongs to the side that holds the ground.
+  const attacking = on(arena({ p1Warehouse: true }), [infantry, engineers(2)], 'attacker');
+  assert.equal(attacking.T, 100, 'two engineers in an attacking stack add nothing to its terrain factor');
+});
+
+test('D-006 and the plan\'s shuffled-records risk: the same fight in any array order gives the same result', () => {
+  const attackers = () => [stack('p1', 0, 0, 'tanks', 4, 25), stack('p1', 0, 0, 'infantry', 6)];
+  const defenders = () => [stack('p2', 1, 0, 'anti-air', 3), stack('p2', 1, 0, 'infantry', 5, 50)];
+  const build = (reversed) => {
+    const state = arena({ p1Warehouse: true, p2Warehouse: true });
+    const a = attackers();
+    const d = defenders();
+    state.units.push(...(reversed ? [...a].reverse() : a), ...(reversed ? [...d].reverse() : d));
+    return state;
+  };
+  const run = (state) => move(state, { playerId: 'p1', from: { q: 0, r: 0 }, to: { q: 1, r: 0 }, unit: 'tanks', count: 4 });
+
+  const forwards = build(false);
+  const backwards = build(true);
+  const one = run(forwards);
+  const two = run(backwards);
+
+  assert.equal(one.ok, true);
+  assert.equal(two.ok, true);
+  assert.deepEqual(
+    { attackerPower: one.attackerPower, defenderPower: one.defenderPower, attackerLosses: one.attackerLosses, defenderLosses: one.defenderLosses },
+    { attackerPower: two.attackerPower, defenderPower: two.defenderPower, attackerLosses: two.attackerLosses, defenderLosses: two.defenderLosses },
+  );
+  assert.equal(one.attackerWon, two.attackerWon);
+  assert.equal(one.captured, two.captured);
+  assert.equal(one.recordsGained, two.recordsGained);
+  assert.equal(forwards.ownership.ownerOf({ q: 1, r: 0 }), backwards.ownership.ownerOf({ q: 1, r: 0 }));
+  assert.equal(bytes(forwards), bytes(backwards), 'the two fights are byte-identical afterwards');
 });
