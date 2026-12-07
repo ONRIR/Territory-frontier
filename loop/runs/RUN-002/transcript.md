@@ -138,3 +138,20 @@ Verdict: APPROVE
 Files: M loop/tasks/T-010-supply/acceptance.md, M loop/tasks/T-010-supply/objections/O-1-a-source-level-buys-nothing.md, M loop/tasks/T-010-supply/objections/O-2-the-a3-scan-will-fail-the-next-caller.md, A loop/tasks/T-010-supply/reviews/R-0.md
 
 APPROVE. A1, A2, A3 verified: gate 145 pass 0 fail on my machine, 810/810 tile values match my own independent walk over three generated maps at three source levels, five mutations each fail the test that pins them. O-1 and O-2 RESOLVED (D-005 level reach with numbers, D-003 rev 2 definition scan). Three notes, no objections: the A3 detector trips on a caller that declares a variable named supply; D-004 says one walk from all sources when the code walks once per source; A2's foreign-source block only asserts a buildings refusal. See loop/tasks/T-010-supply/reviews/R-0.md.
+
+## Turn - architect - T-011-step-engine - PLAN -> PLAN_REVIEW
+Round: 0 / 4
+Commit: 9eaf676698
+Gate: n/a (plan stage) | landed: loop/tasks/T-011-step-engine/plan.md, loop/tasks/T-011-step-engine/decisions
+Files: A loop/tasks/T-011-step-engine/decisions/D-001-the-state.md, A loop/tasks/T-011-step-engine/decisions/D-002-the-commands.md, A loop/tasks/T-011-step-engine/decisions/D-003-settlement.md, A loop/tasks/T-011-step-engine/decisions/D-004-refusals.md, A loop/tasks/T-011-step-engine/decisions/D-005-the-byte-form.md, A loop/tasks/T-011-step-engine/decisions/D-006-the-log.md, A loop/tasks/T-011-step-engine/plan.md
+
+T-011 plan rev 1: a match state built from a seed alone (createState), four commands (expand, build, upgrade, end-step) validated by shape before any rule runs, step({state, commands}) applying them in log order with one outcome each, settlement triggered by end-step per nation so a step's economy is in its log, the tick advancing regardless, a text log that round-trips and a replay that takes a setup rather than a state, and the byte form growing by an optional tick line and optional unit lines with every existing byte unchanged. Six decision records, four named tests, two extra pins (settlement order, units differing in the bytes). No code yet.
+
+## Turn - reviewer - T-011-step-engine - PLAN_REVIEW -> CHANGES_REQUESTED
+Round: 1 / 4
+Commit: e93b9c7275
+Gate: not run
+Verdict: REJECT
+Files: A loop/tasks/T-011-step-engine/objections/O-1-an-idle-settlement-is-a-refusal-that-moves-stocks.md, A loop/tasks/T-011-step-engine/objections/O-2-the-owner-gave-t011-the-map-control-check.md, A loop/tasks/T-011-step-engine/objections/O-3-a-second-end-step-pays-twice.md, A loop/tasks/T-011-step-engine/objections/O-4-step-never-says-whether-it-mutates-its-input.md, A loop/tasks/T-011-step-engine/reviews/R-0-plan.md
+
+REJECT on T-011's plan, four objections. O-1 (major): D-003 records a short nation's settlement as a refusal while stepEconomy's shortfall branch returns an income the caller must apply, so a refused command moves stocks and A2/D-004 say it cannot. O-2 (major): docs/design/decisions.md D-004, the owner's own rule, gives T-011 the map-control check and the plan never mentions it. O-3 (minor): a second end-step for one nation in one step pays it twice, an income multiplier any caller can reach. O-4 (minor): the plan never says whether step mutates its input state, which A1's determinism claim and every later caller depend on. See loop/tasks/T-011-step-engine/reviews/R-0-plan.md.

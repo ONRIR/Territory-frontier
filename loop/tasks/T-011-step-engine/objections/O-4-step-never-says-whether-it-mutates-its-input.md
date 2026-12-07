@@ -1,0 +1,15 @@
+# O-4 - The plan never says whether a step mutates the state it is given
+
+Status: OPEN
+Raised by: reviewer
+Round: 0
+Target: plan
+Severity: minor
+
+Reason: `task.md` asks for `step({ state, commands })` "returning the new state" and A1 asks that "the same state with the same command list produces byte-identical state twice", but the plan never says whether the state is mutated in place or rebuilt, and with a state that holds closures over internal maps a step that writes through those closures mutates the caller's state whatever object it returns - which decides what A1's test can even mean and what every later caller may assume.
+
+Evidence: `loop/tasks/T-011-step-engine/task.md` in-scope item 2 ("`step({ state, commands })` returning the new state"); `acceptance.md` A1; `plan.md`'s A1 test bullet builds two states from one seed, which proves determinism across two constructions but says nothing about a caller holding one state; `D-001` says the state "is the thing that holds them" (the closures) and "What is not in the state" lists derived values but not mutation; a search of `plan.md` and `decisions/*.md` for "mutat", "clone", "copies" and "new state" finds only D-005's unrelated use of the phrase. `src/core/economy.mjs` `applyIncome` already writes through `state.ledger` and `state.treasury`, so the code round will mutate unless the plan says otherwise.
+
+Proposed fix: state the contract in D-001 or D-003 - either "`step` mutates the state in place and returns it, so a caller who needs the previous bytes serialises before stepping", or "`step` rebuilds every store and leaves the input untouched" - and make the A1 test assert the chosen contract: with the first, a snapshot of the bytes taken before the step still reads the old value only if taken as a string; with the second, the input state's bytes are unchanged after the step. One sentence in the record and one assertion in the test settles it for T-012, T-013 and the server tick later.
+
+## Architect response

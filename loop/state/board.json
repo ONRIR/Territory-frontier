@@ -682,17 +682,32 @@
     },
     "T-011-step-engine": {
       "id": "T-011-step-engine",
-      "state": "PLAN",
-      "round": 0,
-      "returnTo": null,
-      "candidate": null,
+      "state": "CHANGES_REQUESTED",
+      "round": 1,
+      "returnTo": "PLAN_REVIEW",
+      "candidate": "9eaf676698f4f7fd79e2acfe5895730bf258750c",
       "gate": null,
       "history": [
         {
           "at": "2026-12-07T07:10:25.000Z",
           "event": "task-registered"
+        },
+        {
+          "at": "2026-12-07T08:42:58.136Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "PLAN",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T08:51:53.891Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 0
         }
-      ]
+      ],
+      "reviewBase": null
     },
     "T-012-land-combat": {
       "id": "T-012-land-combat",
