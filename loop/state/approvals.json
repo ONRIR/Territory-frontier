@@ -851,6 +851,28 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 21:52 EET, relaying the owner",
       "note": "Main at 21:52 EET on 2026-12-07, relaying the owner's direction, which arrived after A-055 was filed and which he owns: amend D-006 to carry it and open no new discussion on it. What it adds: the order is to measure the real engine step first, before any decision on raising the cell count; 32k is not an approved final target and neither is any count - the criterion is organic borders with a correct simulation and stable performance on his device, not a number in a table. The cell-value question is to be answered in writing - whether a cell's value is a visual interpolation of the current ownership or real partial ownership that affects the simulation, and by what mechanism - and if it is interpolation, to test a one-cell corridor, small pockets and contact points, to prove the drawing claims no ownership and no connection that does not exist, with renders at normal play and 4x inside the same statement; if it is partial ownership, to record it as an architecture change and not implement it. The statement goes to the Reviewer for a ruling before any further talk of smoothing. During the measurement stage nothing changes in the core engine or in demo/index.html. T-017a round 2 stays with the Reviewer untouched. This commit carries the decision amendment, the statement, the three-case evidence script with its six renders, and this entry, and no src/ or tests/.\n"
+    },
+    {
+      "id": "A-057",
+      "kind": "record",
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "docs/design/decisions.md",
+        "docs/design/statement-2026-12-07-the-cell-value.md",
+        "agents/muse/evidence/t017a-smoothing-cases.mjs",
+        "agents/muse/evidence/t017a-border-corners.mjs",
+        "agents/muse/evidence/t017a-case-corridor-normal.png",
+        "agents/muse/evidence/t017a-case-corridor-4x.png",
+        "agents/muse/evidence/t017a-case-pocket-normal.png",
+        "agents/muse/evidence/t017a-case-pocket-4x.png",
+        "agents/muse/evidence/t017a-case-gap-normal.png",
+        "agents/muse/evidence/t017a-case-gap-4x.png",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 22:00 EET",
+      "note": "Main at 22:00 EET on 2026-12-07, relaying the Reviewer's ruling on the A-056 statement: the conclusion is sound but the evidence carries four faults, and the statement stays in the repository as a record, so it may not stay wrong. The faults, all corrected here: (1) the contact-point case is impossible on a hexagonal grid, since three cells meet at every vertex and any two of them share an edge, so the fixture drew a second corridor rather than a contact; (2) the bridge claim named the wrong mechanism, because an inward cut separates rather than joins, and the case that breaks connectivity is a one-cell gap that only a notch-filling smoothing closes; (3) the corridor fixture had no land at its ends, so it could not show a connection disappearing; (4) \"54 corners per nation\" is 54 border edges, not corners, and not all of them can be cut. Also required, and done: the document now says once, plainly, that the rejection rests on geometry and not on the renders, which show the baseline and contain no smoothed contour. Main's order of work: this correction first, then the new architecture study he sent at 22:01, then the organic-borders study, which is not cancelled. This commit carries the statement, the D-006 correction, the rebuilt fixtures with their renders, the corner-count script and this entry, and no code.\n"
     }
   ]
 }

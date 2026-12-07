@@ -160,3 +160,15 @@ A-055 was filed, so the ruling above is amended here rather than left to stand a
   three cases he named - the one-cell corridor, the small pockets, the contact points - so it is not built.
 - **The statement goes to the Reviewer for a ruling before any further talk of smoothing.**
 - **During the measurement stage, nothing changes in the core engine or in `demo/index.html`.**
+
+**Correction to the geometry bullet above, 2026-12-07 22:10 EET, from the Reviewer's ruling on the statement.** The
+bullet says "54 corners per nation on the demo": 54 is the number of border **edges** per nation, not of corners, and
+no script produced it. Measured on the state the page draws (`node agents/muse/evidence/t017a-border-corners.mjs`):
+two nations of 40 cells, 54 border edges each, **24 and 23 convex corners** - the only places an inward cut can act -
+and **21 and 20 notches**, where it can never act at all. Cutting every convex corner as far as a contour confined to
+owned ground may go would paint 1.00 and 0.96 cells of a nation's own forty as somebody else's (2.5% and 2.4%). The
+bullet's "at a saddle (it draws a land bridge the engine did not give)" also names the wrong mechanism for an inward
+cut: **an inward cut separates, it does not join.** What joins two holdings is a smoothing that fills notches, and the
+case for it is the one-cell gap, now the third of the three cases drawn in
+`statement-2026-12-07-the-cell-value.md`. The rest of the bullet stands: the half-cell bound, the impossibility of a
+45-degree edge at 432 cells under that constraint, and the refusal.
