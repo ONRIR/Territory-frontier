@@ -1,16 +1,35 @@
 {
-  "commit": "9e9fef0",
+  "commit": "cbe22c6",
+  "machine": {
+    "platform": "linux",
+    "release": "7.3.4",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "cores": 1
+  },
   "state": "demoState() - the state the page draws",
   "viewport": "393x852",
   "runs": 25,
-  "drawMsMedian": 11.602,
-  "drawMsMin": 6.298,
-  "drawMsMax": 28.527,
-  "svgBytes": 145090,
+  "drawMsMedian": 10.647,
+  "drawMsMin": 6.503,
+  "drawMsMax": 37.137,
+  "svgBytes": 171442,
   "polygons": 432,
-  "strokedPolygons": 0,
+  "strokedPolygons": 432,
   "lines": 0,
   "paths": 49,
+  "frame": {
+    "elementsRewritten": 1,
+    "elements": [
+      "the band path, [data-band=\"1\"]"
+    ],
+    "attributesWritten": 3,
+    "bandPathBytes": 87,
+    "bandStrokeWidth": 6.4167,
+    "fullRedrawBytes": 171442,
+    "ratio": 0.000507,
+    "drawingUnchanged": true,
+    "note": "one frame of one step at 393x852 through the page own mountScreen against a stub document; the full redraw beside it is the same state and viewport"
+  },
   "otherState": {
     "note": "the played end-of-match board from the T-021 harness, quoted from its recorded output and NOT used as the baseline for A4",
     "source": "agents/muse/evidence/t021-share-and-clock.out.txt",
