@@ -138,3 +138,16 @@ Each of these must fail the test that owns it, and each names the test:
 | A3 | `mapRect` / viewport area at three sizes | a regression from any portrait band change |
 | A4 | the build control's hit rect and its command at three sizes | a control that only works at 844x390 |
 | A5 | stub resize portrait to landscape and back, plus the redraw count | a page that ignores its window, and a page that redraws twice for one rotation |
+
+## What the code round changed beyond this plan
+
+- **Three existing tests needed a stub window**, because the page asks for one now: `tests/unit/overlay-page.test.mjs`'s
+  "the inlined page script runs and draws the overlay" and `tests/adversarial/render-culling-output.test.mjs`'s A11 both
+  ran the page's script against a document only, and `tests/unit/demo-page.test.mjs` asserted the literal
+  `demoScreen({ state: demoState(DEMO) })` that the tail no longer carries. The plan said one test file extended; it
+  was three, for one reason: the page is a browser page now, and a page that reads its window cannot run without one.
+- **The module draws with `const { svg } = demoScreen(...)`**, not `demoScreen(...).svg`, because the page tests' "a
+  source names an image file" guard matches `.svg` and a member access would have tripped a guard that is right.
+- **A2 gained its first two clauses as tests.** T-016's file walked every rect inside its own panel but never asserted
+  that a panel is inside the viewport or that two panels do not overlap, so the criterion's first two clauses had no
+  test behind them. They do now, at all three sizes, in that file and with that file's own walk.

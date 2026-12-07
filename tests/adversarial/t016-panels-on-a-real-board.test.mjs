@@ -15,7 +15,10 @@ import assert from 'node:assert/strict';
 import { demoScreen, demoState } from '../../src/ui/screen.mjs';
 import { formatDelta } from '../../src/ui/format.mjs';
 
-const VIEWPORTS = [{ width: 390, height: 844 }, { width: 844, height: 390 }];
+// T-017: the owner's three sizes are here as well, so this file's containment walk covers the viewports the
+// page is judged at. 390x844 stays: it is the portrait size T-016 was written against.
+const VIEWPORTS = [{ width: 390, height: 844 }, { width: 844, height: 390 }, { width: 393, height: 852 },
+  { width: 360, height: 800 }];
 const PANELS = ['strip', 'card', 'leaderboard', 'actionBar', 'rail', 'minimap', 'toast'];
 
 const num = (attrs, name) => {
@@ -209,5 +212,58 @@ for (const viewport of VIEWPORTS) {
     const refused = demoScreen({ state: richState(), viewport, commands: [{ type: 'build', playerId: 'p1', tile: { q: 0, r: 0 }, building: 'fortress' }] });
     assert.ok(refused.refused.length > 0, 'the build was accepted, so this is not the refused-command case');
     assert.equal(chip(refused.svg)[0], drawnForecast, 'a refused command changed the chip\'s delta away from the forecast');
+  });
+}
+
+// T-017's A4, the containment half: the build control's hit rectangle is inside the panel it names and inside the
+// viewport, at each of the owner's three sizes. The command half of A4 is in tests/unit/viewport.test.mjs.
+const OWNER_SIZES = [{ width: 844, height: 390 }, { width: 393, height: 852 }, { width: 360, height: 800 }];
+
+for (const viewport of OWNER_SIZES) {
+  const where = `${viewport.width}x${viewport.height}`;
+  test(`T-017 A4 (${where}): the build control's hit rectangle is inside its own panel and inside the viewport`, () => {
+    const drawn = demoScreen({ state: demoState(), viewport });
+    const walked = walk(drawn.svg);
+    const panels = panelBoxes(walked);
+    const build = walked.rects.find((rect) => /data-hit="build-city"/.test(rect.attrs));
+    assert.ok(build, 'the screen drew no build-city hit rectangle');
+    const named = /data-panel="([^"]+)"/.exec(build.attrs);
+    assert.ok(named, 'the build hit rectangle does not name its panel');
+    assert.ok(panels.has(named[1]), `the build hit rectangle names the panel ${named[1]}, which is not drawn`);
+    assert.ok(inside(build.box, panels.get(named[1])),
+      `the build hit rectangle is drawn outside the ${named[1]} panel: ${at(build.box)} is not inside ${at(panels.get(named[1]))}`);
+    assert.ok(inside(build.box, { x: 0, y: 0, w: viewport.width, h: viewport.height }),
+      `the build hit rectangle is outside the viewport: ${at(build.box)}`);
+    // The drawn rectangle is the control the screen dispatches, not a second rectangle that looks like it.
+    const control = drawn.controls.find((entry) => entry.id === 'build-city');
+    assert.ok(control, 'the screen carries no build-city control');
+    assert.equal(control.rect.w, build.box.w, 'the drawn hit rectangle is not the width of the control');
+    assert.equal(control.rect.h, build.box.h, 'the drawn hit rectangle is not the height of the control');
+    assert.ok(Math.abs(control.rect.x - build.box.x) < 0.01 && Math.abs(control.rect.y - build.box.y) < 0.01,
+      `the drawn hit rectangle is at ${at(build.box)}, the control at x=${control.rect.x} y=${control.rect.y}`);
+  });
+}
+
+const overlaps = (a, b) => a.x < b.x + b.w - 0.01 && b.x < a.x + a.w - 0.01
+  && a.y < b.y + b.h - 0.01 && b.y < a.y + a.h - 0.01;
+
+for (const viewport of OWNER_SIZES) {
+  const where = `${viewport.width}x${viewport.height}`;
+  test(`T-017 A2 (${where}): every panel is inside the viewport and no two panels overlap`, () => {
+    const walked = walk(demoScreen({ state: demoState(), viewport }).svg);
+    const panels = panelBoxes(walked);
+    assert.deepEqual([...panels.keys()].sort(), [...PANELS].sort(), 'the board does not draw all seven panels');
+    const screen = { x: 0, y: 0, w: viewport.width, h: viewport.height };
+    for (const [name, box] of panels) {
+      assert.ok(box.w > 0 && box.h > 0, `the ${name} panel has no area: ${at(box)}`);
+      assert.ok(inside(box, screen), `the ${name} panel is drawn outside the viewport: ${at(box)} is not inside ${at(screen)}`);
+    }
+    const names = [...panels.keys()];
+    for (let i = 0; i < names.length; i += 1) {
+      for (let j = i + 1; j < names.length; j += 1) {
+        assert.equal(overlaps(panels.get(names[i]), panels.get(names[j])), false,
+          `the ${names[i]} and ${names[j]} panels overlap: ${at(panels.get(names[i]))} against ${at(panels.get(names[j]))}`);
+      }
+    }
   });
 }

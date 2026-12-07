@@ -33,8 +33,14 @@ test('the committed demo page is the built page and needs nothing from the netwo
   }
   // T-003 D-010: the page's drawing is one function call into the same export the tests call.
   // T-014's D-006: the page draws a state, so it calls the screen with one.
-  assert.ok(committed.includes('demoScreen({ state: demoState(DEMO) })'),
-    'the page does not draw through demoScreen({ state: demoState(DEMO) })');
+  // T-017: the page mounts the screen through `mountScreen`, and `mountScreen` is what draws through `demoScreen`,
+  // so both halves of the chain are asserted rather than only the call the page no longer makes itself.
+  assert.ok(committed.includes('mountScreen({ window, document, state: demoState(DEMO) })'),
+    'the page does not mount the screen through mountScreen({ window, document, state: demoState(DEMO) })');
+  assert.ok(committed.includes('function mountScreen('), 'the page does not inline the screen mount');
+  assert.ok(committed.includes('function viewportOf('), 'the page does not inline the viewport reader');
+  assert.ok(readFileSync(join(root, 'src', 'ui', 'viewport.mjs'), 'utf8').includes('demoScreen({ state, viewport: last })'),
+    'mountScreen does not draw through demoScreen, so the page and the tests no longer share one drawing call');
   assert.ok(committed.includes('function demoState('), 'the page does not inline the demo state builder');
   assert.ok(committed.includes('function demoScreen('), 'the page does not inline the screen');
 });

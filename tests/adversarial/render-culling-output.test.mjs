@@ -268,7 +268,10 @@ test('A11: the committed page runs on its own and draws a map, with nothing fetc
   assert.ok(script, 'the page has no inline module script');
   let written = null;
   const document = { getElementById: (id) => ({ set innerHTML(v) { written = v; assert.equal(id, 'map'); } }) };
-  vm.runInNewContext(script[1], { document, console }, { timeout: 30000 });
+  // T-017: the page reads its own size from the window it is in, so the sandbox gives it one.
+  document.documentElement = { clientWidth: 844, clientHeight: 390 };
+  const window = { innerWidth: 844, innerHeight: 390, document, addEventListener() {} };
+  vm.runInNewContext(script[1], { document, window, console }, { timeout: 30000 });
 
   assert.equal(typeof written, 'string', 'the page script wrote nothing into #map');
   assert.ok(written.startsWith('<svg'), 'the page did not write an SVG');

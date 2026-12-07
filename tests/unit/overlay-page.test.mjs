@@ -96,11 +96,14 @@ test('A5: the inlined page script runs and draws the overlay', () => {
   const script = committed.slice(committed.indexOf(open) + open.length, committed.lastIndexOf('</script>'));
   assert.ok(script.length > 0, 'the page has no inline module script');
 
-  // A stub document is enough: the page's whole drawing is one function call (T-003 D-010). Running
-  // it catches the one thing string checks cannot - two inlined modules declaring the same name.
+  // A stub document and a stub window are enough: the page's whole drawing is one function call
+  // (T-003 D-010), and since T-017 the size it draws at comes from the window it is given. Running it
+  // catches the one thing string checks cannot - two inlined modules declaring the same name.
   const stub = { innerHTML: '', getElementById() { return stub; } };
-  const draw = new Function('document', script);
-  draw(stub);
+  stub.documentElement = { clientWidth: 844, clientHeight: 390 };
+  const win = { innerWidth: 844, innerHeight: 390, document: stub, addEventListener() {} };
+  const draw = new Function('document', 'window', script);
+  draw(stub, win);
   assert.ok(stub.innerHTML.includes('data-overlay-root="1"'), 'the page script drew no overlay');
   assert.ok(stub.innerHTML.includes('data-overlay="labels"'), 'the page script drew no labels');
   assert.ok(stub.innerHTML.includes('data-leaderboard-row'), 'the page script drew no leaderboard');
