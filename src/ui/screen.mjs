@@ -193,11 +193,15 @@ export function demoScreen({
     return svg;
   }
   // T-014's O-12: the money chip's delta is the movement this step actually made - the balance it ended at less
-  // the balance it started from - never the settlement's reported net, which is one upkeep short until T-015
-  // lands. The drawn value and the drawn delta therefore describe the same movement. A step that moved no gold
-  // (a refused command with no end-step in it) has no movement to print, so the nation's forecast stands in.
-  const movement = outcomes.length > 0 ? drawn.ledger.balanceOf(deltaPlayer) - goldBefore : 0;
-  const goldDelta = movement === 0 ? null : movement;
+  // the balance it started from. The drawn value and the drawn delta therefore describe the same movement, and
+  // since T-015 the settlement's reported net is that same number.
+  //
+  // T-016's O-15: the fallback is decided by what ran, not by the number. An accepted `end-step` prints the
+  // movement, including a settlement that nets exactly zero; the nation's forecast stands in only when no
+  // settlement ran at all (a refused command, or no command). `movement === 0 ? null : movement` could not tell a
+  // refused build from a step that legitimately netted nothing, and printed the forecast where the truth was 0.
+  const settled = outcomes.some((outcome) => outcome.ok && outcome.type === 'end-step');
+  const goldDelta = settled ? drawn.ledger.balanceOf(deltaPlayer) - goldBefore : null;
   const drawnScreen = drawState({ state: drawn, selected, viewport, result, goldDelta });
   const { svg, hud } = drawnScreen;
   const playerId = selectedPlayerId(drawn, selected);

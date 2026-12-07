@@ -7,8 +7,27 @@
  * The drawing now says which panel a box is in - each panel's drawing sits in a `<g data-panel="...">`, and
  * every hit rectangle carries `data-panel` - so this file checks each box against the panel it belongs to.
  *
- * Mutations that must fail this file: start `layoutCard`'s contents 30 px above their own panel (O-11's own
- * mutation), move a hit rectangle into another panel, or draw a string as a path instead of a `<text>`.
+ * T-016's O-14, two blind spots this file used to have:
+ *
+ *  - a panel's body was found with `/<g data-panel="X">\n([\s\S]*?)\n<\/g>/`, which ends at the first `</g>` it
+ *    meets. The leaderboard draws a `<g data-leaderboard-row="N">` per row, so the capture ended at the first
+ *    row's close and three of the panel's seven strings were never checked;
+ *  - only the strings and the hit rectangles were checked. Every other rect - the strip's chip backgrounds, the
+ *    card's boxes, the action bar's, the rail's and the minimap's 432 tiles - was checked against nothing, so the
+ *    reviewer's `translate(0,120)` on the minimap's scene moved the whole map out of its panel and left the file
+ *    green: a group's transform does not change the x/y of the rects inside it.
+ *
+ * Both are closed by walking each body by `<g>` depth, applying the transforms of the groups it sits in (D-001),
+ * and accounting for every rect in the file (D-003).
+ *
+ * Mutations that must fail this file, each run and reverted:
+ *  - `translate(0,120)` on the minimap's scene group: the tiles land 120 px below their panel, and the failure
+ *    names the minimap (T-016's A3, the reviewer's own mutation);
+ *  - move the strip's first chip background 20 px up (`y - 20`): the failure names the strip;
+ *  - put the first-close regex back: the leaderboard reads 4 strings instead of 7;
+ *  - drop one `</g>` from the drawing: the walk reports the panel unclosed instead of reading an empty body;
+ *  - start `layoutCard`'s contents 30 px above their own panel (O-11's own mutation), or draw a string as a path
+ *    instead of a `<text>`.
  */
 
 import test from 'node:test';
@@ -50,30 +69,122 @@ const hitRects = (svg) => [...svg.matchAll(/<rect\b([^>]*data-hit="[^"]*"[^>]*)\
   ...box(m[1]),
 }));
 
-/** Every panel's drawing as a group, so a text element can be attributed to the panel it sits in. */
-const groups = (svg) => [...svg.matchAll(/<g data-panel="([^"]+)">\n([\s\S]*?)\n<\/g>/g)]
-  .map((m) => ({ panel: m[1], body: m[2] }));
+/**
+ * The `translate()` a group tag carries, as [dx, dy] - or [0, 0] when it carries none. A transform this cannot
+ * read is a failure, not a skip: a group the test walks away from is coverage that shrinks exactly where the
+ * drawing gets interesting, and the reviewer's minimap mutation is a transform on a group (D-001).
+ */
+function offsetOf(tag, where) {
+  const found = /transform="([^"]*)"/.exec(tag);
+  if (!found) return [0, 0];
+  const value = found[1].trim();
+  let dx = 0;
+  let dy = 0;
+  let read = 0;
+  for (const token of value.split(/\s+(?=[a-z])/)) {
+    const moved = /^translate\(\s*(-?[\d.]+)\s*[,\s]\s*(-?[\d.]+)\s*\)$/.exec(token);
+    if (!moved) {
+      throw new Error(`${where}: the test cannot read the transform "${value}" - a transform it cannot place is a failure, not a skip (D-001)`);
+    }
+    dx += Number(moved[1]);
+    dy += Number(moved[2]);
+    read += 1;
+  }
+  assert.ok(read > 0, `${where}: the group carries an empty transform`);
+  return [dx, dy];
+}
 
-/** A drawn string, as the box its own attributes claim: its x, its baseline, and the width it was fitted to. */
-const textsIn = (body) => [...body.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)].map((m) => {
-  const size = attr(m[1], 'font-size');
-  const x = attr(m[1], 'x');
-  const y = attr(m[1], 'y');
-  return {
-    content: m[2],
-    size,
-    x,
-    y,
-    w: attr(m[1], 'textLength') ?? 0,
-    h: size,
-    box: { x, y: y - size, w: attr(m[1], 'textLength') ?? 0, h: size },
+/**
+ * One panel's drawing, found by `<g>` depth from `<g data-panel="NAME">` to its matching close: its rects and its
+ * strings, each moved by the `translate()`s of the groups it sits in. A body that never closes comes back
+ * `unclosed`, so it fails as a body that does not close rather than passing as an empty one.
+ */
+function bodyOf(svg, name) {
+  const marker = `<g data-panel="${name}">`;
+  const start = svg.indexOf(marker);
+  assert.ok(start >= 0, `the drawing has no group for the ${name} panel`);
+  const offsets = [[0, 0]];
+  const rects = [];
+  const texts = [];
+  const groups = [];
+  let depth = 1;
+  let i = start + marker.length;
+
+  const collect = (chunk) => {
+    const [dx, dy] = offsets[offsets.length - 1];
+    for (const m of chunk.matchAll(/<rect\b([^>]*)\/>/g)) {
+      const raw = box(m[1]);
+      rects.push({ ...raw, x: raw.x + dx, y: raw.y + dy, raw });
+    }
+    for (const m of chunk.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)) {
+      const size = attr(m[1], 'font-size');
+      const x = attr(m[1], 'x') + dx;
+      const baseline = attr(m[1], 'y') + dy;
+      texts.push({
+        content: m[2],
+        size,
+        x,
+        y: baseline,
+        box: { x, y: baseline - size, w: attr(m[1], 'textLength') ?? 0, h: size },
+      });
+    }
   };
-});
+
+  while (depth > 0) {
+    const nextOpen = svg.indexOf('<g', i);
+    const nextClose = svg.indexOf('</g>', i);
+    if (nextClose === -1) return { unclosed: true, rects, texts, groups };
+    if (nextOpen !== -1 && nextOpen < nextClose) {
+      collect(svg.slice(i, nextOpen));
+      const end = svg.indexOf('>', nextOpen);
+      const tag = svg.slice(nextOpen, end + 1);
+      assert.equal(tag.endsWith('/>'), false, `the ${name} panel draws a self-closing group, which this walk cannot place`);
+      const [dx, dy] = offsetOf(tag, `the ${name} panel`);
+      const parent = offsets[offsets.length - 1];
+      offsets.push([parent[0] + dx, parent[1] + dy]);
+      groups.push(tag);
+      depth += 1;
+      i = end + 1;
+    } else {
+      collect(svg.slice(i, nextClose));
+      offsets.pop();
+      depth -= 1;
+      i = nextClose + 4;
+    }
+  }
+  return { unclosed: false, rects, texts, groups };
+}
+
+/** The scene's shape count, which is one minimap tile each, from the drawing's own root element. */
+const shapeCount = (svg) => Number(/data-shapes="(\d+)"/.exec(svg)[1]);
+
+/** Where the group opening at `openIndex` closes, by the same depth count as `bodyOf`. -1 if it never closes. */
+function closeOf(svg, openIndex) {
+  let depth = 1;
+  let i = svg.indexOf('>', openIndex) + 1;
+  while (depth > 0) {
+    const nextOpen = svg.indexOf('<g', i);
+    const nextClose = svg.indexOf('</g>', i);
+    if (nextClose === -1) return -1;
+    if (nextOpen !== -1 && nextOpen < nextClose) {
+      const tagEnd = svg.indexOf('>', nextOpen);
+      if (!svg.slice(nextOpen, tagEnd + 1).endsWith('/>')) depth += 1;
+      i = tagEnd + 1;
+    } else {
+      depth -= 1;
+      i = nextClose + 4;
+    }
+  }
+  return i;
+}
+
+/** The nation rows the leaderboard drew: one group each, three strings a row. */
+const leaderboardRows = (svg) => [...svg.matchAll(/<g data-leaderboard-row="/g)].length;
 
 for (const viewport of VIEWPORTS) {
   const where = `${viewport.width}x${viewport.height}`;
 
-  test(`A4 (${where}): every box of every panel is inside its own panel`, () => {
+  test(`A4 (${where}): every string of every panel is inside its own panel, and the body is the whole body`, () => {
     const svg = demoScreen({ state: demoState(), viewport }).svg;
     const panels = panelRects(svg);
 
@@ -82,20 +193,35 @@ for (const viewport of VIEWPORTS) {
       assert.ok(rect.w > 0 && rect.h > 0, `panel ${name} has no area: ${label(rect)}`);
     }
 
-    const drawn = groups(svg);
-    assert.equal(drawn.length, PANELS.length, 'a panel is drawn without its own group, so its strings cannot be placed');
+    const rows = leaderboardRows(svg);
+    assert.ok(rows >= 2, `the leaderboard drew ${rows} rows, so this file proves nothing about a nested group`);
+
+    const seen = new Set();
     let strings = 0;
-    for (const group of drawn) {
-      const panel = panels.get(group.panel);
-      assert.ok(panel, `the drawing has a group for ${group.panel}, which is not one of the seven panels`);
-      for (const entry of textsIn(group.body)) {
-        strings += 1;
-        assert.ok(entry.content.trim().length > 0, `${group.panel} drew an empty string`);
-        assert.ok(Number.isFinite(entry.x) && Number.isFinite(entry.y), `${group.panel} drew "${entry.content}" with no position`);
-        assert.ok(inside(entry.box, panel),
-          `"${entry.content}" is drawn outside the ${group.panel} panel: ${label(entry.box)} is not inside ${label(panel)}`);
+    for (const name of PANELS) {
+      const panel = panels.get(name);
+      const body = bodyOf(svg, name);
+      assert.equal(body.unclosed, false, `the ${name} panel's group never closes: a body that does not close is a failure, not an empty panel`);
+      assert.ok(body.texts.length > 0, `the ${name} panel's body holds no strings, so it was found empty`);
+
+      // A1: the leaderboard's body is the whole body. It draws a title and three strings per row, and the old
+      // first-close regex found four of the seven - which is what O-14 was raised for.
+      if (name === 'leaderboard') {
+        assert.equal(body.texts.length, 1 + 3 * rows,
+          `the leaderboard's body holds ${body.texts.length} strings where the whole body has ${1 + 3 * rows}`);
+        assert.equal(body.texts.length, 7, 'the demo draws two nations, so the leaderboard holds seven strings');
       }
+
+      for (const entry of body.texts) {
+        strings += 1;
+        assert.ok(entry.content.trim().length > 0, `${name} drew an empty string`);
+        assert.ok(Number.isFinite(entry.x) && Number.isFinite(entry.y), `${name} drew "${entry.content}" with no position`);
+        assert.ok(inside(entry.box, panel),
+          `"${entry.content}" is drawn outside the ${name} panel: ${label(entry.box)} is not inside ${label(panel)}`);
+      }
+      seen.add(name);
     }
+    assert.equal(seen.size, PANELS.length, 'a panel was not walked');
     assert.ok(strings > 0, 'the screen drew no strings inside any panel');
 
     const hits = hitRects(svg);
@@ -105,6 +231,62 @@ for (const viewport of VIEWPORTS) {
       assert.ok(panel, `${hit.id} does not say which panel it belongs to`);
       assert.ok(inside(hit, panel), `${hit.id} is drawn outside the ${hit.panel} panel: ${label(hit)} is not inside ${label(panel)}`);
     }
+  });
+
+  test(`A4 (${where}): every rect of every panel is inside its own panel, and every rect in the file is accounted for`, () => {
+    const svg = demoScreen({ state: demoState(), viewport }).svg;
+    const panels = panelRects(svg);
+    const rows = leaderboardRows(svg);
+    const shapes = shapeCount(svg);
+
+    // A2: the exact count each body draws, so a body found empty (or short) cannot pass. The toast is why this is
+    // per panel: its body is one rect - its own background - and two strings (O-3).
+    const expected = new Map([
+      ['strip', 10],
+      ['leaderboard', 1 + rows],
+      ['card', 7],
+      ['actionBar', 6],
+      ['rail', 6],
+      ['minimap', shapes + 2],
+      ['toast', 1],
+    ]);
+    assert.equal(rows, 2, 'the demo draws two nations, so the leaderboard holds three rects');
+    assert.equal(shapes, 432, 'the demo scene is 432 shapes, so the minimap holds 434 rects');
+
+    let inBodies = 0;
+    for (const name of PANELS) {
+      const panel = panels.get(name);
+      const body = bodyOf(svg, name);
+      assert.equal(body.unclosed, false, `the ${name} panel's group never closes`);
+      assert.equal(body.rects.length, expected.get(name),
+        `the ${name} panel's body holds ${body.rects.length} rects where the whole body has ${expected.get(name)}`);
+      for (const rect of body.rects) {
+        assert.ok(inside(rect, panel),
+          `a rect in the ${name} panel is drawn outside it: ${label(rect)} is not inside ${label(panel)}`);
+      }
+      inBodies += body.rects.length;
+    }
+
+    // D-003: the identity. Every rect in the file is inside a panel body, a hit rectangle, a full-screen
+    // background, or an overlay plate - and the four groups add up to the file's own count. A rect drawn outside
+    // every panel therefore fails the file instead of slipping past it.
+    const all = [...svg.matchAll(/<rect\b([^>]*)\/>/g)];
+    const backgrounds = all.filter((m) => {
+      const b = box(m[1]);
+      return b.x === 0 && b.y === 0 && b.w === viewport.width && b.h === viewport.height;
+    });
+    const plates = all.filter((m) => {
+      const at = svg.lastIndexOf('<g data-overlay', m.index);
+      if (at === -1) return false;
+      const end = closeOf(svg, at);
+      assert.notEqual(end, -1, 'the overlay group never closes');
+      return m.index < end;
+    });
+    const hits = hitRects(svg);
+    assert.equal(backgrounds.length, 2, 'the screen no longer draws exactly two full-screen backgrounds');
+    assert.equal(plates.length, 4, 'the overlay no longer draws exactly two plates and two swatches');
+    assert.equal(inBodies + hits.length + backgrounds.length + plates.length, all.length,
+      `the file draws ${all.length} rects and ${inBodies} + ${hits.length} + ${backgrounds.length} + ${plates.length} are accounted for`);
   });
 
   test(`A4 (${where}): no two panels intersect, and everything drawn is inside the screen`, () => {
@@ -120,10 +302,13 @@ for (const viewport of VIEWPORTS) {
     const screen = { x: 0, y: 0, w: viewport.width, h: viewport.height };
     for (const [name, rect] of panels) assert.ok(inside(rect, screen), `panel ${name} runs off the screen: ${label(rect)}`);
     for (const hit of hitRects(svg)) assert.ok(inside(hit, screen), `${hit.id} runs off the screen: ${label(hit)}`);
-    for (const group of groups(svg)) {
-      for (const entry of textsIn(group.body)) {
+    for (const name of PANELS) {
+      const body = bodyOf(svg, name);
+      assert.equal(body.unclosed, false, `the ${name} panel's group never closes`);
+      for (const entry of body.texts) {
         assert.ok(inside(entry.box, screen), `"${entry.content}" runs off the screen: ${label(entry.box)}`);
       }
+      for (const rect of body.rects) assert.ok(inside(rect, screen), `a rect in the ${name} panel runs off the screen: ${label(rect)}`);
     }
   });
 }
