@@ -31,9 +31,18 @@ export function createOwnership() {
     return [...owners.entries()].filter(([, o]) => o === playerId).map(([k]) => parseKey(k));
   }
 
-  /** Claim an unowned tile. Used by expansion; refuses a tile that already has an owner. */
-  function claim(tile, playerId) {
+  /**
+   * Claim an unowned tile. Used by expansion; refuses a tile that already has an owner.
+   * Pass the map and it also refuses a tile that is not on it and a water tile, so the
+   * invariant "no owner on water" holds for every caller, not only the one that remembers.
+   */
+  function claim(tile, playerId, map) {
     const k = key(tile.q, tile.r);
+    if (map) {
+      const t = map.tiles.get(k);
+      if (!t) return { ok: false, reason: `tile ${k} is not on the map` };
+      if (t.terrain === 'water') return { ok: false, reason: `tile ${k} is water` };
+    }
     if (owners.has(k)) return { ok: false, reason: `tile ${k} already has an owner` };
     owners.set(k, playerId);
     return { ok: true };
@@ -65,6 +74,12 @@ export function createOwnership() {
       if (other !== playerId && otherKey === k) {
         return { ok: false, reason: `tile ${k} is already ${other}'s start` };
       }
+    }
+    // Set once (O-11). Re-setting the same tile is a no-op that succeeds; a different tile is
+    // refused, or a player with no tiles could move their start to wherever it pays off.
+    const existing = starts.get(playerId);
+    if (existing !== undefined && existing !== k) {
+      return { ok: false, reason: `${playerId} already has start ${existing}; a start tile is set once` };
     }
     starts.set(playerId, k);
     return { ok: true };

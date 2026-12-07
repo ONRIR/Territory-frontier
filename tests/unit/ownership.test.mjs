@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateMap } from '../../src/core/map.mjs';
 import { createOwnership } from '../../src/core/ownership.mjs';
+import { createLedger } from '../../src/core/ledger.mjs';
+import { canExpand, expand } from '../../src/core/expansion.mjs';
+import { serializeState } from '../../src/core/serialize.mjs';
 import { key } from '../../src/core/hex.mjs';
 
 function landTiles(map, n) {
@@ -66,20 +69,40 @@ test('transfer from a player who does not own the tile is refused', () => {
 test('a start tile can be set once, and is refused if another player claimed it', () => {
   const map = generateMap({ width: 9, height: 7, seed: 34 });
   const ownership = createOwnership();
+  const ledger = createLedger({ p1: 500, p2: 500 });
   const [a, b] = landTiles(map, 2);
 
   assert.deepEqual(ownership.setStart('p1', a, map), { ok: true });
   assert.deepEqual(ownership.startOf('p1'), { q: a.q, r: a.r });
 
+  // the same tile again is a no-op that succeeds
+  assert.deepEqual(ownership.setStart('p1', a, map), { ok: true });
+  assert.deepEqual(ownership.startOf('p1'), { q: a.q, r: a.r });
+
+  // a different tile for the same player is refused, and changes nothing (O-11)
+  const before = serializeState({ map, ownership, ledger });
+  const moved = ownership.setStart('p1', b, map);
+  assert.equal(moved.ok, false, 'a second, different start tile was accepted');
+  assert.match(moved.reason, /p1 already has start/);
+  assert.deepEqual(ownership.startOf('p1'), { q: a.q, r: a.r }, 'a refused second start moved the start anyway');
+  assert.equal(serializeState({ map, ownership, ledger }), before, 'a refused second start changed the state');
+
+  // and the refused tile does not become the first move the start exception would have paid for
+  const notTheStart = canExpand({ map, ownership, ledger, playerId: 'p1', tile: b });
+  assert.equal(notTheStart.ok, false);
+  assert.match(notTheStart.reason, /only take its start tile/);
+  assert.equal(expand({ map, ownership, ledger, playerId: 'p1', tile: b }).ok, false);
+  assert.equal(ownership.totalOwned(), 0, 'a first move into the refused tile took it');
+  assert.equal(expand({ map, ownership, ledger, playerId: 'p1', tile: a }).ok, true, 'the first move onto the real start tile was refused');
+  assert.equal(ownership.ownerOf(a), 'p1');
+
+  // another player cannot take a tile that is already someone's start
   const taken = ownership.setStart('p2', a, map);
   assert.equal(taken.ok, false);
   assert.match(taken.reason, /already/);
   assert.equal(ownership.startOf('p2'), null);
 
-  // the same player setting the same tile again is fine
-  assert.deepEqual(ownership.setStart('p1', a, map), { ok: true });
-
-  // off the map, and water
+  // off the map, water, and a tile that is already owned
   assert.equal(ownership.setStart('p3', { q: 999, r: 999 }, map).ok, false);
   const water = [...map.tiles.values()].find((t) => t.terrain === 'water');
   if (water) {
@@ -88,9 +111,8 @@ test('a start tile can be set once, and is refused if another player claimed it'
     assert.match(refused.reason, /water/);
   }
 
-  // an owned tile can never become a start, whoever owns it
   const owned = landTiles(map, 4)[3];
-  ownership.claim(owned, 'p5');
+  assert.equal(ownership.claim(owned, 'p5', map).ok, true);
   const refusedOwned = ownership.setStart('p6', owned, map);
   assert.equal(refusedOwned.ok, false);
   assert.match(refusedOwned.reason, /already owned by p5/);
@@ -100,4 +122,25 @@ test('a start tile can be set once, and is refused if another player claimed it'
   // and a second player can take a different tile
   assert.deepEqual(ownership.setStart('p2', b, map), { ok: true });
   assert.notEqual(key(a.q, a.r), key(ownership.startOf('p2').q, ownership.startOf('p2').r));
+});
+
+test('claim refuses a water or off-map tile when it is given the map', () => {
+  const map = generateMap({ width: 9, height: 7, seed: 35 });
+  const ownership = createOwnership();
+
+  const water = [...map.tiles.values()].find((t) => t.terrain === 'water');
+  if (water) {
+    const refused = ownership.claim(water, 'p1', map);
+    assert.equal(refused.ok, false, 'a water tile was claimed');
+    assert.match(refused.reason, /water/);
+  }
+
+  const offMap = ownership.claim({ q: 999, r: 999 }, 'p1', map);
+  assert.equal(offMap.ok, false);
+  assert.match(offMap.reason, /not on the map/);
+  assert.equal(ownership.totalOwned(), 0);
+
+  const land = landTiles(map, 1)[0];
+  assert.deepEqual(ownership.claim(land, 'p1', map), { ok: true });
+  assert.equal(ownership.ownerOf(land), 'p1');
 });

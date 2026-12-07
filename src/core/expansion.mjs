@@ -65,7 +65,7 @@ export function expand({ map, ownership, ledger, playerId, tile }) {
   const payment = ledger.debit(playerId, verdict.cost);
   if (!payment.ok) return { ok: false, reason: payment.reason }; // unreachable, canExpand checked
 
-  const claimed = ownership.claim(t, playerId);
+  const claimed = ownership.claim(t, playerId, map);
   if (!claimed.ok) {
     // Unreachable while canExpand refuses an owned tile. If it ever happens, the money goes back.
     ledger.credit(playerId, verdict.cost);

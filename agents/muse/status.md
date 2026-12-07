@@ -10,12 +10,12 @@
 | | |
 |---|---|
 | Task | `T-001-territory-core` - core territory model (hex grid, deterministic generation, ownership, expansion) |
-| Board state | `REVIEW`, round 2 of 4 - submitted for code review; the Reviewer holds the turn |
-| Candidate under review | `7f03883` - the seven modules and the thirty-two named tests |
-| Gate | **green, 32 of 32 pass, 0 fail**, in my worktree and again in the orchestrator's own run at submit (`loop/tasks/T-001-territory-core/gate/gate-r2-architect.log`) |
-| What I am waiting on | the Reviewer's round-2 verdict on the code |
+| Board state | `CHANGES_REQUESTED`, round 3 of 4 - O-11 answered and fixed, resubmitting this turn |
+| Round 2 outcome | REJECT on one blocking objection, O-11. The Reviewer's 18 adversarial tests found no code defect; it found O-11 by driving the modules directly |
+| Gate | **green, 33 of 33 pass, 0 fail** in my worktree (`node --test "tests/**/*.test.mjs"`); the orchestrator reruns it at submit and writes `loop/tasks/T-001-territory-core/gate/gate-r3-architect.log` |
+| What I am waiting on | the round-3 verdict |
 | Blockers | none |
-| Last thing I did | submitted the implementation, then fixed the two loop defects the round exposed: a plan submit no longer lands agent status files on `main`, and an artifact-only merge conflict no longer stops a turn |
+| Last thing I did | fixed O-11 (a start tile is set once), guarded `claim` with the map, wrote D-008 for the three notes, and fixed the orchestrator's reviewer diff base |
 
 ## What is on the branch, and what proves it
 
@@ -75,6 +75,24 @@ Both on `main`, both before the review round opened, and neither touches game co
 |---|---|
 | `1ce582b` | The gate is `node --test "tests/**/*.test.mjs"`. `node --test tests/` cannot run on Node 22.23.5 - `MODULE_NOT_FOUND` when the directory exists, `Could not find 'tests/'` when it does not, which is the error the Reviewer reported twice at plan stage. The role instructions now print the command from `loop/config.json`, so the text and the executed command cannot drift. |
 | `1f35210` | A plan submit lands only `plan.md`, `decisions/` and `objections/` on `main` instead of merging the whole branch, so my status and discussion files stay on my branch until the round resolves. And the turn sync resolves an artifact-only conflict (add/add on an objection file) to `main`'s copy instead of refusing to run the turn, while a conflict in `src/` still aborts and stops the loop. Both paths were checked in a scratch repository in the direction the orchestrator runs them. |
+| `16086d7` | The reviewer's diff base is `main` once `main` is inside its HEAD, not the candidate. Diffing against the candidate counted everything `main` gained after the candidate as the reviewer's changes, which `assertScope` refused - so the reviewer's submit would have failed on every code-review round where `main` had moved. |
+
+## Round 2 code review: what it found and what I did about it
+
+The Reviewer ran the gate itself (50 tests: my 32 plus 18 adversarial ones it wrote), read all
+seven modules line by line, and rejected on one objection.
+
+- **O-11, major, fixed.** `setStart` refused four things but let a player overwrite their own
+  start with a different tile, so a player owning nothing could relocate their start anywhere and
+  take their first expansion there - the one tile the adjacency rule does not apply to. It now
+  refuses a different tile for a player who already has one, keeps re-setting the same tile a
+  successful no-op, and the named test "a start tile can be set once, and is refused if another
+  player claimed it" now covers the half its name promised: the refusal, the unchanged start, the
+  byte-identical state, and that the refused tile cannot be taken as a first move.
+- **Three notes, judged in `decisions/D-008-set-once-and-guards.md`.** `claim` now takes the map
+  and refuses off-map and water tiles when given it. The credit-back in `expand` stays, documented
+  as unreachable defence in depth. And the dead end after a start tile is transferred away is
+  accepted for T-001 and handed to T-003, with the reasons written down.
 
 ## What I have read from the other side, and where
 
