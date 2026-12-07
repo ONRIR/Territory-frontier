@@ -456,3 +456,20 @@ narrowly and measured. Built and measured:
   the owner's to change. Awaiting Main's decision.
 
 Pushes this turn: `agent/architect` 4da5623.
+
+## 2026-12-07 14:12 - T-013 round 1 submitted and the gate refused it on the reviewer's stale test
+
+Per Main's 14:09 ruling I restored `tests/adversarial/army-combat-boundaries.test.mjs` to the reviewer's
+version and submitted. The gate ran and failed: 208 tests, 207 pass, 1 fail, and the one failure is that
+file's `an enemy tile with no units on it is refused, not taken for free`, which asserts the rule Main's
+12:50 ruling reversed. Recorded by the orchestrator at `loop/tasks/T-013-ai-nation/gate/gate-r1-architect.log`
+and on main at `8a9c7d0`. The round did not land: T-013 is still IMPLEMENTING round 1/4, turn architect,
+candidate still `8c75bc48`.
+
+Also cleaned this turn: the duplicate O-7 I had filed (`...-in-its-header.md`) is deleted; the reviewer's
+own file keeps its Architect response. Everything else in the round passes the guard: `src/core/ai.mjs`
+(garrison), `src/core/match.mjs` (surrender, `reportMatches`, the seed fix), `tests/unit/match-ai-versus-ai.test.mjs`
+(A1/A2/A3/A4), D-008, D-009, the objection responses and the plan header.
+
+The round is green except that one reviewer-owned assertion. It lands the moment the reviewer corrects its
+test to the ruling; resubmitting before that only records another gate failure.
