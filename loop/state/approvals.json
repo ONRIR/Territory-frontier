@@ -137,6 +137,20 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 14:17 EET",
       "note": "The `revise` verb the owner asked for at 13:50: a role may replace a candidate that is still in review, before the reviewer takes its round turn, recording the revision it superseded. It closes the gap that cost T-013 a whole round (O-2). Landed as one orchestrator: commit on main, not on a role's branch, because an orchestrator: commit is inside the diff base and a role's diff must never contain one."
+    },
+    {
+      "id": "A-011",
+      "kind": "protected-path change",
+      "paths": [
+        "loop/orchestrator.mjs",
+        "loop/lib/gate-skip.mjs",
+        "tests/unit/orchestrator-gate-skip.test.mjs"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 14:37 EET",
+      "note": "Skip the gate on the integration branch when the merge produced exactly the tree the reviewer gated - same hash, same content - because the two runs together exceed the command budget an agent gets and a run killed after its merge left the board unmoved. Main's two conditions: the log prints both tree hashes, and a merge that brings anything the reviewer did not gate still runs the second gate, with no exceptions."
     }
   ]
 }

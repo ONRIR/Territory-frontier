@@ -61,6 +61,7 @@ import { refusesReviewerFieldEdits, objectionFieldChanges, objectionStrayFields,
 import { refusesCriterionEdits, acceptanceFileChanges, ACCEPTANCE_FILE, ACCEPTANCE_REFUSAL } from './lib/acceptance-guard.mjs';
 import { landingRefusal, boardTransitionRefusal, stateSyncRefusal } from './lib/landing-guard.mjs';
 import { landReviewArtifacts, gateLogHeader } from './lib/review-landing.mjs';
+import { shouldSkipSecondGate, gateSkipLog } from './lib/gate-skip.mjs';
 
 const GATE_CMD = [CFG.gate.command, ...CFG.gate.args]
   .map((part) => (part.includes('*') ? `"${part}"` : part))
@@ -877,7 +878,32 @@ function cmdSubmit(role, opts) {
       if (m.failed) die(`Refused: the merge into ${INTEGRATION} failed:\n${m.out}\nThe candidate is intact.`);
 
       if (!atPlan) {
-        const mainGate = runGate(ROOT, task.id, `gate-r${task.round}-main`);
+        // A-011: the gate on the integration branch is the same gate on the same content when the merge
+        // produced exactly the tree the reviewer already gated - which is the usual case, because the
+        // reviewer's branch carries the candidate plus its own review files and nothing else. Running it
+        // twice costs about 160 seconds in a submit and that is what killed a reviewer's run after its
+        // merge and before its state write. Same tree hash, same content: skip the second run, and print
+        // both hashes in the log so the comparison is visible rather than claimed. Any difference in the
+        // tree - one file the reviewer did not gate - and the second gate runs as it always did.
+        const gatedTree = git(['rev-parse', 'HEAD^{tree}'], wt).trim();
+        const mergedTree = git(['rev-parse', 'HEAD^{tree}'], ROOT).trim();
+        let mainGate;
+        if (shouldSkipSecondGate(gatedTree, mergedTree)) {
+          const logRel = `loop/tasks/${task.id}/gate/gate-r${task.round}-main-skipped.log`;
+          const logPath = path.join(ROOT, logRel);
+          fs.mkdirSync(path.dirname(logPath), { recursive: true });
+          fs.writeFileSync(logPath, gateSkipLog({
+            gatedTree,
+            mergedTree,
+            gatedSummary: gate.summary,
+            gatedLog: gate.logRel,
+            integration: INTEGRATION,
+            candidate: head,
+          }));
+          mainGate = { ok: true, summary: gate.summary, logRel, skipped: true };
+        } else {
+          mainGate = runGate(ROOT, task.id, `gate-r${task.round}-main`);
+        }
         // The merge landed the reviewer's branch. If that branch was not based on the candidate, the
         // candidate's source is not on the integration branch - and the gate here would pass on a tree
         // that never had it. The candidate's own gate count is the backstop for the same failure.
@@ -909,7 +935,7 @@ function cmdSubmit(role, opts) {
           pushUp([INTEGRATION]);
           die(`Gate failed on ${INTEGRATION} after merge (${mainGate.logRel}). Task ESCALATED; a human must look.`);
         }
-        gateNote += ` | ${INTEGRATION}: PASS ${mainGate.summary}`;
+        gateNote += ` | ${INTEGRATION}: PASS ${mainGate.summary}${mainGate.skipped ? ' (same tree as the reviewer gated, not run twice)' : ''}`;
         task.state = 'DONE';
         task.mergedSha = git(['rev-parse', 'HEAD'], ROOT).trim();
       }
