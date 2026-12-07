@@ -291,7 +291,8 @@ test('A4: the byte form carries the tick, the buildings, the stocks and the unit
   // Only a unit differs.
   const withUnit = serializeState({ ...state, units: [{ playerId: 'p1', q: tile.q, r: tile.r, type: 'infantry', count: 3 }] });
   assert.notEqual(withUnit, base);
-  assert.ok(withUnit.split('\n').includes(`unit:p1:${tile.q},${tile.r}:infantry:3`));
+  // Rewritten for T-012's O-6: the unit line carries the points and the level the points earn.
+  assert.ok(withUnit.split('\n').includes(`unit:p1:${tile.q},${tile.r}:infantry:3:0:1`));
 
   // Two identical states are byte-identical.
   assert.equal(bytes(createState(SETUP)), base);

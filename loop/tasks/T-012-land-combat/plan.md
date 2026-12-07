@@ -83,7 +83,8 @@ tile are removed entirely. A won fight at range 1 transfers the tile; a won figh
 **7. The two commands** (D-007). `recruit <player> <q>,<r> <type> <count>` and
 `move <player> <q>,<r> <toQ>,<toR> <type> <count>` join T-011's list, with the tile written the way every
 other command writes it - one `q,r` token - so their token counts are **5 and 6**, the same counting
-`expand`'s 3 and `build`'s 5 use. Recruiting costs gold through the economy's all-or-nothing spend and is
+`expand`'s 3 and `build`'s 5 use. The unit type travels in a field named `unit`, because `type` is the
+command's own type - the same reason `build` carries `building` - and the written line is unaffected. Recruiting costs gold through the economy's all-or-nothing spend and is
 capped by the tile's population, because the economy's own note says "T-012 says where a recruited man
 comes from" and the map is immutable, so population is a ceiling rather than a debit. A move classifies its
 destination before anything limits it: the nation's own tile is a stack join limited by speed, another

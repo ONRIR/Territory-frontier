@@ -39,9 +39,11 @@ nation cannot pay for.
   swarm a real strategy and a tank a real purchase; the two support types sit at the bottom of that range
   because their value is elsewhere, below.
 - **The roles are in the numbers, not in prose.** Artillery has the longest range and the lowest
-  defence; recon is the fastest and can see furthest; tanks have the highest attack; anti-air has the
-  highest defence after tanks; special forces sit between infantry and tanks at the same price as tanks,
-  which is what "flexibility" costs; supply draws nothing and is the only unit that gives supply back.
+  defence; recon is the fastest and can see furthest; tanks have the highest attack; engineers and tanks hold the
+  highest defence - 10 each, engineers for 30 gold and tanks for 50, which is the trade between holding
+  ground cheaply and holding it with an attack; special forces sit between infantry and tanks at the same
+  price as tanks, which is what "flexibility" costs; supply draws nothing and is the only unit that gives
+  supply back.
 - **The eighth attribute is experience, and it lives in D-005.** The table has seven columns: cost, attack,
   defence, speed, range, supply draw and upkeep. The eighth attribute section 4.1 names, the experience
   level, is a function of the unit's points, so it is D-005's table and the byte form carries it there.
@@ -52,9 +54,9 @@ nation cannot pay for.
   thinks vision is implemented.
 - **No type is a strictly better buy, and for two of them the table is not where the value is.** Read as
   raw attributes the table has no dominated row: infantry are cheapest, recon fastest and longest-ranged
-  for their price, supply draws nothing, engineers hold ground better than anything but tanks, anti-air are
-  the best defence for 40, artillery the longest range, tanks the highest attack, special forces the best
-  balance at 50. But two types are priced for their effect on a *factor*, not for those attributes:
+  for their price, supply draws nothing, engineers and tanks hold the highest defence - 10 for 30 gold and 10 for 50 -
+  anti-air are the best defence for 40 with range 2, artillery the longest range, tanks the highest attack,
+  special forces the best balance at 50. But two types are priced for their effect on a *factor*, not for those attributes:
   **supply** for S (D-004) and **engineers** for T (D-003, the +10 per engineer on a defended tile). Their
   attack and defence are deliberately poor, and a reader comparing columns alone would conclude engineers
   are a worse infantry. They are not: engineers are the only unit that raises the defender's terrain
