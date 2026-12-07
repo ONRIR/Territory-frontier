@@ -387,3 +387,20 @@ Verdict: REJECT
 Files: A loop/tasks/T-007-portrait-hud/objections/O-1-the-layout-is-not-given-the-band-it-arranges-into.md, A loop/tasks/T-007-portrait-hud/objections/O-2-the-decision-records-left-band-is-one-pixel-narrow.md, A loop/tasks/T-007-portrait-hud/reviews/R-0-plan.md
 
 R-0-plan: REJECT. O-1 (major): D-002's rectangles and D-001's cap are both measured from the top band the fitted map leaves (234.82 at 390x844), but layoutHud takes only { viewport } plus the row count and imports nothing that knows where the map is, so the plan's central input has no source in its own interface; the fix is to pass the fitted map rect (or the band rects) from screen.mjs's existing fitCamera call and have the A2 test derive the bands from that same call. O-2 (minor): D-003 and the plan state the left band as 7x242 = 1,694; the fit puts it at 8 wide, 1,939, still under the 2000 threshold but not the number recorded. A1 and A3 are met by the plan as written, and I verified its numbers against the code (leaderboard 262,66,128x253 today, content(2)=78, content(8)=252, cap 202, rowH 20 at eight rows, map at 8,300.82,374x242.37). Operator commit bd547e1 verified: exactly the two changes it states, and its quoted failure matches my own reproduction.
+
+## Turn - architect - T-007-portrait-hud - CHANGES_REQUESTED -> PLAN_REVIEW
+Round: 1 / 4
+Commit: 77669b57d0
+Gate: n/a (plan stage) | landed: loop/tasks/T-007-portrait-hud/plan.md, loop/tasks/T-007-portrait-hud/decisions, loop/tasks/T-007-portrait-hud/objections
+Files: M loop/tasks/T-007-portrait-hud/decisions/D-001-the-leaderboards-height.md, M loop/tasks/T-007-portrait-hud/decisions/D-002-what-goes-in-the-bands.md, M loop/tasks/T-007-portrait-hud/decisions/D-003-the-band-that-stays-open.md, M loop/tasks/T-007-portrait-hud/objections/O-1-the-layout-is-not-given-the-band-it-arranges-into.md, M loop/tasks/T-007-portrait-hud/objections/O-2-the-decision-records-left-band-is-one-pixel-narrow.md, M loop/tasks/T-007-portrait-hud/plan.md
+
+Plan revision 2 answers O-1 and O-2: layoutHud takes the fitted map rect and a row count, screen.mjs computes the camera once, D-001's cap and D-002's rects are derived from the band, both side bands are 8 x 242.37 = 1,939, and the today-table numbers are re-measured.
+
+## Turn - reviewer - T-007-portrait-hud - PLAN_REVIEW -> IMPLEMENTING
+Round: 1 / 4
+Commit: 546b544fe9
+Gate: n/a (plan stage)
+Verdict: APPROVE
+Files: M loop/tasks/T-007-portrait-hud/objections/O-1-the-layout-is-not-given-the-band-it-arranges-into.md, M loop/tasks/T-007-portrait-hud/objections/O-2-the-decision-records-left-band-is-one-pixel-narrow.md, A loop/tasks/T-007-portrait-hud/reviews/R-1-plan.md
+
+R-1-plan: APPROVE. O-1 answered: layoutHud now takes the fitted map rectangle and the row count, fittedMapRect/mapBands live in src/ui, and D-001's cap and D-002's rectangles are derived from the band instead of from 390x844. I checked the claim that matters - src/render/scene.mjs:44-45 shifts by viewport/2 - camera.center and :49 draws at camera.size, which is exactly fittedMapRect's formula, so the layout and the drawing share one definition of where the map is. O-2 answered: both side bands are 8 x 242.37 = 1,939, margin 61 px to A2's threshold, and the A2 test derives them from mapBands rather than from the record. Re-derived the plan's numbers: today 51.2%/70.4%, after 94.7%/33.6% with no two panels intersecting (card ends x 204, right column starts x 210); A1's 142 with rows of 59 and nothing empty below, 202.82 cap with rows of 20 and 6.82 left. Notes, not objections: mapRect is optional so the adversarial sweep keeps its fallback path - I will extend that sweep at the code round to pass a fitted rectangle, since it is my file; and a 320-wide card falls to 100, below its own 160 minimum, which the plan states plainly.

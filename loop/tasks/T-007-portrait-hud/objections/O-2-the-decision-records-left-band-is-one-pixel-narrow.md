@@ -1,6 +1,6 @@
 # O-2 - The decision record's left band is one pixel narrow
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan

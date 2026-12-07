@@ -389,10 +389,10 @@
     },
     "T-007-portrait-hud": {
       "id": "T-007-portrait-hud",
-      "state": "CHANGES_REQUESTED",
+      "state": "IMPLEMENTING",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "f9f07b1a1cd11e570120b321129c1ada03a46e39",
+      "candidate": "77669b57d00fe66e025c67fa138fbdf0dc5ef3ea",
       "gate": null,
       "history": [
         {
@@ -424,6 +424,20 @@
           "role": "reviewer",
           "state": "PLAN_REVIEW",
           "round": 0
+        },
+        {
+          "at": "2026-12-07T06:23:23.659Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "CHANGES_REQUESTED",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T06:26:44.445Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 1
         }
       ],
       "reviewBase": null
