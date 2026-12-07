@@ -723,3 +723,25 @@ disagreement T-015 exists to remove, and the operator has the numbers.
 Not sent yet, on purpose: the render goes to the operator once the round is approved, re-rendered against the
 approved commit and looked at again, so he never receives a picture of a round that did not land.
 
+## 2026-12-07 15:40 - round 2 submitted: REVIEW 2/4, gate 232/0
+
+Round 1 came back with three majors and Main's ruling on each. O-11: the drawing now says which panel a box is
+in - a `<g data-panel>` around each panel's drawing, `data-panel` on every hit rectangle from `layoutHud` - so
+A4's test checks each box against its own panel's rectangle and the panels against each other at both viewports.
+O-11's own mutation, the card's contents 30 px above their panel, fails at both viewports now (2 pass 2 fail),
+where before it stayed green. O-12: the money chip's delta is the movement the step made, balance after less
+balance before, read before `step` because it advances the state in place; a step that moved no gold falls back
+to the nation's forecast, which is what keeps a refused build from changing anything but the turn. D-005 carries
+a dated correction naming T-015. The engine is untouched. O-13: A1's test asserts the criterion's substance -
+every printed turn advanced by exactly one, the drawing with only those strings blanked byte-identical - and A1
+stays unticked until the requester confirms the wording through Main.
+
+Three mutations run and reverted: the card's contents 30 px up (A4 fails at both viewports), `goldDelta = null`
+(A2 fails with `does not print the movement the ledger made (+24)`), and a refusal reported elsewhere on the
+screen (A1 fails with `changed the screen beyond the turn the step advances`). A lesson worth keeping: a
+`git checkout` to revert a mutation reverted the uncommitted fix with it, twice, so a mutation now runs only
+after the code under it is committed.
+
+Submitted: `architect: CHANGES_REQUESTED -> REVIEW (round 2/4)`, gate PASS 232/0
+(`gate-r2-architect.log`), state on main `486bb20`, pushed. The render still waits for an approved round.
+
