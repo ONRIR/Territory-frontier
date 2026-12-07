@@ -745,6 +745,11 @@ function cmdSubmit(role, opts) {
       const open = objections.filter((o) => o.status === 'OPEN' && o.severity !== 'minor');
       if (open.length) die(`Refused: APPROVE while these objections are OPEN:\n  ${open.map((o) => o.file).join('\n  ')}\nClose them, or reject.`);
 
+      // The candidate's gate summary is read after this branch, in the landing check below, so it is
+      // declared in the scope that reads it. Declaring it inside the code-round branch threw a
+      // ReferenceError on every code-round APPROVE - after the gate, before the merge - which is how
+      // T-012's R-2 was lost: the reviewer approved and the orchestrator crashed on the way to record it.
+      let candidateGateSummary = null;
       if (atPlan) {
         task.state = 'IMPLEMENTING';
         gateNote = 'n/a (plan stage)';
@@ -763,7 +768,7 @@ function cmdSubmit(role, opts) {
             + 'Fetch it, rebase this turn onto it, and run the gate again. A gate on a tree without the candidate\n'
             + 'passes by absence, which is not a review.');
         }
-        const candidateGateSummary = task.gate ? task.gate.summary : null;
+        candidateGateSummary = task.gate ? task.gate.summary : null;
         const gate = runGate(wt, task.id, `gate-r${task.round}-reviewer`);
         task.gate = { status: gate.ok ? 'PASS' : 'FAIL', at: nowIso(), log: gate.logRel, summary: gate.summary };
         if (!gate.ok) {
