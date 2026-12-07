@@ -20,7 +20,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { shouldSkipSecondGate, gateSkipLog } from '../../loop/lib/gate-skip.mjs';
+import { maySkipSecondGate, gateSkipLog } from '../../loop/lib/gate-skip.mjs';
 import { fileURLToPath } from 'node:url';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -145,27 +145,66 @@ const submitReviewer = (root) => {
   return spawnSync(process.execPath, [path.join(root, 'loop/orchestrator.mjs'), 'submit', 'reviewer', '--message', 'Approved on the evidence in the review.'], { cwd: root, encoding: 'utf8', env });
 };
 
-test('the same tree is skipped, a different tree is not, and the log prints both hashes', () => {
+test('the whitelist decides: loop state and gate logs skip, anything else runs the gate again', () => {
   const gated = 'a'.repeat(40);
   const merged = 'b'.repeat(40);
+  const decide = (differingPaths, trees = [gated, merged]) => maySkipSecondGate({ gatedTree: trees[0], mergedTree: trees[1], differingPaths });
 
-  assert.equal(shouldSkipSecondGate(gated, gated), true, 'the same tree hash is the same content');
-  assert.equal(shouldSkipSecondGate(gated, merged), false, 'a different tree is gated again');
-  assert.equal(shouldSkipSecondGate(gated, ''), false, 'a hash that is not an object id is never equal to one');
-  assert.equal(shouldSkipSecondGate(undefined, undefined), false, 'two missing hashes skip nothing');
+  // Identical trees skip, with nothing to list.
+  const same = decide(null, [gated, gated]);
+  assert.equal(same.skip, true);
+  assert.deepEqual(same.paths, []);
+
+  // Every differing path under loop/state/ or a gate log: skip.
+  const stateOnly = decide(['loop/state/board.json', 'loop/state/locks.json', 'loop/tasks/T-1/gate/gate-r1-main.log']);
+  assert.equal(stateOnly.skip, true, stateOnly.reason);
+  assert.equal(stateOnly.paths.length, 3, 'the full list is carried into the log');
+
+  // One file under src/: both gates run, no exceptions.
+  const oneSource = decide(['loop/state/board.json', 'src/core/ai.mjs']);
+  assert.equal(oneSource.skip, false);
+  assert.match(oneSource.reason, /outside the whitelist/);
+  assert.match(oneSource.reason, /src\/core\/ai\.mjs/);
+
+  // A test file, a record, a config: none of them are the whitelist.
+  for (const file of ['tests/unit/thing.test.mjs', 'loop/tasks/T-1/decisions/D-001-x.md', 'loop/config.json', 'README.md']) {
+    assert.equal(decide(['loop/state/board.json', file]).skip, false, `${file} must run both gates`);
+  }
+
+  // A difference that cannot be computed is never a skip, and neither is a hash that is not an object id.
+  assert.equal(decide(null).skip, false);
+  assert.equal(decide([]).skip, false);
+  assert.equal(maySkipSecondGate({ gatedTree: gated, mergedTree: merged }).skip, false);
+  assert.equal(maySkipSecondGate({ gatedTree: 'nope', mergedTree: 'nope', differingPaths: [] }).skip, false);
 
   const log = gateSkipLog({
     gatedTree: gated,
-    mergedTree: gated,
+    mergedTree: merged,
+    differingPaths: stateOnly.paths,
     gatedSummary: 'pass=2 fail=0',
     gatedLog: 'loop/tasks/T-1/gate/gate-r1-reviewer.log',
     integration: 'main',
     candidate: merged,
   });
-  assert.match(log, /^skipped: /, 'the log says why');
+  assert.match(log, /^skipped: /m, 'the log says why');
   assert.match(log, new RegExp(`gated tree:\\s+${gated}`), 'the gated tree hash is printed');
-  assert.match(log, new RegExp(`merged tree:\\s+${gated}`), 'the merged tree hash is printed');
-  assert.match(log, /pass=2 fail=0/, 'the gate that did run is named with its result');
+  assert.match(log, new RegExp(`merged tree:\\s+${merged}`), 'the merged tree hash is printed');
+  for (const file of stateOnly.paths) assert.ok(log.includes(file), `the log lists ${file}`);
+});
+
+test('a merge that differs only by loop state skips the second gate, end to end', () => {
+  const { root } = fixture();
+  const result = submitReviewer(root);
+
+  assert.equal(result.status, 0, `submit failed:\n${result.stdout}\n${result.stderr}`);
+  const board = JSON.parse(read(root, 'loop/state/board.json'));
+  assert.equal(board.tasks[TASK].state, 'DONE');
+  assert.match(board.tasks[TASK].gate.log, /main-skipped\.log$/, 'the second gate was skipped, not run');
+  assert.match(result.stdout, /same tree as the reviewer gated, not run twice/);
+  const log = read(root, board.tasks[TASK].gate.log);
+  assert.match(log, /differing paths:/, 'the log lists what differed');
+  assert.match(log, /loop\/state\/board\.json/, 'the state file that differed is named');
+  assert.match(board.tasks[TASK].gate.summary, /pass=2 fail=0/, 'the recorded result is the gate that did run');
 });
 
 test('a tree the reviewer did not gate is gated again', () => {
