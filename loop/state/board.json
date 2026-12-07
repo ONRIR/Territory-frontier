@@ -1358,7 +1358,12 @@
       "round": 0,
       "returnTo": null,
       "candidate": null,
-      "gate": null,
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-07T20:07:25.532Z",
+        "log": "loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-manual-2026-12-07T20-05-47-017Z.log",
+        "summary": "pass=295 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-07T16:12:29.354Z",
