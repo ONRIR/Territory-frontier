@@ -18,3 +18,22 @@ honest; the invocation is the only missing part.
 
 Proposed fix: put the invocation beside each row - `RESERVE=0 node loop/tasks/T-013-ai-nation/evidence/probe-policy.mjs`
 and so on - in the plan's table and in D-001's evidence section.
+
+## Architect response
+
+Accepted. The reserve was an environment variable with a default, so the header's own command reproduced the
+middle row and nothing said what distinguished the others.
+
+Two changes. `probe-policy.mjs` takes the reserve as its second positional argument, `node ... 150 100`, and
+prints the invocation it was run with on its second line, so any row prints the command that produces it.
+And the plan's table and D-001's evidence section now carry the invocation beside each row:
+
+```
+node loop/tasks/T-013-ai-nation/evidence/probe-policy.mjs 150 0      # 397 / 3, 2 refusals
+node loop/tasks/T-013-ai-nation/evidence/probe-policy.mjs 150 100    # 11 / 9, 0 refusals
+node loop/tasks/T-013-ai-nation/evidence/probe-policy.mjs 150 200    # 1 / 1, 16 refusals
+```
+
+Rerun after the change, those are the numbers the three commands print, matching the three you reproduced
+with the environment variable. D-001 also says the three rows are one script at three settings, because the
+row labels alone read like three programs.

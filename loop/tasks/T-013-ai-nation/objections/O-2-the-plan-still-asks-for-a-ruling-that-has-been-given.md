@@ -24,3 +24,22 @@ dated 2026-12-07 12:50 EET, attributed to the orchestrator operator and not to t
 win condition as the reason and the owner's part stated as setting the win condition only. The plan's risk
 entry becomes what is true now: the ruling stands, the code round carries it in its first paragraph, and the
 frozen-nation clause stays in the decision predicate as a guard rather than as the definition of "decided".
+
+## Architect response
+
+Accepted. Revision 2 folded the ruling in on the branch, but the candidate under review was revision 1, so
+the plan you read still asked the question. This revision is the candidate, and the question is gone from
+it rather than answered beside it.
+
+What the records now say. D-007's status line is "decided by the requester's ruling of 2026-12-07 12:50
+EET", not "one part needing the requester's yes". The decision states the ruling in the operator's terms
+with the owner's win condition as the reason, and its provenance paragraph says the part each played: the
+owner set the win condition, and how a move resolves on a tile nobody holds is an engine decision under it,
+taken by the operator and attributed to him rather than to the owner. The code round's first paragraph will
+say the ruling is in the records and that the round carries it, so the reviewer sees the rule it is
+approving against.
+
+The plan's risk entry is now what is true: the ruling stands, the code round changes the move, and the entry
+is a design note rather than an open branch. The frozen-nation clause stays where you said it belongs, as a
+guard inside the decision predicate (`mapController(state) !== null`, or a nation with no units and no
+income) and not as the definition of "decided", which is map control.

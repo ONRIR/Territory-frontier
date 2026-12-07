@@ -892,9 +892,9 @@
     "T-013-ai-nation": {
       "id": "T-013-ai-nation",
       "state": "PLAN_REVIEW",
-      "round": 0,
-      "returnTo": null,
-      "candidate": "e433b040103b5cb376c1d64dd5016558c7ac3e6f",
+      "round": 1,
+      "returnTo": "PLAN_REVIEW",
+      "candidate": "8c75bc488c4994a210e614c460dae367eb03342e",
       "gate": null,
       "history": [
         {
@@ -907,8 +907,23 @@
           "role": "architect",
           "state": "PLAN",
           "round": 0
+        },
+        {
+          "at": "2026-12-07T11:36:01.635Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T11:38:04.149Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "CHANGES_REQUESTED",
+          "round": 1
         }
-      ]
+      ],
+      "reviewBase": null
     },
     "T-014-playable-screen": {
       "id": "T-014-playable-screen",
