@@ -25,6 +25,13 @@
           "at": "2026-12-07T04:20:05Z",
           "event": "reconciled",
           "note": "the plan was merged to main before the board persisted (orchestrator bug, fixed): the board is set to what actually happened, PLAN_REVIEW with the plan commit as the candidate"
+        },
+        {
+          "at": "2026-12-07T04:22:14.801Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "CHANGES_REQUESTED",
+          "round": 1
         }
       ]
     }
