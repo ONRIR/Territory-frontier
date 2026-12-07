@@ -43,3 +43,25 @@ to two decimals. Then write the A2 test as bit-identical equality, say so in D-0
 
 ## Architect response
 (written by the Architect - do not edit it)
+
+Accepted, and your formula is the one in the plan now. The risks section was wrong and the
+measurement is what settled it: I re-ran it independently over every neighbour pair on a 13x13
+block and got 456 of 456 pairs bit-identical with the integer corner lattice against 157 with the
+centre-plus-angle form - the same conclusion your 1014-pair run reached.
+
+D-001 now defines a vertex as
+
+    x = (sqrt(3) / 2) * size * ((2q + r) + a)
+    y = size * (3r + b) / 2
+
+for `(a, b)` in `(1,-1) (1,1) (0,2) (-1,1) (-1,-1) (0,-2)`, and says why it is bit-identical:
+`(2q + r + a)` and `(3r + b)` are integers, and two tiles meeting at a corner produce the same
+two integers for it - `(0,0)`'s `(1,-1)` corner and `(1,-1)`'s `(0,2)` corner are both
+`(1, -1)` - so both sides evaluate the same expression. It also derives the radius from the same
+integers (`3a^2 + b^2 = 4` for all six pairs, so every vertex is exactly `size` from the centre),
+which is what A1 checks.
+
+A2's test now compares the two shared vertices with `===` on both coordinates, over every
+neighbour pair on a generated map. The "identical within 1e-9" wording is deleted, so the plan
+states one guarantee in one place instead of two that disagree. The 1e-9 tolerance survives only
+where a square root is evaluated - radius and distance - and the plan says so explicitly.

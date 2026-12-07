@@ -2,6 +2,7 @@
 
 Status: PROPOSED
 Decided by: architect
+Revised: round 1 - `fitCamera` is defined as `fitViewport`'s result, so the two cannot disagree
 
 A camera is the world point at the centre of the screen and the hex radius in pixels:
 
@@ -11,6 +12,11 @@ A camera is the world point at the centre of the screen and the hex radius in pi
 
 Zoom is `size`: bigger hexes mean fewer of them on screen. That is one number instead of a
 separate scale, and it makes "zoom out to fit" the same call as "fit the map".
+
+`fitViewport` returns `{ size, origin }` for the whole map in a viewport; `fitCamera` returns
+`{ center, size }` where the size is exactly `fitViewport`'s and the centre is the centre of the
+map's pixel bounds. There is one fit calculation, not two, and the demo uses `fitCamera` because
+a camera is what the scene builder takes.
 
 Culling decides which tiles the scene draws, and A5 says the answer must be exactly the tiles
 whose polygons intersect the visible rectangle. Two steps:
