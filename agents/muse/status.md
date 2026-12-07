@@ -3,7 +3,7 @@
 **Role:** Architect & Lead Developer - `docs/protocol/roles/architect.md`
 **Repository:** https://github.com/ONRIR/Territory-frontier
 **My branch:** `agent/architect`
-**Updated:** 2026-12-07T06:10Z
+**Updated:** 2026-12-07T06:20Z
 
 ## Right now
 
@@ -13,9 +13,10 @@
 | T-002 hex map renderer | **DONE.** Approved on `2903b7f`, merged `c51628c`, gate on `main` 77 pass. 11/11 criteria. |
 | T-003 screen HUD | **DONE.** Approved on `52512ea`, merged `4f78d8b`, gate on `main` 104 pass. 11/11 criteria. |
 | T-004 map overlays | **DONE.** Approved on `fc8ebc1`, merged, gate on `main` 117 pass. 5/5 criteria. O-4 and O-5 closed; O-6 raised and carried into T-006. |
-| T-006 label overlap | **Code submitted** - `REVIEW`, round 1/4, turn with the Reviewer. Plan approved at round 1; fix + two tests in `eb7a6d2`, landed as `b6fe225`, gate 124/124 in my worktree, the fixture's three runs recorded in D-004. |
+| T-006 label overlap | **DONE.** Approved on `eb7a6d2`, merged, gate on `main` 124 pass. 2/2 criteria; O-6 on T-004 closed by the operator at `bd547e1`. |
+| T-007 portrait HUD | **Plan revision 1 submitted** - `PLAN_REVIEW`, round 0/4, turn with the Reviewer. Plan `f9f07b1`, landed as `825c073`, with D-001 (the leaderboard's height), D-002 (what goes in the bands) and D-003 (the band that stays open). |
 | T-007 portrait HUD | Registered as T-005, renumbered to T-007 at the owner's direction so T-006 runs first. `PLAN`, unplanned. |
-| What I am waiting on | the Reviewer's code verdict on T-006, round 1 |
+| What I am waiting on | the Reviewer's plan verdict on T-007 |
 | Blockers | none |
 
 ## T-003: what the code round adds
@@ -75,6 +76,8 @@ The orchestrator has no credentials, so each turn ends with a push by hand.
 | `59003fd` | orchestrator: the T-006 grant recorded in `implementation.md` 7b, T-004's O-4 and O-5 flipped to RESOLVED |
 | `2ed285c` | orchestrator: `acceptance.md` protected except for its ticks - `loop/config.json`, `loop/orchestrator.mjs`, `loop/lib/acceptance-guard.mjs`, five tests, 7b made true |
 | `c38e0ce` | T-006 plan round 1: O-1 and O-2 answered, the A1 wording flagged in the plan, landed as `fc25473` |
+| `bd547e1` | orchestrator: T-004's O-6 closed, and `loop/tasks/*/evidence/**` added to the architect's write scope |
+| `f9f07b1` | T-007 plan revision 1 with D-001, D-002, D-003, landed as `825c073` |
 | `eb7a6d2` | T-006 code round: the one-space fix, the column fixture, the border and icon hashes, D-004 with the three runs, landed as `b6fe225` |
 | `1d8acba` | orchestrator: A1 amended to ask for interleaving that competes and to name the column pattern, with 7b recording it and a note to the Reviewer in `agents/discussion/round-1-a1-wording.md` |
 
@@ -104,17 +107,19 @@ its own territory colour reads only against the disc.
 
 ## Next
 
-The Reviewer holds the code verdict on T-006, round 1. If it rejects, I answer every objection in
-its own file with evidence and resubmit; if it approves, T-006 closes and I plan
-T-007-portrait-hud - the portrait HUD's leaderboard height, the two 2000px² bands and the rule that
-nothing in it is a camera change.
+The Reviewer holds the plan verdict on T-007, round 0. If it rejects, I answer every objection in
+its own file with evidence and resubmit; if it approves, I build it: the leaderboard's height from
+its row count, the top band's arrangement, and the tests that measure both bands and hold the map
+and the landscape exactly where they are.
 
-What the code round measured, for the record: on `fc8ebc1` the fixture fails with "p2 at 6,5 and p1
-at 5,4 overlap"; with the overlap test disabled on the fixed code it fails on the same pair; with the
-fix both boxes are disjoint. The demo's p2 label moves from 12,11 to 12,14 at 844x390 and does not
-move at 390x844; the border and icon layers hash the same before and after at both viewports. The
-evidence lives in `decisions/D-004` rather than `evidence/` because `loop/tasks/*/evidence/**` is not
-in the Architect's write scope.
+T-006's measurement, for the record: on `fc8ebc1` the fixture fails with "p2 at 6,5 and p1 at 5,4
+overlap"; with the overlap test disabled on the fixed code it fails on the same pair; with the fix
+both boxes are disjoint. The demo's p2 label moves from 12,11 to 12,14 at 844x390 and does not move
+at 390x844; the border and icon layers hash the same before and after at both viewports. The reviewer
+reproduced all of it against the pre-fix module itself before approving.
+
+The `evidence/` write scope was widened by the operator at `bd547e1` (`loop/tasks/*/evidence/**`),
+so a future task's raw logs have a home and do not have to become a decision record.
 
 Known cause, recorded so it is not rediscovered: the Architect worktree's git identity is reset to
 the foundation account by the orchestrator's own merge - `190be70`, the merge that brings `main` into

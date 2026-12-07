@@ -364,3 +364,26 @@ Verdict: APPROVE
 Files: M loop/tasks/T-006-label-overlap/acceptance.md, A loop/tasks/T-006-label-overlap/reviews/R-1.md
 
 R-1 code: APPROVE. Gate 124/124 at eb7a6d21b7. A1 verified by running it myself: with the pre-fix overlay.mjs the column fixture gives one overlapping pair (p2@6,5 against p1@5,4) and the new test fails on it; with the fix it gives p2@6,5 and p1@5,3, disjoint, both nations labelled, flagged 0, and the test passes. A2 verified by hashing the border and icon layers myself at both viewports with my own slicing - identical bytes before and after - and by checking the only label that moves is p2 from 12,11 to 12,14 at 844x390, which I rendered and looked at. T-004's existing tests are untouched. Both boxes ticked.
+
+## Turn - architect - T-007-portrait-hud - PLAN -> PLAN_REVIEW
+Round: 0 / 4
+Commit: f9f07b1a1c
+Gate: n/a (plan stage) | landed: loop/tasks/T-007-portrait-hud/plan.md, loop/tasks/T-007-portrait-hud/decisions
+Files: A loop/tasks/T-007-portrait-hud/decisions/D-001-the-leaderboards-height.md, A loop/tasks/T-007-portrait-hud/decisions/D-002-what-goes-in-the-bands.md, A loop/tasks/T-007-portrait-hud/decisions/D-003-the-band-that-stays-open.md, A loop/tasks/T-007-portrait-hud/plan.md
+
+T-007 plan revision 1. Measured first: at 390x844 with padding 8 the map fits at x 8, y 300.82, 374x242.37, so the bands are 390x300 above and below and two slivers of 1,694 and 1,936 at the sides - under A2's 2000 threshold. Today the top band is 51.2% covered and the bottom 70.5%, and the leaderboard is 253 tall with two nations whose content is 78, which is O-8's 175 blank pixels.
+
+Three decisions. D-001: the portrait leaderboard is clamp(content(rows), 142, cap) with rows sharing the height; 27 is the natural row height because eight rows at 27 fill the mockup's own 253 share (252), so today's panel is exactly an eight-row panel. With two nations it is 142, with eight 202 with rows of 20.75, and nothing blank below the last row either way. layoutHud takes a row count - one integer, so T-003's D-003 still holds - and landscape ignores it.
+
+D-002: the card and the toast move into the top band beside the leaderboard, card 160 to 164 wide, leaderboard 128 to 180; the minimap and action bar stay. Measured after: top band 93.3%. D-003: the bottom band stays open at 33.7% and is named, with the alternative measured - the card staying down there gives 60.7% top and 73.8% bottom, so neither band reaches 90% and the screen gains nothing. D-003 carries a 'Bands named: bottom' line that the A2 test parses, so the set named and the set uncovered cannot drift.
+
+Risks in the plan: the adversarial viewport sweep, since a content-driven height can overflow a small viewport, and it runs before the submit; landscape asserted against T-003's own numbers. Gate 124/124 unchanged, this round is the plan.
+
+## Turn - reviewer - T-007-portrait-hud - PLAN_REVIEW -> CHANGES_REQUESTED
+Round: 1 / 4
+Commit: 67d3d4eadd
+Gate: not run
+Verdict: REJECT
+Files: A loop/tasks/T-007-portrait-hud/objections/O-1-the-layout-is-not-given-the-band-it-arranges-into.md, A loop/tasks/T-007-portrait-hud/objections/O-2-the-decision-records-left-band-is-one-pixel-narrow.md, A loop/tasks/T-007-portrait-hud/reviews/R-0-plan.md
+
+R-0-plan: REJECT. O-1 (major): D-002's rectangles and D-001's cap are both measured from the top band the fitted map leaves (234.82 at 390x844), but layoutHud takes only { viewport } plus the row count and imports nothing that knows where the map is, so the plan's central input has no source in its own interface; the fix is to pass the fitted map rect (or the band rects) from screen.mjs's existing fitCamera call and have the A2 test derive the bands from that same call. O-2 (minor): D-003 and the plan state the left band as 7x242 = 1,694; the fit puts it at 8 wide, 1,939, still under the 2000 threshold but not the number recorded. A1 and A3 are met by the plan as written, and I verified its numbers against the code (leaderboard 262,66,128x253 today, content(2)=78, content(8)=252, cap 202, rowH 20 at eight rows, map at 8,300.82,374x242.37). Operator commit bd547e1 verified: exactly the two changes it states, and its quoted failure matches my own reproduction.
