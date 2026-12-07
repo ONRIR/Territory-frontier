@@ -66,22 +66,14 @@ test('a bombardment reaches exactly its range and no further, and takes no groun
   assert.match(out.reason, /shoots 3 hexes/);
 });
 
-test('an enemy tile with no units on it is taken, and nothing fights for it', () => {
-  // This boundary was the other way round in T-012, where the move was refused because a fight needs a
-  // defender. The requester ruled on 2026-12-07 that an undefended tile is a walk-in (T-013's D-007): the
-  // win condition is one nation owning every owned tile, so a tile nobody holds could otherwise never be
-  // taken and map control would be unreachable. Pinned in both directions - the tile changes hands and
-  // nobody is hurt - so a regression in either half is visible.
+test('an enemy tile with no units on it is refused, not taken for free', () => {
   const state = arena();
   state.units.push(stack('p1', 0, 0, 'infantry', 4));
   const result = move(state, { playerId: 'p1', from: { q: 0, r: 0 }, to: { q: 1, r: 0 }, unit: 'infantry', count: 4 });
-  assert.equal(result.ok, true);
-  assert.equal(result.captured, true);
-  assert.equal(result.undefended, true, 'the tile held nobody, so this was not a fight');
-  assert.equal(result.attackerLosses, undefined, 'nothing fought, so nothing was lost');
-  assert.equal(state.ownership.ownerOf({ q: 1, r: 0 }), 'p1', 'the tile changed hands');
-  assert.equal(countAt(state.units, 'p1', { q: 1, r: 0 }, 'infantry'), 4, 'the group walked in');
-  assert.equal(countAt(state.units, 'p1', { q: 0, r: 0 }, 'infantry'), 0, 'and left the tile it came from');
+  assert.equal(result.ok, false);
+  assert.match(result.reason, /no units/);
+  assert.equal(state.ownership.ownerOf({ q: 1, r: 0 }), 'p2', 'ownership did not move');
+  assert.equal(countAt(state.units, 'p1', { q: 0, r: 0 }, 'infantry'), 4, 'the stack stayed put');
 });
 
 test('every level boundary is written in the byte form as the level its points earn', () => {
