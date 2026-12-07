@@ -1,7 +1,10 @@
 # T-007 plan - portrait composition: the leaderboard's height and the bands
 
-Revision 2, 2026-12-07. Revision 1 was rejected on O-1 and O-2; both are answered in their own
-files and both change this plan. Candidate worktree `.worktrees/architect`.
+Revision 3, 2026-12-07. Revision 1 was rejected on O-1 and O-2; both are answered in their own
+files and both change this plan. The code round was rejected on the code-round O-1 - the panels'
+contents leaving their panels when the band is short - and revision 3 answers it: the banded
+arrangement is gated on the contents fitting, and the cap leaves the toast the height its two lines
+need. Candidate worktree `.worktrees/architect`.
 
 ## What changed in revision 2
 
@@ -14,7 +17,23 @@ files and both change this plan. Candidate worktree `.worktrees/architect`.
   revision 1 record had the left one at 7 and 1,694, which a centred fit cannot produce. The A2 test
   computes them from the fit rather than from this plan.
 
-A1 and A3 were found sound and are not reworked.
+A1 and A3 were found sound and are not reworked, and the reviewer measured the code round's A1, A2
+and A3 as met; only the contents fitting their panels was missing.
+
+## What changed in revision 3 (the second code round)
+
+- **The cap leaves the toast what its own lines need.** `CONTENT_MINIMUMS.toast` is 40 - 6 pixels of
+  padding, a 12-pixel title, 2, a 14-pixel detail line and 6 again - instead of the declared 26 that
+  clipped the detail line at eight rows. At 390x844 the cap becomes 188.82, so eight rows are 19
+  apiece with 0.82 left under the last one, and the toast is 40 with both lines inside it.
+- **The banded arrangement is gated on the contents, not on a table of heights.** Every box the
+  seven panels lay out is checked against the panel that owns it; if any leaves, the layout is
+  T-003's. Measured: at 390x844 the rail's fifth label ends 0.82 inside the panel, so it is banded;
+  at 375x667 it ends 14.82 outside and at 320x568 22.5 outside, so both fall back to T-003's
+  arrangement, which is clean at those sizes.
+- **The missing check is now a test:** every box inside its own panel at 390x844 with two and eight
+  rows, at 375x667 and at 320x568, plus the fallback asserted to be T-003's rectangles at the two
+  narrow viewports and the control case that 390x844 is still banded.
 
 ## What the task asks for
 
@@ -84,7 +103,7 @@ The bottom band stays open, and D-003 names it with the measurement that says wh
 
 | Id | Decision |
 |---|---|
-| D-001 | The portrait leaderboard's height is `clamp(content(rows), 142, cap)` with the rows sharing it, where `content(n) = 8 + 12 + 2 + 27n + 2(n-1)` and `cap = inner.h - GAP - MINIMUMS.toast[1]` where `inner` is the top band below the strip, both from the band the layout is given, and the row height is `floor((inner.h - 14 - 2*(n-1)) / n)`. `rows` is clamped to 8. |
+| D-001 | The portrait leaderboard's height is `clamp(content(rows), 142, cap)` with the rows sharing it, where `content(n) = 8 + 12 + 2 + 27n + 2(n-1)` and `cap = inner.h - GAP - CONTENT_MINIMUMS.toast` where `inner` is the top band below the strip, both from the band the layout is given, and the row height is `floor((inner.h - 14 - 2*(n-1)) / n)`. `rows` is clamped to 8. |
 | D-002 | The top band holds the strip, the rail, the nation card, the leaderboard and the toast, all sized from the band's own height and the panel minimums; the bottom band keeps the minimap and the action bar. Chosen by measurement against the alternative. |
 | D-003 | The bottom band is the one left open, at 33.6%, with the alternative arrangement measured and rejected. It carries the machine-readable line the A2 test reads. |
 
@@ -94,7 +113,8 @@ The bottom band stays open, and D-003 names it with the measurement that says wh
 
 - **A1**: at 390x844 with two rows the leaderboard is 142 tall - the floor, shorter than the
   mockup's 253 - with rows of 59 and nothing empty below the last row; with eight rows
-  it is the cap with rows of 20, and the eight row boxes are inside it; at 844x390 its rectangle
+  it is the cap (188.82) with rows of 19 and the toast's 40 under it, and the eight row boxes are
+  inside it; at 844x390 its rectangle
   is exactly T-003's, computed from the shares. Each case passes the fitted rectangle in, derived
   from `fitCamera`, and asserts the leaderboard's bottom is above the toast's top.
 - **A2**: the bands come from `mapBands` on the rectangle `fitCamera` + `fittedMapRect` give, and
@@ -126,12 +146,12 @@ returns, so the drawing cannot drift from the layout.
 ## Risks, and what is done about it
 
 - **A layout that breaks at another viewport.** Every rectangle is derived from the band and the
-  panel minimums, not from 390x844. The existing sweep measures two viewports, 844x390 and 390x844,
-  and it calls `layoutHud` without a rectangle, so it takes the fallback path; a narrow portrait is
-  covered by a new case at 320x568 in this task's own tests. There the card falls to 100 and the
-  leaderboard's column keeps its 180: inside the viewport and non-overlapping, but below the card's
-  own minimum, and with D-001's cap (87.5) below its floor, so the cap wins. D-002 says plainly that
-  a narrow portrait gets a narrow card and a short leaderboard rather than a broken screen.
+  panel minimums, not from 390x844, and the banded arrangement is only taken when the panels' own
+  contents fit their panels - the check that O-1 of the code round showed was missing. A band too
+  short for them gets T-003's arrangement, which is clean at those sizes. The existing sweep measures
+  two viewports, 844x390 and 390x844, and it calls `layoutHud` without a rectangle, so it takes the
+  fallback path; the narrow viewports, 375x667 and 320x568, are covered by this task's own tests, for
+  contents inside panels as well as rectangles inside the viewport.
 - **A decision file that drifts from the test.** D-003 carries the `Bands named:` line the test
   parses, so a band named in one and not the other fails the gate.
 - **A caller that forgets the rectangle.** The page is the only production caller and the A3 page
