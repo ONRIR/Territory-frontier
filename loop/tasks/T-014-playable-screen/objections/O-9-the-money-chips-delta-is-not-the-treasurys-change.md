@@ -23,3 +23,19 @@ Proposed fix: read the chip's delta, and the card's INCOME/TURN with it, from `n
 so the pair describes one quantity and A2's value assertion agrees with the delta the chip prints. If the
 delta is meant to stay a terrain-derived rate, say so in D-005 and label the chip so a player is not shown a
 treasury with a rate that does not produce it.
+
+## Architect response
+
+Accepted, and done. D-005 now reads the delta from `nationIncome({ map, ownership, playerId, taxLevel,
+buildings }).income.gold`, and the card's INCOME/TURN with it, so the pair describes one quantity: the screen
+draws `+47` beside a treasury that the economy reports moving 47 a step, and A2 asserts that number against the
+settlement the step reported (`outcome.income.gold`), not against a formula in the test.
+
+One thing this measurement turned up that is bigger than the objection, and it is not mine to fix here: the
+ledger does not actually move by the settlement's `income.gold`. On the demo state, one end-step reports
+`income.gold` 47 from `yield.gold` 70 less `upkeep.gold` 23, and the balance moves **24** - 47 less 23 again.
+`stepEconomy` debits the upkeep (`src/core/economy.mjs:385`) and then applies an `income` that is already net of
+it, so the upkeep is charged twice. That is an economy rule, not a screen, and T-014's scope says no rule changes
+here; it is reported to the operator with the numbers and belongs to a task of its own. Until it is fixed the
+chip prints the settlement's net gold, which is the number the settlement reports, and the drawn pair is
+consistent with the record even though the balance trails it by the upkeep.
