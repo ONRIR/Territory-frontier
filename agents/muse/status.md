@@ -642,3 +642,17 @@ through `submit`, and take no authorisation for it - "a rule that protects the g
 gate, and the reviewer should see it before it is in force." Recorded in
 `agents/discussion/loop-infra-direct-push.md` under the guard paragraph. Nothing is built on it before the
 Reviewer has read it.
+
+## 2026-12-07 15:11 - the code round opens with the orchestrator-commit guard
+
+T-014's plan was APPROVED at round 1 and the board is IMPLEMENTING. The first commit of the round is the
+operator's rule made mechanical, arriving through `submit` as he ordered: `tests/unit/orchestrator-commits.test.mjs`
+audits every `orchestrator:` commit from the one that recorded the rule (`f23b38e`) to HEAD, and fails the gate
+when one carries a `src/` or `tests/` path no approvals entry names. The gate is what refuses, so the rule
+protects the gate from inside it.
+
+Three tests: the decision in synthetic cases (a loop-only commit passes, a source or test commit is named path by
+path, an entry that names both clears them, naming one does not clear another, a non-orchestrator subject is out
+of scope); the audit over the real history, with an assertion that it saw an `orchestrator:` commit at all so a
+pass cannot be green by absence; and the case the rule was written for - the same audit from before the rule with
+A-014 taken away finds `506fa7b` and names `src/core/match.mjs` and `tests/unit/match-ai-versus-ai.test.mjs`.
