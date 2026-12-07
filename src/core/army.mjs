@@ -38,14 +38,14 @@ export function unitType(type) {
 /** D-005: the four boundaries section 4.3 draws, and the five levels they make. */
 export const POINTS_PER_LEVEL = 25;
 export const MAX_POINTS = 100;
-export const MAX_LEVEL = 5;
+export const ARMY_MAX_LEVEL = 5;
 
 /** D-005: 0-24 level 1, 25-49 level 2, 50-74 level 3, 75-99 level 4, 100 level 5. */
 export function experienceLevel(points) {
   if (!Number.isInteger(points) || points < 0 || points > MAX_POINTS) {
     throw new Error(`experience points must be an integer from 0 to ${MAX_POINTS}, got ${points}`);
   }
-  return 1 + Math.min(MAX_LEVEL - 1, Math.floor(points / POINTS_PER_LEVEL));
+  return 1 + Math.min(ARMY_MAX_LEVEL - 1, Math.floor(points / POINTS_PER_LEVEL));
 }
 
 /** D-005: 100, 110, 120, 135, 150 per cent for levels 1 to 5 - 1.5x at the top, deliberately limited. */

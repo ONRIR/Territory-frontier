@@ -16,9 +16,13 @@
 
 import { key, neighborsOnGrid } from '../core/hex.mjs';
 import { playerColor } from '../render/palette.mjs';
+import { createLedger } from '../core/ledger.mjs';
+import { createBuildings } from '../core/buildings.mjs';
+import { nationIncome, nationUpkeep } from '../core/economy.mjs';
+import { recordsOf } from '../core/army.mjs';
 
 /** The six resources the strip carries, in the order it draws them (A4). */
-export const RESOURCES = Object.freeze([
+export const CHIP_RESOURCES = Object.freeze([
   Object.freeze({ id: 'population', label: 'POPULATION' }),
   Object.freeze({ id: 'money', label: 'MONEY' }),
   Object.freeze({ id: 'power', label: 'POWER' }),
@@ -113,17 +117,21 @@ function totalsFor({ map, ownership, playerId }) {
 
 const floor = Math.floor;
 
-/** The six chips' numbers. Value and delta per row of the table in D-004. */
-function resourcesFor(totals) {
+/**
+ * The six chips' numbers. Value and delta per row of the table in D-004, except the money chip: T-014's D-005
+ * makes it the treasury, so its value is the ledger's balance and its delta is the gold the economy nets each
+ * step - not the tiles' production estimate, which ignores upkeep, buildings and the tax level (O-9).
+ */
+function resourcesFor(totals, { gold = 0, goldDelta = 0 } = {}) {
   const byId = {
     population: { value: totals.population, delta: floor(totals.population / 20) },
-    money: { value: totals.resource, delta: floor(totals.resource / 10) },
+    money: { value: gold, delta: goldDelta },
     power: { value: totals.power, delta: totals.mountains },
     tanks: { value: floor(totals.population / 2500), delta: floor(totals.population / 20000) },
     ships: { value: totals.ships, delta: totals.ships },
     planes: { value: floor(totals.mountainResource / 2), delta: floor(totals.mountains / 2) },
   };
-  return RESOURCES.map((resource) => ({
+  return CHIP_RESOURCES.map((resource) => ({
     id: resource.id,
     label: resource.label,
     value: byId[resource.id].value,
@@ -131,18 +139,28 @@ function resourcesFor(totals) {
   }));
 }
 
-/** D-008's shape, one derivation per field, with the two placeholders named as such. */
-function selectedFor({ map, ownership, playerId, playerIds, totals }) {
+/**
+ * D-008's shape, one derivation per field. T-014's D-003 removed the two PLACEHOLDER fields - manpower was
+ * population / 4 and stability was 50 + Math.min(20, floor(tiles / 5)), neither of them in the model - and the
+ * card draws the nation's army and the upkeep it pays instead, both read from the state.
+ */
+function selectedFor({ map, ownership, playerId, playerIds, totals, ledger, buildings, units, taxLevel, tile }) {
+  const income = nationIncome({ map, ownership, playerId, taxLevel, buildings });
+  const upkeep = nationUpkeep({ map, ownership, playerId, buildings, units });
+  const goldIncome = income.ok ? income.income.gold : 0;
+  const goldUpkeep = upkeep.ok ? upkeep.upkeep.gold : 0;
   return {
     id: playerId,
     name: nationName(playerId),
     color: playerColor(playerId, playerIds),
     population: totals.population,
-    incomePerTurn: floor(totals.resource / 10),
-    // PLACEHOLDER: the model has no manpower. The economy task owns it.
-    manpower: floor(totals.population / 4),
-    // PLACEHOLDER: the model has no stability. The economy task owns it.
-    stability: 50 + Math.min(20, floor(totals.tiles / 5)),
+    incomePerTurn: goldIncome,
+    army: recordsOf(units, playerId).reduce((sum, record) => sum + record.count, 0),
+    upkeep: goldUpkeep,
+    treasury: ledger.balanceOf(playerId),
+    // T-014's A1: the card names the building standing on the selected tile, when there is one, so a build
+    // the player pressed is visible on the card rather than only in the state.
+    building: tile && buildings.buildingAt && buildings.buildingAt(tile) ? buildings.buildingAt(tile).type : null,
   };
 }
 
@@ -152,20 +170,45 @@ function selectedFor({ map, ownership, playerId, playerIds, totals }) {
  * `selectedId` defaults to the first player id in sorted order, so a caller that has not chosen a
  * nation yet still gets a card that describes a nation on the map rather than nothing.
  */
-export function buildSnapshot({ map, ownership, turn = 0, selectedId } = {}) {
-  if (!map || !map.tiles) throw new Error('a snapshot needs a map');
-  if (!ownership) throw new Error('a snapshot needs an ownership');
-  if (!Number.isInteger(turn)) throw new Error(`a snapshot needs an integer turn, got ${turn}`);
+export function buildSnapshot({ state, map, ownership, turn = 0, selectedId, selectedTile = null } = {}) {
+  // T-014's D-002: the screen is given a state, and everything it draws comes from it. The old
+  // `{ map, ownership, turn }` shape still works for the tests that call the snapshot directly; it gets an
+  // empty ledger, no buildings and no units, so its treasury reads 0 and its army 0 rather than inventing them.
+  const view = state === undefined || state === null
+    ? null
+    : {
+      map: state.map,
+      ownership: state.ownership,
+      turn: state.tick,
+      ledger: state.ledger,
+      buildings: state.buildings,
+      units: state.units ?? [],
+      taxLevels: state.taxLevels ?? {},
+    };
+  const map_ = view ? view.map : map;
+  const ownership_ = view ? view.ownership : ownership;
+  const turn_ = view ? view.turn : turn;
 
-  const playerIds = [...new Set(ownership.entries().map(([, owner]) => owner))].sort();
+  if (!map_ || !map_.tiles) throw new Error('a snapshot needs a map');
+  if (!ownership_) throw new Error('a snapshot needs an ownership');
+  if (!Number.isInteger(turn_)) throw new Error(`a snapshot needs an integer turn, got ${turn_}`);
+
+  const playerIds = [...new Set(ownership_.entries().map(([, owner]) => owner))].sort();
   if (!playerIds.length) throw new Error('a snapshot needs at least one player who owns a tile');
   const chosen = selectedId === undefined ? playerIds[0] : String(selectedId);
   if (!playerIds.includes(chosen)) {
     throw new Error(`a snapshot cannot select ${chosen}; the map has ${playerIds.join(', ')}`);
   }
 
-  const totals = new Map(playerIds.map((id) => [id, totalsFor({ map, ownership, playerId: id })]));
+  const ledger = view ? view.ledger : createLedger(Object.fromEntries(playerIds.map((id) => [id, 0])));
+  const buildings = view ? view.buildings : createBuildings();
+  const units = view ? view.units : [];
+  const taxLevels = view ? view.taxLevels : {};
+  const taxOf = (playerId) => taxLevels[playerId] ?? 'medium';
+
+  const totals = new Map(playerIds.map((id) => [id, totalsFor({ map: map_, ownership: ownership_, playerId: id })]));
   const selectedTotals = totals.get(chosen);
+  const selectedIncome = nationIncome({ map: map_, ownership: ownership_, playerId: chosen, taxLevel: taxOf(chosen), buildings });
 
   const ranked = playerIds
     .map((id) => ({
@@ -179,13 +222,27 @@ export function buildSnapshot({ map, ownership, turn = 0, selectedId } = {}) {
     .map((nation, index) => ({ ...nation, rank: index + 1 }));
 
   return {
-    turn,
-    resources: resourcesFor(selectedTotals),
+    turn: turn_,
+    resources: resourcesFor(selectedTotals, {
+      gold: ledger.balanceOf(chosen),
+      goldDelta: selectedIncome.ok ? selectedIncome.income.gold : 0,
+    }),
     nations: ranked,
-    selected: selectedFor({ map, ownership, playerId: chosen, playerIds, totals: selectedTotals }),
+    selected: selectedFor({
+      map: map_,
+      ownership: ownership_,
+      playerId: chosen,
+      playerIds,
+      totals: selectedTotals,
+      ledger,
+      buildings,
+      units,
+      taxLevel: taxOf(chosen),
+      tile: selectedTile,
+    }),
     toast: {
       id: 'turn-toast',
-      title: `TURN ${turn}`,
+      title: `TURN ${turn_}`,
       detail: `${ranked.length} NATIONS IN PLAY`,
     },
   };

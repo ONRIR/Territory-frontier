@@ -32,7 +32,9 @@ test('the committed demo page is the built page and needs nothing from the netwo
     assert.ok(source.length > 0);
   }
   // T-003 D-010: the page's drawing is one function call into the same export the tests call.
-  assert.ok(committed.includes('demoScreen(demoWorld(DEMO))'), 'the page does not draw through demoScreen(demoWorld(DEMO))');
-  assert.ok(committed.includes('function demoWorld('), 'the page does not inline the demo world builder');
+  // T-014's D-006: the page draws a state, so it calls the screen with one.
+  assert.ok(committed.includes('demoScreen({ state: demoState(DEMO) })'),
+    'the page does not draw through demoScreen({ state: demoState(DEMO) })');
+  assert.ok(committed.includes('function demoState('), 'the page does not inline the demo state builder');
   assert.ok(committed.includes('function demoScreen('), 'the page does not inline the screen');
 });

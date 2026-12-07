@@ -8,7 +8,7 @@
 import { key, distance, neighbors } from './hex.mjs';
 import { TERRAINS } from './map.mjs';
 
-const BASE_COST = 10;
+const EXPAND_BASE_COST = 10;
 
 /** The cost of taking a tile, from D-003. Always a positive integer for a legal target. */
 export function expansionCost({ map, ownership, playerId, tile }) {
@@ -24,7 +24,7 @@ export function expansionCost({ map, ownership, playerId, tile }) {
   const distanceFactor = 1 + 2 * Math.max(0, nearest - 1); // clamped: 0 and 1 cost the same
   const terrainFactor = TERRAINS[t.terrain].difficulty;
   const valueFactor = 1 + Math.floor(t.resource / 4);
-  return Math.ceil((BASE_COST * distanceFactor * terrainFactor * valueFactor) / 4);
+  return Math.ceil((EXPAND_BASE_COST * distanceFactor * terrainFactor * valueFactor) / 4);
 }
 
 /** Whether the player may take this tile, and if not, why. Pure: changes nothing. */

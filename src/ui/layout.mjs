@@ -343,7 +343,7 @@ function layoutStrip({ panel, orientation }) {
 /** The nation card: a swatch and a name, four fields, five build buttons (A6, D-008). */
 function layoutCard({ panel, orientation }) {
   const inner = box(panel.x + PAD, panel.y + PAD, panel.w - PAD * 2, panel.h - PAD * 2);
-  const ids = ['population', 'incomePerTurn', 'manpower', 'stability'];
+  const ids = ['population', 'incomePerTurn', 'army', 'upkeep'];
   const fields = [];
   const buttons = [];
 

@@ -15,7 +15,7 @@ import { layoutHud } from '../../src/ui/layout.mjs';
 import { drawHud } from '../../src/ui/draw.mjs';
 import { formatDelta, formatValue } from '../../src/ui/format.mjs';
 import {
-  ACTION_ENTRIES, BUILD_BUTTONS, RAIL_BUTTONS, RESOURCES, buildSnapshot,
+  ACTION_ENTRIES, BUILD_BUTTONS, RAIL_BUTTONS, CHIP_RESOURCES, buildSnapshot,
 } from '../../src/ui/snapshot.mjs';
 import { DEMO, demoWorld, demoScreen } from '../../src/ui/screen.mjs';
 
@@ -71,8 +71,8 @@ test('A4: the strip shows six resources with a value and a signed delta formatte
   };
   const svg = draw(big);
 
-  assert.deepEqual(RESOURCES.map((r) => r.label), ['POPULATION', 'MONEY', 'POWER', 'TANKS', 'SHIPS', 'PLANES']);
-  assert.equal(RESOURCES.length, 6, 'the strip does not carry six resources');
+  assert.deepEqual(CHIP_RESOURCES.map((r) => r.label), ['POPULATION', 'MONEY', 'POWER', 'TANKS', 'SHIPS', 'PLANES']);
+  assert.equal(CHIP_RESOURCES.length, 6, 'the strip does not carry six resources');
 
   const expected = [
     ['population', '1.2M', '+12.4K'],
@@ -85,7 +85,7 @@ test('A4: the strip shows six resources with a value and a signed delta formatte
   for (const [id, value, delta] of expected) {
     assert.equal(textFor(svg, (t) => t.attrs.includes(`data-resource="${id}"`) && t.attrs.includes('data-part="value"')), value, `${id} drew the wrong value`);
     assert.equal(textFor(svg, (t) => t.attrs.includes(`data-resource="${id}"`) && t.attrs.includes('data-part="delta"')), delta, `${id} drew the wrong delta`);
-    const label = RESOURCES.find((r) => r.id === id).label;
+    const label = CHIP_RESOURCES.find((r) => r.id === id).label;
     assert.equal(textFor(svg, (t) => t.attrs.includes(`data-resource="${id}"`) && t.attrs.includes('data-part="label"')), label);
   }
 
@@ -134,7 +134,7 @@ test('A5: the demo screen draws one leaderboard row per player in DEMO', () => {
   assert.ok(drawn.length > 0, 'the page drew no leaderboard rows at all');
 });
 
-test('A6: the card shows its five fields and its five build buttons as drawn text, and every hit rectangle sits inside its own panel and no two hit rectangles intersect', () => {
+test('A6: the card shows its four value fields and its five build buttons as drawn text, and every hit rectangle sits inside its own panel and no two hit rectangles intersect', () => {
   const { map, ownership } = world(2);
   const snapshot = buildSnapshot({ map, ownership, turn: 12 });
   const hud = layoutHud({ viewport: VIEWPORT });
@@ -143,8 +143,8 @@ test('A6: the card shows its five fields and its five build buttons as drawn tex
   const fields = [
     ['population', 'POPULATION', formatValue(snapshot.selected.population)],
     ['incomePerTurn', 'INCOME/TURN', formatDelta(snapshot.selected.incomePerTurn)],
-    ['manpower', 'MANPOWER', formatValue(snapshot.selected.manpower)],
-    ['stability', 'STABILITY', `${formatValue(snapshot.selected.stability)}%`],
+    ['army', 'ARMY', formatValue(snapshot.selected.army)],
+    ['upkeep', 'UPKEEP', formatValue(snapshot.selected.upkeep)],
   ];
   for (const [id, label, value] of fields) {
     assert.equal(textFor(svg, (t) => t.attrs.includes(`data-field="${id}"`)), label, `the card does not draw the ${id} label`);
@@ -186,8 +186,8 @@ test('A6: the card shows its five fields and its five build buttons as drawn tex
   }
 
   // The negative case: a card drawn without one of its fields must fail the check above.
-  const withoutStability = svg.replace(/<text [^>]*data-value-for="stability"[^>]*>[^<]*<\/text>/, '');
-  assert.notEqual(withoutStability, svg, 'the negative case did not remove anything');
-  assert.throws(() => textFor(withoutStability, (t) => t.attrs.includes('data-value-for="stability"')),
-    'a card drawn without its stability value passed the check');
+  const withoutArmy = svg.replace(/<text [^>]*data-value-for="army"[^>]*>[^<]*<\/text>/, '');
+  assert.notEqual(withoutArmy, svg, 'the negative case did not remove anything');
+  assert.throws(() => textFor(withoutArmy, (t) => t.attrs.includes('data-value-for="army"')),
+    'a card drawn without its army value passed the check');
 });
