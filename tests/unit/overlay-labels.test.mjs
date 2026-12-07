@@ -5,15 +5,18 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 
 import { demoWorld, DEMO } from '../../src/ui/screen.mjs';
 import { createCamera, fitCamera, visibleTiles } from '../../src/render/camera.mjs';
 import { buildOverlay } from '../../src/render/overlay.mjs';
-import { tileCenter, pixelToTile } from '../../src/render/layout.mjs';
+import { overlayToSvg } from '../../src/render/overlay-svg.mjs';
+import { createOwnership } from '../../src/core/ownership.mjs';
+import { tileCenter, pixelToTile, rowCol } from '../../src/render/layout.mjs';
 import { playerColor } from '../../src/render/palette.mjs';
 import { buildSnapshot, nationName } from '../../src/ui/snapshot.mjs';
 import { formatValue } from '../../src/ui/format.mjs';
-import { distance, key } from '../../src/core/hex.mjs';
+import { distance, key, toAxial } from '../../src/core/hex.mjs';
 
 const { map, ownership } = demoWorld(DEMO);
 
@@ -139,4 +142,148 @@ test('A2: a label carries the nation name the leaderboard shows, its value and i
     assert.ok(label.swatch.x >= label.box.x && label.swatch.x + label.swatch.w <= label.box.x + label.box.w,
       'the swatch sits outside its own box');
   }
+});
+
+/* ------------------------------------------------- A1's fixture, and what A2 has to hold
+
+ * A1: two nations whose territories interleave closely enough that their label boxes genuinely
+ * compete for the same place, on a map where the code before the fix puts the two boxes on top of
+ * each other and the code after it does not. The map is the column pattern D-002 measured: bands of
+ * two columns per nation, period 4, so each nation's band is wide enough for a box and the two
+ * bands' boxes land in the same place. A checkerboard was measured and cannot do this - a
+ * three-column box's corners land on mixed parity, neither nation finds an acceptable box, both
+ * fall back, and the guard is never asked.
+ */
+
+const FIXTURE = { width: 14, height: 9, size: 10, viewport: { width: 900, height: 420 } };
+
+function interleavedWorld() {
+  const tiles = new Map();
+  for (let row = 0; row < FIXTURE.height; row += 1) {
+    for (let col = 0; col < FIXTURE.width; col += 1) {
+      const { q, r } = toAxial({ col, row });
+      tiles.set(key(q, r), { q, r, terrain: 'plains', population: 10, resource: 2 });
+    }
+  }
+  const map = { width: FIXTURE.width, height: FIXTURE.height, seed: 1, tiles };
+  const ownership = createOwnership();
+  for (let row = 0; row < FIXTURE.height; row += 1) {
+    for (let col = 0; col < FIXTURE.width; col += 1) {
+      const { q, r } = toAxial({ col, row });
+      ownership.claim(tiles.get(key(q, r)), col % 4 < 2 ? 'p2' : 'p1');
+    }
+  }
+  const middle = toAxial({ col: 3, row: 4 });
+  const camera = createCamera({
+    center: tileCenter(tiles.get(key(middle.q, middle.r)), { size: FIXTURE.size }),
+    size: FIXTURE.size,
+  });
+  return { map, ownership, camera, viewport: FIXTURE.viewport };
+}
+
+test('A1: two nations whose territories interleave get boxes that do not overlap', () => {
+  const { map, ownership, camera, viewport } = interleavedWorld();
+  const overlay = buildOverlay({
+    map, ownership, camera, viewport, nameOf: nationName, formatValue, seed: 1,
+  });
+  const dx = viewport.width / 2 - camera.center.x;
+  const dy = viewport.height / 2 - camera.center.y;
+
+  // Both nations are labelled and neither fell back. Asserted first: a fixture where a label falls
+  // back never asks the guard, so it would pass a disjointness check while testing nothing.
+  assert.deepEqual(overlay.labels.map((label) => label.playerId).sort(), ['p1', 'p2'],
+    'the fixture is meant to label both nations');
+  assert.equal(overlay.stats.flaggedLabels, 0, 'a label fell back, so the guard was never asked');
+
+  // Each box is on screen and on its own nation's tiles.
+  for (const label of overlay.labels) {
+    assert.ok(label.box.x >= 0 && label.box.y >= 0
+      && label.box.x + label.box.w <= viewport.width
+      && label.box.y + label.box.h <= viewport.height, `${label.playerId}'s box is off screen`);
+    const corners = [
+      { x: label.box.x + 1e-6, y: label.box.y + 1e-6 },
+      { x: label.box.x + label.box.w - 1e-6, y: label.box.y + 1e-6 },
+      { x: label.box.x + label.box.w - 1e-6, y: label.box.y + label.box.h - 1e-6 },
+      { x: label.box.x + 1e-6, y: label.box.y + label.box.h - 1e-6 },
+    ];
+    for (const corner of corners) {
+      const tile = pixelToTile({ x: corner.x - dx, y: corner.y - dy }, { size: camera.size });
+      const held = map.tiles.get(key(tile.q, tile.r));
+      assert.ok(held, `${label.playerId}'s box corner is off the map`);
+      assert.equal(ownership.ownerOf(held), label.playerId, `${label.playerId}'s box corner is on a tile it does not own`);
+    }
+  }
+
+  // The pair competes, which is what makes the overlap test the thing that separates the two
+  // placements: the territories interleave (each nation holds columns on both sides of the other),
+  // and the two boxes sit within one box width of each other. Before the fix they also shared rows
+  // and overlapped - p1 at 5,4 against p2 at 6,5, x overlap 8.66 and y overlap 7.00; after it p1
+  // sits one row up, at 5,3, and the boxes are disjoint.
+  const visible = new Set(visibleTiles(map, camera, viewport).map((tile) => key(tile.q, tile.r)));
+  const columnsOf = (playerId) => {
+    const cols = [...ownership.entries()]
+      .filter(([k, owner]) => owner === playerId && visible.has(k))
+      .map(([k]) => rowCol(map.tiles.get(k)).col);
+    return { min: Math.min(...cols), max: Math.max(...cols) };
+  };
+  const p1Cols = columnsOf('p1');
+  const p2Cols = columnsOf('p2');
+  assert.ok(p2Cols.min < p1Cols.min && p2Cols.max > p1Cols.max,
+    `the fixture's territories no longer interleave: p2 holds columns ${p2Cols.min}-${p2Cols.max}, p1 ${p1Cols.min}-${p1Cols.max}`);
+
+  const [a, b] = overlay.labels;
+  assert.ok(Math.abs(a.box.x - b.box.x) <= a.box.w + 1e-9, 'the fixture no longer makes the two boxes compete');
+
+  const disjoint = a.box.x + a.box.w <= b.box.x || b.box.x + b.box.w <= a.box.x
+    || a.box.y + a.box.h <= b.box.y || b.box.y + b.box.h <= a.box.y;
+  assert.ok(disjoint, `${a.playerId} at ${a.anchor} and ${b.playerId} at ${b.anchor} overlap`);
+});
+
+/**
+ * A2: the two layers the fix does not touch, held to the bytes they had before it. The constants
+ * were taken from `fc8ebc1` - the commit T-004 was approved on, before this fix - by building the
+ * demo's overlay at each viewport and hashing the border and icon layers of `overlayToSvg`'s output.
+ * A later task that changes borders or icons on purpose updates the constant in the same commit that
+ * changes them; nothing else may.
+ */
+const GOLDEN = {
+  '844x390': {
+    borders: '6ec986588695929d801c1f42d8acb92565ff35a7ad0078de499c6d3d81e38ce1',
+    icons: 'ac14c2ef07c32d25bdae412680afe7e4ef1ef2c7aba5384a788d4fc5f9abe723',
+  },
+  '390x844': {
+    borders: 'f4f88ca3b84f5fd850ce2d2ca1406325a79eb825fe3a5004a4248c5fa6a2f46f',
+    icons: '02e8fdd8050bae7cd394de294319063be597cf7a1275bc93f75e9369bab4fdd3',
+  },
+};
+
+/** One layer of the overlay fragment, from its opening group to the next layer's. */
+function layerOf(fragment, name) {
+  const start = fragment.indexOf(`<g data-overlay="${name}">`);
+  assert.ok(start >= 0, `the overlay has no ${name} layer`);
+  const next = name === 'borders' ? '<g data-overlay="icons">' : '<g data-overlay="labels">';
+  const end = fragment.indexOf(next, start);
+  assert.ok(end > start, `the ${name} layer is not followed by ${next}`);
+  return fragment.slice(start, end).replace(/\n$/, '');
+}
+
+const sha256 = (text) => createHash('sha256').update(text, 'utf8').digest('hex');
+
+test('A2: the border and icon layers of the demo are byte-identical at both viewports', () => {
+  for (const viewport of [{ width: 844, height: 390 }, { width: 390, height: 844 }]) {
+    const key_ = `${viewport.width}x${viewport.height}`;
+    const overlay = overlayFor(fitCamera(map, viewport, DEMO.padding), viewport);
+    const fragment = overlayToSvg(overlay, { viewport });
+    assert.equal(sha256(layerOf(fragment, 'borders')), GOLDEN[key_].borders, `${key_}: the border layer changed`);
+    assert.equal(sha256(layerOf(fragment, 'icons')), GOLDEN[key_].icons, `${key_}: the icon layer changed`);
+  }
+
+  // Where the fix moves a label on the demo, the anchor it moved from is recorded here and in the
+  // plan: at 844x390, p2 moves from 12,11 - a placement the mixed comparison was wrongly refusing -
+  // to 12,14, which the portrait viewport already had. Nothing else about the labels changes.
+  const landscape = overlayFor(fitCamera(map, { width: 844, height: 390 }, DEMO.padding), { width: 844, height: 390 });
+  const portrait = overlayFor(fitCamera(map, { width: 390, height: 844 }, DEMO.padding), { width: 390, height: 844 });
+  assert.deepEqual(landscape.labels.map((label) => `${label.playerId}@${label.anchor}`), ['p1@4,13', 'p2@12,14']);
+  assert.deepEqual(portrait.labels.map((label) => `${label.playerId}@${label.anchor}`), ['p1@4,13', 'p2@12,14']);
+  assert.equal(landscape.stats.flaggedLabels + portrait.stats.flaggedLabels, 0, 'a demo label fell back');
 });

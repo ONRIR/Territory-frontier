@@ -44,9 +44,11 @@ configuration in which the guard has anything to decide.
 tiles". The fixture interleaves - two columns of one nation between two columns of the other - but
 it is not a checkerboard, and D-002 measures why one cannot work: with a three-column box's corners
 on tiles of mixed parity neither nation finds an acceptable box, both fall back, and the guard is
-never asked. I am not reinterpreting the criterion on my own authority. If the reviewer reads A1 as
-requiring literal parity, that is a wording question for the operator, and I will not edit
-`acceptance.md` to settle it.
+never asked. The operator amended A1's wording at `1d8acba` to ask for interleaving close enough that
+the two nations' label boxes genuinely compete, naming this column pattern as the map that
+demonstrates it and recording why parity cannot. The plan and the criterion now say the same thing,
+and D-004 records the three runs that measure the fixture: before the fix it reports the overlapping
+pair, with the guard disabled it reports it again, and with the fix both boxes are disjoint.
 
 ## Decisions
 

@@ -1127,7 +1127,13 @@ function nationLabels({ map, ownership, camera, viewport, nameOf } = {}) {
   });
   nations.sort((a, b) => (b.value - a.value) || String(a.playerId).localeCompare(String(b.playerId)));
 
+  // `placed` holds the boxes as the search computed them - in world coordinates - because that is
+  // the space the candidates are in, the space `insideOwned` and `insideRect` are asked about, and
+  // the space the overlap test has to compare in. Comparing a shifted box against an unshifted
+  // candidate (O-6) is what made the guard reject placements that were right and miss pairs that
+  // were not. The shift happens once, on the way out.
   const placed = [];
+  const labels = [];
   let flagged = 0;
   for (const nation of nations) {
     const candidates = nation.owned
@@ -1173,7 +1179,8 @@ function nationLabels({ map, ownership, camera, viewport, nameOf } = {}) {
     // the name is the thing that has to be read.
     const lineHeight = shifted.h / 2;
     const swatchSize = Math.min(10, Math.max(4, lineHeight - 6));
-    placed.push({
+    placed.push({ box });
+    labels.push({
       playerId: nation.playerId,
       name: nameOf ? nameOf(nation.playerId) : String(nation.playerId),
       color: playerColor(nation.playerId, playerIds),
@@ -1189,7 +1196,7 @@ function nationLabels({ map, ownership, camera, viewport, nameOf } = {}) {
     });
   }
 
-  return { labels: placed, flagged };
+  return { labels, flagged };
 }
 
 /* ------------------------------------------------------------------ icons
