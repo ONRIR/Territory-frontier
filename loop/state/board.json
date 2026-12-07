@@ -974,14 +974,14 @@
     },
     "T-014-playable-screen": {
       "id": "T-014-playable-screen",
-      "state": "REVIEW",
+      "state": "DONE",
       "round": 2,
       "returnTo": "REVIEW",
       "candidate": "e4bd2083bc8c48acdfca0a17d35fc2fcfb6efcf1",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T13:42:26.215Z",
-        "log": "loop/tasks/T-014-playable-screen/gate/gate-r2-architect.log",
+        "at": "2026-12-07T13:55:29.045Z",
+        "log": "loop/tasks/T-014-playable-screen/gate/gate-r2-main-skipped.log",
         "summary": "pass=232 fail=0"
       },
       "history": [
@@ -1068,7 +1068,8 @@
           "round": 2
         }
       ],
-      "reviewBase": "f2f99135eab2aacbe2812b791401fbd8d74f7507"
+      "reviewBase": "f2f99135eab2aacbe2812b791401fbd8d74f7507",
+      "mergedSha": "9f07a6188dea98ba58374a270ccbfcad0496c21c"
     },
     "T-015-double-upkeep": {
       "id": "T-015-double-upkeep",
