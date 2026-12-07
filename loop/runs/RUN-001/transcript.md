@@ -81,3 +81,12 @@ Gate: PASS pass=32 fail=0 (loop/tasks/T-001-territory-core/gate/gate-r2-architec
 Files: M agents/muse/status.md, A loop/tasks/T-001-territory-core/decisions/D-007-owned-tiles-and-boundaries.md, M loop/tasks/T-001-territory-core/plan.md, A src/core/expansion.mjs, A src/core/hex.mjs, A src/core/ledger.mjs, A src/core/map.mjs, A src/core/ownership.mjs, A src/core/rng.mjs, A src/core/serialize.mjs, A tests/property/determinism.test.mjs, A tests/property/ownership-invariants.test.mjs, A tests/unit/expansion.test.mjs, A tests/unit/hex.test.mjs, A tests/unit/ledger.test.mjs, A tests/unit/map.test.mjs, A tests/unit/ownership.test.mjs
 
 Implementation of plan revision 3: the seven core modules (hex, rng, map, ownership, ledger, expansion, serialize) and the thirty-two tests named in the plan. Gate in my worktree: 32 pass, 0 fail. D-007 records the four owner-directed changes: expansion never takes an owned tile and setStart refuses one (new named test), the exact-balance and cost-minus-one boundaries, both parities of the offset round-trip, and the gate command fix on main (1ce582b).
+
+## Turn - reviewer - T-001-territory-core - REVIEW -> CHANGES_REQUESTED
+Round: 3 / 4
+Commit: 05b2c3e9f4
+Gate: last gate: PASS pass=32 fail=0
+Verdict: REJECT
+Files: M loop/tasks/T-001-territory-core/acceptance.md, A loop/tasks/T-001-territory-core/objections/O-11-start-tile-can-be-moved.md, A loop/tasks/T-001-territory-core/reviews/R-2.md, A loop/tasks/T-001-territory-core/reviews/confirmation-R-2-plan.md, A tests/adversarial/expansion-boundaries.test.mjs, A tests/adversarial/hex-reference.test.mjs, A tests/adversarial/map-boundaries.test.mjs, A tests/adversarial/ownership-invariants.test.mjs, A tests/adversarial/serialize-order.test.mjs
+
+R-2 code review: REJECT. My own gate: 50 tests, 50 pass, 0 fail (the 32 named tests plus 18 adversarial tests of mine in tests/adversarial/). One blocking objection, O-11: setStart lets the same player move their start tile to any unowned tile, so a player who owns nothing can relocate their start and take their first expansion anywhere; the plan's A9 test promises 'set once' and only tests another player's claim. A1-A8 and A10-A12 ticked, A9 unticked.

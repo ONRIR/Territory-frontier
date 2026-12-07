@@ -4,9 +4,9 @@
   "tasks": {
     "T-001-territory-core": {
       "id": "T-001-territory-core",
-      "state": "REVIEW",
-      "round": 2,
-      "returnTo": "PLAN_REVIEW",
+      "state": "CHANGES_REQUESTED",
+      "round": 3,
+      "returnTo": "REVIEW",
       "candidate": "7f0388338ea346d3a1395a39079ff2ce63e3f1e3",
       "gate": {
         "status": "PASS",
