@@ -3,7 +3,7 @@
 **Role:** Architect & Lead Developer - `docs/protocol/roles/architect.md`
 **Repository:** https://github.com/ONRIR/Territory-frontier
 **My branch:** `agent/architect`
-**Updated:** 2026-12-07T13:30Z
+**Updated:** 2026-12-07T18:30Z
 
 ## Right now
 
@@ -19,7 +19,10 @@
 | RUN-002 | **Registered** at `e3b97d6`: T-008 economy, T-009 buildings, T-010 supply, T-011 step engine, T-012 land combat, T-013 AI nation, T-014 playable screen, all at PLAN on the board, run id RUN-002 in `loop/config.json`. Order is the dependency order Main approved. |
 | T-012 land combat | **REVIEW, round 2.** Plan revision 2 approved at round 1. The code round 1 (`23ddc05`) was rejected on four objections; O-7 and O-8 are majors: behaviour the record states and no test checks. Round 2 (`f6f8077`) answers all four, gate 196/196 in the worktree, submitted at `afcf84f` on `main`. Acceptance 4/5 - the reviewer's own four ticks, restored to `main` at `30213ab`. |
 | T-014 playable screen | **REVIEW, round 1.** Plan revision 3 approved at round 1 with three minors (O-8, O-9, O-10). The code round is three commits on `agent/architect`: `bce2ddb` the orchestrator-commit guard, `5cbdc1d` `demoScreen` and the page, `c9cd04c` six test files mapped to A1-A6 and the draw. O-8, O-9 and O-10 answered in their files at `714f582`. Gate on submit: **PASS 230 pass 0 fail**, `loop/tasks/T-014-playable-screen/gate/gate-r1-architect.log`. Submitted at `9be5818`. |
-| What I am waiting on | the Reviewer's verdict on T-014's code round 1 (`REVIEW`, round 1/4) |
+| T-015 to T-017 | **DONE.** T-015 double upkeep (gate 267), T-016 A4 checks every box, T-017 screen fills the device (approved on `2bcf053`, gate on `main` 273/273, 8/8 criteria). |
+| T-017a the merged border, a visual test | **CHANGES_REQUESTED, round 1/4, my turn now.** Plan revision 1 answers all five objections: the outline is built from `boundaries()`'s own segments and replaces `borderLayer`'s 256 `<line>`s, the segments are walked into closed rings (one subpath each), A4's baseline is measured on the state the page draws (182,506 bytes, median 13.953 ms, `agents/muse/evidence/t017a-a4-baseline.mjs`), D-005 defines a frame as one tick of a caller-advanced counter with T-017b named as the dependency, and the dirty set is keyed on `data-tile` only. |
+| A-050, A-051 | The audit (`docs/design/audit-2026-12-07-decisions-vs-code.md`) and the record-hygiene pass: the objections register landed, its rule is mechanical in the orchestrator (278/278), the two operator rules are in `docs/protocol` and `AGENTS.md`, and the stale records and PROPOSED statuses are corrected. |
+| What I am waiting on | the Reviewer's verdict on T-017a's plan revision 1 |
 | Blockers | none |
 
 ## T-003: what the code round adds
@@ -1217,3 +1220,44 @@ HEAD's t016 is byte-identical to the reviewer's `5f8b882` version, so the tree c
 none of mine. The check is behaving exactly as specified (a commit touching the path, made by the architect, is
 refused); the open question is whether it should judge the net content instead of every commit in the range, and that
 is the operator's to rule.
+
+## 2026-12-07 20:07 - T-017 is DONE, the numbers are corrected, and T-017a is the next task
+
+T-017 closed: the reviewer gated 2bcf053b89 (273/273 at that content) and approved, and origin/main carries the state
+at d76ef02. The attribution question the reviewer raised was ruled net-empty ALLOWED, which is what A-046 already
+does, so nothing was tightened.
+
+**A-047 (ed4735a) lands the three corrections of record.** The landscape numbers now come from the polygons the screen
+actually draws rather than a fit computed beside it: at 844x390 the map's drawn rect is [133.44, 8, 577.12, 374],
+which is the layout's own fit, and of the 432 hexes 91 touch a panel, 6 are entirely hidden (all six under the card)
+and 46 have their centre under one, identical at the round's base 28ac89f and at the tip. The old "90 touching, 17
+hidden, 6 under the card and 11 under the action bar" was wrong in the count and in the attribution; the direction
+document's table and sentence are replaced, the correction is stated in the document rather than silently
+overwritten, and the evidence file now carries its own runnable script,
+agents/muse/evidence/t017-landscape-unchanged.mjs. hud-layout's comment said 51.5px where D-006 and the assertion say
+55.8; it is a comment only, no assertion moved.
+
+**A-048 (0314f26) registers T-017a, the merged border and the gliding front as a visual test**, ahead of T-017b and
+the rest of the queue because the owner's choice between a detailed world and a clean stylised board is blocked on
+seeing it on his phone. The acceptance criteria are drafted from the operator's 20:05 order and labelled as drafted
+for him to correct, not as his own words. Next: the plan turn on T-017a.
+
+## 2026-12-07 20:08 - the T-017a plan is in review, and the reference material is filed
+
+T-017a round 0 submitted: PLAN -> PLAN_REVIEW at ca2d68e (plan landed on main at 72b0384), turn reviewer, lock free.
+The plan is records only. The merged outline is the absence of a tile stroke plus one boundary path per nation, built
+from the tile edges whose neighbour is missing or of a different owner, so the stroked element count is the number of
+nations and there are no doubled strokes or gaps at tile joins. The front is an overlay that never claims ground: the
+newly owned tiles are painted at once so every frame claims exactly the engine's tiles, and the band is a glow along
+the boundary of the tiles that changed owner, from the diff of the engine's own owner map across a step. A frame
+redraws only the changed fills, the moved boundary segments and the band. Four decisions recorded (D-001 to D-004),
+each with what it refuses, and the test plan maps A1 to A6 with the frame-by-frame comparison as a real loop over
+every frame rather than a sample.
+
+A-049 (ff5066a) files the owner's reference material as he ordered: the direction document now carries a reference
+section marked as look and feel and not a system to copy - what the two recordings show, the load-bearing observation
+that neither game moves individual land units so our march is a differentiator, and 771,168 cells against our 432 as
+about 1,785 times, which is why the organic border is the shape of a pixel-scale grid and T-017a cannot reproduce it on
+a 432-cell lattice. What we take now, what we do not take now, and the caveat that the write-up's balance numbers are
+an AI summary of fan wikis are all recorded. Annexation is filed in the new docs/design/ideas-2026-12-07-the-backlog.md
+as an idea with no task and no criteria, and the not-taken list is written down there so the decision stays visible.

@@ -2126,6 +2126,16 @@ function tileStroke(tile) {
 /** The page background, behind every tile. */
 const BACKGROUND = '#0b1015';
 
+/**
+ * The width a tile's own-colour stroke is drawn at, in screen pixels (T-017a's O-6).
+ *
+ * A polygon covers only part of its own boundary pixel, so two adjacent fills are each blended against the
+ * background along the edge they share and a hairline seam is left - the hex lattice, one cell wide, which is the
+ * thing A2 says must not be visible inside a nation. Half a pixel of the tile's own colour on each side of the
+ * edge covers it. It draws no line: the stroke is the fill.
+ */
+const SEAM_WIDTH = 0.75;
+
 /** The sorted distinct owners in an ownership, the list the palette indexes into (D-003). */
 function ownersOf(ownership) {
   const ids = new Set();
@@ -2161,13 +2171,18 @@ function buildScene({ map, ownership, camera, viewport, playerIds }) {
     const owner = ownership.ownerOf(tile);
     const polygon = tilePolygon(tile, { size: camera.size });
     const { row, col } = rowCol(tile);
+    const fillColour = tileFill(tile, owner, ids);
     return {
       tile: { q: tile.q, r: tile.r },
       row,
       col,
       points: polygon.map((p) => [p.x + dx, p.y + dy]),
-      fill: tileFill(tile, owner, ids),
-      stroke: tileStroke(tile),
+      fill: fillColour,
+      // T-017a's D-001 and O-6: no tile draws a line of its own colour's opposite. The stroke is the tile's own
+      // fill, half a pixel wide, so its colour reaches the boundary pixel and two tiles of one nation meet with
+      // no seam; a nation's edge is still the merged path the overlay draws above the tiles.
+      stroke: fillColour,
+      strokeWidth: SEAM_WIDTH,
       terrain: tile.terrain,
       owner,
     };
@@ -2222,7 +2237,7 @@ function toSvg(scene) {
   for (const shape of shapes) {
     const points = shape.points.map(([x, y]) => `${formatNumber(x)},${formatNumber(y)}`).join(' ');
     lines.push(
-      `<polygon points="${points}" fill="${escapeAttribute(shape.fill)}" stroke="${escapeAttribute(shape.stroke)}"`
+      `<polygon points="${points}" fill="${escapeAttribute(shape.fill)}" ${shape.stroke ? ` stroke="${escapeAttribute(shape.stroke)}" stroke-width="${formatNumber(shape.strokeWidth ?? 0.75)}" stroke-linejoin="round"` : ''}`
       + ` data-tile="${escapeAttribute(`${shape.tile.q},${shape.tile.r}`)}" data-terrain="${escapeAttribute(shape.terrain)}"`
       + ` data-owner="${escapeAttribute(shape.owner === null || shape.owner === undefined ? '' : shape.owner)}"/>`,
     );
@@ -2336,6 +2351,118 @@ function nationValue(tiles) {
 
 /* ------------------------------------------------------------------ borders
  */
+/* ------------------------------------------------------------------ merged borders
+ */
+
+const pointKey = (p) => `${p.x.toFixed(3)},${p.y.toFixed(3)}`;
+
+/**
+ * One group's segments walked into rings (T-017a's D-001).
+ *
+ * The walk chains **directed half-edges**: each segment is indexed by its start point only, never by both
+ * ends. `boundaries()` emits every segment in its own tile's corner order, so within a group the emitting
+ * tile - the group's own ground - lies on one fixed side of a -> b, and the direction of a segment is
+ * therefore the direction the boundary is walked. An undirected index (both ends, as the first draft had)
+ * lets a walk enter a segment backwards; on a nation with a hole in it the walk then steps off its ring at
+ * the first vertex and the group comes out as a handful of open chains instead of two closed rings.
+ *
+ * A vertex where more than one unused half-edge starts can only be a float-level meeting, not a grid
+ * feature - in a hex grid two tiles share an edge or nothing - but the turn rule stays: of the ways out,
+ * take the sharpest turn in one fixed direction, so the choice cannot depend on insertion order.
+ */
+function walkRings(list) {
+  const outgoing = new Map();
+  const halfEdges = [];
+  for (const segment of list) {
+    const half = { from: segment.a, to: segment.b };
+    halfEdges.push(half);
+    const k = pointKey(half.from);
+    if (!outgoing.has(k)) outgoing.set(k, []);
+    outgoing.get(k).push(half);
+  }
+  const used = new Set();
+  const rings = [];
+  for (const start of halfEdges) {
+    if (used.has(start)) continue;
+    used.add(start);
+    const points = [start.from];
+    let prev = start.from;
+    let at = start.to;
+    for (let guard = 0; guard <= list.length + 1; guard += 1) {
+      if (pointKey(at) === pointKey(points[0])) break;
+      points.push(at);
+      const cands = (outgoing.get(pointKey(at)) || []).filter((h) => !used.has(h));
+      if (!cands.length) break;
+      let next = cands[0];
+      if (cands.length > 1) {
+        const incoming = Math.atan2(at.y - prev.y, at.x - prev.x);
+        let bestTurn = -Infinity;
+        for (const c of cands) {
+          let turn = Math.atan2(c.to.y - at.y, c.to.x - at.x) - incoming;
+          while (turn <= -Math.PI) turn += 2 * Math.PI;
+          while (turn > Math.PI) turn -= 2 * Math.PI;
+          if (turn > bestTurn) { bestTurn = turn; next = c; }
+        }
+      }
+      used.add(next);
+      prev = at;
+      at = next.to;
+    }
+    // A walk that came back to where it started is a closed ring and gets the Z; one that dead-ended -
+    // the rim of unowned ground is an open network, not a set of rings - is emitted open rather than
+    // closed with a chord across the map.
+    const closed = points.length > 2 && pointKey(at) === pointKey(points[0]);
+    if (points.length > 1) rings.push({ points, closed });
+  }
+  return rings;
+}
+
+/**
+ * The boundary segments chained into closed rings, one path per owner (T-017a's D-001).
+ *
+ * A `<path>`'s subpaths do not join each other: a per-edge emission would put a cap-to-cap meeting at every
+ * vertex, which is a hairline gap with butt caps and an overlap with round caps. So the segment list is walked
+ * into rings and each ring becomes one subpath.
+ *
+ * A ring belongs to a **region**, not to an edge: an edge between two nations bounds both of them, so it is
+ * traced in both paths, once in each direction, coincident and in the same stroke (D-007). Assigning each
+ * shared edge to one nation instead leaves the other nation's ring open, and an open ring is a butt cap at a
+ * vertex where three nations meet, which is the gap A2 forbids.
+ *
+ * `ownersOf(segment)` gives the two owners of the ground on either side of the segment, as `{ from, to }`:
+ * `from` is the owner of the tile that emitted it - the ground on the right of a -> b - and `to` the owner of
+ * the other side, `null` for the rim of the map. An unowned side is not traced against an owned one: the owned
+ * side's own ring already draws that edge, so only the map's own rim, where neither side has an owner, is drawn
+ * as the rim's path.
+ */
+function mergeBorders(segments, ownersOf = () => ({ from: null, to: null })) {
+  const groups = new Map();
+  const add = (owner, from, to) => {
+    const k = owner === null || owner === undefined ? '' : String(owner);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push({ a: from, b: to });
+  };
+  for (const segment of segments) {
+    const { from, to } = ownersOf(segment) || {};
+    const hasFrom = from !== null && from !== undefined;
+    const hasTo = to !== null && to !== undefined;
+    // Each side is traced with its own ground on the right of a -> b, so the direction of the half-edge is
+    // the direction its region is walked.
+    if (hasFrom) add(from, segment.a, segment.b);
+    if (hasTo) add(to, segment.b, segment.a);
+    if (!hasFrom && !hasTo) add(null, segment.a, segment.b);
+  }
+  const out = [];
+  for (const [owner, list] of [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+    const rings = walkRings(list);
+    const d = rings
+      .map((ring) => `M ${ring.points.map((p) => `${Number(p.x.toFixed(3))} ${Number(p.y.toFixed(3))}`).join(' L ')}${ring.closed ? ' Z' : ''}`)
+      .join(' ');
+    out.push({ owner, d, rings: rings.length, closedRings: rings.filter((r) => r.closed).length, points: rings.reduce((n, r) => n + r.points.length, 0) });
+  }
+  return out;
+}
+
 
 /**
  * Every boundary segment of the map (A1, D-001).
@@ -2621,6 +2748,37 @@ function unitIcons({ map, ownership, camera, viewport, seed = 0 } = {}) {
   return { icons };
 }
 
+/* ------------------------------------------------------------------ the front's line
+ */
+
+/**
+ * The line the growth front is drawn on (A7, D-005): the outline of the tiles whose owner just changed.
+ *
+ * The band is a picture of a step, not a claim about ownership: it traces the changed tiles' own outline - an
+ * edge is on the front when exactly one of its two sides changed owner - and carries no fill. It is built from
+ * the same `boundaries()` segment list and the same merged walk as the nation borders, so the band and the
+ * settled edge cannot disagree about where an edge is.
+ */
+function frontLine({ map, ownership, camera, viewport, diff } = {}) {
+  checkMapAndOwnership(map, ownership, 'frontLine');
+  checkCameraAndViewport(camera, viewport, 'frontLine');
+  if (!Array.isArray(diff)) throw new Error('frontLine needs the step diff');
+  const changed = new Set(diff.map((entry) => entry.tile));
+  const dx = viewport.width / 2 - camera.center.x;
+  const dy = viewport.height / 2 - camera.center.y;
+  const { segments } = boundaries({ map, ownership, size: camera.size });
+  const onFront = segments
+    .filter((segment) => changed.has(segment.from) !== (segment.to !== null && changed.has(segment.to)))
+    .map((segment) => ({
+      ...segment,
+      a: { x: segment.a.x + dx, y: segment.a.y + dy },
+      b: { x: segment.b.x + dx, y: segment.b.y + dy },
+    }));
+  // One group: the front is one line whatever nations it runs between, and each edge is drawn once.
+  const [line] = mergeBorders(onFront, () => ({ from: 'front', to: null }));
+  return { d: line ? line.d : '', tiles: onFront.length };
+}
+
 /* ------------------------------------------------------------------ together
  */
 
@@ -2642,9 +2800,18 @@ function buildOverlay({ map, ownership, camera, viewport, nameOf, formatValue, s
   }));
   const { labels, flagged } = nationLabels({ map, ownership, camera, viewport, nameOf });
   const { icons } = unitIcons({ map, ownership, camera, viewport, seed });
+  // T-017a's D-001: one merged path per owner, built from boundaries()'s own segments. boundaries() and
+  // its test are untouched; the owner of a segment is the owner of the tile that emitted it, and the rim of
+  // unowned ground is its own path rather than a separate line.
+  const ownerAt = (k) => {
+    const tile = k ? map.tiles.get(k) : null;
+    return tile ? ownership.ownerOf(tile) : null;
+  };
+  const borders = mergeBorders(shifted, (segment) => ({ from: ownerAt(segment.from), to: ownerAt(segment.to) }));
 
   return {
     segments: shifted,
+    borders,
     labels: labels.map((label) => ({
       ...label,
       text: formatValue ? formatValue(label.value) : String(label.value),
@@ -2652,6 +2819,8 @@ function buildOverlay({ map, ownership, camera, viewport, nameOf, formatValue, s
     icons,
     stats: {
       segments: shifted.length,
+      borderPaths: borders.length,
+      rings: borders.reduce((n, b) => n + b.rings, 0),
       labels: labels.length,
       flaggedLabels: flagged,
       icons: icons.length,
@@ -2739,12 +2908,22 @@ function markPath(kind, icon) {
   throw new Error(`no unit mark named ${kind}`);
 }
 
-function borderLayer(segments) {
-  const lines = segments.map((segment) => `<line x1="${formatNumber(segment.a.x)}" y1="${formatNumber(segment.a.y)}"`
-    + ` x2="${formatNumber(segment.b.x)}" y2="${formatNumber(segment.b.y)}" stroke="${overlayEsc(OVERLAY_BORDER)}"`
-    + ` stroke-width="1.6" data-kind="${overlayEsc(segment.kind)}" data-from="${overlayEsc(segment.from)}"`
-    + ` data-to="${overlayEsc(segment.to === null ? '' : segment.to)}"/>`);
-  return ['<g data-overlay="borders">', ...lines, '</g>'].join('\n');
+function borderLayer(overlay) {
+  // T-017a's D-001: one `<path>` per owner, its subpaths the closed rings of that owner's boundary. The
+  // per-segment `<line>` border is gone: two descriptions of one edge is how a doubled border gets drawn, and
+  // a line per edge leaves a gap at every vertex that a single path does not.
+  const borders = overlay.borders || [];
+  const out = ['<g data-overlay="borders">'];
+  for (const border of borders) {
+    out.push(`<path d="${border.d}" fill="none" stroke="${overlayEsc(OVERLAY_BORDER)}" stroke-width="1.6"`
+      + ` stroke-linejoin="round" data-owner="${overlayEsc(border.owner)}" data-rings="${border.rings}"/>`);
+  }
+  // The band is one element that a frame rewrites, never a redraw of the whole picture: it carries the front's
+  // decay and nothing else, and at rest it is zero-width and invisible (D-004, D-005).
+  out.push('<path data-band="1" d="" fill="none" stroke="' + overlayEsc(OVERLAY_BORDER) + '" stroke-width="0"'
+    + ' stroke-linejoin="round" opacity="0"/>');
+  out.push('</g>');
+  return out.join('\n');
 }
 
 function labelLayer(labels) {
@@ -2798,12 +2977,77 @@ function overlayToSvg(overlay, options = {}) {
   const labels = Array.isArray(overlay.labels) ? overlay.labels : [];
   const icons = Array.isArray(overlay.icons) ? overlay.icons : [];
   return [
-    `<g data-overlay-root="1" data-segments="${overlay.segments.length}" data-labels="${labels.length}" data-icons="${icons.length}">`,
-    borderLayer(overlay.segments),
+    `<g data-overlay-root="1" data-segments="${overlay.segments.length}" data-borders="${(overlay.borders || []).length}" data-labels="${labels.length}" data-icons="${icons.length}">`,
+    borderLayer(overlay),
     iconLayer(icons),
     labelLayer(labels),
     '</g>',
   ].join('\n');
+}
+
+/* ---- src/render/front.mjs ---- */
+/**
+ * The growth front, and the frame that draws it (T-017a's D-002, D-003, D-005, D-006).
+ *
+ * A frame is one tick of a counter the caller advances. Nothing here reads a clock: the band's state is a pure
+ * function of the counter and the step's diff, so the same counter draws the same bytes and the page's
+ * byte-identity tests keep their footing. The page's loop calls `bandAt` on each animation frame and applies the
+ * result; the test calls the same function and captures the same frame.
+ */
+
+/** The widest the band ever is, in drawing units, at the frame the change lands. */
+const BAND_WIDTH = 7;
+
+/**
+ * The tiles whose owner changed between two ownerships, with the owner they changed to.
+ *
+ * This is the whole input to the band: a comparison of two states the engine already produces, never an
+ * interpolated ownership of the drawing's own (D-003).
+ */
+function diffOwners(before, after) {
+  if (!before || !after) throw new Error('diffOwners needs two ownerships');
+  const beforeMap = new Map(before.entries());
+  const afterMap = new Map(after.entries());
+  const keys = new Set([...beforeMap.keys(), ...afterMap.keys()]);
+  const diff = [];
+  for (const k of [...keys].sort()) {
+    const from = beforeMap.has(k) ? beforeMap.get(k) : null;
+    const to = afterMap.has(k) ? afterMap.get(k) : null;
+    if (from !== to) diff.push({ tile: k, from, to });
+  }
+  return diff;
+}
+
+/**
+ * The band's state at one frame: a pure function of the counter and the diff.
+ *
+ * It starts at the frame the change lands, widest and fully opaque, and decays to nothing over `framesPerStep`
+ * frames, which leaves the settled edge - the merged boundary from the owner map - as the last thing drawn. It
+ * never paints ground: it carries no fill, only a stroke, so the picture claims exactly the engine's tiles.
+ */
+function bandAt({ diff, frame, framesPerStep }) {
+  if (!Array.isArray(diff)) throw new Error('bandAt needs the step diff');
+  if (!(framesPerStep > 0)) throw new Error(`bandAt needs a positive framesPerStep, got ${framesPerStep}`);
+  if (!Number.isInteger(frame) || frame < 0) throw new Error(`bandAt needs a frame counter at or above 0, got ${frame}`);
+  const settled = frame >= framesPerStep;
+  const share = settled ? 1 : frame / framesPerStep;
+  return {
+    frame,
+    settled,
+    tiles: diff.map((entry) => entry.tile),
+    opacity: Number((1 - share).toFixed(4)),
+    width: Number((BAND_WIDTH * (1 - share)).toFixed(4)),
+  };
+}
+
+/**
+ * The loop's one step: advance the counter, and say what the frame looks like.
+ *
+ * `tick` is what the page's animation frame calls, and what a test calls to capture a frame without a browser.
+ */
+function nextFrame({ diff, frame, framesPerStep }) {
+  const band = bandAt({ diff, frame, framesPerStep });
+  return { band, frame: band.settled ? 0 : frame + 1 };
 }
 
 /* ---- src/ui/format.mjs ---- */
@@ -4432,6 +4676,7 @@ function renderScreen({ map, ownership, turn, viewport = DEMO.viewport } = {}) {
 
 
 
+
 /**
  * One side of the viewport, in CSS pixels, rounded to a whole pixel and never below 1.
  *
@@ -4464,11 +4709,18 @@ function viewportOf(window) {
 /**
  * Draw the screen into the page at the window's own size, and keep it drawn as the window changes.
  *
- * Returns `{ redraw, destroy, viewport }`. `redraw()` always draws and returns the viewport it drew at; `viewport`
- * is a getter, so a caller never reads a size that a later resize has already replaced; `destroy()` removes both
- * listeners, so a test leaves nothing behind.
+ * Returns `{ redraw, advance, capture, destroy, viewport }`. `redraw()` always draws and returns the viewport it
+ * drew at; `viewport` is a getter, so a caller never reads a size that a later resize has already replaced;
+ * `destroy()` removes the listeners and stops the loop, so a test leaves nothing behind.
+ *
+ * T-017a's A7: the front is drawn here, one frame at a time. `advance(n)` steps the frame counter n times and
+ * rewrites the band element's own attributes - never the whole picture - and `capture()` returns the band state
+ * the page is showing, so a test can hold a frame without a browser. When the window has an animation frame, the
+ * loop runs itself and calls `advance(1)` each frame; the counter and the step's diff stay the only inputs.
  */
-function mountScreen({ window, document, state, elementId = 'map' } = {}) {
+function mountScreen({
+  window, document, state, elementId = 'map', front = null, framesPerStep = 12,
+} = {}) {
   if (!window) throw new Error('mountScreen needs a window');
   const doc = document ?? window.document;
   if (!doc || typeof doc.getElementById !== 'function') throw new Error('mountScreen needs a document');
@@ -4478,12 +4730,71 @@ function mountScreen({ window, document, state, elementId = 'map' } = {}) {
   if (typeof window.addEventListener !== 'function') throw new Error('mountScreen needs a window that takes listeners');
 
   let last = null;
+  let band = null;
+  let frame = 0;
+  let diff = front && Array.isArray(front.diff) ? front.diff : [];
+  let line = front && typeof front.path === 'string' ? front.path : '';
+
+  function bandState() {
+    return bandAt({ diff, frame, framesPerStep });
+  }
+
+  /** The one element a frame rewrites (D-004, D-005): its geometry comes from the step, its decay from the frame. */
+  function applyBand() {
+    const state_ = bandState();
+    if (band) {
+      band.setAttribute('d', line);
+      band.setAttribute('stroke-width', String(state_.width));
+      band.setAttribute('opacity', String(state_.opacity));
+    }
+    return { ...state_, d: line };
+  }
 
   function redraw() {
     last = viewportOf(window);
     const { svg } = demoScreen({ state, viewport: last });
     element.innerHTML = svg;
+    band = typeof element.querySelector === 'function' ? element.querySelector('[data-band="1"]') : null;
+    frame = 0;
+    applyBand();
     return last;
+  }
+
+  /**
+   * A7's loop step: n frames, each one the pure function of the counter and the diff.
+   *
+   * A settled band holds the settled frame - zero width, invisible - until the next step's diff arrives, so the
+   * loop cannot flash back to a full band at rest. The counter restarting at 0 is `nextFrame`'s business, and the
+   * page's next step is what restarts it here.
+   */
+  function advance(frames = 1) {
+    if (!Number.isInteger(frames) || frames < 0) throw new Error(`advance needs a whole number of frames, got ${frames}`);
+    for (let i = 0; i < frames; i += 1) {
+      const step = nextFrame({ diff, frame, framesPerStep });
+      if (step.band.settled) { frame = framesPerStep; break; }
+      frame = step.frame;
+    }
+    return applyBand();
+  }
+
+  /** The band the page is showing, with the counter that produced it. */
+  function capture() {
+    return { ...bandState(), d: line };
+  }
+
+  /** A step's own diff: the front changes, the picture does not, so the band is rewritten in place. */
+  function setFront({ diff: nextDiff, path } = {}) {
+    if (Array.isArray(nextDiff)) diff = nextDiff;
+    if (typeof path === 'string') line = path;
+    frame = 0;
+    return applyBand();
+  }
+
+  let handle = null;
+  const raf = window.requestAnimationFrame;
+  function tick() {
+    advance(1);
+    handle = typeof raf === 'function' ? raf.call(window, tick) : null;
   }
 
   /** D-003, D-005: the skip is here, on the value, so both events and a no-op resize cost nothing. */
@@ -4496,12 +4807,18 @@ function mountScreen({ window, document, state, elementId = 'map' } = {}) {
   window.addEventListener('resize', onResize);
   window.addEventListener('orientationchange', onResize);
   redraw();
+  if (typeof raf === 'function') handle = raf.call(window, tick);
 
   return {
     redraw,
+    advance,
+    capture,
+    setFront,
     destroy() {
       window.removeEventListener('resize', onResize);
       window.removeEventListener('orientationchange', onResize);
+      if (handle !== null && typeof window.cancelAnimationFrame === 'function') window.cancelAnimationFrame(handle);
+      handle = null;
     },
     get viewport() {
       return last;

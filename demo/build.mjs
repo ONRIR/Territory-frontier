@@ -40,6 +40,8 @@ export const PAGE_MODULES = Object.freeze([
   'render/svg.mjs',
   'render/overlay.mjs',
   'render/overlay-svg.mjs',
+  // T-017a's A7: the page's loop advances the front's frame counter, so the page carries it too.
+  'render/front.mjs',
   'ui/format.mjs',
   'ui/snapshot.mjs',
   'ui/layout.mjs',
