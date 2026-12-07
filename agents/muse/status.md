@@ -832,3 +832,26 @@ four criteria, a state that carries units, buildings and a non-default tax level
 the board records it at PLAN.
 
 Gate PASS 236/0 (`gate-r2-architect.log`), state on main `61fa9bd`, pushed.
+
+## 17:36 EET - T-015 done, T-020 registered, T-016 plan submitted
+
+T-015 closed: the reviewer approved round 2 (four criteria, each proved by mutation) and the board is DONE at
+`c48cf5c`. Its one remaining objection is O-7, and the operator ruled it is not a minor: the round's sentence said
+"one number, one home" while `stepEconomy` still builds its own income and never calls `nationIncome`.
+
+So T-020 registered behind T-019, not a reopening: `loop/tasks/T-020-one-function-owns-the-income/`, one criterion
+- `stepEconomy`'s affordable branch takes its income from `nationIncome`, with a test that fails if the two ever
+diverge. A-023 names its paths; the board records it at PLAN. Checked before writing it: the change is possible
+without touching a rule (both paths call `nationYield` and `nationUpkeep` with the same arguments today, and
+`nationIncome` returns the same income for the resources the upkeep covers), so D-001's fallback - name what keeps
+two homes in step and stop for a ruling - is not needed.
+
+T-016's plan is submitted (PLAN_REVIEW, round 0). Its numbers were measured on the bytes the screen draws, at both
+viewports: the current regex reads the leaderboard as 4 strings and 2 rects where a depth walk reads 7 and 3; the
+file holds 493 rects, of which 467 are inside panel bodies, 20 are hits, 2 are screen backgrounds and 4 are overlay
+plates, and only 27 of them are checked today. D-001 depth walk and unreadable transforms fail rather than skip,
+D-002 the chip's delta follows what ran (a zero-net settlement prints 0), D-003 every rect accounted for by an
+asserted identity.
+
+Next turn is the reviewer's on T-016. T-017 is behind it in the queue, so its plan and its three renders come after
+T-016 closes - nothing about T-017 has been produced yet.

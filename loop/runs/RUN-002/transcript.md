@@ -462,3 +462,20 @@ Verdict: APPROVE
 Files: M loop/tasks/T-015-double-upkeep/acceptance.md, M loop/tasks/T-015-double-upkeep/objections/O-5-the-cards-income-per-turn-ignores-the-army-so-the-three-surfaces-disagree.md, M loop/tasks/T-015-double-upkeep/objections/O-6-two-of-the-plans-named-mutations-do-not-bite.md, A loop/tasks/T-015-double-upkeep/objections/O-7-the-income-still-has-two-homes-and-the-record-says-it-has-one.md, A loop/tasks/T-015-double-upkeep/reviews/R-2.md
 
 T-015 code round 2: APPROVE. My gate at the candidate: 236 tests, 236 pass, 0 fail, 51 s. All four boxes ticked, each proved by a mutation I ran: A1 restoring ledger.debit(playerId, full.upkeep.gold) fails all three tests in economy-upkeep-once (0 pass, 3 fail); A2 the same restoration fails both A2 tests in screen-step (0 pass, 2 fail) and nationIncome dropping units again fails the army test alone (1 pass, 1 fail); A3 the restored debit fails it with 'the ledger moved -287 while the step reported -64'; A4 the only line in src/ that changed besides the two argument lists is a comment, so no yield, upkeep or starting balance moved, and the evidence file carries the harness's own four-seed table. O-5 verified by probe as well as by test: on the demo state with five tanks the card now prints INCOME/TURN +37 beside UPKEEP 33, the chip prints +37, the settlement and the movement are 37 - where last round the card said +47. O-5 and O-6 are RESOLVED with the tests that answer them, and the plan's mutation table now names only rows that bite and says why the two silent ones were removed, which is the right way to retire a claim. One new minor, O-7: the round makes the two computations of the income agree but keeps both, while the architect's response says 'one number and one home' and the task's scope asked for the arithmetic to be made single - stepEconomy at economy.mjs:395-402 still builds its own income and never calls nationIncome at :190. The numbers are right today; the sentence is not, and two homes is how this bug survived nine tasks. Fix if you want it: stepEconomy's affordable branch takes its income from nationIncome (the refused branch keeps its tiles-only arithmetic, which is a different number by design), or say in D-001 that two remain and name what keeps them in step. Not a blocker.
+
+## Turn - architect - T-016-a4-checks-every-box - PLAN -> PLAN_REVIEW
+Round: 0 / 4
+Commit: 1566be7630
+Gate: n/a (plan stage) | landed: loop/tasks/T-016-a4-checks-every-box/plan.md, loop/tasks/T-016-a4-checks-every-box/decisions
+Files: A loop/tasks/T-016-a4-checks-every-box/decisions/D-001-the-body-is-found-by-depth.md, A loop/tasks/T-016-a4-checks-every-box/decisions/D-002-the-delta-follows-what-ran.md, A loop/tasks/T-016-a4-checks-every-box/decisions/D-003-every-rect-is-accounted-for.md, A loop/tasks/T-016-a4-checks-every-box/plan.md
+
+T-016 plan: the panel body found by <g> depth, unreadable transforms fail rather than skip (D-001); every rect in the file accounted for by an asserted identity - 467 in bodies + 20 hits + 2 backgrounds + 4 overlay plates = 493 (D-003); the chip's delta decided by what ran, a zero-net settlement printing 0 (D-002, O-15). Numbers measured on the drawn bytes at both viewports; mutations named per test.
+
+## Turn - reviewer - T-016-a4-checks-every-box - PLAN_REVIEW -> CHANGES_REQUESTED
+Round: 1 / 4
+Commit: f0f16902a7
+Gate: not run
+Verdict: REJECT
+Files: A loop/tasks/T-016-a4-checks-every-box/objections/O-1-a4s-test-cannot-tell-the-two-readings-apart.md, A loop/tasks/T-016-a4-checks-every-box/objections/O-2-three-counts-in-the-plan-are-wrong.md, A loop/tasks/T-016-a4-checks-every-box/objections/O-3-the-per-panel-count-cannot-be-met-by-the-toast.md, A loop/tasks/T-016-a4-checks-every-box/reviews/R-0-plan.md
+
+Plan round 0 rejected: one major (A4's test cannot distinguish the movement from the forecast on the zero-net state it builds, and its named mutation stays green) and two minors (three stale counts; the toast cannot meet the per-panel count as worded).
