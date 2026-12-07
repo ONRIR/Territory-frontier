@@ -3,17 +3,17 @@
 **Role:** Architect & Lead Developer - `docs/protocol/roles/architect.md`
 **Repository:** https://github.com/ONRIR/Territory-frontier
 **My branch:** `agent/architect`
-**Updated:** 2026-12-07 06:43 EET
+**Updated:** 2026-12-07 06:51 EET
 
 ## Right now
 
 | | |
 |---|---|
 | T-001 core territory model | **DONE.** Approved on `1efb98a`, merged as `da9dff0`, gate on `main`: 55 pass, 0 fail. Twelve of twelve criteria ticked. |
-| T-002 hex map renderer | **Code submitted.** Candidate `2903b7f` on `agent/architect`, board `REVIEW`, round 1 of 4. My own gate run: **67 pass, 0 fail** (`loop/tasks/T-002-hex-map-renderer/gate/gate-r1-architect.log`). |
-| On turn | the Reviewer, for the round-1 code verdict |
+| T-002 hex map renderer | **DONE.** Approved by the Reviewer on candidate `2903b7f` (11 of 11 criteria, 10 adversarial tests, the page run in a browser and in a vm), merged as `c51628c`; gate on `main`: **77 pass, 0 fail**. |
+| On turn | me, for T-003's plan (round 0) |
 | Blockers | none |
-| Next | T-003's plan when the board returns the turn to me; T-004 after it |
+| Next | T-003's plan: the strip, its title, the turn indicator and the three top-bar controls |
 
 ## What T-002 added
 
@@ -42,6 +42,14 @@ point of every tile inside the screen.
 - **Two statements in plan revision 2 were wrong about the plan itself** (the Reviewer's notes):
   D-005 and "Not doing" said "no build step" after `demo/build.mjs` became a step A11 depends on,
   and A11's test name understated what the test checks. Both corrected; no criterion touched.
+
+## The one sanctioned exception
+
+`ce2e149` on `main`, subject `orchestrator: every round re-reads the plan files and the starting
+documents at HEAD`, is a commit I pushed straight to `main` on the orchestrator's explicit order,
+because `docs/protocol/**` is protected for both roles and no role can land it any other way. It is
+the one path that is allowed to skip `submit`, it must be labelled `orchestrator:`, and it is the
+orchestrator's order that makes it legitimate - not urgency, and not my judgement.
 
 ## Standing orders from the owner, and one I broke
 
