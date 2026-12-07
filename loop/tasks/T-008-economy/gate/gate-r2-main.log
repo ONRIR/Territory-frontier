@@ -1,0 +1,835 @@
+$ node --test tests/**/*.test.mjs    (cwd: /home/sandbox/Territory-frontier)
+
+TAP version 13
+# Subtest: A1: the serialised state carries the seven treasury stocks, in the recorded form
+ok 1 - A1: the serialised state carries the seven treasury stocks, in the recorded form
+  ---
+  duration_ms: 7.33683
+  type: 'test'
+  ...
+# Subtest: A1: a refused spend leaves the bytes identical for a nation that has not been credited yet
+ok 2 - A1: a refused spend leaves the bytes identical for a nation that has not been credited yet
+  ---
+  duration_ms: 12.64834
+  type: 'test'
+  ...
+# Subtest: a start tile on water is refused, and so is an off-map start
+ok 3 - a start tile on water is refused, and so is an off-map start
+  ---
+  duration_ms: 1.16892
+  type: 'test'
+  ...
+# Subtest: the cost uses the nearest owned tile, not any owned tile
+ok 4 - the cost uses the nearest owned tile, not any owned tile
+  ---
+  duration_ms: 0.276354
+  type: 'test'
+  ...
+# Subtest: a balance exactly equal to the cost pays for a non-first expansion and lands on zero
+ok 5 - a balance exactly equal to the cost pays for a non-first expansion and lands on zero
+  ---
+  duration_ms: 0.406296
+  type: 'test'
+  ...
+# Subtest: cost rises with terrain difficulty across all four land terrains at equal distance and resource
+ok 6 - cost rises with terrain difficulty across all four land terrains at equal distance and resource
+  ---
+  duration_ms: 0.237267
+  type: 'test'
+  ...
+# Subtest: every refusal leaves the byte form unchanged, including the start map
+ok 7 - every refusal leaves the byte form unchanged, including the start map
+  ---
+  duration_ms: 5.554423
+  type: 'test'
+  ...
+# Subtest: distance agrees with an independent cube-coordinate implementation
+ok 8 - distance agrees with an independent cube-coordinate implementation
+  ---
+  duration_ms: 9.797017
+  type: 'test'
+  ...
+# Subtest: neighbours agree with an independent cube-direction set
+ok 9 - neighbours agree with an independent cube-direction set
+  ---
+  duration_ms: 0.641148
+  type: 'test'
+  ...
+# Subtest: offset conversion round-trips from a negative origin too
+ok 10 - offset conversion round-trips from a negative origin too
+  ---
+  duration_ms: 0.38697
+  type: 'test'
+  ...
+# Subtest: a ring is exactly the set of tiles at that distance
+ok 11 - a ring is exactly the set of tiles at that distance
+  ---
+  duration_ms: 0.269623
+  type: 'test'
+  ...
+# Subtest: A2 against the mockup's own numbers: every share is within three points at 844x390
+ok 12 - A2 against the mockup's own numbers: every share is within three points at 844x390
+  ---
+  duration_ms: 1.357482
+  type: 'test'
+  ...
+# Subtest: A1 and A3: no panel is outside the viewport and no two intersect, checked independently
+ok 13 - A1 and A3: no panel is outside the viewport and no two intersect, checked independently
+  ---
+  duration_ms: 1.180002
+  type: 'test'
+  ...
+# Subtest: D-001: every drawn string carries textLength and spacingAndGlyphs, so no label can overflow
+ok 14 - D-001: every drawn string carries textLength and spacingAndGlyphs, so no label can overflow
+  ---
+  duration_ms: 53.859594
+  type: 'test'
+  ...
+# Subtest: A5: nine nations draw exactly eight rows, numbered 1 to 8, highest value first
+ok 15 - A5: nine nations draw exactly eight rows, numbered 1 to 8, highest value first
+  ---
+  duration_ms: 9.171262
+  type: 'test'
+  ...
+# Subtest: A7: two separately built worlds draw the same bytes, and one changed number changes them
+ok 16 - A7: two separately built worlds draw the same bytes, and one changed number changes them
+  ---
+  duration_ms: 106.719095
+  type: 'test'
+  ...
+# Subtest: A4: the formatter keeps three significant digits, steps at 1000/1e6/1e9, and signs a direction
+ok 17 - A4: the formatter keeps three significant digits, steps at 1000/1e6/1e9, and signs a direction
+  ---
+  duration_ms: 0.248863
+  type: 'test'
+  ...
+# Subtest: A8: the page the owner opens is the build output, and it draws when a browser opens it
+ok 18 - A8: the page the owner opens is the build output, and it draws when a browser opens it
+  ---
+  duration_ms: 33.042823
+  type: 'test'
+  ...
+# Subtest: T-007 A1/A2/A3: the banded portrait lays every box inside its own panel, and a short band falls back
+ok 19 - T-007 A1/A2/A3: the banded portrait lays every box inside its own panel, and a short band falls back
+  ---
+  duration_ms: 7.616115
+  type: 'test'
+  ...
+# Subtest: the smallest maps generate a complete grid and nothing more
+ok 20 - the smallest maps generate a complete grid and nothing more
+  ---
+  duration_ms: 2.242407
+  type: 'test'
+  ...
+# Subtest: every map of five or more tiles has more than one terrain, over many seeds
+ok 21 - every map of five or more tiles has more than one terrain, over many seeds
+  ---
+  duration_ms: 9.201615
+  type: 'test'
+  ...
+# Subtest: a map refuses a non-integer seed, a zero size, and a negative size
+ok 22 - a map refuses a non-integer seed, a zero size, and a negative size
+  ---
+  duration_ms: 0.432969
+  type: 'test'
+  ...
+# Subtest: mapTotals over an empty tile set reports zeros, not undefined
+ok 23 - mapTotals over an empty tile set reports zeros, not undefined
+  ---
+  duration_ms: 0.09998
+  type: 'test'
+  ...
+# Subtest: counts survive 900 interleaved claims, transfers and refusals
+ok 24 - counts survive 900 interleaved claims, transfers and refusals
+  ---
+  duration_ms: 168.152312
+  type: 'test'
+  ...
+# Subtest: a refused transfer leaves the old owner's list and the new owner's list untouched
+ok 25 - a refused transfer leaves the old owner's list and the new owner's list untouched
+  ---
+  duration_ms: 0.485853
+  type: 'test'
+  ...
+# Subtest: A5: culling equals an independent clip for 150 random cameras
+ok 26 - A5: culling equals an independent clip for 150 random cameras
+  ---
+  duration_ms: 215.682209
+  type: 'test'
+  ...
+# Subtest: A6: the fitted camera draws everything, and zooming in draws fewer in proportion to area
+ok 27 - A6: the fitted camera draws everything, and zooming in draws fewer in proportion to area
+  ---
+  duration_ms: 28.398694
+  type: 'test'
+  ...
+# Subtest: A7/A8: colours come from the palette, owned tiles take the owner colour, and nothing else does
+ok 28 - A7/A8: colours come from the palette, owned tiles take the owner colour, and nothing else does
+  ---
+  duration_ms: 7.672137
+  type: 'test'
+  ...
+# Subtest: A9/A10: byte-identical output across build orders, and a row-then-column draw list
+ok 29 - A9/A10: byte-identical output across build orders, and a row-then-column draw list
+  ---
+  duration_ms: 11.036835
+  type: 'test'
+  ...
+# Subtest: A11: the committed page runs on its own and draws a map, with nothing fetched
+ok 30 - A11: the committed page runs on its own and draws a map, with nothing fetched
+  ---
+  duration_ms: 85.419715
+  type: 'test'
+  ...
+# Subtest: A2: every neighbour pair shares exactly two bit-identical corners, on a generated map
+ok 31 - A2: every neighbour pair shares exactly two bit-identical corners, on a generated map
+  ---
+  duration_ms: 11.150203
+  type: 'test'
+  ...
+# Subtest: A1: every vertex sits at the hex radius from its centre, for every tile of a map
+ok 32 - A1: every vertex sits at the hex radius from its centre, for every tile of a map
+  ---
+  duration_ms: 1.263925
+  type: 'test'
+  ...
+# Subtest: A3: the inverse maps every tile centre and every interior point back to its tile
+ok 33 - A3: the inverse maps every tile centre and every interior point back to its tile
+  ---
+  duration_ms: 5.0545
+  type: 'test'
+  ...
+# Subtest: A4: the fit keeps the whole map on screen and fills at least half the smaller side
+ok 34 - A4: the fit keeps the whole map on screen and fills at least half the smaller side
+  ---
+  duration_ms: 43.736415
+  type: 'test'
+  ...
+# Subtest: A2: every centre is inside its own polygon and outside every neighbour polygon
+ok 35 - A2: every centre is inside its own polygon and outside every neighbour polygon
+  ---
+  duration_ms: 3.608576
+  type: 'test'
+  ...
+# Subtest: the same state built in a different order serializes byte-identically
+ok 36 - the same state built in a different order serializes byte-identically
+  ---
+  duration_ms: 7.099246
+  type: 'test'
+  ...
+# Subtest: the serialized form lists every tile once, in ascending q then r
+ok 37 - the serialized form lists every tile once, in ascending q then r
+  ---
+  duration_ms: 1.351997
+  type: 'test'
+  ...
+# Subtest: a tile with no owner serializes as a dash, and an owner id with a colon cannot break the format
+ok 38 - a tile with no owner serializes as a dash, and an owner id with a colon cannot break the format
+  ---
+  duration_ms: 0.257714
+  type: 'test'
+  ...
+# Subtest: every other land tile is refused as a second start, and none of them moves it
+ok 39 - every other land tile is refused as a second start, and none of them moves it
+  ---
+  duration_ms: 15.41473
+  type: 'test'
+  ...
+# Subtest: the O-11 exploit no longer works: a player owning nothing cannot relocate and take a far tile
+ok 40 - the O-11 exploit no longer works: a player owning nothing cannot relocate and take a far tile
+  ---
+  duration_ms: 0.937436
+  type: 'test'
+  ...
+# Subtest: D-008 section 4: a player whose start was transferred away can never expand again
+ok 41 - D-008 section 4: a player whose start was transferred away can never expand again
+  ---
+  duration_ms: 0.49585
+  type: 'test'
+  ...
+# Subtest: claim given the map never puts an owner on water or off the map
+ok 42 - claim given the map never puts an owner on water or off the map
+  ---
+  duration_ms: 0.474161
+  type: 'test'
+  ...
+# Subtest: culling matches a brute-force scan over 200 random cameras
+ok 43 - culling matches a brute-force scan over 200 random cameras
+  ---
+  duration_ms: 201.203441
+  type: 'test'
+  ...
+# Subtest: zooming out fits every tile and zooming in draws a subset that grows with zoom
+ok 44 - zooming out fits every tile and zooming in draws a subset that grows with zoom
+  ---
+  duration_ms: 38.05677
+  type: 'test'
+  ...
+# Subtest: the same seed and script produce byte-identical state
+ok 45 - the same seed and script produce byte-identical state
+  ---
+  duration_ms: 17.932002
+  type: 'test'
+  ...
+# Subtest: a one-step difference produces a different state
+ok 46 - a one-step difference produces a different state
+  ---
+  duration_ms: 6.940891
+  type: 'test'
+  ...
+# Subtest: after 2000 random transfers the counts equal the tiles
+ok 47 - after 2000 random transfers the counts equal the tiles
+  ---
+  duration_ms: 14.940136
+  type: 'test'
+  ...
+# Subtest: a box going from empty to ticked passes, for either role
+ok 48 - a box going from empty to ticked passes, for either role
+  ---
+  duration_ms: 2.384443
+  type: 'test'
+  ...
+# Subtest: a reworded criterion is refused for both roles
+ok 49 - a reworded criterion is refused for both roles
+  ---
+  duration_ms: 0.490352
+  type: 'test'
+  ...
+# Subtest: an added, a removed and a reordered criterion are all refused
+ok 50 - an added, a removed and a reordered criterion are all refused
+  ---
+  duration_ms: 0.26644
+  type: 'test'
+  ...
+# Subtest: the guard looks at acceptance files only
+ok 51 - the guard looks at acceptance files only
+  ---
+  duration_ms: 0.11
+  type: 'test'
+  ...
+# Subtest: a reword landed as an orchestrator commit is not in a role's diff at all
+ok 52 - a reword landed as an orchestrator commit is not in a role's diff at all
+  ---
+  duration_ms: 31.48855
+  type: 'test'
+  ...
+# Subtest: the committed demo page is the built page and needs nothing from the network
+ok 53 - the committed demo page is the built page and needs nothing from the network
+  ---
+  duration_ms: 5.6379
+  type: 'test'
+  ...
+# Subtest: A1: every stock is a non-negative integer and a refused spend changes no byte
+ok 54 - A1: every stock is a non-negative integer and a refused spend changes no byte
+  ---
+  duration_ms: 20.284693
+  type: 'test'
+  ...
+# Subtest: A2: the yield is a pure, additive function of the tiles a nation owns
+ok 55 - A2: the yield is a pure, additive function of the tiles a nation owns
+  ---
+  duration_ms: 13.784074
+  type: 'test'
+  ...
+# Subtest: A3: the three tax levels move gold up and stability down, and a fourth is refused
+ok 56 - A3: the three tax levels move gold up and stability down, and a fourth is refused
+  ---
+  duration_ms: 11.986682
+  type: 'test'
+  ...
+# Subtest: A4: every rate the code uses is the rate the record states
+ok 57 - A4: every rate the code uses is the rate the record states
+  ---
+  duration_ms: 10.897983
+  type: 'test'
+  ...
+# Subtest: a non-adjacent tile is refused with a reason
+ok 58 - a non-adjacent tile is refused with a reason
+  ---
+  duration_ms: 1.045214
+  type: 'test'
+  ...
+# Subtest: a player with no tiles may expand only onto its start tile
+ok 59 - a player with no tiles may expand only onto its start tile
+  ---
+  duration_ms: 0.329924
+  type: 'test'
+  ...
+# Subtest: a player with no start tile can never expand
+ok 60 - a player with no start tile can never expand
+  ---
+  duration_ms: 0.185596
+  type: 'test'
+  ...
+# Subtest: water is refused for land expansion
+ok 61 - water is refused for land expansion
+  ---
+  duration_ms: 0.160013
+  type: 'test'
+  ...
+# Subtest: the first tile costs a positive integer
+ok 62 - the first tile costs a positive integer
+  ---
+  duration_ms: 0.236591
+  type: 'test'
+  ...
+# Subtest: cost grows with distance
+ok 63 - cost grows with distance
+  ---
+  duration_ms: 0.240867
+  type: 'test'
+  ...
+# Subtest: cost grows with terrain difficulty
+ok 64 - cost grows with terrain difficulty
+  ---
+  duration_ms: 0.154313
+  type: 'test'
+  ...
+# Subtest: a richer tile costs more at the same distance and terrain
+ok 65 - a richer tile costs more at the same distance and terrain
+  ---
+  duration_ms: 0.108097
+  type: 'test'
+  ...
+# Subtest: expanding deducts exactly the quoted cost
+ok 66 - expanding deducts exactly the quoted cost
+  ---
+  duration_ms: 0.427019
+  type: 'test'
+  ...
+# Subtest: a first move may not take a start tile another player already owns
+ok 67 - a first move may not take a start tile another player already owns
+  ---
+  duration_ms: 5.879132
+  type: 'test'
+  ...
+# Subtest: an unaffordable expansion changes nothing
+ok 68 - an unaffordable expansion changes nothing
+  ---
+  duration_ms: 1.177568
+  type: 'test'
+  ...
+# Subtest: six neighbours are distinct and at distance one
+ok 69 - six neighbours are distinct and at distance one
+  ---
+  duration_ms: 0.666388
+  type: 'test'
+  ...
+# Subtest: the neighbour relation is symmetric
+ok 70 - the neighbour relation is symmetric
+  ---
+  duration_ms: 4.238417
+  type: 'test'
+  ...
+# Subtest: distance identities: zero to itself, one to a neighbour, symmetric
+ok 71 - distance identities: zero to itself, one to a neighbour, symmetric
+  ---
+  duration_ms: 2.985575
+  type: 'test'
+  ...
+# Subtest: triangle inequality over a sampled map
+ok 72 - triangle inequality over a sampled map
+  ---
+  duration_ms: 3.349258
+  type: 'test'
+  ...
+# Subtest: ring has 6r tiles at distance r
+ok 73 - ring has 6r tiles at distance r
+  ---
+  duration_ms: 1.17318
+  type: 'test'
+  ...
+# Subtest: offset round-trip on a 7 by 5 map
+ok 74 - offset round-trip on a 7 by 5 map
+  ---
+  duration_ms: 1.268543
+  type: 'test'
+  ...
+# Subtest: A4: the strip shows six resources with a value and a signed delta formatted with K, M and B
+ok 75 - A4: the strip shows six resources with a value and a signed delta formatted with K, M and B
+  ---
+  duration_ms: 7.082481
+  type: 'test'
+  ...
+# Subtest: A5: the leaderboard draws eight rows numbered 1 to 8 in descending value order, each a drawn swatch, name and formatted value
+ok 76 - A5: the leaderboard draws eight rows numbered 1 to 8 in descending value order, each a drawn swatch, name and formatted value
+  ---
+  duration_ms: 2.666963
+  type: 'test'
+  ...
+# Subtest: A5: the leaderboard draws one row per nation, in order, when there are fewer than eight
+ok 77 - A5: the leaderboard draws one row per nation, in order, when there are fewer than eight
+  ---
+  duration_ms: 6.139919
+  type: 'test'
+  ...
+# Subtest: A5: the demo screen draws one leaderboard row per player in DEMO
+ok 78 - A5: the demo screen draws one leaderboard row per player in DEMO
+  ---
+  duration_ms: 48.580128
+  type: 'test'
+  ...
+# Subtest: A6: the card shows its five fields and its five build buttons as drawn text, and every hit rectangle sits inside its own panel and no two hit rectangles intersect
+ok 79 - A6: the card shows its five fields and its five build buttons as drawn text, and every hit rectangle sits inside its own panel and no two hit rectangles intersect
+  ---
+  duration_ms: 3.703294
+  type: 'test'
+  ...
+# Subtest: A9, A10, A11: every string a panel carries is a drawn text element with that content
+ok 80 - A9, A10, A11: every string a panel carries is a drawn text element with that content
+  ---
+  duration_ms: 57.418984
+  type: 'test'
+  ...
+# Subtest: A7: the same viewport and snapshot produce a byte-identical SVG
+ok 81 - A7: the same viewport and snapshot produce a byte-identical SVG
+  ---
+  duration_ms: 110.127757
+  type: 'test'
+  ...
+# Subtest: A8: the page is the build's own output and nothing in it is remote or copied
+ok 82 - A8: the page is the build's own output and nothing in it is remote or copied
+  ---
+  duration_ms: 14.279579
+  type: 'test'
+  ...
+# Subtest: A3: the page draws the map at the fitted rectangle and every panel at the layout's own
+ok 83 - A3: the page draws the map at the fitted rectangle and every panel at the layout's own
+  ---
+  duration_ms: 57.183427
+  type: 'test'
+  ...
+# Subtest: A1: at 844x390 every panel is inside the viewport, no two panels overlap, and the map area equals the viewport
+ok 84 - A1: at 844x390 every panel is inside the viewport, no two panels overlap, and the map area equals the viewport
+  ---
+  duration_ms: 1.91427
+  type: 'test'
+  ...
+# Subtest: A2: every panel is within three percentage points of the mockup's share and anchored to the same edge
+ok 85 - A2: every panel is within three percentage points of the mockup's share and anchored to the same edge
+  ---
+  duration_ms: 0.444406
+  type: 'test'
+  ...
+# Subtest: A3: at 390x844 every panel is inside the viewport, no two overlap, and the map area equals the viewport
+ok 86 - A3: at 390x844 every panel is inside the viewport, no two overlap, and the map area equals the viewport
+  ---
+  duration_ms: 0.356335
+  type: 'test'
+  ...
+# Subtest: A9: the title starts at the strip's left edge plus its padding and clears the first chip
+ok 87 - A9: the title starts at the strip's left edge plus its padding and clears the first chip
+  ---
+  duration_ms: 0.307743
+  type: 'test'
+  ...
+# Subtest: A10: the strip carries the turn number and exactly two next-turn controls, each hit inside the strip
+ok 88 - A10: the strip carries the turn number and exactly two next-turn controls, each hit inside the strip
+  ---
+  duration_ms: 0.336337
+  type: 'test'
+  ...
+# Subtest: A11: the three top-bar controls carry their labels and their hit rectangles clear every other element
+ok 89 - A11: the three top-bar controls carry their labels and their hit rectangles clear every other element
+  ---
+  duration_ms: 0.353795
+  type: 'test'
+  ...
+# Subtest: every text box the layout returns is at least the stated minimum type size
+ok 90 - every text box the layout returns is at least the stated minimum type size
+  ---
+  duration_ms: 0.486849
+  type: 'test'
+  ...
+# Subtest: A1: the leaderboard is as tall as its rows need at 390x844, and T-003's height at 844x390
+ok 91 - A1: the leaderboard is as tall as its rows need at 390x844, and T-003's height at 844x390
+  ---
+  duration_ms: 6.762221
+  type: 'test'
+  ...
+# Subtest: A2: every band the map leaves is covered by chrome or named in D-003
+ok 92 - A2: every band the map leaves is covered by chrome or named in D-003
+  ---
+  duration_ms: 5.676788
+  type: 'test'
+  ...
+# Subtest: A3: the map is drawn at the rectangle the fit returns, and the no-rectangle fallback is T-003's
+ok 93 - A3: the map is drawn at the rectangle the fit returns, and the no-rectangle fallback is T-003's
+  ---
+  duration_ms: 50.508826
+  type: 'test'
+  ...
+# Subtest: O-1: every box a panel lays out is inside that panel, at 390x844 with two and eight rows and at 375x667
+ok 94 - O-1: every box a panel lays out is inside that panel, at 390x844 with two and eight rows and at 375x667
+  ---
+  duration_ms: 7.759412
+  type: 'test'
+  ...
+# Subtest: O-1: a top band too short for the contents gets T-003's arrangement, not a clipped banded one
+ok 95 - O-1: a top band too short for the contents gets T-003's arrangement, not a clipped banded one
+  ---
+  duration_ms: 3.822873
+  type: 'test'
+  ...
+# Subtest: every tile polygon has six distinct vertices at the hex radius
+ok 96 - every tile polygon has six distinct vertices at the hex radius
+  ---
+  duration_ms: 3.028049
+  type: 'test'
+  ...
+# Subtest: adjacent tiles share exactly two vertices and contain only their own centre
+ok 97 - adjacent tiles share exactly two vertices and contain only their own centre
+  ---
+  duration_ms: 5.613041
+  type: 'test'
+  ...
+# Subtest: the pixel mapping round-trips for every tile on a generated map
+ok 98 - the pixel mapping round-trips for every tile on a generated map
+  ---
+  duration_ms: 5.407243
+  type: 'test'
+  ...
+# Subtest: fitViewport fits the map inside the screen and fills at least half the smaller side
+ok 99 - fitViewport fits the map inside the screen and fills at least half the smaller side
+  ---
+  duration_ms: 32.743777
+  type: 'test'
+  ...
+# Subtest: the fitted camera draws the whole map inside the screen
+ok 100 - the fitted camera draws the whole map inside the screen
+  ---
+  duration_ms: 42.893834
+  type: 'test'
+  ...
+# Subtest: credit and debit are exact integers
+ok 101 - credit and debit are exact integers
+  ---
+  duration_ms: 6.131172
+  type: 'test'
+  ...
+# Subtest: debit beyond the balance is refused and changes nothing
+ok 102 - debit beyond the balance is refused and changes nothing
+  ---
+  duration_ms: 0.251191
+  type: 'test'
+  ...
+# Subtest: same seed produces the same map
+ok 103 - same seed produces the same map
+  ---
+  duration_ms: 4.291103
+  type: 'test'
+  ...
+# Subtest: different seeds produce different maps
+ok 104 - different seeds produce different maps
+  ---
+  duration_ms: 1.106987
+  type: 'test'
+  ...
+# Subtest: terrains come from the six design types
+ok 105 - terrains come from the six design types
+  ---
+  duration_ms: 6.046017
+  type: 'test'
+  ...
+# Subtest: every map larger than a few tiles has more than one terrain
+ok 106 - every map larger than a few tiles has more than one terrain
+  ---
+  duration_ms: 15.658555
+  type: 'test'
+  ...
+# Subtest: population and resources are integers within bounds
+ok 107 - population and resources are integers within bounds
+  ---
+  duration_ms: 2.664515
+  type: 'test'
+  ...
+# Subtest: totals equal the sum over every tile, overall and per terrain
+ok 108 - totals equal the sum over every tile, overall and per terrain
+  ---
+  duration_ms: 3.688574
+  type: 'test'
+  ...
+# Subtest: a diff that changes an objection Status line is refused for the architect
+ok 109 - a diff that changes an objection Status line is refused for the architect
+  ---
+  duration_ms: 1.34737
+  type: 'test'
+  ...
+# Subtest: a Severity downgrade is refused: minor is what lets a role approve over an open objection
+ok 110 - a Severity downgrade is refused: minor is what lets a role approve over an open objection
+  ---
+  duration_ms: 0.343988
+  type: 'test'
+  ...
+# Subtest: a diff that only adds an Architect response is accepted
+ok 111 - a diff that only adds an Architect response is accepted
+  ---
+  duration_ms: 0.214972
+  type: 'test'
+  ...
+# Subtest: reformatting a field is not a change, and a change behind reformatting still is
+ok 112 - reformatting a field is not a change, and a change behind reformatting still is
+  ---
+  duration_ms: 0.1938
+  type: 'test'
+  ...
+# Subtest: the guard looks at objections only, and at real file contents from two commits
+ok 113 - the guard looks at objections only, and at real file contents from two commits
+  ---
+  duration_ms: 24.65404
+  type: 'test'
+  ...
+# Subtest: A1: the drawn boundary set equals the set computed from the polygons, each edge once
+ok 114 - A1: the drawn boundary set equals the set computed from the polygons, each edge once
+  ---
+  duration_ms: 41.06572
+  type: 'test'
+  ...
+# Subtest: A1: a boundary segment lands on the tile edge it belongs to
+ok 115 - A1: a boundary segment lands on the tile edge it belongs to
+  ---
+  duration_ms: 39.418217
+  type: 'test'
+  ...
+# Subtest: A1: owned land meeting neutral ground draws a border, and the map edge draws its rim
+ok 116 - A1: owned land meeting neutral ground draws a border, and the map edge draws its rim
+  ---
+  duration_ms: 2.204873
+  type: 'test'
+  ...
+# Subtest: A3: the coast belongs to one nation, the one with the most owned neighbours, ties to the lower id
+ok 117 - A3: the coast belongs to one nation, the one with the most owned neighbours, ties to the lower id
+  ---
+  duration_ms: 17.9529
+  type: 'test'
+  ...
+# Subtest: A3: land, sea and air marks sit on the right tiles, and the same inputs place them the same way
+ok 118 - A3: land, sea and air marks sit on the right tiles, and the same inputs place them the same way
+  ---
+  duration_ms: 27.923723
+  type: 'test'
+  ...
+# Subtest: A3: a nation with no coast gets no sea mark at all
+ok 119 - A3: a nation with no coast gets no sea mark at all
+  ---
+  duration_ms: 0.333421
+  type: 'test'
+  ...
+# Subtest: A4: an icon whose tile is off screen is not drawn, and the drawn set is the visible subset
+ok 120 - A4: an icon whose tile is off screen is not drawn, and the drawn set is the visible subset
+  ---
+  duration_ms: 22.428197
+  type: 'test'
+  ...
+# Subtest: A2: one label per visible nation, inside its own territory, and no two overlap
+ok 121 - A2: one label per visible nation, inside its own territory, and no two overlap
+  ---
+  duration_ms: 61.709648
+  type: 'test'
+  ...
+# Subtest: A2: a label carries the nation name the leaderboard shows, its value and its colour
+ok 122 - A2: a label carries the nation name the leaderboard shows, its value and its colour
+  ---
+  duration_ms: 23.270586
+  type: 'test'
+  ...
+# Subtest: A1: two nations whose territories interleave get boxes that do not overlap
+ok 123 - A1: two nations whose territories interleave get boxes that do not overlap
+  ---
+  duration_ms: 16.614377
+  type: 'test'
+  ...
+# Subtest: A2: the border and icon layers of the demo are byte-identical at both viewports
+ok 124 - A2: the border and icon layers of the demo are byte-identical at both viewports
+  ---
+  duration_ms: 48.872113
+  type: 'test'
+  ...
+# Subtest: A5: the committed page is the build, carries the overlay, and nothing in it is remote or copied
+ok 125 - A5: the committed page is the build, carries the overlay, and nothing in it is remote or copied
+  ---
+  duration_ms: 58.328797
+  type: 'test'
+  ...
+# Subtest: A5: every label prints the name its leaderboard row prints
+ok 126 - A5: every label prints the name its leaderboard row prints
+  ---
+  duration_ms: 56.224313
+  type: 'test'
+  ...
+# Subtest: A5: the inlined page script runs and draws the overlay
+ok 127 - A5: the inlined page script runs and draws the overlay
+  ---
+  duration_ms: 60.517173
+  type: 'test'
+  ...
+# Subtest: A5: the overlay draws in the chrome's own surfaces, not a second palette
+ok 128 - A5: the overlay draws in the chrome's own surfaces, not a second palette
+  ---
+  duration_ms: 0.113717
+  type: 'test'
+  ...
+# Subtest: counts match the tiles
+ok 129 - counts match the tiles
+  ---
+  duration_ms: 2.061348
+  type: 'test'
+  ...
+# Subtest: a no-op transfer changes nothing (unowned tile, and own tile)
+ok 130 - a no-op transfer changes nothing (unowned tile, and own tile)
+  ---
+  duration_ms: 1.35897
+  type: 'test'
+  ...
+# Subtest: transfer from a player who does not own the tile is refused
+ok 131 - transfer from a player who does not own the tile is refused
+  ---
+  duration_ms: 0.506323
+  type: 'test'
+  ...
+# Subtest: a start tile can be set once, and is refused if another player claimed it
+ok 132 - a start tile can be set once, and is refused if another player claimed it
+  ---
+  duration_ms: 6.192912
+  type: 'test'
+  ...
+# Subtest: claim refuses a water or off-map tile when it is given the map
+ok 133 - claim refuses a water or off-map tile when it is given the map
+  ---
+  duration_ms: 0.701195
+  type: 'test'
+  ...
+# Subtest: every terrain has a distinct valid colour
+ok 134 - every terrain has a distinct valid colour
+  ---
+  duration_ms: 0.635253
+  type: 'test'
+  ...
+# Subtest: owned tiles take the owner's colour and unowned tiles their terrain's
+ok 135 - owned tiles take the owner's colour and unowned tiles their terrain's
+  ---
+  duration_ms: 14.280358
+  type: 'test'
+  ...
+# Subtest: the same inputs produce a byte-identical SVG
+ok 136 - the same inputs produce a byte-identical SVG
+  ---
+  duration_ms: 33.745778
+  type: 'test'
+  ...
+# Subtest: the draw list is ordered by row then column whatever order tiles were claimed
+ok 137 - the draw list is ordered by row then column whatever order tiles were claimed
+  ---
+  duration_ms: 14.996987
+  type: 'test'
+  ...
+1..137
+# tests 137
+# suites 0
+# pass 137
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3824.175191
+
