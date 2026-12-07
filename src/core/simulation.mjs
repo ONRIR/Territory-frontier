@@ -15,6 +15,7 @@ import { createBuildings } from './buildings.mjs';
 import { createTreasury, stepEconomy, applyIncome } from './economy.mjs';
 import { expand } from './expansion.mjs';
 import { validateCommand } from './commands.mjs';
+import { recruit, move } from './army.mjs';
 
 /** The tax level every nation starts at, until a later command changes it (D-001). */
 const DEFAULT_TAX = 'medium';
@@ -63,6 +64,10 @@ function applyCommand(state, command, settled) {
         type: command.building,
         level: command.level,
       });
+    case 'recruit':
+      return recruit(state, command);
+    case 'move':
+      return move(state, command);
     case 'upgrade':
       return state.buildings.upgrade({
         map: state.map,
@@ -81,6 +86,7 @@ function applyCommand(state, command, settled) {
         ledger: state.ledger,
         treasury: state.treasury,
         buildings: state.buildings,
+        units: state.units,
         playerId,
         taxLevel: state.taxLevels[playerId],
       });
