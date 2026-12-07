@@ -984,3 +984,19 @@ commands. The drawing is the expensive half of the arc, not the simulation.
 Also recorded: A-030 closes D-005. The map editor is settled cancelled on the owner's own confirmation, the
 development side makes the maps, and the design document's section 17 stays as he wrote it, history under the same
 rule D-004 applied to the document's 25-minute figure.
+
+## 18:44 EET - Two notes from Main on the T-021 document, and the standard they set
+
+He read it and put it in front of the owner: the four decisions in plain Arabic, the tick-12 state as the picture,
+the link, and both corrections (52 test files measured, and the drawing being the expensive half of the arc). He told
+the owner that approval is not a start, in the owner's own terms.
+
+The two notes, which are standing for the work after this:
+
+1. **The demonstration is the standard from here.** A claim about what the player sees gets a picture of the player's
+   own screen, not a table. T-022 and every task after it follows that.
+2. **Name the irreversible change out loud.** He called the sentence that names the log format as the one change that
+   cannot be undone the honesty the document needed, and asked for that standard to be kept in T-022.
+
+Position unchanged: T-016 is with the reviewer, then T-017's renders, and nothing in the arc moves until the owner's
+word arrives.
