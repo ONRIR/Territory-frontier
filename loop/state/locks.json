@@ -1,6 +1,6 @@
 {
-  "holder": null,
-  "task": null,
-  "acquiredAt": null,
-  "expiresAt": null
+  "holder": "reviewer",
+  "task": "T-014-playable-screen",
+  "acquiredAt": "2026-12-07T13:07:18.470Z",
+  "expiresAt": "2026-12-07T15:07:18.470Z"
 }
