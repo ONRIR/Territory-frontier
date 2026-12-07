@@ -153,3 +153,43 @@ out of 432 on the 24x18 board. The first version of this table carried 404 in al
 `acceptance.md` itself is the requester's file and a role may only tick a box in it; recording the
 replacement here is how the record stays readable without editing the criteria. Changing `acceptance.md` to
 carry the replacement is an `orchestrator:` commit for the operator, not a role's edit (O-10).
+
+## Addendum, 16:21 - the bar is re-baselined after the upkeep fix (A-020)
+
+The addendum above set A3's bar at "at least three of the four measured seeds decide, the fourth named as the
+churn case". T-015's plan round measured that bar against the corrected economy and it does not hold: charging
+upkeep once gives every nation 23 more gold a step on the demo state, seed 11's nation can now pay its upkeep,
+and it survives to the step limit. That is the same churn this record names for seed 7 arriving on a second
+board - not a regression, and not a reason to change the fix.
+
+The operator's ruling at 16:21 is that the criterion is what is wrong, not the fix: the design has three
+endings - total control, surrender, and a draw at the step limit - and he ruled at 14:45 that a draw is a
+legitimate ending rather than a failure. A criterion that demanded three of four decided was measured against an
+economy that was charging twice.
+
+A3, as `acceptance.md` now carries it and as the test measures it:
+
+- every measured seed reaches an ending inside the 40-step limit - a decision or a draw;
+- at least two of the four decide;
+- the drawn seeds are named in this record as the churn cases;
+- every seed is reported by `reportMatches()` with its outcome, step, reason and the ground each nation holds;
+- the same seed twice gives a byte-identical final state, and a different seed gives a different match.
+
+The drawn set is **exactly `[7, 11]`**, both churn cases. Measured by the reviewer in its own worktree, the
+plan's single-line change applied and nothing else, `reportMatches([7, 5, 11, 23], STEP_LIMIT)`, zero refusals
+on all eight runs:
+
+| seed | before the fix | after the fix |
+| --- | --- | --- |
+| 7 | draw, step 40, tiles 257/143 | draw, step 40, tiles 258/142 |
+| 5 | decided, step 14, surrender, tiles 380/9 | decided, step 14, surrender, tiles 380/9 |
+| 11 | decided, step 40, surrender, tiles 370/16 | draw, step 40, tiles 374/12 |
+| 23 | decided, step 9, map control, tiles 404/0 | decided, step 9, map control, tiles 404/0 |
+
+**The bar goes back up in T-018, not here.** T-018 (churn and stalemate) carries "three of the four seeds
+decided" as its own acceptance, with the siege and attrition material RUN-003 identified. The relaxation is
+therefore a named debt with a task number, not a quiet lowering: nothing is retuned and no seed is dropped.
+
+The test that asserts this bar is amended in T-015's code round, with the fix that makes it true - a test
+asserting the drawn set `[7, 11]` cannot be green on `main` while the economy still charges twice, and `main`'s
+gate is the thing every role submits against.
