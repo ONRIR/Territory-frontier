@@ -315,6 +315,21 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 17:25 EET",
       "note": "Main's order on T-015's O-5 at 17:25 EET: register the reviewer's general guard as its own task behind T-016 - a screen test that draws a state with units, buildings and a non-default tax level, so a demo state that cannot show a divergence stops being able to hide one. This is the second time this class has slipped through. T-019 is that task; it is a registration only and changes no code."
+    },
+    {
+      "id": "A-023",
+      "kind": "task registration",
+      "paths": [
+        "loop/tasks/T-020-one-function-owns-the-income/task.md",
+        "loop/tasks/T-020-one-function-owns-the-income/acceptance.md",
+        "loop/state/approvals.json",
+        "loop/state/board.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 17:33 EET",
+      "note": "Main on T-015's O-7, after the reviewer approved T-015: the round's response says 'one number and one home' while stepEconomy still builds its own income and never calls nationIncome, and two homes is exactly how this bug survived nine tasks. His order: fix it the first way - stepEconomy's affordable branch takes its income from nationIncome - as its own small task rather than reopening T-015, registered behind T-019 with one criterion, a test that would fail if the two computations ever diverged. If it cannot be done without changing a rule, the plan says so in D-001, names what keeps the two in step, and stops for his ruling."
     }
   ]
 }
