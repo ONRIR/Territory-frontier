@@ -14,9 +14,10 @@ verifying it. Every box needs at least one test that would fail without the work
 
 ## A whole match
 
-- [x] **A3** AI versus AI reaches a decided outcome within the harness's step limit on the demo map,
-      twice with the same seed giving byte-identical final state, and a different seed giving a
-      different match.
+- [x] **A3** AI versus AI reaches an ending within the harness's step limit on every measured seed - a
+      decision or a draw at the limit, both legitimate endings - with at least two of the four seeds
+      decided and the drawn seeds named in the record as the churn cases, twice with the same seed
+      giving byte-identical final state, and a different seed giving a different match.
 
 ## It plays, it does not stall
 

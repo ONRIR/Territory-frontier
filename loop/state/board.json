@@ -1074,9 +1074,9 @@
     "T-015-double-upkeep": {
       "id": "T-015-double-upkeep",
       "state": "PLAN_REVIEW",
-      "round": 0,
-      "returnTo": null,
-      "candidate": "03d4c94889bb1c58179221fcf8b8cea7ea626ac6",
+      "round": 1,
+      "returnTo": "PLAN_REVIEW",
+      "candidate": "08553c262c59ef42dff840434c843c71a8c9e70d",
       "gate": null,
       "history": [
         {
@@ -1089,8 +1089,23 @@
           "role": "architect",
           "state": "PLAN",
           "round": 0
+        },
+        {
+          "at": "2026-12-07T14:17:55.287Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 0
+        },
+        {
+          "at": "2026-12-07T14:21:49.044Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "CHANGES_REQUESTED",
+          "round": 1
         }
-      ]
+      ],
+      "reviewBase": null
     },
     "T-016-a4-checks-every-box": {
       "id": "T-016-a4-checks-every-box",
@@ -1102,6 +1117,34 @@
       "history": [
         {
           "at": "2026-12-07T13:56:32.064Z",
+          "event": "task-registered"
+        }
+      ]
+    },
+    "T-017-screen-fills-the-device": {
+      "id": "T-017-screen-fills-the-device",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T14:18:25.111Z",
+          "event": "task-registered"
+        }
+      ]
+    },
+    "T-018-churn-and-stalemate": {
+      "id": "T-018-churn-and-stalemate",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-07T14:22:18.392Z",
           "event": "task-registered"
         }
       ]

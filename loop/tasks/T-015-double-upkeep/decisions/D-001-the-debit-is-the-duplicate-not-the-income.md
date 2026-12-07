@@ -27,6 +27,13 @@ The ledger is not touched by `stepEconomy` at all for an affordable step; `apply
 affordability test still reads the balance before anything is applied, so a nation that cannot pay still pays
 nothing - the refused branch is untouched, and its T-009 tests must stay green.
 
+## Independent evidence: the AI already plans against one debit
+
+`src/core/ai.mjs` models the settlement as `balance - spend + gross - upkeep` (its comment at line 23, and
+`canPay` at 172-174). The AI has been planning against the one-debit arithmetic since T-013, so a second code
+path - written independently of `stepEconomy` - already assumed the reading D-001 chooses. That is the
+corroboration the reviewer asked for, and it is in the record now.
+
 ## Measured, demo state
 
 Gross gold 70, upkeep 23, reported income 47, movement 24 before; movement 47 after. The difference is exactly
