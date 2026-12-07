@@ -491,13 +491,13 @@
     "T-008-economy": {
       "id": "T-008-economy",
       "state": "REVIEW",
-      "round": 1,
-      "returnTo": "PLAN_REVIEW",
-      "candidate": "441cebf577cea33a6f0ca7b88aeafcef08319557",
+      "round": 2,
+      "returnTo": "REVIEW",
+      "candidate": "6ecc7adb6658cf298ce22e4173e509a30c6e59df",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T08:00:42.235Z",
-        "log": "loop/tasks/T-008-economy/gate/gate-r1-architect.log",
+        "at": "2026-12-07T08:04:52.934Z",
+        "log": "loop/tasks/T-008-economy/gate/gate-r2-architect.log",
         "summary": "pass=135 fail=0"
       },
       "history": [
@@ -539,9 +539,29 @@
           "role": "architect",
           "state": "IMPLEMENTING",
           "round": 1
+        },
+        {
+          "at": "2026-12-07T08:01:30.497Z",
+          "event": "review-base",
+          "base": "d0b4075e5256550b4e909d8c07fa50d4d1fdddb8",
+          "candidate": "441cebf577cea33a6f0ca7b88aeafcef08319557"
+        },
+        {
+          "at": "2026-12-07T08:01:30.500Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 1
+        },
+        {
+          "at": "2026-12-07T08:02:52.158Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "CHANGES_REQUESTED",
+          "round": 2
         }
       ],
-      "reviewBase": null
+      "reviewBase": "d0b4075e5256550b4e909d8c07fa50d4d1fdddb8"
     },
     "T-009-buildings": {
       "id": "T-009-buildings",

@@ -1,0 +1,91 @@
+{
+  "approvals": [
+    {
+      "id": "A-001",
+      "kind": "deletion",
+      "paths": ["hi.txt", "letter.txt"],
+      "date": "2026-12-07",
+      "commit": "ec816cf",
+      "approvedBy": "the owner, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 10:01 EET",
+      "note": "The owner's own test files from the morning of 2026-12-07; he asked for both to be removed. Recorded here after the deletion landed, because it went to main as a direct orchestrator commit and so never passed the deletion guard."
+    },
+    {
+      "id": "A-002",
+      "kind": "protected-path change",
+      "paths": ["README.md"],
+      "date": "2026-12-07",
+      "commit": "388e5bf",
+      "approvedBy": "the owner, through Main",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW)",
+      "note": "The README's status table said there was no game code; replaced with what RUN-001 built."
+    },
+    {
+      "id": "A-003",
+      "kind": "protected-path change",
+      "paths": ["README.md"],
+      "date": "2026-12-07",
+      "commit": "e7756d6",
+      "approvedBy": "the owner, through Main",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 09:11 EET",
+      "note": "Corrected the Loop row's task count: RUN-001 ran six tasks, T-001 to T-004 and T-006 to T-007."
+    },
+    {
+      "id": "A-004",
+      "kind": "protected-path change",
+      "paths": [
+        "loop/config.json",
+        "loop/state/board.json",
+        "loop/tasks/T-008-economy/task.md",
+        "loop/tasks/T-008-economy/acceptance.md",
+        "loop/tasks/T-009-buildings/task.md",
+        "loop/tasks/T-009-buildings/acceptance.md",
+        "loop/tasks/T-010-supply/task.md",
+        "loop/tasks/T-010-supply/acceptance.md",
+        "loop/tasks/T-011-step-engine/task.md",
+        "loop/tasks/T-011-step-engine/acceptance.md",
+        "loop/tasks/T-012-land-combat/task.md",
+        "loop/tasks/T-012-land-combat/acceptance.md",
+        "loop/tasks/T-013-ai-nation/task.md",
+        "loop/tasks/T-013-ai-nation/acceptance.md",
+        "loop/tasks/T-014-playable-screen/task.md",
+        "loop/tasks/T-014-playable-screen/acceptance.md"
+      ],
+      "date": "2026-12-07",
+      "commit": "e3b97d6",
+      "approvedBy": "the owner, through Main",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW)",
+      "note": "RUN-002 registered: the run id, the seven tasks and their acceptance criteria."
+    },
+    {
+      "id": "A-005",
+      "kind": "protected-path change",
+      "paths": ["loop/tasks/T-003-screen-hud/objections/O-8-portrait-composition.md"],
+      "date": "2026-12-07",
+      "commit": "4fc3433",
+      "approvedBy": "the owner, through Main",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW)",
+      "note": "T-003's O-8 closed as an orchestrator, naming T-007 and its R-2 review as the fix."
+    },
+    {
+      "id": "A-006",
+      "kind": "protected-path change",
+      "paths": ["loop/config.json", "loop/tasks/T-004-map-overlays/objections/O-6-the-overlap-guard-mixes-coordinates.md"],
+      "date": "2026-12-07",
+      "commit": "bd547e1",
+      "approvedBy": "the owner, through Main",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW)",
+      "note": "T-004's O-6 closed, and the Architect's write scope gained loop/tasks/*/evidence/**."
+    },
+    {
+      "id": "A-007",
+      "kind": "protected-path change",
+      "paths": ["docs/design/decisions.md"],
+      "date": "2026-12-07",
+      "commit": "8943987",
+      "approvedBy": "the owner, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 10:03 EET",
+      "note": "The owner's match rules recorded as design decision D-004, superseding the design document's 25-minute line."
+    }
+  ]
+}
