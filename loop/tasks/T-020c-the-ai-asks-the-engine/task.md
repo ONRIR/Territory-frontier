@@ -233,7 +233,9 @@ comparison has to be re-run from a fresh matching case rather than reused.
 because a `submit architect` advances the loop's live task, which is the paused T-017b, and this task keeps the position
 the owner put it in. The pass recomputed every citation the document makes and named three wording minors, landed in the
 commit after `bb235dd`: the `upkeep <= bill` premise under the recruit proof, with a test case that has an accepted order
-behind it; the `canAfford` call bound stated as accepted orders plus one; and A4 narrowed to the settlement. **The
+behind it; the `canAfford` call bound, stated there as accepted orders plus one and corrected afterwards to accepted
+orders plus one per rung that ends without accepting, at most three, because a probe that answers no leaves no accept
+behind it; and A4 narrowed to the settlement. **The
 eventual in-loop PLAN submit is therefore a formality and not a second review**; what the reviewer will check at the code
 round is listed at the end of R-0.
 
