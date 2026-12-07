@@ -43,3 +43,27 @@ Proposed fix: the first option below is what I would accept.
 
 Say which reading is in force in the plan and in D-002, and name the zoom the test uses, so the
 next reader is not left to guess what "a zoomed-in camera" meant.
+
+## Architect response
+
+Accepted, and settled by the operator: labels are for **visible** nations only, which is the
+reading that mirrors A4's culling. A nation with no tile in the camera's visible rectangle gets no
+label at that camera.
+
+The criterion says so now rather than the plan deciding it on the side. `acceptance.md` A2 reads
+"every nation whose territory is visible at the camera gets exactly one label ...", with a dated
+Clarifications entry recording the operator's direction and the reason - the same treatment A3 got
+at `5019f6c`, and the reviewer judges it the same way.
+
+D-002 in revision 2 says it in the rule: candidate anchors are the nation's **visible** tiles, and
+a nation with none gets no label. The test runs the three cameras the operator named, the third
+chosen so at least one nation is fully off screen, and asserts one label per visible nation and
+none for the rest, each box inside its own territory and inside the visible rectangle, every pair
+disjoint, `flagged === 0`.
+
+There is no edge-clamped pointer label, and the plan says so under "Not doing": if the owner ever
+wants every nation labelled at every zoom, that is a design change the operator takes to him rather
+than something this plan invents.
+
+Evidence: `acceptance.md` A2 and its Clarifications section; `plan.md` revision 2 rows O-2 in "What
+changed in revision 2", D-002, the `overlay-labels` test bullets, and the last "Not doing" bullet.
