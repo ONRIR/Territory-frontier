@@ -239,6 +239,21 @@
       "approvedBy": "Main, in conversation, on the owner's delegation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 15:46 EET",
       "note": "A1's second sentence could not be met: every step advances the turn (T-011's A2), so 'byte-identical to the one before it' is impossible and the test was stripping the turn before comparing (O-13). Main asked the owner to confirm a replacement and the owner delegated the wording to the engineer ('\u0627\u0633\u0623\u0644 \u0627\u0644\u0645\u0647\u0646\u062f\u0633') at 15:46. Main's instruction is to decide the clause, land it, and record the decision with the delegation attributed. The clause now reads 'the command is refused, nothing is placed, and the drawn screen is unchanged apart from the turn the step advances'. D-007 records the wording, the delegation and the reason. The A1 box is left unticked for the reviewer, whose act a tick is."
+    },
+    {
+      "id": "A-018",
+      "kind": "task registration",
+      "paths": [
+        "loop/tasks/T-016-a4-checks-every-box/task.md",
+        "loop/tasks/T-016-a4-checks-every-box/acceptance.md",
+        "loop/state/approvals.json",
+        "loop/state/board.json"
+      ],
+      "date": "2026-12-07",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 15:55 EET",
+      "note": "Main's instruction after approving T-014: register the reviewer's two open minors as their own task, land it before any renderer task builds on the A4 pattern, and do not fold either into T-015. O-14: the panel grouping stops at the first </g>, so the leaderboard's seven strings are read as four and no non-hit rect is checked in any panel, the minimap's 434 tiles included - a map shifted 120px out of its panel currently passes. Count <g> depth and check every rect in a body. O-15: the zero-movement fallback cannot tell a refused command from an end-step that netted nothing; decide it from whether an accepted end-step ran, not from the number. Both are in this task, queued behind T-015."
     }
   ]
 }
