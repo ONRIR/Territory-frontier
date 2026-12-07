@@ -1,6 +1,6 @@
 {
-  "holder": null,
-  "task": null,
-  "acquiredAt": null,
-  "expiresAt": null
+  "holder": "architect",
+  "task": "T-002-hex-map-renderer",
+  "acquiredAt": "2026-12-07T04:36:42.825Z",
+  "expiresAt": "2026-12-07T06:36:42.824Z"
 }
