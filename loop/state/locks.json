@@ -1,6 +1,6 @@
 {
-  "holder": null,
-  "task": null,
-  "acquiredAt": null,
-  "expiresAt": null
+  "holder": "architect",
+  "task": "T-004-map-overlays",
+  "acquiredAt": "2026-12-07T05:27:05.136Z",
+  "expiresAt": "2026-12-07T07:27:05.135Z"
 }

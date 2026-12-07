@@ -253,6 +253,13 @@
         {
           "at": "2026-12-07T04:41:28.187Z",
           "event": "task-registered"
+        },
+        {
+          "at": "2026-12-07T05:27:05.136Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "PLAN",
+          "round": 0
         }
       ]
     },
