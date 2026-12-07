@@ -140,6 +140,32 @@ segment per edge where ownership differs. No test pins the per-tile stroke (`git
 nothing), so removing the frame is not blocked by a criterion; but `tests/unit/overlay-borders.test.mjs` pins the
 per-edge segment set in 3 tests, and the merged outline replaces exactly that.
 
+### The growth front glides, and the settled edge stays the true edge
+
+Recorded 7 December 2026, after he sent a 46-second recording of territorial.io on a phone. It is a requirement for
+the drawing stage and not a change to the engine: the march rules, the clock and the ownership model stay exactly as
+the real-time plan has them.
+
+- **The growth front glides.** When ownership spreads across tiles, the drawn edge moves continuously instead of
+  popping one hex at a time.
+- **The settled border is still the exact merged hex edge.** A player must never see ground that is not his painted
+  as his.
+- **The smoothness is a soft gradient band that travels ahead of the settling edge and lands on it exactly**, so the
+  animation is a rendering effect over true ownership and never a different truth.
+- **It is per-frame animation**, so the drawing layer redraws only the moving band and the tiles it touches, never the
+  whole screen: a full redraw is already 42.9 ms and 216,174 bytes at 393x852, measured, and a fluid front cannot
+  afford that every frame.
+- **The hard test that comes with it**: at every animation frame the set of tiles the picture claims as owned equals
+  the engine's owner map, and when the animation ends the drawn edge is pixel-identical to the settled border. If a
+  frame cannot pass that, the frame is wrong, not the test.
+- **The band is derived from the same owner map the engine settles.** One source of truth, read by both the
+  simulation and the drawing, so the animation cannot drift ahead of the truth it is drawing: there is no second
+  copy of the ownership the band interpolates from, and no frame in which the picture knows something the engine
+  does not.
+
+This lands in the same drawing stage as the boundaries above, and it is T-023's work: its plan carries the band, the
+per-frame ownership test and the cost, in the counted terms used for the real-time arc.
+
 Two consequences for the record, neither of them acted on here:
 
 - **The plan was amended to match this direction, at Main's ruling on 7 December 2026.** Revision 2 of

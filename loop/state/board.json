@@ -1244,7 +1244,12 @@
       "round": 0,
       "returnTo": null,
       "candidate": "e49fd206c69214004c2f7a564d79a26066f0ac28",
-      "gate": null,
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-07T17:08:20.920Z",
+        "log": "loop/tasks/T-017-screen-fills-the-device/gate/gate-r0-architect.log",
+        "summary": "pass=270 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-07T14:18:25.111Z",

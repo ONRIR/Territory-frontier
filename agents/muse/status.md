@@ -1124,3 +1124,45 @@ later than the commit that delivered it (`a5edf7a`, 18:43 EET). It reads 18:43 a
 
 The direction document's note that "the plan needs amending, the amendment is with Main" is now false, so it was
 brought into line in a second small commit (`A-035`, `87d8cbf`). Nothing under `src/` or `tests/` is in either commit.
+
+## 19:09 EET - T-017 implemented, and one test only the reviewer can fix
+
+The page now reads its own viewport and draws at it (`src/ui/viewport.mjs`, `demo/build.mjs`, the page's style block
+no longer scales the svg). Gate on the round's first commit: 270/270. Both minors answered in the objections. A2's
+first two clauses had no test behind them, so they have one now, at all three sizes, with the walk restated in
+`tests/unit/viewport.test.mjs` because `tests/adversarial/**` is excluded for the architect.
+
+**Blocked, and it is not mine to clear.** `tests/adversarial/render-culling-output.test.mjs`'s A11 runs the page's
+script in a `vm` sandbox that carries `{ document, console }` and no `window`. The page asks its window how big it is
+now, so that test fails with `window is not defined`, and `tests/adversarial/**` is excluded for the architect. The
+fix is one line in that file: give the sandbox a stub window -
+`document.documentElement = { clientWidth: 844, clientHeight: 390 };` and
+`vm.runInNewContext(script[1], { document, window: { innerWidth: 844, innerHeight: 390, document, addEventListener() {} }, console }, ...)`.
+Either the reviewer takes it, or the operator authorises the architect to touch that file for it.
+
+**Also: I reddened main's gate and fixed it.** A-032 rewrote `cmdGate` to always run on a role's worktree and dropped
+the no-argument form, which `tests/unit/orchestrator-gate-skip.test.mjs` pins; main was 245/246 from `6326b8b` until
+`7f19a13` (A-037) restored it. Found by my own full gate run, not by anyone else.
+
+**New direction, not yet recorded:** the growth front glides, with the settled border still the exact merged hex edge,
+the smoothness a gradient band that lands on it; per-frame animation redraws only the moving band; and at every frame
+the drawn ownership must equal the engine's. That belongs in the direction document under the drawing stage, and it is
+the next thing I write.
+
+## 19:11 EET - The band's source of truth, and a red main now stops a round
+
+Two orchestrator commits, both Main's orders.
+
+- **A-039 (`48ac0dc`)**: the gliding growth front is in the direction document under the drawing stage, with the
+  sentence that was easy to miss - the band is derived from the same owner map the engine settles, one source of
+  truth, so the animation cannot drift ahead of the truth it is drawing.
+- **A-040 (`819d6d2`)**: `cmdSubmit`'s architect code branch now runs the full gate on the integration checkout before
+  the round's own gate and before anything is merged, under the label `gate-r<round>-main` the reviewer already looks
+  for, so a main that has not moved is gated once and reused. A red main refuses the submit, records an
+  `integration-red` event, commits state, lands nothing, and says the integration branch is the operator's to fix.
+  Proved by the four orchestrator test files (14 green) and by running it; **the refusal branch has no test**, because
+  no fixture in `tests/unit` builds an architect submit. That is stated in the approval entry rather than implied.
+
+I also dry-ran the built page at all three sizes before the reviewer's verdict and looked at the pictures: the drawing
+fills the frame in portrait and landscape, no letterbox, no clipped right edge. That is a self-check, not the
+deliverable - the renders I send will be at device scale 2 and inspected as a set.
