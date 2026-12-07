@@ -179,6 +179,8 @@ The plan was approved at `R-1-plan.md` (round 1, APPROVE, all three objections c
 
 | `8f7ea96` | T-011 cleanup after DONE, the four notes still unfixed in `reviews/R-1.md`, all taken. `serializeLog` now refuses a gapped log - first step 1, steps consecutive - with an error naming the expected step (A3 in `simulation.test.mjs`); `parseCommandLine` counts tokens per type and refuses an extra one as `malformed:` (new test in `commands.test.mjs`); a settlement outcome carries `upkeep: economy.upkeep` in both applied shapes, asserted in the idle test; and D-003's third outcome is now reachable rather than hypothetical - an inhabited desert tile yields 0 food while its population eats 1, so a nation with no gold idles and `applyIncome` refuses the debit (new test A2). Records: D-002 rev 2, D-003 rev 4, D-006 rev 2. Gate 163/163 |
 | `7a4b46a` | T-012 plan revision 1 (candidate `7a4b46a`): `plan.md` plus D-001..D-008. Eight unit types priced 25-50 inside T-008's D-005 band with the eight attributes section 4.1 names, and two types whose special effect has no system yet (recon's vision, anti-air's aircraft) said to be raw attributes rather than pretending. `P = B x T x S x E` as four integers multiplied and never divided: B from attack or defence by role, T from T-001's `difficulty` (`100 +/- 15 x (d-1)`), S from T-010's `supplyAt` less the army's own draw with a floor of 25, E from section 4.3's 0/25/50/75/100 as levels 1-5 at 100-150 per cent. Proportional casualties, capture only at range 1 and bombardment beyond it, `recruit` and `move` with their refusals in order, and D-008's three worked fights which A3 will assert. Gate 163/163, `PLAN_REVIEW` round 0 |
+| `5cee9c2` | **Landing repair for the plan submission.** The submit ran from `.worktrees/architect` but wrote `loop/state/board.json`, `loop/state/locks.json` and `loop/runs/RUN-002/transcript.md` into the main checkout, so the plan commit I pushed (`7a4b46a`) carried the plan and decisions without the state transition - `origin/main` said T-012 was still `PLAN` with no candidate, which the reviewer would have read as nothing to review. The orchestrator's own three commits (`2658a1f`, `bc655c1`, `22a8a39`) sat unpushed in `/tmp/tf` with the correct board. `5cee9c2` takes those three files from `22a8a39` on top of `c7edae6`, so `main` now says `PLAN_REVIEW` round 0, candidate `7a4b46a`, lock released. No source, test or record file changed; the plan content is byte-identical to the candidate. Cause recorded so it is not rediscovered: a submit from a worktree writes loop state in the main checkout, and the worktree's own commit is the only one that gets pushed |
+
 
 Pushes by hand: `23f29a4` to `agent/architect` and `c5c5ac6` to `main` at 09:12 UTC+2 on 2026-12-07,
 the plan turn's two refs; `e7756d6` and the status commit after it, in the same turn; `7ad9212` to
@@ -196,7 +198,8 @@ the D-007 clarification to `main` at 10:55, the task-file citation correction an
 `f97447a` to `agent/architect` and `2de395d` to `main` at 11:00, T-011's code round; `ca8b5d5` to `main`
 at 11:05, the repaired landing; `84ef899` to `main` at 11:06, the landing guard; `b3d62f1` to `main` at
 11:07, the superseded-gate annotation; `8f7ea96` to `main` at 11:09, T-011's cleanup; `7a4b46a` to
-`main` at 11:11, T-012's plan. That push of
+`main` at 11:11, T-012's plan; `5cee9c2` to `main` at 11:29, the plan submission's board and
+transcript. That push of
 `agent/architect` was refused as a non-fast-forward: the code round began by resetting the worktree to
 `origin/main` (the orchestrator's own merge left it on another identity), so the branch no longer had its
 plan-revision tip `9eb1d40` as an ancestor even though that content is on main as `282d22a`. Rather than
