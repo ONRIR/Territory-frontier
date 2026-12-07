@@ -318,3 +318,19 @@ Verdict: APPROVE
 Files: M loop/tasks/T-013-ai-nation/acceptance.md, A loop/tasks/T-013-ai-nation/objections/O-10-the-replacement-criterion-for-a3-is-recorded-only-in-a-test-comment.md, M loop/tasks/T-013-ai-nation/objections/O-7-the-plan-labels-itself-revision-2-while-its-body-says-revision-3.md, A loop/tasks/T-013-ai-nation/objections/O-8-a4s-treasury-clause-reads-the-final-state-on-every-step.md, A loop/tasks/T-013-ai-nation/objections/O-9-the-four-measured-seeds-are-four-maps-and-neither-the-test-nor-d-008-says-so.md, A loop/tasks/T-013-ai-nation/reviews/R-1.md, M tests/adversarial/army-combat-boundaries.test.mjs
 
 T-013 code round 1: APPROVE
+
+## Turn - architect - T-014-playable-screen - PLAN -> PLAN_REVIEW
+Round: 0 / 4
+Commit: c415fe0b46
+Gate: n/a (plan stage) | landed: loop/tasks/T-014-playable-screen/plan.md, loop/tasks/T-014-playable-screen/decisions
+Files: A agents/muse/revise-verb.patch, M loop/tasks/T-013-ai-nation/decisions/D-008-a-nation-that-cannot-come-back.md, M loop/tasks/T-013-ai-nation/objections/O-10-the-replacement-criterion-for-a3-is-recorded-only-in-a-test-comment.md, M loop/tasks/T-013-ai-nation/objections/O-8-a4s-treasury-clause-reads-the-final-state-on-every-step.md, M loop/tasks/T-013-ai-nation/objections/O-9-the-four-measured-seeds-are-four-maps-and-neither-the-test-nor-d-008-says-so.md, A loop/tasks/T-014-playable-screen/decisions/D-001-a-control-is-a-hit-rectangle-and-a-command-from-one-list.md, A loop/tasks/T-014-playable-screen/decisions/D-002-demoScreen-takes-a-state-and-returns-the-one-it-stepped.md, A loop/tasks/T-014-playable-screen/decisions/D-003-manpower-and-stability-are-removed-not-faked.md, A loop/tasks/T-014-playable-screen/decisions/D-004-the-churn-what-the-screen-owes-and-what-it-does-not-decide.md, A loop/tasks/T-014-playable-screen/plan.md, M src/core/match.mjs, M tests/unit/match-ai-versus-ai.test.mjs
+
+T-014's plan, revision 1. No code in this round; the plan is reviewed before implementation.
+
+The gap is exact: the screen has no state and the controls have no commands. demoScreen takes a real state and the commands for one step, applies them through T-011, and returns the bytes it drew, the state it stepped, the controls it drew and the commands the engine refused (D-002). A control is a hit rectangle and a command built from one list, so a test asserts both from one entry and the drawing code cannot produce a button with no command (D-001). The build buttons issue build for the id they carry on the selected tile, expand issues expand, and next-turn issues end-step and runs exactly one step.
+
+The two PLACEHOLDER fields are removed rather than renamed (D-003): manpower as population/4 and stability as 50+tiles/5 are made-up values, and a value the state does not have is not printed, so the card draws the army the nation owns and the upkeep the economy charges it, both read from the state.
+
+The churn D-009 hands to T-014 is decided as far as a screen task can decide it (D-004). The selected tile's panel draws the attacker's and defender's power from powerOf and whether the force is too large for its supply, so a failing attack explains itself; FORTIFY and SUPPLY issue the commands that hold ground and raise a resolvable force; a cornered AI surrenders under cannotRecover, so the player is never left pressing next-turn against an opponent that cannot come back. The rule that would end a churn between two nations that can both still gain ground changes what the game is, so it is asked of the owner with the measured case and its probe, not implemented inside a UI task.
+
+Test plan maps A1 to A5 to five test files, each with the mutation that would make it fail, and A4 is asserted per panel from the first commit rather than added at the end - T-007's O-1 is the reason.

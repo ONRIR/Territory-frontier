@@ -974,10 +974,10 @@
     },
     "T-014-playable-screen": {
       "id": "T-014-playable-screen",
-      "state": "PLAN",
+      "state": "PLAN_REVIEW",
       "round": 0,
       "returnTo": null,
-      "candidate": null,
+      "candidate": "c415fe0b460265cd74b4a8ed5a16bcd1aabb7d63",
       "gate": null,
       "history": [
         {
