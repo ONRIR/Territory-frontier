@@ -901,3 +901,23 @@ Mutations, each run and reverted:
 T-017b registered on Main's order at 18:12 (the page listens and plays), positioned behind T-017 and ahead of
 T-018. The id is not the T-021 he named: the orchestrator picks the live task by sorted id, so T-021 would have run
 last. Main confirmed the id change and refused any renumbering or order field.
+
+## 18:30 EET - The owner's direction recorded, and the arc registered
+
+Recorded in `docs/design/direction-2026-12-07-the-feel-of-the-two-games.md` (A-026, commit `d457a03`), indexed in
+`docs/design/README.md`: the owner's direction as Main relayed it, the systems he listed, his own additions beyond
+the two games, what already exists so nobody rebuilds it, and the ruling that the hex grid stays with its three
+reasons (the feel comes from three rules rather than tile shape; a grid change rewrites map, ownership, border
+maths, pathfinding and 57 test files for nothing he can feel; six neighbours make cleaner fronts). The document says
+in its own words that it is not a plan and authorises no code.
+
+Registered as A-027 (`9319ffd`, board `7826310`), in the owner's order:
+- T-021-the-feel-of-the-two-games - real time, a share of the force, growth with territory and resources. A plan
+  and a measured cost, no `src/` or `tests/` change.
+- T-022-the-wider-layers - air, naval, occupation and administration. A plan and a cost, same rule.
+- T-023-drawing-on-the-map - arrows, fronts and marks. Last, as he ordered.
+
+Their ids sort after T-017b and after T-018, T-019 and T-020, because those ids are taken; the arc does not jump
+ahead of the internal three without renumbering them or an order field, which Main has already refused.
+
+T-016 is still in the reviewer's hands (REVIEW, round 1). T-017 does not yield to the arc.
