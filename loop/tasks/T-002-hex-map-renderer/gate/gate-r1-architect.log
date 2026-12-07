@@ -1,0 +1,415 @@
+$ node --test tests/**/*.test.mjs    (cwd: /tmp/tf/.worktrees/architect)
+
+TAP version 13
+# Subtest: a start tile on water is refused, and so is an off-map start
+ok 1 - a start tile on water is refused, and so is an off-map start
+  ---
+  duration_ms: 1.238129
+  type: 'test'
+  ...
+# Subtest: the cost uses the nearest owned tile, not any owned tile
+ok 2 - the cost uses the nearest owned tile, not any owned tile
+  ---
+  duration_ms: 0.303643
+  type: 'test'
+  ...
+# Subtest: a balance exactly equal to the cost pays for a non-first expansion and lands on zero
+ok 3 - a balance exactly equal to the cost pays for a non-first expansion and lands on zero
+  ---
+  duration_ms: 0.420016
+  type: 'test'
+  ...
+# Subtest: cost rises with terrain difficulty across all four land terrains at equal distance and resource
+ok 4 - cost rises with terrain difficulty across all four land terrains at equal distance and resource
+  ---
+  duration_ms: 0.245165
+  type: 'test'
+  ...
+# Subtest: every refusal leaves the byte form unchanged, including the start map
+ok 5 - every refusal leaves the byte form unchanged, including the start map
+  ---
+  duration_ms: 5.682346
+  type: 'test'
+  ...
+# Subtest: distance agrees with an independent cube-coordinate implementation
+ok 6 - distance agrees with an independent cube-coordinate implementation
+  ---
+  duration_ms: 10.345708
+  type: 'test'
+  ...
+# Subtest: neighbours agree with an independent cube-direction set
+ok 7 - neighbours agree with an independent cube-direction set
+  ---
+  duration_ms: 1.518569
+  type: 'test'
+  ...
+# Subtest: offset conversion round-trips from a negative origin too
+ok 8 - offset conversion round-trips from a negative origin too
+  ---
+  duration_ms: 1.143913
+  type: 'test'
+  ...
+# Subtest: a ring is exactly the set of tiles at that distance
+ok 9 - a ring is exactly the set of tiles at that distance
+  ---
+  duration_ms: 0.419097
+  type: 'test'
+  ...
+# Subtest: the smallest maps generate a complete grid and nothing more
+ok 10 - the smallest maps generate a complete grid and nothing more
+  ---
+  duration_ms: 2.354403
+  type: 'test'
+  ...
+# Subtest: every map of five or more tiles has more than one terrain, over many seeds
+ok 11 - every map of five or more tiles has more than one terrain, over many seeds
+  ---
+  duration_ms: 9.930974
+  type: 'test'
+  ...
+# Subtest: a map refuses a non-integer seed, a zero size, and a negative size
+ok 12 - a map refuses a non-integer seed, a zero size, and a negative size
+  ---
+  duration_ms: 0.519215
+  type: 'test'
+  ...
+# Subtest: mapTotals over an empty tile set reports zeros, not undefined
+ok 13 - mapTotals over an empty tile set reports zeros, not undefined
+  ---
+  duration_ms: 0.120586
+  type: 'test'
+  ...
+# Subtest: counts survive 900 interleaved claims, transfers and refusals
+ok 14 - counts survive 900 interleaved claims, transfers and refusals
+  ---
+  duration_ms: 174.010776
+  type: 'test'
+  ...
+# Subtest: a refused transfer leaves the old owner's list and the new owner's list untouched
+ok 15 - a refused transfer leaves the old owner's list and the new owner's list untouched
+  ---
+  duration_ms: 0.488377
+  type: 'test'
+  ...
+# Subtest: the same state built in a different order serializes byte-identically
+ok 16 - the same state built in a different order serializes byte-identically
+  ---
+  duration_ms: 7.947117
+  type: 'test'
+  ...
+# Subtest: the serialized form lists every tile once, in ascending q then r
+ok 17 - the serialized form lists every tile once, in ascending q then r
+  ---
+  duration_ms: 1.365019
+  type: 'test'
+  ...
+# Subtest: a tile with no owner serializes as a dash, and an owner id with a colon cannot break the format
+ok 18 - a tile with no owner serializes as a dash, and an owner id with a colon cannot break the format
+  ---
+  duration_ms: 0.228432
+  type: 'test'
+  ...
+# Subtest: every other land tile is refused as a second start, and none of them moves it
+ok 19 - every other land tile is refused as a second start, and none of them moves it
+  ---
+  duration_ms: 15.707133
+  type: 'test'
+  ...
+# Subtest: the O-11 exploit no longer works: a player owning nothing cannot relocate and take a far tile
+ok 20 - the O-11 exploit no longer works: a player owning nothing cannot relocate and take a far tile
+  ---
+  duration_ms: 1.04033
+  type: 'test'
+  ...
+# Subtest: D-008 section 4: a player whose start was transferred away can never expand again
+ok 21 - D-008 section 4: a player whose start was transferred away can never expand again
+  ---
+  duration_ms: 0.515752
+  type: 'test'
+  ...
+# Subtest: claim given the map never puts an owner on water or off the map
+ok 22 - claim given the map never puts an owner on water or off the map
+  ---
+  duration_ms: 0.529464
+  type: 'test'
+  ...
+# Subtest: culling matches a brute-force scan over 200 random cameras
+ok 23 - culling matches a brute-force scan over 200 random cameras
+  ---
+  duration_ms: 197.281792
+  type: 'test'
+  ...
+# Subtest: zooming out fits every tile and zooming in draws a subset that grows with zoom
+ok 24 - zooming out fits every tile and zooming in draws a subset that grows with zoom
+  ---
+  duration_ms: 35.285739
+  type: 'test'
+  ...
+# Subtest: the same seed and script produce byte-identical state
+ok 25 - the same seed and script produce byte-identical state
+  ---
+  duration_ms: 17.947715
+  type: 'test'
+  ...
+# Subtest: a one-step difference produces a different state
+ok 26 - a one-step difference produces a different state
+  ---
+  duration_ms: 6.892245
+  type: 'test'
+  ...
+# Subtest: after 2000 random transfers the counts equal the tiles
+ok 27 - after 2000 random transfers the counts equal the tiles
+  ---
+  duration_ms: 13.967664
+  type: 'test'
+  ...
+# Subtest: the committed demo page is the built page and needs nothing from the network
+ok 28 - the committed demo page is the built page and needs nothing from the network
+  ---
+  duration_ms: 2.461234
+  type: 'test'
+  ...
+# Subtest: a non-adjacent tile is refused with a reason
+ok 29 - a non-adjacent tile is refused with a reason
+  ---
+  duration_ms: 1.055622
+  type: 'test'
+  ...
+# Subtest: a player with no tiles may expand only onto its start tile
+ok 30 - a player with no tiles may expand only onto its start tile
+  ---
+  duration_ms: 0.32892
+  type: 'test'
+  ...
+# Subtest: a player with no start tile can never expand
+ok 31 - a player with no start tile can never expand
+  ---
+  duration_ms: 0.17853
+  type: 'test'
+  ...
+# Subtest: water is refused for land expansion
+ok 32 - water is refused for land expansion
+  ---
+  duration_ms: 0.172422
+  type: 'test'
+  ...
+# Subtest: the first tile costs a positive integer
+ok 33 - the first tile costs a positive integer
+  ---
+  duration_ms: 0.235151
+  type: 'test'
+  ...
+# Subtest: cost grows with distance
+ok 34 - cost grows with distance
+  ---
+  duration_ms: 0.259626
+  type: 'test'
+  ...
+# Subtest: cost grows with terrain difficulty
+ok 35 - cost grows with terrain difficulty
+  ---
+  duration_ms: 0.170395
+  type: 'test'
+  ...
+# Subtest: a richer tile costs more at the same distance and terrain
+ok 36 - a richer tile costs more at the same distance and terrain
+  ---
+  duration_ms: 0.104928
+  type: 'test'
+  ...
+# Subtest: expanding deducts exactly the quoted cost
+ok 37 - expanding deducts exactly the quoted cost
+  ---
+  duration_ms: 0.457289
+  type: 'test'
+  ...
+# Subtest: a first move may not take a start tile another player already owns
+ok 38 - a first move may not take a start tile another player already owns
+  ---
+  duration_ms: 6.331685
+  type: 'test'
+  ...
+# Subtest: an unaffordable expansion changes nothing
+ok 39 - an unaffordable expansion changes nothing
+  ---
+  duration_ms: 0.351635
+  type: 'test'
+  ...
+# Subtest: six neighbours are distinct and at distance one
+ok 40 - six neighbours are distinct and at distance one
+  ---
+  duration_ms: 0.673524
+  type: 'test'
+  ...
+# Subtest: the neighbour relation is symmetric
+ok 41 - the neighbour relation is symmetric
+  ---
+  duration_ms: 4.966468
+  type: 'test'
+  ...
+# Subtest: distance identities: zero to itself, one to a neighbour, symmetric
+ok 42 - distance identities: zero to itself, one to a neighbour, symmetric
+  ---
+  duration_ms: 1.990489
+  type: 'test'
+  ...
+# Subtest: triangle inequality over a sampled map
+ok 43 - triangle inequality over a sampled map
+  ---
+  duration_ms: 3.794962
+  type: 'test'
+  ...
+# Subtest: ring has 6r tiles at distance r
+ok 44 - ring has 6r tiles at distance r
+  ---
+  duration_ms: 1.008179
+  type: 'test'
+  ...
+# Subtest: offset round-trip on a 7 by 5 map
+ok 45 - offset round-trip on a 7 by 5 map
+  ---
+  duration_ms: 0.834225
+  type: 'test'
+  ...
+# Subtest: every tile polygon has six distinct vertices at the hex radius
+ok 46 - every tile polygon has six distinct vertices at the hex radius
+  ---
+  duration_ms: 3.039507
+  type: 'test'
+  ...
+# Subtest: adjacent tiles share exactly two vertices and contain only their own centre
+ok 47 - adjacent tiles share exactly two vertices and contain only their own centre
+  ---
+  duration_ms: 5.728849
+  type: 'test'
+  ...
+# Subtest: the pixel mapping round-trips for every tile on a generated map
+ok 48 - the pixel mapping round-trips for every tile on a generated map
+  ---
+  duration_ms: 5.680228
+  type: 'test'
+  ...
+# Subtest: fitViewport fits the map inside the screen and fills at least half the smaller side
+ok 49 - fitViewport fits the map inside the screen and fills at least half the smaller side
+  ---
+  duration_ms: 34.241339
+  type: 'test'
+  ...
+# Subtest: the fitted camera draws the whole map inside the screen
+ok 50 - the fitted camera draws the whole map inside the screen
+  ---
+  duration_ms: 40.98546
+  type: 'test'
+  ...
+# Subtest: credit and debit are exact integers
+ok 51 - credit and debit are exact integers
+  ---
+  duration_ms: 6.160368
+  type: 'test'
+  ...
+# Subtest: debit beyond the balance is refused and changes nothing
+ok 52 - debit beyond the balance is refused and changes nothing
+  ---
+  duration_ms: 0.265023
+  type: 'test'
+  ...
+# Subtest: same seed produces the same map
+ok 53 - same seed produces the same map
+  ---
+  duration_ms: 4.298096
+  type: 'test'
+  ...
+# Subtest: different seeds produce different maps
+ok 54 - different seeds produce different maps
+  ---
+  duration_ms: 1.046346
+  type: 'test'
+  ...
+# Subtest: terrains come from the six design types
+ok 55 - terrains come from the six design types
+  ---
+  duration_ms: 6.190013
+  type: 'test'
+  ...
+# Subtest: every map larger than a few tiles has more than one terrain
+ok 56 - every map larger than a few tiles has more than one terrain
+  ---
+  duration_ms: 13.830009
+  type: 'test'
+  ...
+# Subtest: population and resources are integers within bounds
+ok 57 - population and resources are integers within bounds
+  ---
+  duration_ms: 2.024105
+  type: 'test'
+  ...
+# Subtest: totals equal the sum over every tile, overall and per terrain
+ok 58 - totals equal the sum over every tile, overall and per terrain
+  ---
+  duration_ms: 2.472485
+  type: 'test'
+  ...
+# Subtest: counts match the tiles
+ok 59 - counts match the tiles
+  ---
+  duration_ms: 2.171647
+  type: 'test'
+  ...
+# Subtest: a no-op transfer changes nothing (unowned tile, and own tile)
+ok 60 - a no-op transfer changes nothing (unowned tile, and own tile)
+  ---
+  duration_ms: 1.375643
+  type: 'test'
+  ...
+# Subtest: transfer from a player who does not own the tile is refused
+ok 61 - transfer from a player who does not own the tile is refused
+  ---
+  duration_ms: 0.530785
+  type: 'test'
+  ...
+# Subtest: a start tile can be set once, and is refused if another player claimed it
+ok 62 - a start tile can be set once, and is refused if another player claimed it
+  ---
+  duration_ms: 6.113416
+  type: 'test'
+  ...
+# Subtest: claim refuses a water or off-map tile when it is given the map
+ok 63 - claim refuses a water or off-map tile when it is given the map
+  ---
+  duration_ms: 0.656452
+  type: 'test'
+  ...
+# Subtest: every terrain has a distinct valid colour
+ok 64 - every terrain has a distinct valid colour
+  ---
+  duration_ms: 0.637246
+  type: 'test'
+  ...
+# Subtest: owned tiles take the owner's colour and unowned tiles their terrain's
+ok 65 - owned tiles take the owner's colour and unowned tiles their terrain's
+  ---
+  duration_ms: 13.345815
+  type: 'test'
+  ...
+# Subtest: the same inputs produce a byte-identical SVG
+ok 66 - the same inputs produce a byte-identical SVG
+  ---
+  duration_ms: 36.459566
+  type: 'test'
+  ...
+# Subtest: the draw list is ordered by row then column whatever order tiles were claimed
+ok 67 - the draw list is ordered by row then column whatever order tiles were claimed
+  ---
+  duration_ms: 13.710732
+  type: 'test'
+  ...
+1..67
+# tests 67
+# suites 0
+# pass 67
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1465.714464
+

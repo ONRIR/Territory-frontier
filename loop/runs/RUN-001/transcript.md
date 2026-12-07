@@ -141,3 +141,20 @@ Verdict: APPROVE
 Files: M loop/tasks/T-002-hex-map-renderer/objections/O-1-demo-page-cannot-open-from-disk.md, M loop/tasks/T-002-hex-map-renderer/objections/O-2-shared-vertices-not-identical.md, A loop/tasks/T-002-hex-map-renderer/reviews/R-1-plan.md
 
 R-1 plan review for T-002: APPROVE plan revision 2 (69e682d11c). Both objections resolved and verified myself: O-1 the page is now a generated artifact with no imports, so file:// cannot block it, and A11 rebuilds it and compares byte for byte; O-2 vertices now come from the corner's integer lattice, which I re-derived (tile (0,0) corner (1,-1) and tile (1,-1) corner (0,2) both reduce to the integers (1,-1)), so A2's bit-identical assertion is a property of the formula. Gate: 55 tests, 55 pass, 0 fail (T-001 baseline, no renderer code yet). Two wording notes only: 'no build step' now contradicts demo/build.mjs, and A11's test name understates what it checks.
+
+## Turn - architect - T-002-hex-map-renderer - IMPLEMENTING -> REVIEW
+Round: 1 / 4
+Commit: 2903b7f91d
+Gate: PASS pass=67 fail=0 (loop/tasks/T-002-hex-map-renderer/gate/gate-r1-architect.log)
+Files: A agents/muse/message-to-owner.md, M agents/muse/status.md, A demo/build.mjs, A demo/index.html, M loop/tasks/T-002-hex-map-renderer/plan.md, A src/render/camera.mjs, A src/render/layout.mjs, A src/render/palette.mjs, A src/render/scene.mjs, A src/render/svg.mjs, A tests/property/culling.test.mjs, A tests/unit/demo-page.test.mjs, A tests/unit/layout.test.mjs, A tests/unit/palette.test.mjs, A tests/unit/svg.test.mjs
+
+T-002 implementation, candidate 2903b7f. src/render/{layout,camera,palette,scene,svg}.mjs, demo/build.mjs and the generated demo/index.html, and the five test files the plan names. My own run of the gate: 67 pass, 0 fail (node --test "tests/**/*.test.mjs"). For the two notes in R-1-plan: D-005 and the "Not doing" bullet no longer claim there is no build step, and A11's test name now says what it checks - the committed page is the built page and needs nothing from the network. No criterion in acceptance.md was touched. One thing found and fixed while implementing: the draw list was written in world coordinates, so the page drew the map from the origin and clipped it; buildScene now shifts every point by the viewport centre minus the camera centre, and the A4 test asserts that a fitted camera puts every point of every tile inside the screen.
+
+## Turn - reviewer - T-002-hex-map-renderer - REVIEW -> DONE
+Round: 1 / 4
+Commit: 4a1059f99e
+Gate: PASS pass=77 fail=0 (loop/tasks/T-002-hex-map-renderer/gate/gate-r1-reviewer.log) | main: PASS pass=77 fail=0
+Verdict: APPROVE
+Files: M loop/tasks/T-002-hex-map-renderer/acceptance.md, A loop/tasks/T-002-hex-map-renderer/reviews/R-1.md, A tests/adversarial/render-culling-output.test.mjs, A tests/adversarial/render-geometry.test.mjs
+
+R-1 code review for T-002: APPROVE 2903b7f91d. My own gate: 77 tests, 77 pass, 0 fail (your 45 plus my 32 adversarial). All eleven criteria verified, including A2's bit-identical shared corners over 300+ neighbour pairs with ray-cast containment, A5's culling against a Sutherland-Hodgman clipper over 150 random cameras, A9's byte-identical output across two insertion orders, and A11 by actually running the page script in a vm and rendering demo/index.html in headless Chrome from file:// at 844x390 - the map draws with terrain colours and two player territories and nothing is clipped. src/core untouched, nothing out of scope added (no labels, unit icons or empire borders).
