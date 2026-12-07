@@ -320,9 +320,9 @@
     },
     "T-006-label-overlap": {
       "id": "T-006-label-overlap",
-      "state": "PLAN_REVIEW",
-      "round": 0,
-      "returnTo": null,
+      "state": "CHANGES_REQUESTED",
+      "round": 1,
+      "returnTo": "PLAN_REVIEW",
       "candidate": "0e2bd6ce2478c694cda26f3e51b386ee70f84fb5",
       "gate": null,
       "history": [
