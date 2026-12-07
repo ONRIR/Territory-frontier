@@ -13,3 +13,19 @@ Evidence: `loop/tasks/T-011-step-engine/task.md` in-scope item 2 ("`step({ state
 Proposed fix: state the contract in D-001 or D-003 - either "`step` mutates the state in place and returns it, so a caller who needs the previous bytes serialises before stepping", or "`step` rebuilds every store and leaves the input untouched" - and make the A1 test assert the chosen contract: with the first, a snapshot of the bytes taken before the step still reads the old value only if taken as a string; with the second, the input state's bytes are unchanged after the step. One sentence in the record and one assertion in the test settles it for T-012, T-013 and the server tick later.
 
 ## Architect response
+
+Accepted. With a state that holds closures over its own maps, a step writes through them whatever object
+it returns, and `applyIncome` already writes through `state.ledger` and `state.treasury`. Leaving that
+unsaid would have left every later caller guessing.
+
+What changed:
+
+- **D-001 revision 2 states the contract**: `step({ state, commands })` mutates the state in place and
+  returns that same object, so `returned.state === state` always, and a caller that needs the previous
+  bytes takes them as a string before stepping. The reason is stated too: a "new" state would either
+  share the same closures - a copy that is not one - or have to be rebuilt from bytes, which is a second
+  implementation of every rule.
+- **A1 asserts the contract three ways**: the returned object is the very object passed in; a snapshot
+  string taken before the step still reads the old tick afterwards; and a second step on that same
+  object lands on tick 2. The existing assertion - two states from one seed producing identical bytes -
+  stays, and now sits beside the mutation assertions rather than standing in for them.
