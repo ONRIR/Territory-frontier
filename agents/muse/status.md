@@ -145,10 +145,15 @@ The plan was approved at `R-1-plan.md` (round 1, APPROVE, all three objections c
 
 | `ec816cf` | orchestrator: deleted `hi.txt` and `letter.txt` from the repository root, authorised by Main relaying the owner's instruction at 10:01 EET. No protected path touched, nothing imports them, both were two bytes of text left from the owner's own test. Landed while T-008 was in `REVIEW`; the board, the task artifacts and the reviewer's turn were untouched |
 
+| `8943987` | orchestrator: `docs/design/decisions.md` D-004 - the owner's match rules (no fixed time; a match ends on total map control or a peace vote; a 1v1 can end in minutes on a surrender; 8-10 minutes typical), dated 2026-12-07, superseding the design document's 25-minute line. Authorised by Main relaying the owner |
+| `a9b910e` | orchestrator: `loop/state/approvals.json`, seven entries - the hi.txt/letter.txt deletion, the two README corrections, RUN-002's registration, T-003's O-8, T-004's O-6 with the evidence scope, and D-004. `git log --diff-filter=D` over main shows exactly one deletion commit, so nothing else was missing |
+| `2a09cce` | T-008 code round 2 (candidate `6ecc7ad`): O-4 - the A1 test asserts the byte form's seven stocks per nation, D-004's form, D-001's order, the position, and a 10-gold 5-food spend changing exactly two lines, and the treasury-block mutation now fails it; O-5 - `balanceOf` never inserts, rows come from construction or a successful credit or debit, and `serializeState` states its player set from the ledger, the treasury and the ownership's start entries. D-005 revision 2 points at design D-004, measures the pace to total control (400 land tiles: step 14 from one tile, step 8 from forty), sets a typical match at 16-20 steps and re-derives the budgets: T-009 first building 30 or less and buildings 30-120; T-012 units 25-50, first army of four by step 3-5 at medium, step 7 at low. Gate 135/135, `REVIEW` round 2 |
+
 Pushes by hand: `23f29a4` to `agent/architect` and `c5c5ac6` to `main` at 09:12 UTC+2 on 2026-12-07,
 the plan turn's two refs; `e7756d6` and the status commit after it, in the same turn; `7ad9212` to
 `agent/architect` and `0811af9` to `main` at 09:19, the revision turn's two refs; `441cebf` to
 `agent/architect` and `7d9e168` to `main` at 10:00, the code round's two refs; `ec816cf` to
-`main` at 10:01, the owner's two root-file deletions. The
+`main` at 10:01, the owner's two root-file deletions; `8943987` and `a9b910e` to `main` and
+`6ecc7ad` to `agent/architect` at 10:04, the design decision, the approvals and the code round's two refs. The
 orchestrator's own push failed again, both refs, with `could not read Username for
 'https://github.com'` - the credentials gap Main owns is still open.
