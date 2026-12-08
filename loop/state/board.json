@@ -2093,6 +2093,14 @@
         {
           "at": "2026-12-07T16:55:50.000Z",
           "event": "task-registered"
+        },
+        {
+          "at": "2026-12-08T07:41:18.638Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 0,
+          "state": "PLAN_REVIEW",
+          "branchHead": "84e5b6194bcf30fd75eb347a2a37f9eafbfa0f7b"
         }
       ]
     },
