@@ -1943,7 +1943,7 @@
     },
     "T-025-the-resource-bar": {
       "id": "T-025-the-resource-bar",
-      "state": "PLAN",
+      "state": "PLAN_REVIEW",
       "round": 0,
       "returnTo": null,
       "history": [
@@ -1965,7 +1965,8 @@
           "round": 0,
           "branchHead": "2f04939edf1f05b25a22d3aa456ba8a98e512666"
         }
-      ]
+      ],
+      "candidate": "3c14afa4595455f343c8f4af4973dcf30676535c"
     },
     "T-020c-the-ai-asks-the-engine": {
       "id": "T-020c-the-ai-asks-the-engine",
