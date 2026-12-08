@@ -1,10 +1,11 @@
 # O-3 - The bench record cannot be re-run into its own table
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 2
 Target: evidence
 Severity: minor
+Closed: all three edits checked at 809e5dcc42 - both references name evidence/bench-t020c.mjs, the harness median is the mean of the two middle values, t020c-bench.md:23 names the statistic - and I re-applied that statistic to the committed reps myself: all nine figures come back exactly, matching t020c-bench-recompute.txt. The harness re-run after the edit printed median 0.13 from [0.142, 0.118], the mean of the middles, accepted 84/84.
 Reason: the numbers are honest - I recomputed all twenty-five figures from the raw per-rep lines and every one is right - but the
   record says a re-run of the harness gives the table, and it does not. The report at `evidence/t020c-report.md:54` and the
   harness's own usage line at `evidence/bench-t020c.mjs:4` both name `scripts/bench/bench-t020c.mjs`, which does not exist; the

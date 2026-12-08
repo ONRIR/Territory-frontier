@@ -94,7 +94,7 @@ taken while every build fails is not a baseline.
       an assurance. **Determinism is not the golden and does not stand in for it**: two runs of the new code prove the new
       code is stable, not that the settlement's values are what they were before the refactor, and A14 is the criterion
       that carries the second claim.
-- [ ] **A9 The completion report separates rule correctness and determinism, feature completeness, performance under
+- [x] **A9 The completion report separates rule correctness and determinism, feature completeness, performance under
       load, and record correctness.** No record says the engine or the AI is sound.
 - [x] **A10 The rollback is stated and true:** reverting the commit restores today's behaviour, nothing persisted needs
       migrating, and the report says openly that any AI order set, golden or fixture recorded after this task is not
