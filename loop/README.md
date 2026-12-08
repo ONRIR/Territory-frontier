@@ -32,6 +32,15 @@ role=$(node loop/orchestrator.mjs next | sed -n 's/^role=\([a-z]*\).*/\1/p')
 A cron entry or a systemd timer calling that every few minutes is enough. One turn at a time
 is guaranteed by the lock, not by the scheduler.
 
+### The board is read from origin, not from your checkout
+
+`status` and `next` fetch and fast-forward the integration branch before they print, and `status` prints which board it
+read. A worktree's copy of `loop/state/board.json` is a cache: every landing makes every other checkout stale by
+construction, so a worktree that predates a landing reports the previous state. On 2026-12-08 the architect read `status`
+at 08:45 in a worktree that predated T-018's landing and saw the task in REVIEW when origin/main had said DONE since 08:09,
+and held a turn on a state that had already finished. Anywhere else you read the board, read
+`git show origin/main:loop/state/board.json`.
+
 ## What the orchestrator refuses, and why it matters
 
 | Refusal | Rule it enforces |

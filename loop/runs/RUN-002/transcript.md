@@ -1473,3 +1473,58 @@ I added tests/adversarial/t018-pocket-cache.test.mjs - three tests on the one ne
 Two things checked and found sound: a force can only stand on ground its nation owns, because move refuses unowned destinations and transfers ownership on capture, so a stack behind enemy lines is not a case the rule can miss; and attrition:false is a probe seam passed only from ai.mjs:138 and :147, pinned by my third test.
 
 A3 holds: match.mjs, economy.mjs and map.mjs are untouched between 4590518 and the candidate. ai.mjs and ownership.mjs did move, which the plan's file list did not say; both are argued in the architect's message and both check out - one definition of cut off, read by the engine and the AI.
+
+## Turn - architect - T-019-a-state-that-can-show-a-divergence - PLAN -> PLAN_REVIEW
+Round: 0 / 8
+Commit: ec22cf94d9
+Gate: n/a (plan stage) | landed: loop/tasks/T-019-a-state-that-can-show-a-divergence/plan.md
+Files: A loop/tasks/T-019-a-state-that-can-show-a-divergence/plan.md
+
+T-019 plan, round 0. One commit, 42d0a43, plan.md only - no code this round.
+
+What the plan finds first: the hole is in the state, not the assertion. buildSnapshot already reads one expression for the
+card's INCOME/TURN, the strip's gold delta and the ledger's movement, so a test that drew today's demo state and asserted the
+three agree would pass on a broken settlement - demoState owns no units, no buildings and a default tax level, and with those
+three inputs absent an income computed with the army and one computed without it are the same integer. T-015's +47 against a
+ledger's 37 is exactly that shape.
+
+So the plan's answer is the state: demoState plus two infantry (2 gold of upkeep), a city (3 gold of gross yield, 2 of
+upkeep), and taxLevels.p1 = 'high', drawn through drawState - the same function the page's demoScreen calls. Three readings,
+all of them <text> nodes the drawing already addresses: data-value-for="incomePerTurn", data-resource="gold"
+data-part="delta", and the ledger's own balanceOf movement across one step({state}).
+
+Four mutations, one per surface, each to be run and proven to fail before it is written down: the army dropped from
+stepEconomy's upkeep call; nationYield dropping buildings.productionOf; taxOf pinned to medium; selectedFor passing a default
+tax to nationIncome. M2 and M3 are the reason the test compares drawn screens rather than asserting only agreement: a mutation
+that removes an input from both the card and the settlement keeps them in agreement, so each input is also shown to be in the
+number by drawing the same state with that input removed.
+
+One risk worth naming because it is new since T-018: attrition can move a unit's count between the card's forecast and the
+ledger's movement, so the fixture asserts pocketTiles is empty for p1 before it measures anything.
+
+Section 6 is Main's addition at 08:55 and it needs a ruling from him, not from the reviewer: status and next read
+loop/state/board.json without calling syncFromOrigin, which is why the loop sat quiet for an hour tonight while origin carried
+T-018's landing commit. The fix is one line in two functions (cmdStatus at 569, cmdNext at 591), a test that reproduces
+tonight's case in a temp repository, and a protocol line in loop/README.md - but loop/orchestrator.mjs is outside
+.roles.architect.include and inside protectedPaths, so it needs an approvals entry and a scope decision. Three options are
+written out, with the recommendation that the operator lands the runtime change itself rather than widening the architect's
+reach into the file that decides whose turn it is, runs the gate and merges the branch. I also propose including cmdPacket
+(same shape, one step later) and say so as a proposal rather than folding it in.
+
+The branch is one commit ahead of origin (agent/architect at 4e35dd6): I will bundle 42d0a43 for the reviewer as before, since
+this sandbox still has no push credential.
+
+## Turn - reviewer - T-019-a-state-that-can-show-a-divergence - PLAN_REVIEW -> IMPLEMENTING
+Round: 0 / 8
+Commit: fa0a9c5acc
+Gate: n/a (plan stage)
+Verdict: APPROVE
+Files: A loop/tasks/T-019-a-state-that-can-show-a-divergence/reviews/R-0-plan.md
+
+APPROVE the T-019 plan (round 0). reviews/R-0-plan.md. No open objections.
+
+Checked against the code, not the prose: every line reference in sections 1 to 4 is where the plan says it is, and says what the plan says it says. nationIncome (economy.mjs:190-201) is nationYield less the object nationUpkeep returns, stepEconomy:376 calls the same nationUpkeep and subtracts the same full.upkeep.gold, and snapshot.mjs:188-215 draws the card and the strip from that same income.gold. So A1 asks two surfaces to agree on an expression they already share. A2's identity is real arithmetic: nationUpkeep:172-190 adds buildings.upkeepOf and armyUpkeep as plain additions to the same gold after the two ceilings, so UPKEEP(units) - UPKEEP(no units) === ARMY COST holds by construction. The selectors exist as named: layout.mjs:437 gives the field ids, draw.mjs:286 emits data-value-for, draw.mjs:267 armyCost, draw.mjs:197 data-resource gold delta. demoState (screen.mjs:83-111) owns no units and no buildings, which is exactly why the demo cannot show a divergence.
+
+One record correction, written as condition 0 rather than an objection because nothing in the plan's work depends on it: section 6 describes the stale-board fix as still pending, names tests/unit/orchestrator-status-sync.test.mjs, and cites cmdStatus 569 / cmdNext 591. It landed at b08f7a67 before this plan reached review - one commit, cmdStatus and cmdNext calling syncFromOrigin(), the test at tests/unit/orchestrator-status-reads-origin.test.mjs (both cases fail with the two calls removed and pass with them), the protocol line in loop/README.md, cmdPacket untouched - and the two added lines moved the functions. The implementing round should record the commit and drop the stale path.
+
+Three further conditions on the implementing round: draw the card for p1 rather than the default selection, since drawState picks its player from selectedPlayerId and the assertions would otherwise read another nation's card; take ARMY COST from the full state's node in A3's no-army variant, since the variant's own node reads zero and the assertion would pass by comparing a number to zero; and land t019-mutations.out.txt on main with the code round, command and failing assertion per mutation. A2 is ticked on the drawn identity, which needs a mutation M1 does not cover - armyUpkeep removed from nationUpkeep, which breaks the card and not the settlement.

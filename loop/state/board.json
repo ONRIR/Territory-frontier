@@ -1435,17 +1435,50 @@
     },
     "T-019-a-state-that-can-show-a-divergence": {
       "id": "T-019-a-state-that-can-show-a-divergence",
-      "state": "PLAN",
+      "state": "IMPLEMENTING",
       "round": 0,
       "returnTo": null,
-      "candidate": null,
+      "candidate": "ec22cf94d9bf7b87dd7d075226f6cd31da7ce711",
       "gate": null,
       "history": [
         {
           "at": "2026-12-07T15:28:08.661Z",
           "event": "task-registered"
+        },
+        {
+          "at": "2026-12-08T06:54:50.247Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "PLAN",
+          "round": 0,
+          "branchHead": "689aa45e5fe2268fe5edd201568c1d7f467e9c93"
+        },
+        {
+          "at": "2026-12-08T06:58:40.798Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 0,
+          "state": "PLAN_REVIEW",
+          "branchHead": "ec22cf94d9bf7b87dd7d075226f6cd31da7ce711"
+        },
+        {
+          "at": "2026-12-08T07:01:24.944Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 0,
+          "branchHead": "b08f7a6704512011cc57db963edf7d6458f33ef2"
+        },
+        {
+          "at": "2026-12-08T07:02:18.636Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 0,
+          "state": "IMPLEMENTING",
+          "branchHead": "fa0a9c5acc2ba28120650e05aec2c7da4a9ca1a2"
         }
-      ]
+      ],
+      "reviewBase": null
     },
     "T-020-one-function-owns-the-income": {
       "id": "T-020-one-function-owns-the-income",
