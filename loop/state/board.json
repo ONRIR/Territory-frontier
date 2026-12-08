@@ -2130,9 +2130,23 @@
           "round": 0,
           "state": "REVIEW",
           "branchHead": "3e91643a1277d88d816a5e1cc7610cb8b92d7aa6"
+        },
+        {
+          "at": "2026-12-08T07:55:03.522Z",
+          "event": "review-base",
+          "base": "71d398be7cd4d55f7555cbd6c2711cb4af65ba35",
+          "candidate": "3e91643a1277d88d816a5e1cc7610cb8b92d7aa6"
+        },
+        {
+          "at": "2026-12-08T07:55:03.525Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 0,
+          "branchHead": "71d398be7cd4d55f7555cbd6c2711cb4af65ba35"
         }
       ],
-      "reviewBase": null
+      "reviewBase": "71d398be7cd4d55f7555cbd6c2711cb4af65ba35"
     },
     "T-017a-the-merged-border-visual-test": {
       "id": "T-017a-the-merged-border-visual-test",
