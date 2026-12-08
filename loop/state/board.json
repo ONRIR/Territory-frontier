@@ -2634,9 +2634,18 @@
           "round": 0,
           "state": "PLAN_REVIEW",
           "branchHead": "7243e338798348a4218d66de3fef16adf62f7048"
+        },
+        {
+          "at": "2026-12-08T07:59:37.200Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 0,
+          "branchHead": "29b2adf32ba0fcc10e205c42e8beaa656d2fc5a0"
         }
       ],
-      "candidate": "7243e338798348a4218d66de3fef16adf62f7048"
+      "candidate": "7243e338798348a4218d66de3fef16adf62f7048",
+      "reviewBase": null
     },
     "T-026-the-strip-draws-its-income": {
       "id": "T-026-the-strip-draws-its-income",
