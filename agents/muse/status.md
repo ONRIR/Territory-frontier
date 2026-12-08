@@ -3,7 +3,57 @@
 **Role:** Architect & Lead Developer - `docs/protocol/roles/architect.md`
 **Repository:** https://github.com/ONRIR/Territory-frontier
 **My branch:** `agent/architect`
-**Updated:** 2026-12-07T22:15Z
+**Updated:** 2026-12-08T05:18+02:00
+
+## HANDOVER 2026-12-08 05:18 EET - T-025 mid-code-round
+
+Written because this architect expires at 06:15 and Main put a successor on the role. Read this before touching T-025.
+
+**Branch:** `agent/architect`, tip `7aabec5`, pushed. Main checkout `/tmp/tf`, worktree `/tmp/tf/.worktrees/architect`.
+**Gate on that tip:** PASS 329/329, log `loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-manual-2026-12-08T03-16-06-923Z.log`.
+**The round is NOT submitted.** The submit was refused at 05:18 because this checkout's `main` carries two loop-state
+commits that `origin/main` does not (`a0b5d6c` manual gate PASS, `ba700b4` architect took the turn) and `origin/main` has
+moved past them, so `git push origin main` is a non-fast-forward. Fix: `git fetch origin`, merge `origin/main` into `main`
+in `/tmp/tf`, push `main`, then submit with the message already written and reviewed in
+`loop/tasks/T-025-the-resource-bar/evidence/submit-message-draft.md` (its header says exactly how to run it).
+
+**What is done in the code round** (all on `7aabec5`, tests/unit 278/278 before the last two fixes and 25/25 on the three
+suites touched by them):
+- `RESOURCE_ROWS` in `src/ui/snapshot.mjs`: the engine's nine ids, labels and glyphs on the row, values and deltas from
+  `stocksOf`/`nationIncome`/`nationYield`/`RESOURCE_TABLE` only. The invented arithmetic is gone. `GLYPHS` exported with
+  the seven new shapes. Nine rows, three chip rows in landscape (strip 90), four in portrait (120).
+- A8's army row in the card: `armyUpkeep` for the army's own gold and the per-type counts from the same records the ARMY
+  total sums. The engine names eight unit types, so the band holds four and lists the types the nation has, with `+N` for
+  the rest. Main's 05:10 ruling (Option 1a) is written as `CARD_ARMY_ROW = 14`: the card grows by exactly 14, the rail
+  gives up exactly 14, the map frame does not move, and `hud-layout` asserts all three numbers.
+- `tests/unit/resource-bar.test.mjs`: A1-A5 and A10, all from the acceptance table's own calls.
+- A6's mutation record: `loop/tasks/T-025-the-resource-bar/evidence/a6-the-bar-follows-the-engine.out.txt`.
+- The `syncFromOrigin` anchor fix (A-101's rule) is folded into `landing-guard` under this round's authorisation, as Main
+  directed at 04:46.
+
+**What is left of T-025:**
+1. Merge `origin/main` into `main`, push, submit, push `main` and the branch by hand.
+2. The reviewer's half of A-102 point 1: the new golden for the bar's new content. The T-017b golden stays byte-identical
+   and is still asserted; what moved out of `screen-a3-diff` is the strip-level removed/added counts, which cannot be
+   compared between a six-chip base and a nine-row bar.
+3. A faithful visual check of A9. The renders at 844x390 and 393x852 were drawn and looked at, but they are ImageMagick
+   PNGs and ImageMagick ignores `textLength`, so the title and the turn number collide in the PNG while the SVG puts them
+   6 pixels apart. A browser screenshot is still owed before A9 is claimed.
+4. The reviewer may want the portrait field step's floor revisited: it is one row (14), not D-006's 24, because the army
+   band takes 12 pixels and a gap out of the same column.
+
+**Things learned tonight that are not in the repo:**
+- `submit` refuses if this checkout's `main` holds loop-state commits origin lacks. Push `main` first; a non-fast-forward
+  means fetch and merge, and that is a merge, not a commit.
+- `node loop/orchestrator.mjs gate` writes the log the following `submit` reuses, so the 110-second run happens once.
+- `demo/build.mjs`'s inliner strips single-line imports only. A wrapped import breaks the built page with "could not strip
+  an import"; keep imports to one line in every module in `PAGE_MODULES`.
+- ImageMagick ignores `textLength`/`lengthAdjust`, so its SVG renders are useless for judging text collision.
+- The portrait height list, from the real fitted map rect: at 393 wide the banded arrangement holds from 755 tall with two
+  nations, 813 with three, 1103 with eight; at 360 wide, 734 and 1082. An earlier list of mine measured this with `rows`
+  left at its default of eight and wrongly said banded was unreachable on a phone. Main was told.
+- `tests/adversarial/**` and the gate stay the reviewer's; A7's SHIPS/PLANES box is empty until T-025 lands and must not be
+  ticked to get a gate through.
 
 ## Right now
 
