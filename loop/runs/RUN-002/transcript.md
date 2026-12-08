@@ -1723,3 +1723,18 @@ What the docstring now says, each line with its run in evidence/t020b-runs-imple
 - the sentence about the three closes that stay green is kept, and all three are run at this tree and quoted: :471 alone, :402 alone and :467 alone each 6 pass 0 fail. That includes the data-hud row that could not be reproduced from the plan round - it is measured at this tree now rather than resting on the plan's evidence file.
 
 Each close is named by line and by the group it closes, so the recipe survives the numbers drifting.
+
+## Turn - reviewer - T-020b-the-mutation-recipe-names-its-failure - REVIEW -> DONE
+Round: 0 / 8
+Commit: d250f4c372
+Gate: PASS pass=366 fail=0 (loop/tasks/T-020b-the-mutation-recipe-names-its-failure/gate/gate-r0-reviewer.log) | main: PASS pass=366 fail=0 (same tree as the reviewer gated, not run twice)
+Verdict: APPROVE
+Files: M loop/tasks/T-020b-the-mutation-recipe-names-its-failure/acceptance.md, A loop/tasks/T-020b-the-mutation-recipe-names-its-failure/reviews/R-0.md
+
+APPROVE T-020b at 3e91643a12. A1 ticked, 1/1. reviews/R-0.md on agent/reviewer d250f4c37. No open objections.
+
+I ran every sentence of the docstring at this tree, not just the two the box needs: the minimap scene group's close at draw.mjs:357 gives 2 pass 4 fail with "the minimap panel's body holds 456 rects where the whole body has 434"; the minimap panel's own close plus the hud close gives 0 pass 6 fail with every failure "the minimap panel's group never closes"; and each of the three closes the docstring says stay green on their own does stay green - :402, :467 and :471 all 6 pass 0 fail, with the untouched file 6 pass 0 fail. The row I could not reproduce at the plan stage is measured at this tree now.
+
+The 456/7613cc4 clause is the bisect I ran at the plan stage: 455 up to 892093e, 456 from 7613cc4, total 434 at every one of the eight trees.
+
+The diff is the docstring and nothing else in that file - no assertion, no threshold, no test body - plus the implementation evidence file. Gate 366 and the file 6/6 before and after.

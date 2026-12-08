@@ -2084,14 +2084,14 @@
     },
     "T-020b-the-mutation-recipe-names-its-failure": {
       "id": "T-020b-the-mutation-recipe-names-its-failure",
-      "state": "REVIEW",
+      "state": "DONE",
       "round": 0,
       "returnTo": null,
       "candidate": "3e91643a1277d88d816a5e1cc7610cb8b92d7aa6",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-08T07:54:44.083Z",
-        "log": "loop/tasks/T-020b-the-mutation-recipe-names-its-failure/gate/gate-r0-architect.log",
+        "at": "2026-12-08T07:57:21.314Z",
+        "log": "loop/tasks/T-020b-the-mutation-recipe-names-its-failure/gate/gate-r0-main-skipped.log",
         "summary": "pass=366 fail=0"
       },
       "history": [
@@ -2146,7 +2146,8 @@
           "branchHead": "71d398be7cd4d55f7555cbd6c2711cb4af65ba35"
         }
       ],
-      "reviewBase": "71d398be7cd4d55f7555cbd6c2711cb4af65ba35"
+      "reviewBase": "71d398be7cd4d55f7555cbd6c2711cb4af65ba35",
+      "mergedSha": "75296367f01f1f6d044085bd361b46ae67448846"
     },
     "T-017a-the-merged-border-visual-test": {
       "id": "T-017a-the-merged-border-visual-test",
