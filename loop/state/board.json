@@ -1357,7 +1357,7 @@
       "state": "PLAN_REVIEW",
       "round": 4,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "79ad4a23887c5e514c9e1996163703663d0917e3",
+      "candidate": "7e2995ec392a3ab0233d1bac1d0b56abb0cac71c",
       "gate": {
         "status": "PASS",
         "at": "2026-12-08T01:04:35.062Z",
@@ -1611,6 +1611,13 @@
           "round": 4,
           "state": "PLAN_REVIEW",
           "branchHead": "79ad4a23887c5e514c9e1996163703663d0917e3"
+        },
+        {
+          "at": "2026-12-08T01:19:06.428Z",
+          "event": "candidate-moved",
+          "from": "79ad4a23887c5e514c9e1996163703663d0917e3",
+          "to": "7e2995ec392a3ab0233d1bac1d0b56abb0cac71c",
+          "note": "The plan-stage submit landed plan.md as it stood at 79ad4a2, before the round-5 plan section was written. 7e2995e is that same candidate plus the section and nothing else; Main directed at 03:18 EET that the plan the reviewer reads must contain the section, so the candidate is pointed at it rather than the review starting on a plan known to be missing it. No history rewritten, no force-push, no file the reviewer owns touched."
         }
       ],
       "reviewBase": "9023a22c7a3df114d52910cffef546382fa15147",

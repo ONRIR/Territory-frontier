@@ -1375,6 +1375,19 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 03:12 EET",
       "note": "Main at 03:12 EET on 2026-12-08, deciding the T-017b round-4 escalation: send the task back to CHANGES_REQUESTED with an O-10-only instruction and raise the run's round cap from 4 to 5 so round 5 can run. Raised here as a repository change under his authority, in its own orchestrator commit, with no src/ or tests/ in it."
+    },
+    {
+      "id": "A-096",
+      "kind": "record",
+      "date": "2026-12-08",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "loop/state/board.json",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 03:18 EET",
+      "note": "Main at 03:18 EET on 2026-12-08: put the round-5 plan section (7e2995e) on the candidate the reviewer is actually reading, because a plan review that starts on a plan missing a section that exists on the branch is a staging artifact. The loop's own `revise` verb refused (the reviewer had taken its round-4 turn), so the board's candidate for T-017b is moved from 79ad4a2 to 7e2995e, which is that commit plus the section. No history rewritten, no force-push, no reviewer-owned file touched."
     }
   ]
 }
