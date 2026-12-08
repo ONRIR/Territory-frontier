@@ -75,7 +75,8 @@ by `gold` like the other four are replaced by nothing.
 
 - **A1** the bar draws exactly the nine ids in `RESOURCES`, in order, from one table that carries each id's label and
   glyph (`RESOURCE_ROWS`), and **every row's glyph name resolves in `GLYPHS`** - `Object.hasOwn(GLYPHS, row.glyph)` for all
-  nine, asked of the drawing's own table rather than of the row about itself. A row carrying `glyph: 'grain'` when `GLYPHS`
+  nine, asked of the drawing's own table rather than of the row about itself, which is why `GLYPHS` is exported from
+  `src/ui/draw.mjs` (A-102 point 3). A row carrying `glyph: 'grain'` when `GLYPHS`
   has no `grain` is the same throw as today's `undefined`, so "carries a string" is not the assertion. Same discipline as
   A4 deriving its expectation from `RESOURCE_TABLE`. Fails on a missing id, an extra id, a wrong order, an id with no
   label, an id whose glyph name `GLYPHS` does not hold, and on any resource id in the drawing that is not in that table.
@@ -188,3 +189,18 @@ scope). `RESOURCE_ROWS` names them, and A1 asserts each name resolves in `GLYPHS
 Two reuses and seven new shapes is the honest count: the alternative, bending an existing glyph like `shield` onto
 population, would draw something the label does not say. The seven are listed here so the code round adds them knowingly
 rather than discovering at first draw that `glyph()` is strict - which is the throw this section exists to close.
+
+### A-102 - Main's ruling at 04:52 EET on 2026-12-08, written verbatim
+
+1. `tests/unit/screen-a3-diff.test.mjs:73` keeps its panel-level half unchanged - card, actionBar, minimap and toast
+   byte-identical, rail and leaderboard following the strip, map frame untouched. Its strip-level half - the removed/added
+   counts and the four added objects - moves to the new golden. That half cannot survive: the now side is the shipped
+   drawing, so nine chips make added a dozen and removed more than one, and no fixture rescues it.
+2. `layoutStrip` takes the row set it lays out as an input, the way it already takes rows and the strip geometry. The
+   six-chip fixture draws through the same layout path as the shipped bar. No hand-built hud in the test - a second copy of
+   the geometry is the thing T-017b's own task.md rules out.
+3. `GLYPHS` is exported so A1 can ask the drawing's own table.
+
+Point 1 supersedes the sentence above that said `:73` is carried by the fixture unchanged: its panel-level half is, and its
+strip-level counts are not. Points 1 and 2 together are what the code round builds; the round does not redraft the plan
+again, and rounds 4 and 5 stay for the code.
