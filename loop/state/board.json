@@ -1337,8 +1337,17 @@
           "round": 0,
           "state": "PLAN_REVIEW",
           "branchHead": "934a1334f45229ff95d0a3bf3a872b68116498ee"
+        },
+        {
+          "at": "2026-12-08T05:29:33.546Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 0,
+          "branchHead": "94d6db106a448ebdc9d4159dc477e388ef0f38ba"
         }
-      ]
+      ],
+      "reviewBase": null
     },
     "T-019-a-state-that-can-show-a-divergence": {
       "id": "T-019-a-state-that-can-show-a-divergence",
