@@ -1312,17 +1312,50 @@
     },
     "T-018-churn-and-stalemate": {
       "id": "T-018-churn-and-stalemate",
-      "state": "PLAN",
-      "round": 0,
-      "returnTo": null,
-      "candidate": null,
+      "state": "CHANGES_REQUESTED",
+      "round": 1,
+      "returnTo": "PLAN_REVIEW",
+      "candidate": "934a1334f45229ff95d0a3bf3a872b68116498ee",
       "gate": null,
       "history": [
         {
           "at": "2026-12-07T14:22:18.392Z",
           "event": "task-registered"
+        },
+        {
+          "at": "2026-12-08T05:19:07.805Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "PLAN",
+          "round": 0,
+          "branchHead": "276f88e4940615e0c9a92e20e2b1d815bebac0ef"
+        },
+        {
+          "at": "2026-12-08T05:22:07.871Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 0,
+          "state": "PLAN_REVIEW",
+          "branchHead": "934a1334f45229ff95d0a3bf3a872b68116498ee"
+        },
+        {
+          "at": "2026-12-08T05:29:33.546Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 0,
+          "branchHead": "94d6db106a448ebdc9d4159dc477e388ef0f38ba"
+        },
+        {
+          "at": "2026-12-08T05:32:32.027Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 1,
+          "state": "CHANGES_REQUESTED",
+          "branchHead": "39bd15b59e323d7579bc3a1c90b82289177a4b7e"
         }
-      ]
+      ],
+      "reviewBase": null
     },
     "T-019-a-state-that-can-show-a-divergence": {
       "id": "T-019-a-state-that-can-show-a-divergence",
