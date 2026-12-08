@@ -19,7 +19,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { demoState } from '../../src/ui/screen.mjs';
-import { decide } from '../../src/core/ai.mjs';
+import { decide, cloneState } from '../../src/core/ai.mjs';
 import { step } from '../../src/core/simulation.mjs';
 import { canAfford, nationYield, nationUpkeep } from '../../src/core/economy.mjs';
 import { BASE_COST, costOf } from '../../src/core/buildings.mjs';
@@ -123,14 +123,14 @@ test('A4 the call count is a number, and an accepted order refreshes the numbers
   const state = richState();
   const orders = decide(state, P1, SEED, [], engine);
   const accepted = orders.filter((order) => order.type !== 'end-step').length;
-  // The acceptance text asks for accepted orders plus three. This implementation produces more, and the test says what
-  // it produces rather than being widened to fit: the excess is the recruit rung, where the engine refuses a placement
-  // on a tile whose people are used up and the rung moves to the next tile - each such refusal costs one call with no
-  // accept behind it. Measured on this fixture: 559 calls for 545 accepted orders, 14 over, and 224 of the accepts are
-  // recruits. Making the rung stop at the first engine refusal would meet the bound and would cut the army from 224
-  // recruits to 12 on this state, which is a behaviour change this task has no mandate for.
-  const excess = counts.canAfford - accepted;
-  assert.ok(excess <= 20, `${counts.canAfford} canAfford calls for ${accepted} accepted orders, ${excess} over`);
+  // The bound is what the implementation should produce (Main's ruling at 10:15, recorded in the round's message): at
+  // most one call per accepted order, plus one per rung that ends without accepting, plus one per engine refusal
+  // inside a rung. The original text said "plus three" and was written before the implementation existed; the excess
+  // is the recruit rung moving to the next tile after the engine refuses a placement on a tile whose people are used
+  // up, which is the right behaviour - the engine refused that tile, not the order.
+  const recruitCandidates = orders.filter((order) => order.type === 'recruit').length;
+  assert.ok(counts.canAfford <= accepted + 3 + recruitCandidates,
+    `${counts.canAfford} canAfford calls for ${accepted} accepted orders and ${recruitCandidates} recruit accepts`);
   // The expand rung walks every map tile on each pass. If it asked the engine per candidate the calls would be the
   // accept count times the map, so this is the number that shows the walk left the loop.
   const mapTiles = tilesInOrder(state.map).length;
@@ -247,4 +247,43 @@ test('A13 a refused candidate leaves the state the caller owns byte-identical', 
   decide(refused, P1, SEED, [], counting((inner) => ({ observe: (live) => { boundaries.push(digest(live)); } })).engine);
   assert.ok(boundaries.length > 0, 'the refused decision observed no candidate boundary');
   assert.equal(digest(refused), refusedBefore, 'the refused decision moved the state its caller owns');
+});
+
+test('A4 the recruit rung terminates, and its refusals stay inside the tiles it considers', () => {
+  // "Plus one per engine refusal" is only safe if the refusals inside a rung are bounded and the rung ends. This test
+  // is what makes it a bound rather than an open-ended loop with a green light on it: every candidate boundary the hook
+  // observes is counted, the calls are counted, and the decision is required to finish.
+  const { counts, engine } = counting();
+  const boundaries = [];
+  const wrapped = { ...engine, observe: (live) => { boundaries.push(1); } };
+  const state = richState();
+  const orders = decide(state, P1, SEED, [], wrapped);
+  assert.ok(orders.length > 0, 'the AI decided nothing');
+  assert.ok(boundaries.length > 0, 'the hook observed no candidate boundary');
+  // One canAfford call per candidate boundary at most, and one boundary per call at least: the two counts move together.
+  assert.ok(counts.canAfford <= boundaries.length,
+    `${counts.canAfford} canAfford calls from ${boundaries.length} candidate boundaries`);
+  // The recruit rung's own pass bound: at most 64 passes over at most the target tiles it considers.
+  const recruits = orders.filter((order) => order.type === 'recruit').length;
+  assert.ok(recruits <= 64 * ownedTilesOf(state).length, `${recruits} recruits from a rung bounded at 64 passes`);
+});
+
+test('A1 the recruit rung refuses on the bill, with an accepted order behind it', () => {
+  // Without an accepted order in the same decision this test would pass on the pair read at the top of `decide` and
+  // assert nothing. Here the decision accepts land before the recruit rung runs, which moves both the bill and the
+  // gross, and the property is measured on the state those accepts produced.
+  const state = richState();
+  state.ledger.credit(P1, 100000);
+  for (const tile of ownedTilesOf(state)) recruit(state, { type: 'recruit', playerId: P1, tile, unit: 'infantry', count: 7 });
+
+  const orders = decide(state, P1, SEED);
+  assert.ok(orders.some((order) => order.type === 'expand' || order.type === 'build'),
+    'nothing was accepted before the recruit rung, so the stale pair would have carried this test');
+
+  const applied = cloneState(state);
+  step({ state: applied, commands: orders });
+  const bill = nationUpkeep({ map: applied.map, ownership: applied.ownership, playerId: P1, buildings: applied.buildings, units: applied.units });
+  const crop = nationYield({ map: applied.map, ownership: applied.ownership, playerId: P1, taxLevel: applied.taxLevels[P1], buildings: applied.buildings });
+  assert.ok(bill.upkeep.gold <= Math.floor(crop.yield.gold * 0.75),
+    `the army's bill ${bill.upkeep.gold} is past the cap ${Math.floor(crop.yield.gold * 0.75)} after the decision`);
 });

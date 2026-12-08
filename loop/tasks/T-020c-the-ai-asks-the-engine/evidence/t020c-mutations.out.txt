@@ -1,0 +1,26 @@
+T-020c: the mutations that must fail tests/unit/ai-asks-the-engine.test.mjs, one per criterion, each reverted.
+Tree: c5379a7199 on agent/architect. Command: node --test tests/unit/ai-asks-the-engine.test.mjs
+Baseline on the untouched tree: 11 pass, 0 fail.
+
+== A1/A3 the engine's verdict is ignored (affordable always true): the AI must issue a build it cannot pay for
+   not ok 4 - A1 the decision path reaches the engine's canAfford, and the wrapper is live
+   # pass 10
+   # fail 1
+
+== A1 the guard is removed (end-step always ordered)
+   not ok 6 - A1 the guard is its own predicate: an unpayable settlement emits no end-step
+   # pass 10
+   # fail 1
+
+== A1 the guard becomes a balance test that is true for every non-negative balance
+   not ok 6 - A1 the guard is its own predicate: an unpayable settlement emits no end-step
+   # pass 10
+   # fail 1
+
+== A4 the cache is never refreshed on accept
+   not ok 5 - A4 the call count is a number, and an accepted order refreshes the numbers the next verdict reads
+   # pass 10
+   # fail 1
+
+== restored: node --test tests/unit/ai-asks-the-engine.test.mjs
+# pass 11 # fail 0 
