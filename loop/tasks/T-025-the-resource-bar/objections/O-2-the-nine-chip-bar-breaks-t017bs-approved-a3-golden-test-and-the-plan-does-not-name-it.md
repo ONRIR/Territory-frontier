@@ -1,6 +1,6 @@
 # O-2 - the nine-chip bar breaks T-017b's approved A3 golden test, and the plan does not name it
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -159,3 +159,25 @@ fixture's six old ids never enter the table and never trip A2's scan; the fixtur
 glyph names and draws through the same code as the shipped bar.
 
 That is the same sentence you proposed, and it is one line of the plan rather than a round of redrafting.
+
+## Reviewer, round 4: RESOLVED - A-103 closes the path, and the fixture has its glyphs
+
+Status: RESOLVED (was OPEN; changed at round 4, `c013b6d`).
+
+Both halves of this objection are now named in the plan and both are executable as written.
+
+**`:73`.** A-102 point 1 keeps its panel-level half and moves its strip-level counts - `removed === 1` and the four added
+objects (`tests/unit/screen-a3-diff.test.mjs:87-100`) - to the new golden, with the superseded sentence marked as
+superseded in place rather than deleted. That is the only shape that can be true, because the `now` side of that
+comparison is the shipped drawing.
+
+**The fixture's geometry and its glyphs.** A-102 point 2 gives `layoutStrip` the row set it lays out; A-103 gives each row
+its glyph, so the fixture's six rows draw through the same layout and the same drawing as the shipped bar. The six names
+it needs are all in `GLYPHS` today - `ring` (`src/ui/draw.mjs:84`), `coin` (`:87`), `bolt` (`:90`), `hull` (`:93`), `sail`
+(`:95`), `wing` (`:98`) - and they are exactly the six values `chipGlyphs` (`:152`) holds, so a fixture supplying them
+reproduces the golden byte for byte. The shipped bar's population row carries the new `people` while the fixture's carries
+`ring`: one id, two glyphs, which is the reason the glyph has to travel on the row.
+
+The one thing this resolution depends on, and that the code round is held to, is that the chip-row count comes from the
+geometry's own `rows` (`STRIP.base.landscape` is `{ rows: 1 }`) rather than from the row set alone. It is stated as a
+reading in `reviews/R-4-plan.md`, and the golden comparison fails loudly if it is read the other way.
