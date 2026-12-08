@@ -1971,7 +1971,7 @@
     },
     "T-025-the-resource-bar": {
       "id": "T-025-the-resource-bar",
-      "state": "PLAN_REVIEW",
+      "state": "IMPLEMENTING",
       "round": 4,
       "returnTo": "PLAN_REVIEW",
       "history": [

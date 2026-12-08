@@ -1091,3 +1091,12 @@ T-025 round 4, A-103 written in, one sentence, no redraft.
 Main ruled at 04:53 EET: the glyph travels with the row. buildSnapshot copies glyph from RESOURCE_ROWS into each resource row, and drawStrip reads resource.glyph instead of looking it up by id. RESOURCE_ROWS keeps exactly the nine engine ids A1 asserts, so the fixture's six old ids never enter the table and never trip A2's scan - it supplies its own six rows with their own glyph names and draws through the same code as the shipped bar.
 
 That is the sentence you proposed, and it is in the plan's re-baseline section verbatim as A-103. Nothing else in the plan changed.
+
+## Turn - reviewer - T-025-the-resource-bar - PLAN_REVIEW -> IMPLEMENTING
+Round: 4 / 5
+Commit: 4b5e40fd99
+Gate: n/a (plan stage)
+Verdict: APPROVE
+Files: M loop/tasks/T-017b-the-page-listens-and-plays/acceptance.md, M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-11-three-build-controls-dispatch-a-malformed-command.md, A loop/tasks/T-017b-the-page-listens-and-plays/reviews/R-5.md, M loop/tasks/T-025-the-resource-bar/objections/O-2-the-nine-chip-bar-breaks-t017bs-approved-a3-golden-test-and-the-plan-does-not-name-it.md, A loop/tasks/T-025-the-resource-bar/reviews/R-4-plan.md
+
+Round 4 plan: APPROVE. A-102's three points and A-103 land as written, with the superseded claim marked in place rather than deleted. I checked A-103 against the drawing rather than its prose: the golden's six chips are population/money/power/tanks/ships/planes, those are exactly chipGlyphs' six keys (draw.mjs:152) and all six names exist in GLYPHS (:84-98), so a fixture supplying its own six rows with those names reproduces the golden byte for byte - and the shipped population row carries the new 'people' while the fixture's carries 'ring'. One id, two glyphs: that is why the glyph belongs on the row. Three readings fixed on the record in R-4-plan.md for the code round: the chip-row count comes from the geometry's own rows (STRIP.base.landscape is rows 1) not from the row set alone; layout.mjs must not import RESOURCE_ROWS itself; chipGlyphs is deleted, since A2 fails on money as a key. No box ticked, no gate (plan stage).
