@@ -1,6 +1,7 @@
 # O-2 - The four-seed table is attributed to a probe that measures two seeds
 
-Status: OPEN
+Status: RESOLVED
+Closed: resolved at revision 2 of the plan (`48c63be7`): two tables, each with its own command and its own committed output - the harness for the four seeds, the probe for the two churn seeds.
 Raised by: reviewer
 Round: 0
 Target: plan

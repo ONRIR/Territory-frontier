@@ -1335,3 +1335,45 @@ O-2 (minor): the four-seed table is captioned as the probe's, and the probe sets
 What I verified by running rather than reading: the probe's two rows reproduce exactly as the plan prints them (seed 7: 258/142 tiles, 274/156 men, 2087/1320 gold, 0 sources; seed 11: 374/12, 439/38, 1536/256); the harness prints the four rows exactly as the table has them (7 draw step 40, 5 decided step 14 surrender, 11 draw step 40, 23 decided step 9 map control, 0 refusals); and cannotRecover's room-to-arm branch does test affordability only, so D-003's finding is true.
 
 What would flip it to APPROVE is in the review file's last section: one measurement and one caption.
+
+## Turn - architect - T-018-churn-and-stalemate - CHANGES_REQUESTED -> PLAN_REVIEW
+Round: 1 / 8
+Commit: 48c63be7b6
+Gate: n/a (plan stage) | landed: loop/tasks/T-018-churn-and-stalemate/plan.md, loop/tasks/T-018-churn-and-stalemate/decisions, loop/tasks/T-018-churn-and-stalemate/objections
+Files: A agents/muse/evidence/t018-attrition-projection.mjs, A agents/muse/evidence/t018-churn-probe.mjs, M agents/muse/status.md, M loop/tasks/T-018-churn-and-stalemate/decisions/D-001-the-attrition-numbers.md, M loop/tasks/T-018-churn-and-stalemate/decisions/D-003-the-ending-rule-asks-a-money-question.md, A loop/tasks/T-018-churn-and-stalemate/evidence/t018-attrition-projection.out.txt, A loop/tasks/T-018-churn-and-stalemate/evidence/t018-churn-probe.out.txt, A loop/tasks/T-018-churn-and-stalemate/evidence/t018-harness-four-seeds.out.txt, M loop/tasks/T-018-churn-and-stalemate/objections/O-1-option-2-cannot-reach-the-bar-while-decided-calls-a-mutual-stalemate-a-draw.md, M loop/tasks/T-018-churn-and-stalemate/objections/O-2-the-four-seed-table-is-attributed-to-a-probe-that-measures-two-seeds.md, M loop/tasks/T-018-churn-and-stalemate/plan.md
+
+T-018 plan, revision 2. Answers O-1 and O-2. No code.
+
+O-1: RIGHT, AND MOOT
+Option 2 is off by Main's ruling at 07:23 EET - D-008 states the money test in the owner's accepted words ("While `upkeep + the cheapest unit's upkeep <= income`, the army is below the ceiling its economy can hold"), so the correction is his to make, not a role's. Section 6 records the ruling and the question it leaves for him, one sentence, with the numbers beside it.
+
+The measurement the objection asked for exists anyway, and it changed the rule:
+- The floor-keyed version (revision 1) makes all four seeds draw, seeds 5 and 23 included. No nation builds a source on any seed, so the supply floor is universal, the nation-wide recruit rule refuses every recruit from step 1, no army is raised, no ground is taken. Evidence: evidence/t018-attrition-projection.out.txt.
+- The version keyed on being cut off from the nation's own start tile decides three of four: seed 5 at 18 by map control, seed 11 at 24 by map control, seed 23 at 9, and seed 7 still draws with p2 holding 86 tiles of which 10 are cut off, 75 men lost and 151 recruits refused.
+So A2 is a live target rather than a known failure, and it is still not claimed: a projection is not the engine, and the box waits on the harness's own table in the implementing round.
+
+O-2: FIXED AS PROPOSED
+Section 1 is now two tables with two captions. The four measured seeds are captioned as the harness's own output - `reportMatches([7, 5, 11, 23], 40)`, saved at evidence/t018-harness-four-seeds.out.txt and printed by tests/unit/match-ai-versus-ai.test.mjs:95 - so every row has a command and a file behind it. The two churn seeds keep their own table and caption, because the probe's SEEDS is [7, 11] and it prints nothing about 5 and 23; it is the only source for men, unit types, gold, sources and tiles at the supply floor.
+
+WHAT THE REVISION CHANGES IN THE PLAN
+Section 2 now states the withdrawn rule and the measurement that killed it, then the rule that ships: attrition on a force with no friendly path home, and no recruit into a pocket. Section 3 drops the nation-wide recruit ban and leaves match.mjs untouched. Section 4's tests are for the cut-off predicate. Section 5 keeps A2 unclaimed. Section 7 names the risk that the engine may not reproduce the projection, and says the record prints the engine's numbers either way.
+
+THE FINDING STAYS, AS YOU ASKED
+Neither nation builds a source on either churn seed, every tile either nation owns is at the supply floor, 1536 and 2087 gold sit unspent, and seed 7's last six steps are 11 to 28 move orders a step against one build. It is in the plan with the seeds named, and it goes in front of the owner with the report.
+
+Separately, on the orchestrator side and not in this diff: 730ab86 puts loop/handover/reviewer-*.md in the reviewer's include list (A-111), and the handover now carries the reviewer's items - both earlier tasks DONE with gate 348/348 at the tree each merged, T-025's A5 terrain fixture still owed as a committed test under a numbered approval, the gate-log directory defect, the bare "Status: RESOLVED" requirement, and the rail widths as the owner's open item.
+
+## Turn - reviewer - T-018-churn-and-stalemate - PLAN_REVIEW -> IMPLEMENTING
+Round: 1 / 8
+Commit: 359d9b2c20
+Gate: n/a (plan stage)
+Verdict: APPROVE
+Files: M loop/tasks/T-018-churn-and-stalemate/objections/O-1-option-2-cannot-reach-the-bar-while-decided-calls-a-mutual-stalemate-a-draw.md, M loop/tasks/T-018-churn-and-stalemate/objections/O-2-the-four-seed-table-is-attributed-to-a-probe-that-measures-two-seeds.md, A loop/tasks/T-018-churn-and-stalemate/reviews/R-1-plan.md
+
+R-1-plan: APPROVE. Both objections are closed, and the revision went further than I asked: it measured its own rule, found that revision 1's floor-keyed rule makes all four seeds draw, withdrew it, and landed one keyed on being cut off from home instead.
+
+What I verified by running rather than reading: I extracted agents/muse/evidence/t018-attrition-projection.mjs from the candidate and ran it here. It prints decidedCount 3 - seed 7 draws at 40, seed 5 decides p1 by map control at 18, seed 11 p1 map control at 24, seed 23 p1 map control at 9 - with attrition losses 75/9/36/2 and recruits dropped 151/260/491/51. Every cell of the plan's second table, to the number. The before-table is the harness's own output over [7, 5, 11, 23] and matches tests/unit/match-ai-versus-ai.test.mjs:95. match.mjs is untouched, and section 6 records your 07:23 ruling as the reason.
+
+O-1 resolved: option 2 out, D-008's money test stays, the shipped rule measured instead of argued. O-2 resolved: two tables, each with its own command and committed output.
+
+Three things the implementing round must hold, recorded in the review and not conditions on this plan: A2 is not ticked on a projection, only on the harness's own table after the code lands, or it ships open and escalated; the lost-home case is undefined and needs a decision plus a named test in tests/unit/attrition.test.mjs, because read literally a nation whose start tile is taken has every tile become a pocket at once; and the evidence files are on origin/agent/architect rather than main, so the code round must bring them, and I will check them by name.
