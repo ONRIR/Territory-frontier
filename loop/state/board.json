@@ -2619,7 +2619,7 @@
     "T-020c-the-ai-asks-the-engine": {
       "id": "T-020c-the-ai-asks-the-engine",
       "state": "CHANGES_REQUESTED",
-      "round": 1,
+      "round": 2,
       "returnTo": "REVIEW",
       "history": [
         {
@@ -2694,14 +2694,58 @@
           "round": 1,
           "state": "CHANGES_REQUESTED",
           "branchHead": "7b692933b2bf442a607f7cd9b4fef440b4187fee"
+        },
+        {
+          "at": "2026-12-08T08:33:29.481Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 1,
+          "state": "REVIEW",
+          "branchHead": "287a73f8e8cac9d3e22ff31bbfb6ba001fc4c0fa"
+        },
+        {
+          "at": "2026-12-08T08:34:09.672Z",
+          "event": "review-base",
+          "base": "8e432883a0bfcabae7ced7b22baab13148d1176a",
+          "candidate": "287a73f8e8cac9d3e22ff31bbfb6ba001fc4c0fa"
+        },
+        {
+          "at": "2026-12-08T08:34:09.674Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 1,
+          "branchHead": "8e432883a0bfcabae7ced7b22baab13148d1176a"
+        },
+        {
+          "at": "2026-12-08T08:36:55.537Z",
+          "event": "review-base",
+          "base": "6f6afd5382497d8d9bd07b3f041879b9f91f5b63",
+          "candidate": "287a73f8e8cac9d3e22ff31bbfb6ba001fc4c0fa"
+        },
+        {
+          "at": "2026-12-08T08:36:55.537Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 1,
+          "branchHead": "6f6afd5382497d8d9bd07b3f041879b9f91f5b63"
+        },
+        {
+          "at": "2026-12-08T08:37:23.474Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 2,
+          "state": "CHANGES_REQUESTED",
+          "branchHead": "d0a20c96a41834edd263c0c50fc940fe684b9ec6"
         }
       ],
-      "candidate": "d3c4a01ef6cb1751f8d58043c1e695aeb1df9dc3",
-      "reviewBase": "e6ab254ccdca48921b69cd7a1d396d5c225df0f2",
+      "candidate": "287a73f8e8cac9d3e22ff31bbfb6ba001fc4c0fa",
+      "reviewBase": "6f6afd5382497d8d9bd07b3f041879b9f91f5b63",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-08T08:24:02.248Z",
-        "log": "loop/tasks/T-020c-the-ai-asks-the-engine/gate/gate-r0-architect.log",
+        "at": "2026-12-08T08:33:29.416Z",
+        "log": "loop/tasks/T-020c-the-ai-asks-the-engine/gate/gate-r1-architect.log",
         "summary": "pass=377 fail=0"
       }
     },

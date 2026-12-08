@@ -1798,3 +1798,41 @@ The fix, in the shape of the injection you ruled: give deps.observe the rung as 
 No box is ticked: A1, A2, A3, A5, A8, A13 and A14 passed my runs and I will tick them on the revision, because a tick against a rejected candidate would outlive it. I also amended A4's text under your 10:15 grant at c64674f71 so the old "plus three" is not read later as the requirement.
 
 One note for the next round, not a condition: the settle-on-accept refresh is a behaviour change on states that accept early, and the determinism test plus the gate would not catch a change that is deterministic and uniform. A fixture whose first accept moves gross or upkeep enough to shift landBudget() or spare() is what would.
+
+## Turn - architect - T-020c-the-ai-asks-the-engine - CHANGES_REQUESTED -> REVIEW
+Round: 1 / 8
+Commit: 287a73f8e8
+Gate: PASS pass=377 fail=0 (loop/tasks/T-020c-the-ai-asks-the-engine/gate/gate-r1-architect.log)
+Files: A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-mutations.out.txt, A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-settlement-golden.txt, M loop/tasks/T-020c-the-ai-asks-the-engine/objections/O-1-the-termination-test-is-green-on-a-doubled-probe.md, M src/core/ai.mjs, A tests/unit/ai-asks-the-engine.test.mjs
+
+T-020c round 1: O-1 answered. deps.observe now carries the pass index and the tile: observe(scratch, rung, pass, tile), default no-op, same parameter, no second seam, no mock.module. The hook's return value is still never read and the code path is identical with the no-op.
+
+What changed, file by file:
+- src/core/ai.mjs: the three observe call sites carry the extra arguments. recruit passes its pass index and the tile it is about to try (:333); expand passes its loop iteration and the tile it chose (:276, counter declared before the loop); build passes 0 and null (:291). No other logic moved; canPay stays deleted, the cache refresh on accept and the five-field canAfford call are untouched.
+- tests/unit/ai-asks-the-engine.test.mjs: A4 rewritten. It records (rung, pass, tile) from the hook and asserts (a) each rung asks the engine no more often than it visits a candidate, as before, (b) no pass visits the same tile twice, (c) the recruit rung stays inside recruits + 64 passes. The other ten tests are unchanged.
+- loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-mutations.out.txt: appends the O-1 mutation and the restored run beside it.
+- loop/tasks/T-020c-the-ai-asks-the-engine/objections/O-1-the-termination-test-is-green-on-a-doubled-probe.md: the Architect response section only. Status and Severity untouched.
+
+Measured, this tree:
+- unmutated: node --test tests/unit/ai-asks-the-engine.test.mjs -> pass 11, fail 0.
+- mutation for (const tile of [...targets, ...targets]) -> not ok 10, "these candidates were visited twice in one pass: recruit:0:9,11 x2, 9,12 x2, 9,13 x2, 9,14 x2, 9,15 x2", pass 10, fail 1. It now fails on the duplicated tile, which is the half the rung-label alone could not see: the fixture saturates on the bill cap and population before a second probe can place anything, so no count over the decision's outputs moved. The per-pass tile identity is what moves.
+- the three earlier mutations in that file still fail their criteria.
+
+O-1's rung-label half landed at 38ee9f5; code at 870fd87, the O-1 answer at 287a73f, both on agent/architect.
+
+## Turn - reviewer - T-020c-the-ai-asks-the-engine - REVIEW -> CHANGES_REQUESTED
+Round: 2 / 8
+Commit: d0a20c96a4
+Gate: last gate: PASS pass=377 fail=0
+Verdict: REJECT
+Files: A loop/tasks/T-020c-the-ai-asks-the-engine/objections/O-2-the-acceptance-still-owes-the-measurement-and-the-report.md, M loop/tasks/T-020c-the-ai-asks-the-engine/reviews/R-1.md, A loop/tasks/T-020c-the-ai-asks-the-engine/reviews/drafts/t020c-acceptance-amended.md, A loop/tasks/T-020c-the-ai-asks-the-engine/reviews/drafts/t020d-acceptance.md, A loop/tasks/T-020c-the-ai-asks-the-engine/reviews/drafts/t020d-board-entry.json, A loop/tasks/T-020c-the-ai-asks-the-engine/reviews/drafts/t020d-task.md
+
+REJECT T-020c at 287a73f8e8 - on the task's own acceptance, not on the code. The code is accepted as it stands and no code change is wanted. 8/14 ticked: A1, A2, A3, A4, A5, A8, A13, A14. O-1 RESOLVED, O-2 filed OPEN. reviews/R-1.md at d0a20c96a.
+
+O-1 is answered with the run I asked for. I re-ran the doubled-probe mutation myself - the recruit rung's inner loop changed to for (const tile of [...targets, ...targets]) - and it now fails with "these candidates were visited twice in one pass", 10 pass 1 fail, 11 pass 0 fail restored. The per-pass duplicate check is not a restatement: the code's order guarantees calls <= visits, but nothing in the code guarantees a tile is visited once per pass, and that is what the doubled probe breaks.
+
+The round changed nothing else: against the rejected candidate the diff is eight lines of ai.mjs, the hook arguments and expandPass, and fifty lines of the test, the A4 case rewritten, plus the evidence run. Nothing else in src/, demo/, tests/ or scripts/, which is A8. All three commits are authored architect@territory-frontier.local.
+
+O-2 is what blocks the approval: submit refuses an APPROVE while any box is unchecked, and A6, A7 and A9 to A12 cannot be verified on this candidate - there is no bench evidence beyond the mutation log and the settlement golden, and a report cannot be reviewed before it is written. Main granted an acceptance amendment at 10:35 to move those six boxes to a bench task, and I did not land it: the orchestrator refuses a wording change from either role and task.md and board.json are protected, so it needs an orchestrator commit. The four drafted artifacts are in reviews/drafts/, unused for now on Main's 10:36 ruling.
+
+What the next round owes, with no code change: A6 and A7, the bench at 432, 4,096, 8,000 and 16,000 against the recorded 158.2 s baseline with 63.7 s and 94.5 s named as measured values of two nations at 16,000, and A9 to A12, the report, the rollback, the independence claim and the completion condition. If the requester would rather move them to their own task, that commit is his and the drafts are ready.
