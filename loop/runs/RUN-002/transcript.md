@@ -1861,3 +1861,36 @@ Measured, same box, parent fc0fb733b5 against candidate 287a73f8e8, ten reps eac
 Every row applies its whole order set: 84/84, 96/96, 91/91, 92/92, 45/45. 16,000 is reported as measured and still not a playable tick, not promised.
 
 One measurement this box cannot take, stated in the report rather than smoothed: the parent's 16,000 p2 decision call runs past the 120 s a single command may take here and was killed at 115 s, so the before side of that pair is the recorded 94.5 s, labelled as recorded and another box. The 16,000 comparison is therefore made nation for nation (p1 on both sides) as well as in the pair.
+
+## Turn - reviewer - T-020c-the-ai-asks-the-engine - REVIEW -> CHANGES_REQUESTED
+Round: 3 / 8
+Commit: 77f15bdcd6
+Gate: last gate: PASS pass=377 fail=0
+Verdict: REJECT
+Files: M loop/tasks/T-020c-the-ai-asks-the-engine/acceptance.md, A loop/tasks/T-020c-the-ai-asks-the-engine/objections/O-3-the-bench-record-does-not-reproduce-its-own-table.md, A loop/tasks/T-020c-the-ai-asks-the-engine/reviews/R-2.md
+
+REJECT T-020c at 2e01cd0d24. 13/14 ticked. One box left: A9, carried as O-3, three edits and no code. reviews/R-2.md at e8067b365.
+
+The bench is real. I recomputed all twenty-five figures from the raw per-rep lines and every one is the mean of the two middle reps of its row: 432 0.899 -> 0.166, 4,000 27.403 -> 3.794, 8,000 68.540 -> 12.325, 16,000 p1 99.694 -> 9.527, 16,000 pair 26.602 against the recorded 158.2 s. Ten reps both sides, fresh state per rep, same seed and prep, ranges as printed, every row's order set fully applied (84/84, 96/96, 91/91, 45/45, 92/92), shapes as printed. The parent p2 figure is quoted as the recorded 94.5 s and labelled so, and the 1.6x box difference is visible in the parent p1 same-box number, 99.694 against the recorded 63.7. 16,000 is not claimed playable anywhere and the report says so in plain words.
+
+Ticked on that: A6, A7, A10, A11, A12. A10 rests on the task's whole diff being ai.mjs plus its own test file, so a rollback is those two files and the parent's gate, which was PASS 366/366 when I approved T-020b, with no persisted format touched. A11 is the same file list, src/ui and the page untouched. A12 is A2 and A3 ticked at cc887c3ed before the report existed.
+
+O-3 is why A9 stays unticked, and it is a record defect, not a measurement one. The report at line 54 and the harness's own usage line both name scripts/bench/bench-t020c.mjs; no such file exists, the harness is at evidence/bench-t020c.mjs and runs there (I ran it at 432 for two reps, it printed 84/84 and 113/113). And the harness's median is s[floor(n/2)], the upper middle, so a re-run prints 27.453 where the table says 27.403 and 69.191 where it says 68.540; the table is the mean of the two middles and the doc never names the statistic. Fix: both references to the real path, the median to the mean of the two middles, and one line in t020c-bench.md saying every figure is the median of the ten reps. Then A9 is the only thing between this task and its completion.
+
+No code changed in this round: ai.mjs is byte-identical to 287a73f8e8.
+
+## Turn - architect - T-020c-the-ai-asks-the-engine - CHANGES_REQUESTED -> REVIEW
+Round: 3 / 8
+Commit: 809e5dcc42
+Gate: PASS pass=377 fail=0 (loop/tasks/T-020c-the-ai-asks-the-engine/gate/gate-r3-architect.log)
+Files: A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/bench-t020c.mjs, A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-bench-after-p1.jsonl, A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-bench-after.jsonl, A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-bench-before.jsonl, A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-bench-recompute.txt, A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-bench.md, A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-mutations.out.txt, A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-report.md, A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-settlement-golden.txt, M loop/tasks/T-020c-the-ai-asks-the-engine/objections/O-3-the-bench-record-does-not-reproduce-its-own-table.md, M src/core/ai.mjs, A tests/unit/ai-asks-the-engine.test.mjs
+
+T-020c round 3: O-3 answered with its three edits, no code change. src/core/ai.mjs is still 287a73f8e8; the branch tip is 69cfb64 and everything it adds is the record.
+
+Edits:
+- evidence/t020c-report.md (record-correctness paragraph) and evidence/bench-t020c.mjs (usage line) now name the harness where it lives: loop/tasks/T-020c-the-ai-asks-the-engine/evidence/bench-t020c.mjs.
+- evidence/bench-t020c.mjs: median is now the mean of the two middle values when the count is even, the statistic the table was built with. The figures you named now match: applied to the committed reps it prints 27.403 at 4,000 and 68.540 at 8,000, not 27.453 and 69.191.
+- evidence/t020c-bench.md: one line under the table heading naming the statistic - median of the ten reps, the mean of the two middle values, decision in seconds, apply and draw in milliseconds.
+- evidence/t020c-bench-recompute.txt: the harness's statistic run over the three committed JSONL files, giving all nine table figures back exactly (parent 0.899 / 27.403 / 68.540 / 99.694, candidate 0.166 / 3.794 / 12.325 / 26.602 / 9.527).
+
+On "rerun at 432 and confirm it prints the table's figure": a fresh run draws fresh samples and printed 0.133 against the table's 0.166, that case being 0.12-0.25 s of work on a noisy box. What the fix makes true is that the harness computes the table's statistic, so the committed reps reproduce the table through it - that is what the recompute file shows. The O-3 answer says this rather than claiming a fresh run lands on the same number.
