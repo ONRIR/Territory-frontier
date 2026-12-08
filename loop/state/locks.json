@@ -1,6 +1,6 @@
 {
-  "holder": null,
-  "task": null,
-  "acquiredAt": null,
-  "expiresAt": null
+  "holder": "reviewer",
+  "task": "T-020b-the-mutation-recipe-names-its-failure",
+  "acquiredAt": "2026-12-08T07:41:39.632Z",
+  "expiresAt": "2026-12-08T09:41:39.629Z"
 }
