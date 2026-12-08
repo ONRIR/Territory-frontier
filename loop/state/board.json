@@ -1725,9 +1725,37 @@
           "state": "REVIEW",
           "round": 5,
           "branchHead": "fea9beed6b122c7b49fca7a94ba0afd8270cb025"
+        },
+        {
+          "at": "2026-12-08T02:46:35.275Z",
+          "event": "review-base",
+          "base": "07c15172d2c900677a6aab04cc25e49da07692f5",
+          "candidate": "dc3d4e7dedc53aaaaaf7bc4fc3b61b90fc639da3"
+        },
+        {
+          "at": "2026-12-08T02:46:35.279Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 5,
+          "branchHead": "07c15172d2c900677a6aab04cc25e49da07692f5"
+        },
+        {
+          "at": "2026-12-08T02:46:41.972Z",
+          "event": "review-base",
+          "base": "e9aab41f4b9bf657c26675a335be0c3790b28b8b",
+          "candidate": "dc3d4e7dedc53aaaaaf7bc4fc3b61b90fc639da3"
+        },
+        {
+          "at": "2026-12-08T02:46:41.972Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 5,
+          "branchHead": "e9aab41f4b9bf657c26675a335be0c3790b28b8b"
         }
       ],
-      "reviewBase": "fea9beed6b122c7b49fca7a94ba0afd8270cb025",
+      "reviewBase": "e9aab41f4b9bf657c26675a335be0c3790b28b8b",
       "escalation": {
         "reason": "round-cap",
         "at": "2026-12-08T01:12:16.587Z",
@@ -1943,9 +1971,9 @@
     },
     "T-025-the-resource-bar": {
       "id": "T-025-the-resource-bar",
-      "state": "PLAN_REVIEW",
-      "round": 0,
-      "returnTo": null,
+      "state": "CHANGES_REQUESTED",
+      "round": 1,
+      "returnTo": "PLAN_REVIEW",
       "history": [
         {
           "at": "2026-12-07T20:29:00.000Z",
@@ -1972,9 +2000,26 @@
           "round": 0,
           "state": "PLAN_REVIEW",
           "branchHead": "3c14afa4595455f343c8f4af4973dcf30676535c"
+        },
+        {
+          "at": "2026-12-08T02:46:49.795Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 0,
+          "branchHead": "412ade4ba921170e997e20d5b1f8e8bd93979f5b"
+        },
+        {
+          "at": "2026-12-08T02:48:39.784Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 1,
+          "state": "CHANGES_REQUESTED",
+          "branchHead": "7164b4ba610deb46b08994021e8d5891a37e3cec"
         }
       ],
-      "candidate": "3c14afa4595455f343c8f4af4973dcf30676535c"
+      "candidate": "3c14afa4595455f343c8f4af4973dcf30676535c",
+      "reviewBase": null
     },
     "T-020c-the-ai-asks-the-engine": {
       "id": "T-020c-the-ai-asks-the-engine",
