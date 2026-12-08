@@ -22,6 +22,25 @@ and `nationIncome` subtracts it while the settlement does not, and the card, the
 is the same shape as the double charge that survived nine tasks and the army's upkeep that went missing for a round: two
 places computing one number, agreeing by coincidence.
 
+## 1a. What this task does not make true, in the operator's words
+
+Main's scope ruling, 09:20 EET on 2026-12-08, after the reviewer read my M3 section against the drawing: the strip keeps its own
+arithmetic for this task. `src/ui/snapshot.mjs:167-176` builds the strip's deltas resource by resource - gold reads
+`income.income.gold`, food reads `income.income.food` only through the `foodIsCharged` special case, and the other six read
+`produced.yield[id]`, the gross yield. So a charge in `UPKEEP` for any resource but gold or food would be netted by
+`nationIncome` and by the settlement and still drawn gross on the strip. My M3 section claimed the drawn iron delta would match
+the settlement's; it would not, and the claim is withdrawn.
+
+**"One function owns the income" is true of the settlement and the card, and not of the strip.** The strip draws non-gold
+resources gross by design, and its food delta is net only because a hand-written exception asks the engine a question rather
+than deriving an answer. That makes the task's own title broader than what this round makes true. The honest title for what is
+landed here is *the settlement and the card read one home*; if the operator wants the title to hold as written, it needs the
+strip task below, and the sentence should not be softened to save the name.
+
+The strip's third home is drafted as its own task in
+`loop/tasks/T-020-one-function-owns-the-income/evidence/t020-strip-task-draft.md`, for the operator to place on the board. It is
+not part of this round.
+
 ## 2. The change
 
 One function call, in one branch:
@@ -59,10 +78,12 @@ and a factory, with `p1` at high tax, the same fixture shape T-019 established:
 1. **The settlement's report is the income function's answer.** One `end-step` command for `p1`, and the outcome's `income`
    is deep-equal to `nationIncome(...).income` computed on the state as it stood before the command - same keys, same values.
    The key-set comparison is the part that makes a future third charge a red test rather than a silent second home.
-2. **The drawing is the same number.** The strip's drawn gold delta (`data-resource="gold" data-part="delta"`) and drawn food
-   delta (`data-resource="food" data-part="delta"`) equal the settlement's reported `income.gold` and `income.food`. Both
-   readings are `<text>` nodes the drawing already carries, parsed with the round-trip guard T-019's test uses so a `1.2K`
-   suffix cannot be read as `12`.
+2. **The two drawn deltas that are net are the same number.** The strip's drawn gold delta
+   (`data-resource="gold" data-part="delta"`) and drawn food delta (`data-resource="food" data-part="delta"`) equal the
+   settlement's reported `income.gold` and `income.food`. Those two are the only strip deltas this task asserts, because they are
+   the only two the drawing derives from the income: the other six are drawn gross (`src/ui/snapshot.mjs:167-176`) and asserting
+   one of them would be asserting the third home is right. Both readings are `<text>` nodes the drawing already carries, parsed
+   with the round-trip guard T-019's test uses so a `1.2K` suffix cannot be read as `12`.
 3. **The ledger moved by it.** The gold balance moves by `income.gold` across the settlement, which is the third surface the
    original sentence was about.
 
@@ -87,8 +108,13 @@ run the same test twice:
 
 | shape under the third charge | expected | why |
 | --- | --- | --- |
-| the new shape - the settlement calls `nationIncome` | **passes**: the settlement subtracts the iron charge because the income function does, and the drawn iron delta matches it | the settlement derives its answer from the upkeep object |
-| the pre-T-020 shape - `nationYield` plus two charges by name | **fails**, naming both numbers: the settlement reports iron gross where the income function and the drawing report it net | the branch restates the object instead of reading it |
+| the new shape - the settlement calls `nationIncome` | **passes**: the settlement subtracts the iron charge because the income function does, and its report carries the key | the settlement derives its answer from the upkeep object |
+| the pre-T-020 shape - `nationYield` plus two charges by name | **fails**, naming both numbers: the settlement reports iron gross where the income function reports it net | the branch restates the object instead of reading it |
+
+**The run asserts the settlement-versus-`nationIncome` pair and the key set, and nothing about the strip** - Main's condition 2,
+and the reason is the ruling in section 1a: the strip draws iron gross whatever the settlement does, so an assertion on that chip
+would fail for a reason this task does not fix, and a reader would later take it as proof the strip is right. The evidence file
+records that decision with its reason beside the two runs, and the plan says it here so nobody has to reconstruct it.
 
 One run proves both halves: the old shape diverges under a charge it does not know, the new shape does not, and the difference
 is the third charge itself rather than something else - the evidence file prints both iron numbers and the upkeep row that
@@ -103,7 +129,7 @@ the next charge from becoming a silent second home.
 
 | box | what proves it |
 | --- | --- |
-| A1 | the settlement's income deep-equal to `nationIncome`'s for the same state (key set included), the drawn gold and food deltas equal to it, the ledger movement equal to it, M1 failing with both numbers named, and M3's two runs showing the old shape diverge under a third charge while the new one agrees; the refused branch's tests stay green because the branch is untouched |
+| A1 | the settlement's income deep-equal to `nationIncome`'s for the same state (key set included), the drawn gold and food deltas - the only two the drawing derives from the income - equal to it, the ledger movement equal to it, M1 failing with both numbers named, and M3's two runs showing the old shape diverge under a third charge while the new one agrees; the refused branch's tests stay green because the branch is untouched |
 
 ## 6. Risks
 
