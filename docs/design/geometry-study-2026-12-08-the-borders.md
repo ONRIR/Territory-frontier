@@ -10,9 +10,10 @@ doubled closing vertex fixed, which moved every per-nation byte figure and turne
 break-even; the corner claim restated as a property of the hex lattice rather than a corner rule; and the millisecond
 figures labelled as single runs that do not reproduce.
 
-**Where this file lives.** Main asked for it beside `docs/design/study-2026-12-07-where-the-cost-goes.md`. `docs/**` is
-outside the architect's write scope in this loop, so it is written here, in `agents/muse/`, and needs one move by whoever
-holds that scope. The content is final either way.
+**Where this file lives.** In `docs/design/`, beside `docs/design/study-2026-12-07-where-the-cost-goes.md`. It was
+written in `agents/muse/`, which is the architect's scope in this loop, and moved here by the reviewer on Main's
+instruction, together with the two scripts it cites, which stay at `agents/muse/evidence/` so every number below can be
+re-run from the tree alone.
 
 **Every number in this document is a run, and the script ships with it:**
 
