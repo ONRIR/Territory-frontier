@@ -142,7 +142,10 @@ test('boardDiffSummary says so when the two boards agree, and when neither can b
 
 test('the turn syncs from origin before it reads the board, and asks the guard before it merges', () => {
   const src = fs.readFileSync(new URL('../../loop/orchestrator.mjs', import.meta.url), 'utf8');
-  const turn = src.indexOf('function cmdTurn(role) {');
+  // A-101: the anchor is the function's name, not its signature. A-099 widened it to `cmdTurn(role, taskId = null)`
+  // and this check silently stopped reading anything; an assertion that it was found keeps a future rename honest.
+  const turn = src.indexOf('function cmdTurn(');
+  assert.ok(turn > 0, 'cmdTurn is not in the orchestrator, so this check would pass without reading anything');
   const syncCall = src.indexOf('syncFromOrigin();', turn);
   const read = src.indexOf('loadBoard();', turn);
   assert.ok(syncCall > turn && read > syncCall, 'cmdTurn reads the board before syncing from origin');
