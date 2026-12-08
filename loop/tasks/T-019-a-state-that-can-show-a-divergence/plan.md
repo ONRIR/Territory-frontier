@@ -118,10 +118,8 @@ paths (658, 764, 850, 1324) but not by `status` or `next`, which read `BOARD_PAT
 Tonight's case is exact: this worktree's `loop/state/board.json` said T-018 `REVIEW` while origin carried the landing commit that
 says `DONE`, so I held for a reviewer that had already finished.
 
-`cmdPacket()` at 603 reads the board the same way and has the same hole. Main named `status` and `next`; I propose including
-`packet` in the same commit because it is the same one-line change in the same shape and a packet built from a stale board is
-the same failure one step later - but it is named here as a proposal rather than folded in silently, since it widens what was
-asked for.
+`cmdPacket()` at 603 reads the board the same way and has the same hole. It was proposed for the same commit and Main ruled it
+out on 08:57: if the same hole bites there it comes back as its own small task, not folded into this one.
 
 **The change.** `status` and `next` call `syncFromOrigin()` before `loadBoard()`, the way `turn` does - the fetch, the
 local-only-state refusal, and the fast-forward. The display-only route of reading `origin/main:loop/state/board.json` is not
@@ -135,22 +133,28 @@ the temp root so the orchestrator's own `ROOT` is the clone.
 
 **The protocol line**, in `loop/README.md` under the command table: a worktree's board is a cache, origin/main is the board.
 
-**What this needs before it can be committed, and it is not mine to settle.** Three files sit outside
-`.roles.architect.include` (`loop/config.json`): `loop/orchestrator.mjs`, `loop/lib/**` and `loop/README.md`. Two of them,
-`loop/orchestrator.mjs` and the config, are also in `protectedPaths`, so each needs an approvals entry naming the exact paths -
-the shape A-111 already has for the reviewer's include list. The options:
+**What this needs before it can be committed, and the ruling on it.** Three files sit outside `.roles.architect.include`
+(`loop/config.json`): `loop/orchestrator.mjs`, `loop/lib/**` and `loop/README.md`. Two of them, `loop/orchestrator.mjs` and the
+config, are also in `protectedPaths`, so each needs an approvals entry naming the exact paths - the shape A-111 already has for
+the reviewer's include list.
 
-1. **The operator lands the runtime change itself** (orchestrator, README, the config if it widens anything), and I write the
-   test and the evidence. This is what I recommend: an architect that can edit the file that decides whose turn it is, runs the
-   gate and merges the branch is a conflict of interest in the machinery that judges it, and one round's convenience is a poor
-   reason to create it permanently.
-2. The operator widens `.roles.architect.include` for this commit - a config change with its own approvals entry, the way A-111
-   widened the reviewer's - and I land all of it. It works, but the widening outlives the task unless something narrows it
-   again, and nothing here would.
-3. I write the patch as `loop/tasks/T-019-.../evidence/t019-status-sync.patch` and the operator applies it.
+Main ruled at 08:57 EET on 2026-12-08: **the architect lands nothing in `loop/orchestrator.mjs`.** The machinery commit goes to
+the reviewer - `cmdStatus` and `cmdNext` calling `syncFromOrigin()`, the test that reproduces tonight's case, and the protocol
+line in `loop/README.md`, in one separately revertable commit - and the test for it is the reviewer's to write, not mine. The
+reason is the one the options below were weighed on: a role that edits the file deciding whose turn it is, running the gate and
+merging the branch is judging its own case. `cmdPacket` was proposed for the same commit and is **not** taken now; if the same
+hole bites there it comes back as its own small task.
 
-The commit split is the same under any of the three: one commit for the orchestrator fix, its test and the README line, and a
-separate commit for T-019's feature work, so the fix reverts without touching the feature.
+So this plan carries no work item for the fix. What it carries is the evidence for it: tonight's case, the two functions and the
+line numbers, and the shape of the test the reviewer can start from. T-019's own feature work is unaffected and is what the rest
+of this plan describes.
+
+For the record, the options weighed before the ruling:
+
+1. The operator lands the runtime change itself. **Ruled: this, in the reviewer's hands.**
+2. The operator widens `.roles.architect.include` for one commit, with its own approvals entry the way A-111 widened the
+   reviewer's. Workable, but the widening outlives the task unless something narrows it again, and nothing here would.
+3. The patch written as `loop/tasks/T-019-.../evidence/t019-status-sync.patch` for the operator to apply.
 
 ## 7. Risks
 
