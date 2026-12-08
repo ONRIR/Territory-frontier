@@ -1354,14 +1354,14 @@
     },
     "T-017b-the-page-listens-and-plays": {
       "id": "T-017b-the-page-listens-and-plays",
-      "state": "REVIEW",
+      "state": "DONE",
       "round": 5,
       "returnTo": "REVIEW",
       "candidate": "dc3d4e7dedc53aaaaaf7bc4fc3b61b90fc639da3",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-08T04:48:43.393Z",
-        "log": "loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-r5-reviewer.log",
+        "at": "2026-12-08T04:53:26.717Z",
+        "log": "loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-r5-main-skipped.log",
         "summary": "pass=348 fail=0"
       },
       "history": [
@@ -1774,7 +1774,8 @@
         "reason": "round-cap",
         "at": "2026-12-08T01:12:16.587Z",
         "round": 4
-      }
+      },
+      "mergedSha": "4c354d1078894489aa40b87a0246093f63d69b8f"
     },
     "T-021-the-feel-of-the-two-games": {
       "id": "T-021-the-feel-of-the-two-games",

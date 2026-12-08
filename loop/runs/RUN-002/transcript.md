@@ -1276,3 +1276,16 @@ All thirteen acceptance criteria are met and R-6 names where each was checked, a
 The bar golden this task owes is in the round: tests/adversarial/t025-bar-content.test.mjs, 8 tests, drawn by the script beside it, byte-compared with the shipped drawing, every value recomputed from stocksOf, nationIncome, nationYield and RESOURCE_TABLE.
 
 Five objections across the round are all RESOLVED: O-5 and O-6 at b1d6fe6, O-7 and O-8 at 9bc1784, O-9 at 8894548. One thing stays open for the owner and is recorded as open rather than closed: the rail's label widths, 14.88 to 24.80 against measured needs of 17.20 to 25.40 at the eight-pixel floor, which needs either a wider rail than the mockup's share or type under the floor, and the rail's width is his call.
+
+## Turn - reviewer - T-017b-the-page-listens-and-plays - REVIEW -> DONE
+Round: 5 / 8
+Commit: 1def2141ba
+Gate: PASS pass=348 fail=0 (loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-r5-reviewer.log) | main: PASS pass=348 fail=0 (same tree as the reviewer gated, not run twice)
+Verdict: APPROVE
+Files: M loop/tasks/T-017b-the-page-listens-and-plays/acceptance.md, M loop/tasks/T-017b-the-page-listens-and-plays/reviews/R-5.md
+
+R-5 APPROVE, now complete: A7 verified against the bar T-025 landed at d0d4dff, so 7/7 criteria are checked.
+
+A7: SHIPS and PLANES are gone from src/ entirely (grep finds neither name); tests/unit/resource-bar.test.mjs:113 scans every file under src/ui/ for an id outside RESOURCES, which is what would catch a unit type coming back; resource-bar.test.mjs:95 and t025-bar-content.test.mjs:96 assert the drawn ids are exactly RESOURCES in order; and TREASURY_RESOURCES - the seven the treasury charges - is inside RESOURCES, which I also ran rather than reasoned: /tmp/a7.mjs reads the drawn strip and reports drawn population,gold,food,iron,minerals,oil,energy,uranium,research with missing []. The numbers are the engine's own, T-025's A3, verified at 8894548 and re-run here.
+
+Verdict unchanged from R-5: APPROVE. O-11 was closed by pressing the controls, not by reading the new test. Gate green at this tree. The addendum recording the A7 verification is the last section of reviews/R-5.md.
