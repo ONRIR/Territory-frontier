@@ -2159,6 +2159,14 @@
           "role": "architect",
           "state": "IMPLEMENTING",
           "summary": "pass=327 fail=3"
+        },
+        {
+          "at": "2026-12-08T04:01:08.327Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 4,
+          "state": "REVIEW",
+          "branchHead": "b1d6fe6f41702a1357fecc0b754a9374b73342dd"
         }
       ],
       "candidate": "b1d6fe6f41702a1357fecc0b754a9374b73342dd",
