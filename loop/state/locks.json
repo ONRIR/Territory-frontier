@@ -1,6 +1,6 @@
 {
-  "holder": null,
-  "task": null,
-  "acquiredAt": null,
-  "expiresAt": null
+  "holder": "reviewer",
+  "task": "T-020-one-function-owns-the-income",
+  "acquiredAt": "2026-12-08T07:26:07.519Z",
+  "expiresAt": "2026-12-08T09:26:07.515Z"
 }
