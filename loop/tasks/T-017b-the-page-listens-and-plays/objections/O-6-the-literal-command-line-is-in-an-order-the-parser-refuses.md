@@ -1,6 +1,6 @@
 # O-6 - the literal command line in D-002 and the plan is in an order the parser refuses
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 2
 Target: plan
@@ -31,3 +31,17 @@ Proposed fix: write the line in the parser's order in both places - `move <playe
 <unit> <count>`, example `move P1 3,4 5,6 infantry 12` - and say that the test builds the command through `commandLine`
 and asserts the string `parseCommandLine` gives back, so the record and the engine cannot drift apart again. Add that
 round trip as one line of the test: build, serialise, parse, compare.
+
+## Reviewer verification
+
+Closed by me at `1dd74d80f5`, by running the round trip rather than reading it. `plan.md` step 4 and D-002 now carry
+`recruit <playerId> <tile.q>,<tile.r> <unit> <count>`, and the `move` line that stood in the record is in the parser's
+order too. At this candidate:
+
+    commandLine({ type: 'recruit', playerId: 'P1', tile: { q: 3, r: 4 }, unit: 'infantry', count: 12 })
+      -> recruit P1 3,4 infantry 12
+    parseCommandLine('recruit P1 3,4 infantry 12')
+      -> { type: 'recruit', playerId: 'P1', tile: { q: 3, r: 4 }, unit: 'infantry', count: 12 }   equal: true
+
+The stale "row list" sentence is gone from step 4. The test the plan describes builds the command, serialises it,
+parses it back and compares, which is the fix this objection asked for.
