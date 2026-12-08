@@ -31,6 +31,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { matchesAny, netExcludedEdits, ownExcludedEdits, scopeViolations } from './lib/scope-attribution.mjs';
+import { pickTaskForRole } from './lib/turn-order.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -172,15 +173,18 @@ function loadBoard() {
 const saveBoard = (b) => writeJson(BOARD_PATH, b);
 const roleOwner = (state) => ROLE_NAMES.find((r) => CFG.roles[r].states.includes(state)) || null;
 
-function activeTask(board) {
-  const ids = Object.keys(board.tasks).sort();
-  const live = ids.find((id) => !['DONE', 'ESCALATED'].includes(board.tasks[id].state));
-  if (!live) {
-    die(ids.length === 0
-      ? 'No tasks on the board. Add loop/tasks/<id>/task.md and acceptance.md first.'
-      : 'Every task is DONE or ESCALATED. Add the next task, or settle the escalated one with `orchestrator resolve`.');
-  }
-  return board.tasks[live];
+/**
+ * The task a turn belongs to (A-099, Main's 04:37 decision on 2026-12-08).
+ *
+ * With a role, the lowest-sorted live task **that role owns** - so a live task waiting on the other role cannot block
+ * it, which is what deadlocked T-025 behind T-017b on 2026-12-08. Without a role, the lowest-sorted live task, which is
+ * what `status`-style callers want. The rule itself lives in `lib/turn-order.mjs` so the regression test can reproduce
+ * the deadlocked board without a repository.
+ */
+function activeTask(board, role = null) {
+  const picked = pickTaskForRole({ tasks: board.tasks, role, ownerOf: roleOwner });
+  if (picked.error) die(picked.error);
+  return board.tasks[picked.id];
 }
 
 /* ------------------------------------------------------------------ locks */
@@ -579,7 +583,7 @@ function cmdNext() {
 function cmdPacket(role) {
   if (!CFG.roles[role]) die(`Unknown role "${role}".`);
   const board = loadBoard();
-  const task = activeTask(board);
+  const task = activeTask(board, role);
   const owner = roleOwner(task.state);
   const acc = readAcceptance(task.id);
   const remote = git(['config', '--get', 'remote.origin.url'], ROOT, { allowFail: true });
@@ -628,12 +632,16 @@ function cmdPacket(role) {
   console.log(L.join('\n'));
 }
 
-function cmdTurn(role) {
+function cmdTurn(role, taskId = null) {
   if (!CFG.roles[role]) die(`Unknown role "${role}". Roles: ${ROLE_NAMES.join(', ')}`);
   syncFromOrigin();
 
   const board = loadBoard();
-  const task = activeTask(board);
+  const picked = pickTaskForRole({
+    tasks: board.tasks, role, ownerOf: roleOwner, taskId,
+  });
+  if (picked.error) die(picked.error);
+  const task = board.tasks[picked.id];
   const owner = roleOwner(task.state);
   if (owner !== role) {
     die(`Refused: it is not ${role}'s turn.\nTask ${task.id} is ${task.state}; the turn belongs to ${owner || 'nobody (a human decides)'}.`);
@@ -735,7 +743,7 @@ function cmdRevise(role, opts) {
   syncFromOrigin();
 
   const board = loadBoard();
-  const task = activeTask(board);
+  const task = activeTask(board, role);
   if (task.state !== 'PLAN_REVIEW' && task.state !== 'REVIEW') {
     die(`Refused: ${task.id} is ${task.state}; a revision is only for a submission awaiting review.`);
   }
@@ -821,7 +829,7 @@ function cmdSubmit(role, opts) {
   syncFromOrigin();
 
   const board = loadBoard();
-  const task = activeTask(board);
+  const task = activeTask(board, role);
   const owner = roleOwner(task.state);
   if (owner !== role) die(`Refused: ${role} has nothing to submit; ${task.id} is ${task.state} and belongs to ${owner || 'a human'}.`);
 
@@ -1405,7 +1413,7 @@ try {
     case 'status': cmdStatus(); break;
     case 'next': cmdNext(); break;
     case 'packet': cmdPacket(arg0); break;
-    case 'turn': cmdTurn(arg0); break;
+    case 'turn': cmdTurn(arg0, typeof opts.task === 'string' ? opts.task : null); break;
     case 'submit': cmdSubmit(arg0, opts); break;
     case 'revise': cmdRevise(arg0, opts); break;
     case 'release': cmdRelease(arg0); break;
@@ -1420,7 +1428,7 @@ try {
   status                      board, lock, open objections, acceptance progress
   next                        who is due next (for a scheduler)
   packet <role>               the handoff packet for a separate agent: facts, no reasoning
-  turn <role>                 take the lock, sync the worktree, print the brief
+  turn <role> [--task <id>]   take the lock, sync the worktree, print the brief (a role's own live task by default)
   submit <role> --message     validate the turn, run the gate, advance the state
   revise <role> --message     replace a candidate that is still in review, before the reviewer's turn
   release <role>              give the turn back without submitting
