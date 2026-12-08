@@ -1312,10 +1312,10 @@
     },
     "T-018-churn-and-stalemate": {
       "id": "T-018-churn-and-stalemate",
-      "state": "CHANGES_REQUESTED",
+      "state": "PLAN_REVIEW",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "934a1334f45229ff95d0a3bf3a872b68116498ee",
+      "candidate": "48c63be7b6c7c52cc55c9745724d2a253b269e3a",
       "gate": null,
       "history": [
         {
