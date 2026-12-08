@@ -143,10 +143,13 @@ export const GLYPHS = {
   drum: (b) => `M ${at(b, 0.16, 0.06)} L ${at(b, 0.84, 0.06)} L ${at(b, 0.84, 0.94)} L ${at(b, 0.16, 0.94)} Z `
     + `M ${at(b, 0.16, 0.32)} L ${at(b, 0.84, 0.32)} L ${at(b, 0.84, 0.42)} L ${at(b, 0.16, 0.42)} Z `
     + `M ${at(b, 0.16, 0.6)} L ${at(b, 0.84, 0.6)} L ${at(b, 0.84, 0.7)} L ${at(b, 0.16, 0.7)} Z`,
-  /** A nucleus with one orbit ring: uranium. */
-  atom: (b) => `M ${at(b, 0.5, 0.4)} A 0.1 0.1 0 1 0 ${at(b, 0.5, 0.6)} A 0.1 0.1 0 1 0 ${at(b, 0.5, 0.4)} Z `
-    + `M ${at(b, 0.5, 0.5)} m -0.5,0 a 0.5 0.2 0 1 0 1,0 a 0.5 0.2 0 1 0 -1,0 Z `
-    + `M ${at(b, 0.5, 0.5)} m -0.5,0 a 0.5 0.2 0 1 0 1,0 a 0.5 0.2 0 1 0 -1,0 Z`,
+  /** A trefoil: a nucleus with three petals around it, filled, so it reads at 12 pixels - uranium. The first version
+   * drew two orbit rings as filled ellipses covering the box, and evenodd cancelled them into each other, leaving a
+   * nucleus 1.2 pixels wide that read as a speck in the browser render at both sizes. */
+  atom: (b) => `M ${at(b, 0.5, 0.36)} A 0.14 0.14 0 1 0 ${at(b, 0.5, 0.64)} A 0.14 0.14 0 1 0 ${at(b, 0.5, 0.36)} Z `
+    + `M ${at(b, 0.5, 0)} L ${at(b, 0.35, 0.24)} L ${at(b, 0.65, 0.24)} Z `
+    + `M ${at(b, 0.933, 0.75)} L ${at(b, 0.8, 0.5)} L ${at(b, 0.65, 0.76)} Z `
+    + `M ${at(b, 0.067, 0.75)} L ${at(b, 0.35, 0.76)} L ${at(b, 0.2, 0.5)} Z`,
   /** A conical flask with a neck: research. */
   flask: (b) => `M ${at(b, 0.38, 0)} L ${at(b, 0.62, 0)} L ${at(b, 0.62, 0.36)} L ${at(b, 0.95, 0.9)} `
     + `L ${at(b, 0.95, 1)} L ${at(b, 0.05, 1)} L ${at(b, 0.05, 0.9)} L ${at(b, 0.38, 0.36)} Z`,
