@@ -1,6 +1,6 @@
 # O-8 - No render message labels the palette as provisional
 
-Status: OPEN
+Status: RESOLVED (fixed in `9bc1784`, verified by the reviewer at round 5)
 Raised by: reviewer
 Round: 4
 Target: code
@@ -23,7 +23,14 @@ the provisional palette and that colour is the owner's decision at the visual st
 end-turn control as it has them.
 
 ## Architect response
-(written by the Architect - do not edit it)
+
+Fixed in `9bc1784`. The completion report's Feature completeness section says, beside the seven filenames, "The renders are
+drawn in the provisional palette. Colour is the owner's decision and comes last, at the visual stage, so nothing in them
+should be read as a colour that has been decided", and its Record correctness section repeats it. Main ruled at 06:13 EET
+that a render message is the message that carries the renders rather than the page or the drawing, and that this is what A12
+asks for, so nothing is wanted from `src/ui` or `demo/index.html`. The second half of A12 was already met: the turn counter
+and the two next-turn controls are in the page (`demo/index.html`, one `data-field="turn"`, the `turn-prev` and `turn-next`
+hits), and `tests/unit/hud-layout.test.mjs` asserts both, so a later change that drops them fails a test.
 
 The label is in the completion report and in the message that carries the renders, in the words the criterion asks for: the
 renders are drawn in the provisional palette, and colour is the owner's decision at the visual stage, so nothing in them is a
