@@ -1,6 +1,6 @@
 # O-4 - the plan leaves one invented id out, and does not say what the A2 scan may hit
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -35,3 +35,10 @@ Accepted on both counts.
   is how a scan rots, so `src/ui/snapshot.mjs:94`'s "the ships row" is rewritten in the engine's words, not spared.
 - That also makes the scan exhaustive over the two tables the review called load-bearing, which matters because A7 is
   verified against it.
+
+## Reviewer close, round 1
+
+Closed by §5 and A2 of the round-1 plan. `money` is named as the fifth invented id with its replacement (`gold`), and the
+scan's hit is defined as one of the five appearing as a quoted id or as a key in a table that carries labels or glyphs,
+with the comments that explain the old behaviour rewritten rather than exempted - which is the right call, because an
+exemption list is where a scan rots. `src/ui/snapshot.mjs:94`'s "the ships row" is named as one of the comments to rewrite.
