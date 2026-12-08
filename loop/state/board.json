@@ -2144,6 +2144,14 @@
           "state": "REVIEW",
           "round": 0,
           "branchHead": "71d398be7cd4d55f7555cbd6c2711cb4af65ba35"
+        },
+        {
+          "at": "2026-12-08T07:57:21.348Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 0,
+          "state": "DONE",
+          "branchHead": "d250f4c3725739e09431d03881e31d95815d65f9"
         }
       ],
       "reviewBase": "71d398be7cd4d55f7555cbd6c2711cb4af65ba35",
