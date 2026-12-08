@@ -44,10 +44,10 @@ node agents/muse/evidence/t021-criteria.mjs             # the criteria the chang
   **55.9 µs** at the median. Two settlements a step, one per nation.
 - **A force is an exact integer on a tile.** `recruit` and `move` take a `count` that must be a positive integer
   (`src/core/commands.mjs:64-71`). Measured: **1190 stack observations** over the match, the largest stack 95 men.
-- **A move teleports.** `move` (`src/core/army.mjs:141`) resolves its fight inside the command; the men are on the
+- **A move teleports.** `move` (`src/core/army.mjs:149`) resolves its fight inside the command; the men are on the
   destination tile before the command returns.
 - **The map draws no force at all.** `src/render/scene.mjs` and `src/ui/draw.mjs` do not mention units. The card prints
-  one total (`src/ui/snapshot.mjs:158`); at tick 12 the measured state is 83 men of p1 in 20 stacks on 20 tiles, and not
+  one total (`src/ui/snapshot.mjs:199`); at tick 12 the measured state is 83 men of p1 in 20 stacks on 20 tiles, and not
   one of those stacks is drawn on the map.
 - **One redraw, measured.** At 393x852 a full screen is a **201,333 byte** SVG string built in **23.35 ms** at the
   median (201,277 bytes at 844x390). That number decides question 7, and it is not the simulation.
@@ -72,7 +72,7 @@ not reopen it.
 | file | call site | change |
 | --- | --- | --- |
 | `src/core/clock.mjs` (new) | - | `TICKS_PER_SECOND = 10`, `TICKS_PER_STEP = 300`, the settlement window, march arrivals |
-| `src/core/simulation.mjs` | `step()` at :111, the `end-step` branch at :81-103 | `advance({ state, commands, ticks })` becomes the primitive; `step()` becomes `advance` over one step so the harness and every existing scenario test keep working; the economy is reached from the clock |
+| `src/core/simulation.mjs` | `step()` at :111, the `end-step` branch at :82 | `advance({ state, commands, ticks })` becomes the primitive; `step()` becomes `advance` over one step so the harness and every existing scenario test keep working; the economy is reached from the clock |
 | `src/core/commands.mjs` | `validateCommand` :64 | commands carry `at`, the tick they were issued on; a command naming an earlier tick is refused |
 | `src/core/economy.mjs` | `stepEconomy` | called at the step boundary from the clock instead of from the command |
 | `src/core/match.mjs` | :104, `STEP_LIMIT` | the harness's loop becomes a clock loop; the limit becomes match time |
@@ -107,7 +107,7 @@ log now carries the tick each command was issued on.
 - **The log line changes shape**: `move p1 5,16 5,17 infantry 50%` in place of a count. `COMMAND_TOKENS`, `KEYS`,
   `commandLine` and `parseCommandLine` move together, and a line carrying both a count and a share is refused rather
   than read one way.
-- **Files:** `src/core/commands.mjs`, `src/core/army.mjs` (the `move` resolution at :141), `src/core/commandlog.mjs`,
+- **Files:** `src/core/commands.mjs`, `src/core/army.mjs` (the `move` resolution at :149), `src/core/commandlog.mjs`,
   `src/ui/snapshot.mjs`. **Criteria:** T-011 A3 (the log round-trips through its own serialisation).
 
 ### 2.3 Growth with territory and resources, and why a cap cannot throttle it
