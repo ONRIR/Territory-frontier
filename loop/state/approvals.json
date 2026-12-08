@@ -1518,6 +1518,19 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 05:26 EET",
       "note": "Main at 05:26 EET on 2026-12-08, two rulings in one entry. (1) The card's height share: re-baseline to 0.2872 with the three-point tolerance untouched, and record it as a superseded entry beside the mockup's own figure rather than by overwriting the mockup constant - 'a test that quietly redefines the mockup to match the build is the same quiet wrong number in a different file'. The strip share, re-baselined at A-094 and A-105, is recorded the same way, so MOCKUP is once again the mockup's own numbers throughout. (2) The T-016 chip assertion, which A-105's selector fix exposed as asserting a rule the design no longer has: replace the movement assertion with the two properties that still hold and still matter - the selection decides whose deltas the bar draws, and a settlement by a nation that is not selected leaves the selected nation's drawn deltas unchanged - and name the test for why the old reading could not survive. Nothing else in either file, no tolerance relaxed, no assertion weakened into something that passes trivially."
+    },
+    {
+      "id": "A-107",
+      "kind": "protected-path change",
+      "date": "2026-12-08",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "tests/unit/hud-draw.test.mjs",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 05:30 EET",
+      "note": "Main at 05:30 EET on 2026-12-08, after the reviewer read the portrait render and found the rail's five labels drawn at textLength 3.00 at 393x852: add the test that would have caught it. This entry covers the one test file the assertion lives in and nothing else. The assertion is the class rule Main asked for - no drawn text anywhere is under six pixels wide, at every viewport the suite draws - with single digits exempted because they are legitimately narrow (the reviewer's own scan found only single digits besides the rail). The code that satisfies it is in the candidate round, not in this commit."
     }
   ]
 }
