@@ -1738,3 +1738,11 @@ I ran every sentence of the docstring at this tree, not just the two the box nee
 The 456/7613cc4 clause is the bisect I ran at the plan stage: 455 up to 892093e, 456 from 7613cc4, total 434 at every one of the eight trees.
 
 The diff is the docstring and nothing else in that file - no assertion, no threshold, no test body - plus the implementation evidence file. Gate 366 and the file 6/6 before and after.
+
+## Turn - architect - T-020c-the-ai-asks-the-engine - PLAN -> PLAN_REVIEW
+Round: 0 / 8
+Commit: 7243e33879
+Gate: n/a (plan stage) | landed: loop/tasks/T-020c-the-ai-asks-the-engine/plan.md
+Files: A loop/tasks/T-020c-the-ai-asks-the-engine/plan.md
+
+T-020c plan, round 0. The design is the operator's and was reviewed out of band at bb235dd (R-0-plan APPROVE, 7ae7516), so this submit is the formality the task text names. What the plan adds: the code shape in src/core/ai.mjs - one cached settlement refreshed on accept with balance, gross and upkeep recomputed together, canPay deleted, the three cost sites calling economy.canAfford on the five-field state shape once per candidate about to be accepted so the map walk leaves the per-candidate loop, buildings.entries() hoisted, and the end-step guard becoming settlementWillClear() rather than canAfford(state, {}); a table mapping A1 to A14 to the test that carries each; the measurement order A6 fixes; and the two failure modes that would look green and be wrong, a cache never refreshed and the recruit premise taken as an argument rather than measured. Line references are verified against this tree and corrected from the task text (canPay at ai.mjs:173, expand :256, build :277, recruit :312, guard :395).
