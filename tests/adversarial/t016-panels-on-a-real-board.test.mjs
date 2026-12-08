@@ -214,23 +214,52 @@ for (const viewport of VIEWPORTS) {
     assert.equal(chrome, 4, `the drawing has ${chrome} rects outside every panel where the overlay draws 4`);
   });
 
-  test(`T-016 (${where}): the chip prints the movement, not the forecast, at a tax level the demo does not use`, () => {
+  test(`T-016 (${where}): the bar reports the selected nation's numbers, so another nation's settlement does not speak for it`, () => {
     const state = richState();
     const forecast = demoScreen({ state, viewport }).svg;
     const chip = (svg) => [...svg.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)]
       .filter((m) => m[1].includes('data-resource="gold" data-part="delta"'))
       .map((m) => m[2]);
+    const deltas = (svg) => [...svg.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)]
+      .filter((m) => m[1].includes('data-part="delta"'))
+      .map((m) => `${/data-resource="([a-z]+)"/.exec(m[1])[1]}=${m[2]}`).join(' ');
     assert.equal(chip(forecast).length, 1, 'the screen draws no gold chip delta');
     const drawnForecast = chip(forecast)[0];
     assert.notEqual(drawnForecast, formatDelta(0), 'the forecast is 0 on this board, so it could not tell the two readings apart');
 
+    // A-106, Main at 05:26 on 2026-12-08. The reading this test used to carry was that a chip prints a movement
+    // rather than the forecast, so another nation settling could not make it lie. T-025's A4 and D-004 make every delta
+    // a per-turn estimate, and the engine defines gold's estimate as the settlement's own net, so that reading has no
+    // meaning now and this test stops pretending to check it. What still holds, and still matters, is whose numbers the
+    // bar carries - so the two properties below replace it, and this test is named for them.
+
+    // (1) The selection decides whose numbers these are: two nations on different tax levels draw different deltas.
+    const other = demoScreen({ state: richState(), viewport, selected: { playerId: 'p2' } }).svg;
+    assert.notEqual(deltas(other), deltas(forecast),
+      'two nations on different taxes drew the same deltas, so the bar is not reporting the selected nation');
+
+    // (2) A settlement by a nation that is not selected leaves the selected nation's deltas exactly as they were.
+    // Before A-106 the movement override fired for any nation's settlement and replaced p1's forecast with p2's
+    // movement of zero - the lie the old assertion could not see, because it asserted that zero.
     const goldBefore = state.ledger.balanceOf('p1');
     const after = demoScreen({ state, viewport, commands: [{ type: 'end-step', playerId: 'p2' }] });
     const settled = after.outcomes.find((entry) => entry.type === 'end-step' && entry.playerId === 'p2');
     assert.ok(settled && settled.ok, 'p2 did not settle, so this board does not discriminate');
     assert.equal(after.state.ledger.balanceOf('p1'), goldBefore, 'p1 moved gold, so this board cannot tell the two readings apart');
-    assert.equal(chip(after.svg)[0], formatDelta(0),
-      `the chip printed ${chip(after.svg)[0]} for a nation whose balance did not move while another nation settled`);
+    assert.equal(deltas(after.svg), deltas(forecast),
+      "another nation's settlement changed the deltas the bar reports for the selected nation");
+
+    // (3) The selected nation's own settlement prints that settlement's movement. It cannot be asserted to *change* the
+    // number: the engine defines gold's estimate as the settlement's net, so on a clean settlement they are the same
+    // number by construction. The identity is the honest assertion, and it still fails if the chip prints another
+    // nation's movement, or a stale one.
+    const own = richState();
+    const ownBefore = own.ledger.balanceOf('p1');
+    const ownAfter = demoScreen({ state: own, viewport, commands: [{ type: 'end-step', playerId: 'p1' }] });
+    assert.ok(ownAfter.outcomes.some((entry) => entry.ok && entry.type === 'end-step' && entry.playerId === 'p1'),
+      'p1 did not settle, so this board does not discriminate');
+    assert.equal(chip(ownAfter.svg)[0], formatDelta(ownAfter.state.ledger.balanceOf('p1') - ownBefore),
+      "the gold chip does not print the movement the selected nation's own settlement made");
 
     const refused = demoScreen({ state: richState(), viewport, commands: [{ type: 'build', playerId: 'p1', tile: { q: 0, r: 0 }, building: 'fortress' }] });
     assert.ok(refused.refused.length > 0, 'the build was accepted, so this is not the refused-command case');

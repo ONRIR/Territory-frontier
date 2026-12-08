@@ -1504,6 +1504,20 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 05:24 EET",
       "note": "Main at 05:24 EET on 2026-12-08, after the architect reported T-025's candidate gate red with four failures, all in the reviewer's own files, and asked for a ruling: authorised the architect to change these two files in tests/adversarial and only these two, for three stale references and nothing else - (1) the strip's height share in MOCKUP, 0.1538 to 0.2308, because T-025's bar needs a second chip row for the engine's nine resources and 90/390 = 0.2308, with the three-point tolerance untouched; (2) the layoutHud call in 'A5: nine nations draw exactly eight rows', which draws a nine-row snapshot without passing the row set that A-102 point 2 made an input to the strip; (3) the data-resource selector in the T-016 chip test, which still said money where the engine's id is gold and A2 forbids money anywhere in src/ui. Chosen over the cleaner route of the reviewer authoring them because the lock is the architect's until 07:16 and the reviewer cannot take a turn; independence is preserved by naming all three in the round for the reviewer to verify line by line, and a change larger than the stale reference is grounds to reject the round. No tolerance relaxed, no assertion deleted, no selector widened."
+    },
+    {
+      "id": "A-106",
+      "kind": "protected-path change",
+      "date": "2026-12-08",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "tests/adversarial/hud-screen.test.mjs",
+        "tests/adversarial/t016-panels-on-a-real-board.test.mjs",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 05:26 EET",
+      "note": "Main at 05:26 EET on 2026-12-08, two rulings in one entry. (1) The card's height share: re-baseline to 0.2872 with the three-point tolerance untouched, and record it as a superseded entry beside the mockup's own figure rather than by overwriting the mockup constant - 'a test that quietly redefines the mockup to match the build is the same quiet wrong number in a different file'. The strip share, re-baselined at A-094 and A-105, is recorded the same way, so MOCKUP is once again the mockup's own numbers throughout. (2) The T-016 chip assertion, which A-105's selector fix exposed as asserting a rule the design no longer has: replace the movement assertion with the two properties that still hold and still matter - the selection decides whose deltas the bar draws, and a settlement by a nation that is not selected leaves the selected nation's drawn deltas unchanged - and name the test for why the old reading could not survive. Nothing else in either file, no tolerance relaxed, no assertion weakened into something that passes trivially."
     }
   ]
 }
