@@ -1,6 +1,6 @@
 {
-  "holder": null,
-  "task": null,
-  "acquiredAt": null,
-  "expiresAt": null
+  "holder": "architect",
+  "task": "T-019-a-state-that-can-show-a-divergence",
+  "acquiredAt": "2026-12-08T07:02:37.096Z",
+  "expiresAt": "2026-12-08T09:02:37.096Z"
 }
