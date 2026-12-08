@@ -1354,7 +1354,7 @@
     },
     "T-017b-the-page-listens-and-plays": {
       "id": "T-017b-the-page-listens-and-plays",
-      "state": "ESCALATED",
+      "state": "CHANGES_REQUESTED",
       "round": 4,
       "returnTo": "PLAN_REVIEW",
       "candidate": "44f3dba11dfced01b7316bc259d8ca6794f274f7",
@@ -1589,6 +1589,12 @@
           "state": "REVIEW",
           "round": 4,
           "branchHead": "9023a22c7a3df114d52910cffef546382fa15147"
+        },
+        {
+          "at": "2026-12-08T01:12:55.701Z",
+          "event": "human-resolve",
+          "decision": "CHANGES_REQUESTED",
+          "note": "O-10 only: carry the refused outcome from viewport.mjs press() into the toast band and assert it from a dispatched press through the listener, not by calling screen.press directly. Nothing else changes; A3's golden must stay byte-identical. A2, A6 and A7 are out of scope for this round."
         }
       ],
       "reviewBase": "9023a22c7a3df114d52910cffef546382fa15147",

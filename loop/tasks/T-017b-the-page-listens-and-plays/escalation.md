@@ -26,3 +26,6 @@ See loop/tasks/T-017b-the-page-listens-and-plays/plan.md and the "## Architect r
 
 Force DONE (the human accepts the risk), send it back to CHANGES_REQUESTED with an
 instruction, or reset to PLAN. The note becomes part of the record.
+
+## Human decision (2026-12-08T01:12:55.703Z)
+CHANGES_REQUESTED: O-10 only: carry the refused outcome from viewport.mjs press() into the toast band and assert it from a dispatched press through the listener, not by calling screen.press directly. Nothing else changes; A3's golden must stay byte-identical. A2, A6 and A7 are out of scope for this round.
