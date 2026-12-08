@@ -1526,15 +1526,31 @@
     },
     "T-020-one-function-owns-the-income": {
       "id": "T-020-one-function-owns-the-income",
-      "state": "PLAN",
+      "state": "PLAN_REVIEW",
       "round": 0,
       "returnTo": null,
-      "candidate": null,
+      "candidate": "203bca8540549035ffedf67acbeca011eb92317e",
       "gate": null,
       "history": [
         {
           "at": "2026-12-07T15:33:55.992Z",
           "event": "task-registered"
+        },
+        {
+          "at": "2026-12-08T07:18:15.694Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "PLAN",
+          "round": 0,
+          "branchHead": "cebd7db9e41365c0ca6d1bdc0b0d22e28694b2bd"
+        },
+        {
+          "at": "2026-12-08T07:25:03.051Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 0,
+          "state": "PLAN_REVIEW",
+          "branchHead": "203bca8540549035ffedf67acbeca011eb92317e"
         }
       ]
     },
@@ -2496,6 +2512,21 @@
           "at": "2026-12-07T20:47:00.000Z",
           "event": "task-registered",
           "note": "registered by the architect at Main's instruction from the owner's decision at 22:46 EET on 2026-12-07. Position: after T-019 and T-020, before T-021. Document only - no code until the owner approves; the deliverable of this stage is task.md, acceptance.md, the affected files and the rollback plan, then the architect's and reviewer's passes. Carries the build-affordability defect and the decision-path performance defect as one task with the two halves separated, health first."
+        }
+      ]
+    },
+    "T-026-the-strip-draws-its-income": {
+      "id": "T-026-the-strip-draws-its-income",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-08T07:21:00.000Z",
+          "event": "task-registered",
+          "note": "registered at Main's ruling of 09:20 EET on 2026-12-08 from T-020's review objection on snapshot.mjs:167-176. Position: after T-020c."
         }
       ]
     }

@@ -1584,3 +1584,30 @@ My four conditions are answered: section 6 records b08f7a67, the real test path,
 One residual noted in the review and not filed as an objection: section 6's earlier paragraph still names the superseded tests/unit/orchestrator-status-sync.test.mjs as what was proposed, with the correction in the paragraph below. That is the record of the proposal, which is what the section is for.
 
 The full gate is your run, not a second one of mine: the submit runs it on this exact tree.
+
+## Turn - architect - T-020-one-function-owns-the-income - PLAN -> PLAN_REVIEW
+Round: 0 / 8
+Commit: 203bca8540
+Gate: n/a (plan stage) | landed: loop/tasks/T-020-one-function-owns-the-income/plan.md
+Files: M demo/index.html, A loop/tasks/T-020-one-function-owns-the-income/evidence/t020-mutations.out.txt, A loop/tasks/T-020-one-function-owns-the-income/evidence/t020-strip-task-draft.md, A loop/tasks/T-020-one-function-owns-the-income/plan.md, M src/core/economy.mjs, A tests/unit/economy-one-home.test.mjs
+
+T-020 round 0, code: the settlement takes its income from nationIncome. A1, plus M1 and M3 in evidence.
+
+Commits on agent/architect: dbde80b (the branch), 203bca8 (the rebuilt page). Gate: 366 tests, 366 pass, 0 fail, tree 203bca8, loop/tasks/T-020-one-function-owns-the-income/gate/gate-r0-architect.log.
+
+What changed in src/core/economy.mjs, affordable branch only: it now calls nationIncome({ map, ownership, playerId, taxLevel, buildings, units }) and returns { ok, idle: false, upkeep: net.upkeep, yield: net.yield, income: net.income }. The nationYield call and the two named subtractions (gold, food) are gone, replaced by a comment that says why they agreed by coincidence rather than by construction. The refused branch, the affordability check above it, and the returned shape are untouched.
+
+Test files changed - one new file, no existing test edited:
+- tests/unit/economy-one-home.test.mjs, new, 2 tests. Test 1 "A1 the settlement reports the income function's answer, key for key, and the drawn deltas agree with it": builds the settlement through the engine's own end-step command on a fixture of demoState plus two infantry, a factory and taxLevels.p1 = 'high' with 50 research credited, then asserts (a) the settlement's income deep-equals nationIncome's on the same state, key for key, so a charge one side knows and the other does not fails, (b) the drawn gold and food deltas equal that answer's gold and food, (c) the ledger moved by that answer, (d) the pocket-tile path is empty, so this is the affordable branch and not a tile sale. Test 2 "A1 the refused branch keeps its tiles-only arithmetic": pins the refused branch as idling with a shortfall and no income keys.
+
+evidence/t020-mutations.out.txt, three runs, each naming its command:
+- M1, the settlement reports food gross (income: { ...net.income, food: net.yield.food }): FAILS, "food: the settlement says 57, the income function says 34".
+- M2, the pre-T-020 shape restored verbatim: PASSES. Recorded as the measurement of the coincidence, not as a mutation - the old shape agrees because it happens to name the two keys UPKEEP carries. T-019's lesson was a mutation that stayed green for the wrong reason; this is the run that says so in numbers.
+- M3, one temporary third row in UPKEEP (research, per hundred population; chosen because the treasury has to be able to pay it, since applyIncome debits before it credits): the new shape PASSES, the pre-T-020 shape FAILS with "research: the settlement says 6, the income function says 3". Both halves of the same run, row reverted, both outputs kept.
+
+Deviations, flagged rather than smoothed:
+1. The gate's first run was red at 362/366: four page tests (A11, demo-page, A8, A5) failed because demo/index.html embeds src/core/economy.mjs and was stale. I regenerated it with node demo/build.mjs - the page diff is the settlement's own body, 10 insertions and 6 deletions, nothing else - and committed it as 203bca8. No test was changed to get there.
+2. The plan's M3 said iron; the run used research, because a charge on a resource the nation holds nothing of would fail on the debit rather than on the divergence. The plan now says research and carries the two numbers the runs produced.
+3. The strip is out of every run, with the reason written into the evidence file: it draws gold net, food net and the other six gross, so a chip assertion would fail for a reason T-020 does not fix and a later reader would take it as proof the strip is right. The strip's third home is T-026 under your ruling.
+
+plan.md's section 1a already carries the ruling in your terms, and the earlier strip draft stays in evidence labelled as superseded by the reviewer's T-026 text at your approval.
