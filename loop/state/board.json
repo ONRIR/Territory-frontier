@@ -1439,7 +1439,12 @@
       "round": 0,
       "returnTo": null,
       "candidate": "ec22cf94d9bf7b87dd7d075226f6cd31da7ce711",
-      "gate": null,
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-08T07:04:48.878Z",
+        "log": "loop/tasks/T-019-a-state-that-can-show-a-divergence/gate/gate-r0-architect.log",
+        "summary": "pass=364 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-07T15:28:08.661Z",
