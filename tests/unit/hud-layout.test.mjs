@@ -16,6 +16,8 @@ import {
   CONTENT_MINIMUMS, GAP, LEADERBOARD, MINIMUMS, MIN_TYPE, PAD, SHARES,
   fittedMapRect, layoutHud, mapBands,
 } from '../../src/ui/layout.mjs';
+// T-025: the layout lays out the row set it is given, so a test that wants the shipped bar supplies its rows.
+import { RESOURCE_ROWS } from '../../src/ui/snapshot.mjs';
 import { fitCamera } from '../../src/render/camera.mjs';
 import { DEMO, demoWorld, demoScreen } from '../../src/ui/screen.mjs';
 
@@ -59,7 +61,7 @@ function textBoxes(node, out = []) {
 }
 
 test('A1: at 844x390 every panel is inside the viewport, no two panels overlap, and the map area equals the viewport', () => {
-  const hud = layoutHud({ viewport: LANDSCAPE });
+  const hud = layoutHud({ viewport: LANDSCAPE, resources: RESOURCE_ROWS });
   assert.equal(hud.orientation, 'landscape');
   assert.deepEqual(hud.mapArea, { x: 0, y: 0, width: LANDSCAPE.width, height: LANDSCAPE.height },
     'the map area is not the whole viewport (D-002)');
@@ -80,7 +82,7 @@ test('A1: at 844x390 every panel is inside the viewport, no two panels overlap, 
 });
 
 test('A2: every panel is within three percentage points of the mockup\'s share and anchored to the same edge', () => {
-  const hud = layoutHud({ viewport: LANDSCAPE });
+  const hud = layoutHud({ viewport: LANDSCAPE, resources: RESOURCE_ROWS });
   const { width: vw, height: vh } = LANDSCAPE;
   const { panels } = hud;
   const close = (actual, expected, what) => assert.ok(Math.abs(actual - expected) <= 0.03,
@@ -122,7 +124,7 @@ test('A2: every panel is within three percentage points of the mockup\'s share a
 });
 
 test('A3: at 390x844 every panel is inside the viewport, no two overlap, and the map area equals the viewport', () => {
-  const hud = layoutHud({ viewport: PORTRAIT });
+  const hud = layoutHud({ viewport: PORTRAIT, resources: RESOURCE_ROWS });
   assert.equal(hud.orientation, 'portrait');
   assert.deepEqual(hud.mapArea, { x: 0, y: 0, width: PORTRAIT.width, height: PORTRAIT.height });
   for (const name of PANELS) {
@@ -140,7 +142,7 @@ test('A3: at 390x844 every panel is inside the viewport, no two overlap, and the
 
 test('A9: the title starts at the strip\'s left edge plus its padding and clears the first chip', () => {
   for (const viewport of VIEWPORTS) {
-    const hud = layoutHud({ viewport });
+    const hud = layoutHud({ viewport, resources: RESOURCE_ROWS });
     const { strip } = hud;
     assert.equal(strip.title.x, strip.x + PAD, `at ${viewport.width}x${viewport.height} the title does not start at the strip's padding`);
     assert.ok(inside(strip.title, strip), 'the title box is not inside the strip');
@@ -152,7 +154,7 @@ test('A9: the title starts at the strip\'s left edge plus its padding and clears
 
 test('A10: the strip carries the turn number and exactly two next-turn controls, each hit inside the strip', () => {
   for (const viewport of VIEWPORTS) {
-    const hud = layoutHud({ viewport });
+    const hud = layoutHud({ viewport, resources: RESOURCE_ROWS });
     const nextTurn = hud.strip.turn.nextTurn;
     assert.equal(nextTurn.length, 2, 'the strip does not carry exactly two next-turn controls');
     const hits = hud.hits.filter((hit) => hit.id === 'turn-prev' || hit.id === 'turn-next');
@@ -166,7 +168,7 @@ test('A10: the strip carries the turn number and exactly two next-turn controls,
 
 test('A11: the three top-bar controls carry their labels and their hit rectangles clear every other element', () => {
   for (const viewport of VIEWPORTS) {
-    const hud = layoutHud({ viewport });
+    const hud = layoutHud({ viewport, resources: RESOURCE_ROWS });
     const controls = hud.hits.filter((hit) => hit.id.startsWith('control-'));
     assert.equal(controls.length, 3, 'the strip does not carry three controls');
     assert.deepEqual(controls.map((hit) => hit.id), ['control-research', 'control-diplomacy', 'control-more']);
@@ -185,7 +187,7 @@ test('A11: the three top-bar controls carry their labels and their hit rectangle
 
 test('every text box the layout returns is at least the stated minimum type size', () => {
   for (const viewport of VIEWPORTS) {
-    const boxes = textBoxes(layoutHud({ viewport }));
+    const boxes = textBoxes(layoutHud({ viewport, resources: RESOURCE_ROWS }));
     assert.ok(boxes.length > 40, `the layout returned only ${boxes.length} text boxes`);
     for (const box of boxes) {
       assert.ok(box.size >= MIN_TYPE, `a text box at ${viewport.width}x${viewport.height} is drawn at ${box.size}px, below the ${MIN_TYPE}px floor`);
@@ -250,11 +252,11 @@ const T003_PORTRAIT = {
 test('A1: the leaderboard is as tall as its rows need at 390x844, and T-003\'s height at 844x390', () => {
   const mapRect = fitted(PORTRAIT);
   const bands = mapBands({ viewport: PORTRAIT, mapRect });
-  const stripH = layoutHud({ viewport: PORTRAIT, rows: 2, mapRect }).panels.strip.h;
+  const stripH = layoutHud({ viewport: PORTRAIT, rows: 2, mapRect, resources: RESOURCE_ROWS }).panels.strip.h;
   const innerH = bands.top.h - stripH - GAP;
   const cap = innerH - GAP - CONTENT_MINIMUMS.toast;
 
-  const two = layoutHud({ viewport: PORTRAIT, rows: 2, mapRect });
+  const two = layoutHud({ viewport: PORTRAIT, rows: 2, mapRect, resources: RESOURCE_ROWS });
   const lb = two.panels.leaderboard;
   assert.equal(lb.h, MINIMUMS.leaderboard[1], 'two nations did not get the floor layout.mjs declares');
   assert.ok(lb.h < SHARES.leaderboard[1] * PORTRAIT.height,
@@ -265,7 +267,7 @@ test('A1: the leaderboard is as tall as its rows need at 390x844, and T-003\'s h
     'there is empty panel below the last row with two nations');
   assert.ok(bottom(lb) <= two.panels.toast.y, 'the leaderboard runs into the toast');
 
-  const eight = layoutHud({ viewport: PORTRAIT, rows: 8, mapRect });
+  const eight = layoutHud({ viewport: PORTRAIT, rows: 8, mapRect, resources: RESOURCE_ROWS });
   const lb8 = eight.panels.leaderboard;
   assert.equal(lb8.h, cap, 'eight rows did not get the height the band leaves for them');
   assert.ok(lb8.h > lb.h, 'eight rows are not taller than two');
@@ -280,28 +282,28 @@ test('A1: the leaderboard is as tall as its rows need at 390x844, and T-003\'s h
     'the cap did not leave the toast what its two lines need');
 
   // The row count is clamped to what drawHud draws, and a single row still gets the floor.
-  assert.equal(layoutHud({ viewport: PORTRAIT, rows: 12, mapRect }).leaderboard.rows.length, 8,
+  assert.equal(layoutHud({ viewport: PORTRAIT, rows: 12, mapRect, resources: RESOURCE_ROWS }).leaderboard.rows.length, 8,
     'a row count above eight was not clamped');
-  assert.equal(layoutHud({ viewport: PORTRAIT, rows: 0, mapRect }).leaderboard.rows.length, 1,
+  assert.equal(layoutHud({ viewport: PORTRAIT, rows: 0, mapRect, resources: RESOURCE_ROWS }).leaderboard.rows.length, 1,
     'a row count below one was not clamped');
-  assert.equal(layoutHud({ viewport: PORTRAIT, rows: 1, mapRect }).panels.leaderboard.h, MINIMUMS.leaderboard[1],
+  assert.equal(layoutHud({ viewport: PORTRAIT, rows: 1, mapRect, resources: RESOURCE_ROWS }).panels.leaderboard.h, MINIMUMS.leaderboard[1],
     'a single row did not get the floor');
 
   // Landscape is T-003's, whatever it is handed.
-  assert.deepEqual(layoutHud({ viewport: LANDSCAPE }).panels, T003_LANDSCAPE,
+  assert.deepEqual(layoutHud({ viewport: LANDSCAPE, resources: RESOURCE_ROWS }).panels, T003_LANDSCAPE,
     'the landscape composition is not T-003\'s');
-  const { mapArea: landscapeBand, ...landscapeSeven } = layoutHud({ viewport: LANDSCAPE, rows: 2, mapRect }).panels;
+  const { mapArea: landscapeBand, ...landscapeSeven } = layoutHud({ viewport: LANDSCAPE, rows: 2, mapRect, resources: RESOURCE_ROWS }).panels;
   assert.deepEqual(landscapeSeven, T003_LANDSCAPE,
     'landscape moved when it was handed a row count and a rectangle');
   assert.deepEqual(landscapeBand, mapRect,
     'the landscape map band is not the map\'s own rectangle');
-  assert.deepEqual(layoutHud({ viewport: LANDSCAPE, rows: 2, mapRect }).mapOffset, { x: 0, y: 0 },
+  assert.deepEqual(layoutHud({ viewport: LANDSCAPE, rows: 2, mapRect, resources: RESOURCE_ROWS }).mapOffset, { x: 0, y: 0 },
     'the landscape map moved inside its band');
 });
 
 test('A2: every band the map leaves is covered by chrome or named in D-003', () => {
   const mapRect = fitted(PORTRAIT);
-  const hud = layoutHud({ viewport: PORTRAIT, rows: 2, mapRect });
+  const hud = layoutHud({ viewport: PORTRAIT, rows: 2, mapRect, resources: RESOURCE_ROWS });
   // D-006: the map is drawn centred inside its band, so the bands it leaves are the bands of the rectangle
   // it is DRAWN at, not of the fit. The fit is unchanged - same scale, same aspect - only the origin moves
   // to the frame's centre, and the frame is what covers the space the fit left over.
@@ -385,7 +387,7 @@ test('A3: the map is drawn at the rectangle the fit returns, and the no-rectangl
   near(drawn.w, rect.w, 'the drawn map\'s width');
   near(drawn.h, rect.h, 'the drawn map\'s height');
 
-  assert.deepEqual(layoutHud({ viewport: PORTRAIT }).panels, T003_PORTRAIT,
+  assert.deepEqual(layoutHud({ viewport: PORTRAIT, resources: RESOURCE_ROWS }).panels, T003_PORTRAIT,
     'a layout given no rectangle does not fall back to T-003\'s portrait arrangement');
 });
 
@@ -423,7 +425,7 @@ test('O-1: every box a panel lays out is inside that panel, at 390x844 with two 
     const mapRect = fitted(viewport);
     for (const rows of [2, 8]) {
       const label = `${viewport.width}x${viewport.height}, ${rows} rows`;
-      const hud = layoutHud({ viewport, rows, mapRect });
+      const hud = layoutHud({ viewport, rows, mapRect, resources: RESOURCE_ROWS });
       assertContentsInside(hud, label);
       for (const name of PANELS) {
         const panel = hud.panels[name];
@@ -449,8 +451,8 @@ test('O-1: a top band too short for the contents gets T-003\'s arrangement, not 
   // before; the size that is genuinely too short for five rail buttons and the toast's two lines is
   // 320x568, and 390x844 is the control that proves the banded path is taken at all.
   for (const viewport of [{ width: 320, height: 568 }]) {
-    const fallback = layoutHud({ viewport });
-    const withRect = layoutHud({ viewport, rows: 2, mapRect: fitted(viewport) });
+    const fallback = layoutHud({ viewport, resources: RESOURCE_ROWS });
+    const withRect = layoutHud({ viewport, rows: 2, mapRect: fitted(viewport), resources: RESOURCE_ROWS });
     assert.deepEqual(withRect.panels, fallback.panels,
       `at ${viewport.width}x${viewport.height} a band too short for the contents did not fall back to T-003's arrangement`);
     assertContentsInside(withRect, `${viewport.width}x${viewport.height}, fallback`);
@@ -458,8 +460,8 @@ test('O-1: a top band too short for the contents gets T-003\'s arrangement, not 
 
   // The control case: the criterion viewport is banded, so the fallback above is a decision and not
   // a layout that never takes the banded path at all.
-  const banded = layoutHud({ viewport: PORTRAIT, rows: 2, mapRect: fitted(PORTRAIT) });
-  assert.notDeepEqual(banded.panels, layoutHud({ viewport: PORTRAIT }).panels,
+  const banded = layoutHud({ viewport: PORTRAIT, rows: 2, mapRect: fitted(PORTRAIT), resources: RESOURCE_ROWS });
+  assert.notDeepEqual(banded.panels, layoutHud({ viewport: PORTRAIT, resources: RESOURCE_ROWS }).panels,
     '390x844 did not take the banded arrangement, so the fallback test proves nothing');
 });
 
@@ -476,7 +478,7 @@ test('A4: no two boxes inside one panel overlap, at all three sizes', () => {
   const intersects = (a, b) => a.x < b.x + b.w - 1e-6 && b.x < a.x + a.w - 1e-6
     && a.y < b.y + b.h - 1e-6 && b.y < a.y + a.h - 1e-6;
   for (const viewport of sizes) {
-    const hud = layoutHud({ viewport, rows: 2, mapRect: fitted(viewport) });
+    const hud = layoutHud({ viewport, rows: 2, mapRect: fitted(viewport), resources: RESOURCE_ROWS });
     for (const name of PANELS) {
       // The hit rectangles are targets drawn on the controls they belong to, so they coincide with them by
       // design and are not part of what this check is about.
