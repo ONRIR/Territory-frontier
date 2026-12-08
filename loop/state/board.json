@@ -1354,15 +1354,15 @@
     },
     "T-017b-the-page-listens-and-plays": {
       "id": "T-017b-the-page-listens-and-plays",
-      "state": "CHANGES_REQUESTED",
+      "state": "REVIEW",
       "round": 5,
       "returnTo": "REVIEW",
-      "candidate": "6718af1488d8b4f05eed0fcccefb434184b92fec",
+      "candidate": "dc3d4e7dedc53aaaaaf7bc4fc3b61b90fc639da3",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-08T02:02:43.973Z",
-        "log": "loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-r4-architect.log",
-        "summary": "pass=327 fail=0"
+        "at": "2026-12-08T02:16:28.764Z",
+        "log": "loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-r5-architect.log",
+        "summary": "pass=329 fail=0"
       },
       "history": [
         {
@@ -1695,9 +1695,39 @@
           "round": 5,
           "state": "CHANGES_REQUESTED",
           "branchHead": "41aafb912c8bdda256a62526b758ee22a196cd55"
+        },
+        {
+          "at": "2026-12-08T02:12:42.034Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "CHANGES_REQUESTED",
+          "round": 5,
+          "branchHead": "dc3d4e7dedc53aaaaaf7bc4fc3b61b90fc639da3"
+        },
+        {
+          "at": "2026-12-08T02:16:28.786Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 5,
+          "state": "REVIEW",
+          "branchHead": "dc3d4e7dedc53aaaaaf7bc4fc3b61b90fc639da3"
+        },
+        {
+          "at": "2026-12-08T02:22:33.309Z",
+          "event": "review-base",
+          "base": "fea9beed6b122c7b49fca7a94ba0afd8270cb025",
+          "candidate": "dc3d4e7dedc53aaaaaf7bc4fc3b61b90fc639da3"
+        },
+        {
+          "at": "2026-12-08T02:22:33.311Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 5,
+          "branchHead": "fea9beed6b122c7b49fca7a94ba0afd8270cb025"
         }
       ],
-      "reviewBase": "0f2ea009332330e8cea2a6076c3afc4a2004c5a1",
+      "reviewBase": "fea9beed6b122c7b49fca7a94ba0afd8270cb025",
       "escalation": {
         "reason": "round-cap",
         "at": "2026-12-08T01:12:16.587Z",

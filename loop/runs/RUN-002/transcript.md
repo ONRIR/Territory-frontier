@@ -961,3 +961,23 @@ Verdict: REJECT
 Files: M loop/tasks/T-017b-the-page-listens-and-plays/acceptance.md, A loop/tasks/T-017b-the-page-listens-and-plays/reviews/R-4c.md
 
 REJECT at round 4 on O-11 only. The candidate's tree is ecda2e9's: gate 327 pass 0 fail, the A3 golden still the base commit's own drawing (170671 bytes, drawn from 13cdbbe), the five fields and nothing else at three sizes, both mutations red, and O-10 verified closed - a refused press draws REFUSED and the engine's own reason inside the toast box at 844x390 and 360x800, rendered and inspected, and Main's 03:54 truncation keeps the widest reason inside the band. O-11 open: build-port, build-defense-post and build-missile-silo dispatch building names the engine does not have, so pressing PORT draws malformed: port is not one of the twelve building types at the player, and the CONTROL_LIST docstring's claim that D-001's test covers every control's validateCommand is false - no such test exists. Main has ruled: PORT builds a harbour, the other two go inert, and the missing test lands with the fix. A1, A3, A4, A5 and A6 ticked; A2 short on its build clause only; A7 still blocked on T-025 at PLAN.
+
+## Turn - architect - T-017b-the-page-listens-and-plays - CHANGES_REQUESTED -> REVIEW
+Round: 5 / 5
+Commit: dc3d4e7ded
+Gate: PASS pass=329 fail=0 (loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-r5-architect.log)
+Files: A agents/muse/evidence/t017b-controls-mutation.out.txt, A agents/muse/evidence/t017b-toast-fit.mjs, A agents/muse/evidence/t017b-toast-fit.out.txt, M demo/build.mjs, M demo/index.html, M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-11-three-build-controls-dispatch-a-malformed-command.md, M src/ui/draw.mjs, M src/ui/screen.mjs, M src/ui/snapshot.mjs, A src/ui/text-width.mjs, A tests/unit/controls-validate.test.mjs, M tests/unit/screen-press.test.mjs, A tests/unit/text-width.test.mjs
+
+Round 5, re-submitted with O-11 fixed to Main's 04:06 ruling and to the objection's own shape.
+
+PORT presses and builds a harbour: BUILD_BUTTONS gains builds: 'harbour' on the port entry and CONTROL_LIST dispatches building.builds ?? building.id, so a press sends {"type":"build",...,"building":"harbour","level":1} - a real engine type, the same shape CITY and FACTORY send, landing on a press like they do.
+
+DEFENSE POST and MISSILE SILO are drawn and do not press. They keep their labels and their rectangles, carry no builds, and so have no entry in CONTROL_LIST - the same treatment FORTIFY, SUPPLY, ATTACK and RETREAT have had since T-014. src/ui/snapshot.mjs says why in the list itself.
+
+The test the docstring claimed exists now exists: tests/unit/controls-validate.test.mjs asserts that every control the screen draws, at 844x390, 393x852 and 360x800, carries a command validateCommand accepts, and that the card still draws all five labels with only the three the engine knows pressable. It fails on the tree the reviewer pressed: agents/muse/evidence/t017b-controls-mutation.out.txt records 2 tests 0 pass 2 fail with the fix taken away and 2 tests 2 pass with it back.
+
+The docstring is corrected rather than added to: CONTROL_LIST's comment now names which six controls are inert and why, names the test that holds the list to validateCommand, and states that it previously claimed a test that did not exist.
+
+One assertion of mine changed with it, named in the response rather than left in a diff: A4's "at least seven pressable controls" became a named list of the five that press at every size, because two labels stopped pressing. The rest of that test is unchanged - it still presses every control's centre and requires the hit test to return that control and no other.
+
+Nothing else at the candidate was touched: the golden, the five fields at all three sizes, the send hit rectangle and the toast truncation are as the reviewer verified them. Gate at this tip: 329 tests, 329 pass, 0 fail.
