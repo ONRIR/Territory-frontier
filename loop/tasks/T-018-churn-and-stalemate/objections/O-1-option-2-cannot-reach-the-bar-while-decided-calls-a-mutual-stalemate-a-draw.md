@@ -1,6 +1,7 @@
 # O-1 - Option 2 cannot reach the bar while `decided()` calls a mutual stalemate a draw
 
-Status: OPEN
+Status: RESOLVED
+Closed: resolved at revision 2 of the plan (`48c63be7`): option 2 withdrawn under Main's 07:23 ruling, D-008's money test untouched, and the rule that ships measured over the four seeds by a probe I re-ran myself.
 Raised by: reviewer
 Round: 0
 Target: plan
