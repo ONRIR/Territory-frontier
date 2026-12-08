@@ -1972,7 +1972,7 @@
     "T-025-the-resource-bar": {
       "id": "T-025-the-resource-bar",
       "state": "PLAN_REVIEW",
-      "round": 3,
+      "round": 4,
       "returnTo": "PLAN_REVIEW",
       "history": [
         {
@@ -2096,9 +2096,41 @@
           "round": 3,
           "state": "PLAN_REVIEW",
           "branchHead": "cb425d619981b34906b4dcf09152e36c7b945766"
+        },
+        {
+          "at": "2026-12-08T02:52:55.049Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 3,
+          "branchHead": "00d976d565a13096d751133aa4c370d0d8e047c2"
+        },
+        {
+          "at": "2026-12-08T02:53:19.548Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 4,
+          "state": "CHANGES_REQUESTED",
+          "branchHead": "6e79f3cca27ce7463f6fd39b4a6c51a15ca9f5cf"
+        },
+        {
+          "at": "2026-12-08T02:53:35.372Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "CHANGES_REQUESTED",
+          "round": 4,
+          "branchHead": "c7ab17515692e6b96885b5619d6f9a7a9ea33390"
+        },
+        {
+          "at": "2026-12-08T02:53:41.880Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 4,
+          "state": "PLAN_REVIEW",
+          "branchHead": "c013b6d58daccb044cc0a5fdac54b5da65d0f436"
         }
       ],
-      "candidate": "cb425d619981b34906b4dcf09152e36c7b945766",
+      "candidate": "c013b6d58daccb044cc0a5fdac54b5da65d0f436",
       "reviewBase": null
     },
     "T-020c-the-ai-asks-the-engine": {
