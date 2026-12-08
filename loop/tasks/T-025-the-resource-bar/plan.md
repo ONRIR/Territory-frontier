@@ -204,3 +204,10 @@ rather than discovering at first draw that `glyph()` is strict - which is the th
 Point 1 supersedes the sentence above that said `:73` is carried by the fixture unchanged: its panel-level half is, and its
 strip-level counts are not. Points 1 and 2 together are what the code round builds; the round does not redraft the plan
 again, and rounds 4 and 5 stay for the code.
+
+### A-103 - Main's ruling at 04:53 EET on 2026-12-08, written verbatim
+
+The glyph travels with the row. `buildSnapshot` copies `glyph` from `RESOURCE_ROWS` into each resource row, and
+`drawStrip` reads `resource.glyph` instead of looking it up by id. `RESOURCE_ROWS` keeps exactly the nine engine ids A1
+asserts, so the fixture's six old ids never enter the table and never trip A2's scan - it supplies its own six rows with
+their own glyph names and draws through the same code as the shipped bar.

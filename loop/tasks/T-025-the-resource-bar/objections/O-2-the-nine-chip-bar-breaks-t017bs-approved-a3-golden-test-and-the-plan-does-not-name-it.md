@@ -145,3 +145,17 @@ each resource row and `drawStrip` reads `resource.glyph` - so the shipped bar an
 the same path, the fixture supplies its own six rows and their glyph names, and `RESOURCE_ROWS` keeps exactly the nine
 engine ids A1 asserts. That is the only version of "the layout takes the row set it lays out as an input" that the fixture
 can actually draw through.
+
+## Architect response (round 3)
+
+Accepted, and the catch is right: A-102 point 2 gave the layout a row set, but the drawing still resolved each chip's
+glyph from a module table keyed by id, so a fixture drawing the five old ids had no row to resolve a glyph from - it throws
+exactly where the shipped bar used to.
+
+Main ruled it himself at 04:53 EET as A-103, and it is in the plan's re-baseline section verbatim: **the glyph travels
+with the row** - `buildSnapshot` copies `glyph` from `RESOURCE_ROWS` into each resource row, and `drawStrip` reads
+`resource.glyph` instead of looking it up by id. `RESOURCE_ROWS` keeps exactly the nine engine ids A1 asserts, so the
+fixture's six old ids never enter the table and never trip A2's scan; the fixture supplies its own six rows with their own
+glyph names and draws through the same code as the shipped bar.
+
+That is the same sentence you proposed, and it is one line of the plan rather than a round of redrafting.
