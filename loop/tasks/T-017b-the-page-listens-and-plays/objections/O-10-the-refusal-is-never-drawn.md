@@ -1,6 +1,6 @@
 # O-10 - the refusal is never drawn, and no test reads it from a drawing
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 4
 Target: code
@@ -57,3 +57,23 @@ removing the `pointerdown` listener in `src/ui/input.mjs` turns eight of the ele
 palette hex in `src/ui/draw.mjs` from `#101a22` to `#ff00ff` turns the A3 golden test red. That record also states, plainly,
 that `tests/unit/palette.test.mjs` stays green under the magenta mutation, because that file checks that colours come from
 one place rather than pinning their values - the drawing's bytes are pinned by the A3 test, and that is the file that catches it.
+
+## Reviewer close
+
+Closed at round 4's second plan review, on the plan section and the code that came with it, at candidate `7e2995e`.
+
+The fix is where Main asked for it: `buildSnapshot` takes a `notice` and writes it into the toast band's two existing
+text slots, `drawState` passes it through, and `demoScreen` turns the step's first refusal into `{ title: 'REFUSED',
+detail: reason }`. With no notice the band reads what it always read, so the initial drawing and A3's golden are
+untouched.
+
+The assertions are presses now: A2's refused build and A6's refused send dispatch a `pointerdown` at the control's own
+centre and read the toast out of the SVG the page was given, and both ask the engine for the reason first, on a second
+state built the same way, so neither can pass on a string the page invented or on a press that never fired. A new test
+requires the refusal not to stick: the next accepted press puts `TURN n` back in the band.
+
+Verified by me at the candidate, not read: the gate is 318 pass 0 fail; a dispatched press on an unaffordable build
+draws `REFUSED` and `p1 cannot pay 30 more gold` inside the toast box at 844x390 and 360x800, rendered and looked at;
+removing the listener turns 8 of the 11 press tests red; changing the panel hex to magenta turns the A3 golden test red
+and leaves `palette.test.mjs` green, as the round's record says.
+
