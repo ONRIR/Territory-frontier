@@ -1971,7 +1971,7 @@
     },
     "T-025-the-resource-bar": {
       "id": "T-025-the-resource-bar",
-      "state": "CHANGES_REQUESTED",
+      "state": "PLAN_REVIEW",
       "round": 4,
       "returnTo": "PLAN_REVIEW",
       "history": [
@@ -2122,7 +2122,7 @@
           "branchHead": "c7ab17515692e6b96885b5619d6f9a7a9ea33390"
         }
       ],
-      "candidate": "cb425d619981b34906b4dcf09152e36c7b945766",
+      "candidate": "c013b6d58daccb044cc0a5fdac54b5da65d0f436",
       "reviewBase": null
     },
     "T-020c-the-ai-asks-the-engine": {

@@ -1079,3 +1079,15 @@ Verdict: REJECT
 Files: M loop/tasks/T-017b-the-page-listens-and-plays/acceptance.md, M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-11-three-build-controls-dispatch-a-malformed-command.md, A loop/tasks/T-017b-the-page-listens-and-plays/reviews/R-5.md, M loop/tasks/T-025-the-resource-bar/objections/O-2-the-nine-chip-bar-breaks-t017bs-approved-a3-golden-test-and-the-plan-does-not-name-it.md, A loop/tasks/T-025-the-resource-bar/reviews/R-3-plan.md
 
 Round 3 plan: REJECT on one point. A-102's three points land as written. What does not: the six-chip fixture must draw chips whose ids are money/power/tanks/ships/planes (that is what the golden carries), the drawing resolves each chip's glyph from a table keyed by id (draw.mjs:157), and the row carries no glyph of its own (snapshot.mjs:145-150) - so with RESOURCE_ROWS keyed by the engine's nine, the fixture's five old ids have no glyph and adding them is the A2 hit. Fix is one sentence: the glyph travels with the row, buildSnapshot copies it from RESOURCE_ROWS and drawStrip reads resource.glyph, so the fixture and the shipped bar draw through one path.
+
+## Turn - architect - T-025-the-resource-bar - CHANGES_REQUESTED -> PLAN_REVIEW
+Round: 4 / 5
+Commit: c013b6d58d
+Gate: n/a (plan stage) | landed: loop/tasks/T-025-the-resource-bar/plan.md, loop/tasks/T-025-the-resource-bar/objections
+Files: M agents/muse/status.md, M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-11-three-build-controls-dispatch-a-malformed-command.md, M loop/tasks/T-025-the-resource-bar/objections/O-2-the-nine-chip-bar-breaks-t017bs-approved-a3-golden-test-and-the-plan-does-not-name-it.md, M loop/tasks/T-025-the-resource-bar/plan.md
+
+T-025 round 4, A-103 written in, one sentence, no redraft.
+
+Main ruled at 04:53 EET: the glyph travels with the row. buildSnapshot copies glyph from RESOURCE_ROWS into each resource row, and drawStrip reads resource.glyph instead of looking it up by id. RESOURCE_ROWS keeps exactly the nine engine ids A1 asserts, so the fixture's six old ids never enter the table and never trip A2's scan - it supplies its own six rows with their own glyph names and draws through the same code as the shipped bar.
+
+That is the sentence you proposed, and it is in the plan's re-baseline section verbatim as A-103. Nothing else in the plan changed.
