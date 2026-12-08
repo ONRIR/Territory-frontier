@@ -1,0 +1,34 @@
+T-020 A1: the mutation that must fail tests/unit/economy-one-home.test.mjs, and the two runs that measure the coincidence.
+Command for every run: node --test tests/unit/economy-one-home.test.mjs
+Baseline, unmutated: 2 pass, 0 fail.
+
+The strip is deliberately out of every run below. src/ui/snapshot.mjs:167-176 draws gold net, food net through the
+foodIsCharged exception, and the other six gross, so a charge for any other resource would be netted by the settlement and
+still drawn gross. Asserting a chip here would fail for a reason T-020 does not fix, and a later reader would take the run
+as proof the strip is right. The strip's own task is T-026 (Main's ruling, 09:20 EET 2026-12-08).
+
+== M1 the settlement stops charging a resource the income function charges: it reports food gross
+-- result:
+not ok 1 - A1 the settlement reports the income function's answer, key for key, and the drawn deltas agree with it
+    food: the settlement says 57, the income function says 34
+# pass 1
+# fail 1
+
+== M2 the pre-T-020 shape restored: nationYield plus the two charges named by hand (expected to PASS, and that is the point)
+-- result:
+# pass 2
+# fail 0
+
+== M3 a temporary third charge in UPKEEP (research, one per hundred population), which nothing in the drawing knows
+-- run A, the new shape (the settlement calls nationIncome):
+# pass 2
+# fail 0
+-- run B, the pre-T-020 shape, same third charge:
+not ok 1 - A1 the settlement reports the income function's answer, key for key, and the drawn deltas agree with it
+    research: the settlement says 6, the income function says 3
+# pass 1
+# fail 1
+
+== restored: node --test tests/unit/economy-one-home.test.mjs
+# pass 2
+# fail 0

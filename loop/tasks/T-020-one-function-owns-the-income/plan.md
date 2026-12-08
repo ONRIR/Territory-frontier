@@ -115,12 +115,12 @@ resource the nation holds nothing of would fail for the wrong reason - and run t
 | the pre-T-020 shape - `nationYield` plus two charges by name | **fails**, naming both numbers: `research: the settlement says 6, the income function says 3` | the branch restates the object instead of reading it |
 
 **The run asserts the settlement-versus-`nationIncome` pair and the key set, and nothing about the strip** - Main's condition 2,
-and the reason is the ruling in section 1a: the strip draws iron gross whatever the settlement does, so an assertion on that chip
+and the reason is the ruling in section 1a: the strip draws a third resource gross whatever the settlement does, so an assertion on that chip
 would fail for a reason this task does not fix, and a reader would later take it as proof the strip is right. The evidence file
 records that decision with its reason beside the two runs, and the plan says it here so nobody has to reconstruct it.
 
 One run proves both halves: the old shape diverges under a charge it does not know, the new shape does not, and the difference
-is the third charge itself rather than something else - the evidence file prints both iron numbers and the upkeep row that
+is the third charge itself rather than something else - the evidence file prints both research numbers and the upkeep row that
 produced them. It is also the run that gives the test's key-set assertion its teeth, since a settlement that rebuilt its own
 object would drop the key. Reverted after the run, with both outputs kept.
 
