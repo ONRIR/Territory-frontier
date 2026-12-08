@@ -11,6 +11,7 @@
  */
 
 import { key } from './hex.mjs';
+import { pocketTiles } from './attrition.mjs';
 import { tileAt } from './map.mjs';
 import { distance } from './hex.mjs';
 import { spend } from './economy.mjs';
@@ -109,7 +110,7 @@ const refuse = (reason) => ({ ok: false, reason });
  * does not own, the tile's population as a ceiling, and then the cost through the economy's
  * all-or-nothing spend. Nothing is written before the last check passes.
  */
-export function recruit(state, command) {
+export function recruit(state, command, pockets = null) {
   const { playerId, tile, count } = command;
   const type = command.unit;
   const row = unitType(type);
@@ -120,6 +121,13 @@ export function recruit(state, command) {
   if (land.terrain === 'water') return refuse(`tile ${key(tile.q, tile.r)} is water; land units need land`);
   if (state.ownership.ownerOf(tile) !== playerId) {
     return refuse(`${playerId} does not own ${key(tile.q, tile.r)}, so it cannot recruit there`);
+  }
+  // T-018 (D-001): a tile cut off from its nation's home is a pocket, and no recruit goes into one. The rule lives here so the
+  // refusal is the engine's own and the AI's legality-by-construction keeps working: a refused recruit is a command the AI
+  // will not issue once it asks the engine.
+  const pocketSet = pockets ?? pocketTiles({ map: state.map, ownership: state.ownership, playerId });
+  if (pocketSet.has(key(tile.q, tile.r))) {
+    return refuse(`${key(tile.q, tile.r)} is cut off from ${playerId}'s home; no recruit can reach it`);
   }
   if (land.population < count) {
     return refuse(`${key(tile.q, tile.r)} holds ${land.population} people, cannot raise ${count} recruits`);

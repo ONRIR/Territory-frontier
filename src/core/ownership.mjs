@@ -10,6 +10,9 @@ import { key, parseKey } from './hex.mjs';
 export function createOwnership() {
   const owners = new Map(); // tile key -> player id
   const starts = new Map(); // player id -> tile key
+  // Bumped on every change to `owners`, so a reader that caches a derived view of this ownership (T-018's pockets)
+  // can tell a stale answer from a current one instead of walking the board again on every question.
+  let version = 0;
 
   function ownerOf(tile) {
     return owners.get(key(tile.q, tile.r)) ?? null;
@@ -45,6 +48,7 @@ export function createOwnership() {
     }
     if (owners.has(k)) return { ok: false, reason: `tile ${k} already has an owner` };
     owners.set(k, playerId);
+    version += 1;
     return { ok: true };
   }
 
@@ -59,6 +63,7 @@ export function createOwnership() {
     if (actual === toPlayerId) return { ok: true, noop: true, reason: `${toPlayerId} already owns ${k}` };
     if (actual !== fromPlayerId) return { ok: false, reason: `${fromPlayerId} does not own ${k}` };
     owners.set(k, toPlayerId);
+    version += 1;
     return { ok: true, noop: false };
   }
 
@@ -107,5 +112,6 @@ export function createOwnership() {
     ownerOf, countFor, counts, ownedTiles, claim, transfer,
     setStart, startOf, entries, startEntries,
     totalOwned: () => owners.size,
+    version: () => version,
   };
 }

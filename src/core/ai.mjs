@@ -28,6 +28,7 @@
 import { key, neighbors, distance } from './hex.mjs';
 import { tilesInOrder } from './map.mjs';
 import { expansionCost } from './expansion.mjs';
+import { pocketTiles } from './attrition.mjs';
 import { createTreasury, nationUpkeep, nationYield } from './economy.mjs';
 import { powerOf } from './combat.mjs';
 import { recordsAt, recordsOf, UNIT_TYPES } from './army.mjs';
@@ -134,7 +135,7 @@ const gapTo = (tile, tiles) => (tiles.length ? Math.min(...tiles.map((other) => 
 export function decide(state, playerId, seed = 0, pending = []) {
   const scratch = cloneState(state);
   if (pending.length) {
-    step({ state: scratch, commands: pending });
+    step({ state: scratch, commands: pending, attrition: false });
     scratch.tick = state.tick;
   }
   const rng = createRng(tieSeed(seed, state.tick, playerId));
@@ -143,7 +144,7 @@ export function decide(state, playerId, seed = 0, pending = []) {
   /** Apply a candidate on the clone through the engine. A check is not a step, so the tick is restored. */
   const tryOn = (command) => {
     const tick = scratch.tick;
-    const { outcomes } = step({ state: scratch, commands: [command] });
+    const { outcomes } = step({ state: scratch, commands: [command], attrition: false });
     scratch.tick = tick;
     return outcomes[0];
   };
@@ -290,7 +291,12 @@ export function decide(state, playerId, seed = 0, pending = []) {
     return owner !== null && owner !== playerId;
   });
   const front = ownedTiles().filter(touchesEnemy);
-  const targets = front.length > 0 ? front : [...ownedTiles()].sort((a, b) => (gapTo(a, enemies) - gapTo(b, enemies)) || (a.q - b.q) || (a.r - b.r)).slice(0, 3);
+  // T-018 (D-001, as revised): no recruit goes into a pocket. The engine refuses that order (army.mjs), so the
+  // nation does not place it either - a nation that orders what its own ground will not allow is a nation that
+  // does not know its ground, and every refused order is a refusal the harness counts.
+  const pockets = pocketTiles({ map: scratch.map, ownership: scratch.ownership, playerId });
+  const open = (tiles) => tiles.filter((tile) => !pockets.has(key(tile.q, tile.r)));
+  const targets = front.length > 0 ? open(front) : open([...ownedTiles()].sort((a, b) => (gapTo(a, enemies) - gapTo(b, enemies)) || (a.q - b.q) || (a.r - b.r)).slice(0, 3));
   const unit = losing ? HOLD_UNIT : LINE_UNIT;
   for (let pass = 0; pass < 64; pass += 1) {
     let placed = false;

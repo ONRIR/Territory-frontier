@@ -16,6 +16,7 @@ import { createTreasury, stepEconomy, applyIncome } from './economy.mjs';
 import { expand } from './expansion.mjs';
 import { validateCommand } from './commands.mjs';
 import { recruit, move } from './army.mjs';
+import { attritionFor } from './attrition.mjs';
 
 /** The tax level every nation starts at, until a later command changes it (D-001). */
 const DEFAULT_TAX = 'medium';
@@ -108,13 +109,12 @@ function applyCommand(state, command, settled) {
  * One step (A1, A2, D-003, D-004). Mutates `state` in place and returns that same object with the
  * outcome of every command, in order; the tick advances by exactly one whatever happened.
  */
-export function step({ state, commands = [] }) {
+export function step({ state, commands = [], attrition: attritionEnabled = true }) {
   if (!state || typeof state !== 'object') throw new Error('step needs a state');
   if (!Array.isArray(commands)) throw new Error('step needs an array of commands');
   const players = Object.keys(state.taxLevels ?? {});
   const settled = new Set();
   const outcomes = [];
-
   commands.forEach((command, index) => {
     const checked = validateCommand(command, { players });
     if (!checked.ok) {
@@ -127,8 +127,19 @@ export function step({ state, commands = [] }) {
     outcomes.push({ index, playerId: command.playerId, ...applied, type: command.type });
   });
 
+  // T-018 (D-001, as revised): a force with no friendly path home loses a man a step. One call site, after the commands and
+  // before the tick, so every rule that moves a unit sees the attrition of the step it was ordered in.
+  // `attrition: false` is for the AI's own probes: a probe asks what one order does, not what a whole step does, and a
+  // probe that ran the per-step attrition would strip a man from every pocket tile on every candidate it considered,
+  // draining the force it was reasoning about and making orders it had just proved legal illegal a probe later.
+  const attrition = [];
+  for (const playerId of attritionEnabled ? players : []) {
+    const lost = attritionFor({ map: state.map, ownership: state.ownership, playerId, units: state.units });
+    if (lost.lost > 0) attrition.push({ playerId, ...lost });
+  }
+
   state.tick += 1;
-  return { state, outcomes, tick: state.tick };
+  return { state, outcomes, tick: state.tick, attrition };
 }
 
 /**

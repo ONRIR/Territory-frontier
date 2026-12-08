@@ -84,9 +84,9 @@ test('A4 the AI nation grows and never runs a negative treasury', () => {
 
 /**
  * A3, as the operator re-baselined it at A-020 on 2026-12-07 (D-008's second addendum): every measured seed
- * reaches an ending inside its step limit - a decision or a draw, both legitimate endings - at least two of
- * the four decide, and the drawn seeds are named in the record as the churn cases rather than dropped. The
- * bar goes back up to three of four in T-018.
+ * reaches an ending inside its step limit - a decision or a draw, both legitimate endings - at least three of
+ * the four decide (T-018 put the bar back up from two), and the drawn seeds are named in the record as the
+ * churn cases rather than dropped.
  *
  * Each seed builds its own map as well as its own tie-breaks (`createState` takes the seed), so these are
  * four different boards and not four runs on the demo map: seed 23's board carries 404 land tiles, the demo
@@ -104,17 +104,19 @@ test('A3 every measured seed ends inside the step limit, at least two decide, an
   }
 
   const decided = rows.filter((row) => row.outcome === 'decided');
-  assert.ok(decided.length >= 2, `only ${decided.length} of 4 seeds decided`);
+  assert.ok(decided.length >= 3, `only ${decided.length} of 4 seeds decided`);
   for (const row of decided) {
     assert.ok(['map control', 'surrender'].includes(row.reason), `seed ${row.seed} decided for ${row.reason}`);
   }
 
-  // The seeds that do not decide are the churn cases the record names - seed 7 the demo map, seed 11 the board
-  // the upkeep fix let its nation survive on (A-020). Each ends as a draw rather than as a null result, so the
-  // row says 'draw' and carries its reason. If a future change moves the drawn set, this assertion is what
-  // tells the next reader the record is out of date - and T-018 is where the bar goes back to three of four.
+  // T-018 moved the drawn set: seed 11 used to draw (A-020's record, the board the upkeep fix let its nation
+  // survive on) and now decides at step 31 by map control, because a nation with no path home cannot sit on a
+  // drawn board for ever. Seed 7, the demo map, still draws at the limit - the churn the rule shrinks without
+  // removing, which is why the bar is three of four and not four of four. The numbers are
+  // evidence/t018-harness-four-seeds.after.out.txt, and a future change that moves them again is meant to fail
+  // here so the record gets rewritten rather than drifting.
   const drawn = rows.filter((row) => row.outcome === 'draw');
-  assert.deepEqual(drawn.map((row) => row.seed), [7, 11], `the seeds that ended drawn were ${JSON.stringify(drawn.map((r) => r.seed))}`);
+  assert.deepEqual(drawn.map((row) => row.seed), [7], `the seeds that ended drawn were ${JSON.stringify(drawn.map((r) => r.seed))}`);
   for (const row of drawn) {
     assert.equal(row.reason, 'draw at the step limit', `seed ${row.seed}'s draw does not carry its reason`);
     assert.equal(row.winner, null, `seed ${row.seed}'s draw names a winner`);
