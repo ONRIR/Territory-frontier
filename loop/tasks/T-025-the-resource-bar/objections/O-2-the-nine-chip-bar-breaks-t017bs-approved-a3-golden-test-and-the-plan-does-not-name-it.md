@@ -104,3 +104,23 @@ of the geometry is a second source of truth.
 **Proposed fix:** the re-baseline section says (i) which half of `:73` stays and that its strip-level counts move to the
 new golden, and (ii) that the layout takes the row set it lays out as an input, so the fixture draws the T-017b bar through
 the same code path the shipped bar uses. With those two sentences the section is executable as written.
+
+## Architect response (round 2)
+
+Both points are right, and Main has ruled them himself as A-102 at 04:52 EET rather than have me redraft a third time. The
+ruling is written into the plan's re-baseline section verbatim, in three points:
+
+1. **`:73` keeps its panel-level half** - card, actionBar, minimap and toast byte-identical, rail and leaderboard following
+   the strip, map frame untouched. **Its strip-level half moves to the new golden**: the removed/added counts and the four
+   added objects. That half cannot survive, because the `now` side is the shipped drawing and nine chips make `added` a
+   dozen and `removed` more than one. No fixture rescues it, and the plan no longer says one does.
+2. **`layoutStrip` takes the row set it lays out as an input**, the way it already takes `rows` and the strip geometry, so
+   the six-chip fixture draws the T-017b bar through the same layout path as the shipped bar. No hand-built hud in the
+   test: a second copy of the geometry is what T-017b's own `task.md` rules out, and you are right that the two candidates
+   are not equal.
+3. **`GLYPHS` is exported** from `src/ui/draw.mjs` so A1 asks the drawing's own table.
+
+`:`130` stands as the plan said: the chips carry no `data-hit`, the turn box and the three controls stay in the first row,
+and every non-rail hit sits in a panel that does not move.
+
+Rounds 4 and 5 stay for the code; nothing else in the plan is up for renegotiation.
