@@ -1,0 +1,489 @@
+{
+  "note": "seeds 7 and 11, the drawn set after A-020; nothing here changes the engine",
+  "rows": [
+    {
+      "seed": 7,
+      "ending": null,
+      "final": [
+        {
+          "playerId": "p1",
+          "tiles": 258,
+          "men": 274,
+          "types": {
+            "supply": 269,
+            "infantry": 5
+          },
+          "gold": 2087,
+          "sources": 0,
+          "tilesAtSupplyFloor": 258,
+          "tilesWithMen": 10,
+          "supplyOnTilesWithMen": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "frontTiles": 63,
+          "cannotRecover": false
+        },
+        {
+          "playerId": "p2",
+          "tiles": 142,
+          "men": 156,
+          "types": {
+            "supply": 156
+          },
+          "gold": 1320,
+          "sources": 0,
+          "tilesAtSupplyFloor": 142,
+          "tilesWithMen": 9,
+          "supplyOnTilesWithMen": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "frontTiles": 45,
+          "cannotRecover": false
+        }
+      ],
+      "lastSixSteps": [
+        {
+          "tick": 35,
+          "orders": {
+            "p1": {
+              "move": 21,
+              "build": 1,
+              "end-step": 1
+            },
+            "p2": {
+              "move": 11,
+              "build": 1,
+              "end-step": 1
+            }
+          },
+          "state": [
+            {
+              "player": "p1",
+              "tiles": 260,
+              "men": 274,
+              "gold": 1394,
+              "cannotRecover": false
+            },
+            {
+              "player": "p2",
+              "tiles": 140,
+              "men": 155,
+              "gold": 939,
+              "cannotRecover": false
+            }
+          ]
+        },
+        {
+          "tick": 36,
+          "orders": {
+            "p1": {
+              "move": 12,
+              "build": 1,
+              "end-step": 1
+            },
+            "p2": {
+              "move": 12,
+              "build": 1,
+              "end-step": 1
+            }
+          },
+          "state": [
+            {
+              "player": "p1",
+              "tiles": 260,
+              "men": 274,
+              "gold": 1536,
+              "cannotRecover": false
+            },
+            {
+              "player": "p2",
+              "tiles": 140,
+              "men": 155,
+              "gold": 1012,
+              "cannotRecover": false
+            }
+          ]
+        },
+        {
+          "tick": 37,
+          "orders": {
+            "p1": {
+              "move": 12,
+              "build": 1,
+              "end-step": 1
+            },
+            "p2": {
+              "move": 11,
+              "build": 1,
+              "end-step": 1
+            }
+          },
+          "state": [
+            {
+              "player": "p1",
+              "tiles": 259,
+              "men": 274,
+              "gold": 1681,
+              "cannotRecover": false
+            },
+            {
+              "player": "p2",
+              "tiles": 141,
+              "men": 155,
+              "gold": 1083,
+              "cannotRecover": false
+            }
+          ]
+        },
+        {
+          "tick": 38,
+          "orders": {
+            "p1": {
+              "move": 11,
+              "build": 1,
+              "end-step": 1
+            },
+            "p2": {
+              "move": 11,
+              "build": 1,
+              "end-step": 1
+            }
+          },
+          "state": [
+            {
+              "player": "p1",
+              "tiles": 258,
+              "men": 274,
+              "gold": 1822,
+              "cannotRecover": false
+            },
+            {
+              "player": "p2",
+              "tiles": 142,
+              "men": 155,
+              "gold": 1170,
+              "cannotRecover": false
+            }
+          ]
+        },
+        {
+          "tick": 39,
+          "orders": {
+            "p1": {
+              "move": 11,
+              "build": 1,
+              "end-step": 1
+            },
+            "p2": {
+              "move": 11,
+              "build": 1,
+              "recruit": 1,
+              "end-step": 1
+            }
+          },
+          "state": [
+            {
+              "player": "p1",
+              "tiles": 257,
+              "men": 274,
+              "gold": 1952,
+              "cannotRecover": false
+            },
+            {
+              "player": "p2",
+              "tiles": 143,
+              "men": 156,
+              "gold": 1236,
+              "cannotRecover": false
+            }
+          ]
+        },
+        {
+          "tick": 40,
+          "orders": {
+            "p1": {
+              "move": 11,
+              "build": 1,
+              "end-step": 1
+            },
+            "p2": {
+              "move": 11,
+              "build": 1,
+              "end-step": 1
+            }
+          },
+          "state": [
+            {
+              "player": "p1",
+              "tiles": 258,
+              "men": 274,
+              "gold": 2087,
+              "cannotRecover": false
+            },
+            {
+              "player": "p2",
+              "tiles": 142,
+              "men": 156,
+              "gold": 1320,
+              "cannotRecover": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 11,
+      "ending": null,
+      "final": [
+        {
+          "playerId": "p1",
+          "tiles": 374,
+          "men": 439,
+          "types": {
+            "supply": 439
+          },
+          "gold": 1536,
+          "sources": 0,
+          "tilesAtSupplyFloor": 374,
+          "tilesWithMen": 5,
+          "supplyOnTilesWithMen": [
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "frontTiles": 23,
+          "cannotRecover": false
+        },
+        {
+          "playerId": "p2",
+          "tiles": 12,
+          "men": 38,
+          "types": {
+            "supply": 38
+          },
+          "gold": 256,
+          "sources": 0,
+          "tilesAtSupplyFloor": 12,
+          "tilesWithMen": 2,
+          "supplyOnTilesWithMen": [
+            10,
+            10
+          ],
+          "frontTiles": 10,
+          "cannotRecover": false
+        }
+      ],
+      "lastSixSteps": [
+        {
+          "tick": 35,
+          "orders": {
+            "p1": {
+              "move": 20,
+              "build": 1,
+              "recruit": 16,
+              "end-step": 1
+            },
+            "p2": {
+              "move": 3,
+              "build": 1,
+              "end-step": 1
+            }
+          },
+          "state": [
+            {
+              "player": "p1",
+              "tiles": 360,
+              "men": 415,
+              "gold": 1101,
+              "cannotRecover": false
+            },
+            {
+              "player": "p2",
+              "tiles": 26,
+              "men": 49,
+              "gold": 329,
+              "cannotRecover": false
+            }
+          ]
+        },
+        {
+          "tick": 36,
+          "orders": {
+            "p1": {
+              "move": 23,
+              "recruit": 22,
+              "end-step": 1
+            },
+            "p2": {
+              "move": 3,
+              "build": 1,
+              "end-step": 1
+            }
+          },
+          "state": [
+            {
+              "player": "p1",
+              "tiles": 364,
+              "men": 427,
+              "gold": 1300,
+              "cannotRecover": false
+            },
+            {
+              "player": "p2",
+              "tiles": 22,
+              "men": 43,
+              "gold": 316,
+              "cannotRecover": false
+            }
+          ]
+        },
+        {
+          "tick": 37,
+          "orders": {
+            "p1": {
+              "move": 28,
+              "build": 1,
+              "recruit": 9,
+              "end-step": 1
+            },
+            "p2": {
+              "move": 3,
+              "build": 1,
+              "end-step": 1
+            }
+          },
+          "state": [
+            {
+              "player": "p1",
+              "tiles": 369,
+              "men": 428,
+              "gold": 1246,
+              "cannotRecover": false
+            },
+            {
+              "player": "p2",
+              "tiles": 17,
+              "men": 39,
+              "gold": 301,
+              "cannotRecover": false
+            }
+          ]
+        },
+        {
+          "tick": 38,
+          "orders": {
+            "p1": {
+              "move": 16,
+              "build": 1,
+              "recruit": 7,
+              "end-step": 1
+            },
+            "p2": {
+              "move": 2,
+              "build": 1,
+              "end-step": 1
+            }
+          },
+          "state": [
+            {
+              "player": "p1",
+              "tiles": 372,
+              "men": 434,
+              "gold": 1255,
+              "cannotRecover": false
+            },
+            {
+              "player": "p2",
+              "tiles": 14,
+              "men": 38,
+              "gold": 285,
+              "cannotRecover": false
+            }
+          ]
+        },
+        {
+          "tick": 39,
+          "orders": {
+            "p1": {
+              "move": 14,
+              "build": 1,
+              "recruit": 5,
+              "end-step": 1
+            },
+            "p2": {
+              "move": 2,
+              "build": 1,
+              "end-step": 1
+            }
+          },
+          "state": [
+            {
+              "player": "p1",
+              "tiles": 373,
+              "men": 439,
+              "gold": 1318,
+              "cannotRecover": false
+            },
+            {
+              "player": "p2",
+              "tiles": 13,
+              "men": 38,
+              "gold": 273,
+              "cannotRecover": false
+            }
+          ]
+        },
+        {
+          "tick": 40,
+          "orders": {
+            "p1": {
+              "move": 9,
+              "build": 1,
+              "end-step": 1
+            },
+            "p2": {
+              "move": 2,
+              "build": 1,
+              "end-step": 1
+            }
+          },
+          "state": [
+            {
+              "player": "p1",
+              "tiles": 374,
+              "men": 439,
+              "gold": 1536,
+              "cannotRecover": false
+            },
+            {
+              "player": "p2",
+              "tiles": 12,
+              "men": 38,
+              "gold": 256,
+              "cannotRecover": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
