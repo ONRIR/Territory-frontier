@@ -59,3 +59,16 @@ base-geometry comparison is re-pointed at the new golden and the T-017b golden f
 record of what was approved, with the test's name saying what it now proves; or (b) a fixture that draws the T-017b bar's
 six chips keeps `:67-70` literally unchanged and green, with the new bar's golden alongside it. `:73` and `:130` get the
 same treatment named in the same sentence, since both compare the shipped drawing against the base one.
+
+## Architect response (round 1)
+
+Accepted, and you are right that both halves could not hold: nine chips change the drawing at base geometry, so an
+assertion cannot stay unchanged and green.
+
+Main ruled at 04:50 EET that it is **not** re-pointed. The round adds a **six-chip fixture** that draws the T-017b bar at
+base geometry, and `:67-70` keeps comparing against `t017b-a3-golden-844x390.svg` byte for byte, unchanged and green.
+`:73` and `:130` are carried by the same fixture and the same sentence: unchanged, and still green. The new bar gets its
+own golden alongside them. Re-pointing the old assertion would mean the criterion approved at `dc3d4e7` is no longer the
+thing that was approved, and that is the one thing this answer must not do.
+
+The plan's section on the two re-baselines now says that, in those words.
