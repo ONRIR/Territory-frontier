@@ -26,11 +26,12 @@
  *   ESCALATED         -           round cap or a decision code cannot make; a human acts
  */
 
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { matchesAny, netExcludedEdits, ownExcludedEdits, scopeViolations } from './lib/scope-attribution.mjs';
+import { pickTaskForRole } from './lib/turn-order.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -172,15 +173,38 @@ function loadBoard() {
 const saveBoard = (b) => writeJson(BOARD_PATH, b);
 const roleOwner = (state) => ROLE_NAMES.find((r) => CFG.roles[r].states.includes(state)) || null;
 
-function activeTask(board) {
-  const ids = Object.keys(board.tasks).sort();
-  const live = ids.find((id) => !['DONE', 'ESCALATED'].includes(board.tasks[id].state));
-  if (!live) {
-    die(ids.length === 0
-      ? 'No tasks on the board. Add loop/tasks/<id>/task.md and acceptance.md first.'
-      : 'Every task is DONE or ESCALATED. Add the next task, or settle the escalated one with `orchestrator resolve`.');
+/**
+ * The task a turn belongs to (A-099, Main's 04:37 decision on 2026-12-08).
+ *
+ * With a role, the lowest-sorted live task **that role owns** - so a live task waiting on the other role cannot block
+ * it, which is what deadlocked T-025 behind T-017b on 2026-12-08. Without a role, the lowest-sorted live task, which is
+ * what `status`-style callers want. The rule itself lives in `lib/turn-order.mjs` so the regression test can reproduce
+ * the deadlocked board without a repository.
+ */
+function activeTask(board, role = null, taskId = null) {
+  const picked = pickTaskForRole({ tasks: board.tasks, role, ownerOf: roleOwner, taskId });
+  if (picked.error) die(picked.error);
+  // A-100: a fallback is said out loud. The role asked for the task it is on and no turn was open anywhere, so this is
+  // the lowest-sorted task it owns - the caller's own validation still decides whether there is anything to submit.
+  if (picked.fallback) {
+    console.log(`pick: no turn is open for ${role}; falling back to the lowest-sorted task it owns (${picked.id}).`);
   }
-  return board.tasks[live];
+  return board.tasks[picked.id];
+}
+
+/**
+ * A-100: the loop's own turn-order tests run on every turn (Main, 04:39 EET on 2026-12-08).
+ *
+ * They live at `loop/orchestrator-turn.test.mjs` because the loop/ limit of A-099 put them outside the repository gate's
+ * `tests/**` glob. A test that the gate cannot run is a test nobody runs unless something runs it: this is that
+ * something, and it runs before the lock is taken so a broken turn order stops the loop instead of steering it.
+ */
+function loopSelfCheck() {
+  const r = spawnSync(process.execPath, ['--test', 'loop/orchestrator-turn.test.mjs'], { cwd: ROOT, encoding: 'utf8' });
+  if (r.status !== 0) {
+    const out = `${r.stdout || ''}${r.stderr || ''}`.trim().split('\n').slice(-25).join('\n');
+    die(`Refused: the loop's own turn-order tests fail, so the turn order cannot be trusted.\n${out}`);
+  }
 }
 
 /* ------------------------------------------------------------------ locks */
@@ -579,7 +603,7 @@ function cmdNext() {
 function cmdPacket(role) {
   if (!CFG.roles[role]) die(`Unknown role "${role}".`);
   const board = loadBoard();
-  const task = activeTask(board);
+  const task = activeTask(board, role);
   const owner = roleOwner(task.state);
   const acc = readAcceptance(task.id);
   const remote = git(['config', '--get', 'remote.origin.url'], ROOT, { allowFail: true });
@@ -628,12 +652,17 @@ function cmdPacket(role) {
   console.log(L.join('\n'));
 }
 
-function cmdTurn(role) {
+function cmdTurn(role, taskId = null) {
   if (!CFG.roles[role]) die(`Unknown role "${role}". Roles: ${ROLE_NAMES.join(', ')}`);
+  loopSelfCheck();
   syncFromOrigin();
 
   const board = loadBoard();
-  const task = activeTask(board);
+  const picked = pickTaskForRole({
+    tasks: board.tasks, role, ownerOf: roleOwner, taskId,
+  });
+  if (picked.error) die(picked.error);
+  const task = board.tasks[picked.id];
   const owner = roleOwner(task.state);
   if (owner !== role) {
     die(`Refused: it is not ${role}'s turn.\nTask ${task.id} is ${task.state}; the turn belongs to ${owner || 'nobody (a human decides)'}.`);
@@ -735,7 +764,7 @@ function cmdRevise(role, opts) {
   syncFromOrigin();
 
   const board = loadBoard();
-  const task = activeTask(board);
+  const task = activeTask(board, role, typeof opts.task === 'string' ? opts.task : null);
   if (task.state !== 'PLAN_REVIEW' && task.state !== 'REVIEW') {
     die(`Refused: ${task.id} is ${task.state}; a revision is only for a submission awaiting review.`);
   }
@@ -821,7 +850,7 @@ function cmdSubmit(role, opts) {
   syncFromOrigin();
 
   const board = loadBoard();
-  const task = activeTask(board);
+  const task = activeTask(board, role, typeof opts.task === 'string' ? opts.task : null);
   const owner = roleOwner(task.state);
   if (owner !== role) die(`Refused: ${role} has nothing to submit; ${task.id} is ${task.state} and belongs to ${owner || 'a human'}.`);
 
@@ -1405,7 +1434,7 @@ try {
     case 'status': cmdStatus(); break;
     case 'next': cmdNext(); break;
     case 'packet': cmdPacket(arg0); break;
-    case 'turn': cmdTurn(arg0); break;
+    case 'turn': cmdTurn(arg0, typeof opts.task === 'string' ? opts.task : null); break;
     case 'submit': cmdSubmit(arg0, opts); break;
     case 'revise': cmdRevise(arg0, opts); break;
     case 'release': cmdRelease(arg0); break;
@@ -1420,9 +1449,9 @@ try {
   status                      board, lock, open objections, acceptance progress
   next                        who is due next (for a scheduler)
   packet <role>               the handoff packet for a separate agent: facts, no reasoning
-  turn <role>                 take the lock, sync the worktree, print the brief
-  submit <role> --message     validate the turn, run the gate, advance the state
-  revise <role> --message     replace a candidate that is still in review, before the reviewer's turn
+  turn <role> [--task <id>]   take the lock, sync the worktree, print the brief (a role's own live task by default)
+  submit <role> [--task <id>] --message   validate the turn, run the gate, advance the state
+  revise <role> [--task <id>] --message   replace a candidate that is still in review, before the reviewer's turn
   release <role>              give the turn back without submitting
   gate                        run the test gate on the integration branch
   verify [task]               check a task's completion conditions

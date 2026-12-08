@@ -1,0 +1,21 @@
+# A-099 - the regression test against the old rule, which is the bug it was written for
+# date: 2026-12-08T02:38:03Z  tree: 7f9d6e3
+# This file belongs to A-099 (the loop change) and lives here because T-025 is the task that change unblocks.
+
+## with A-099's rule (the lowest-sorted live task the asking role owns)
+  # tests 4
+  # pass 4
+  # fail 0
+
+## with the old rule put back (the lowest-sorted live task, whoever owns it)
+49:  // MUTATION: the old rule - the lowest-sorted live task, whoever owns it.
+not ok 1 - the deadlock: the architect is given the PLAN task, not the REVIEW task sorted ahead of it
+# tests 4
+# pass 3
+# fail 1
+restored: 1 rule line
+
+## after restoring
+  # tests 4
+  # pass 4
+  # fail 0

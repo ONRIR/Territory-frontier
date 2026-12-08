@@ -1711,9 +1711,23 @@
           "round": 5,
           "state": "REVIEW",
           "branchHead": "dc3d4e7dedc53aaaaaf7bc4fc3b61b90fc639da3"
+        },
+        {
+          "at": "2026-12-08T02:22:33.309Z",
+          "event": "review-base",
+          "base": "fea9beed6b122c7b49fca7a94ba0afd8270cb025",
+          "candidate": "dc3d4e7dedc53aaaaaf7bc4fc3b61b90fc639da3"
+        },
+        {
+          "at": "2026-12-08T02:22:33.311Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 5,
+          "branchHead": "fea9beed6b122c7b49fca7a94ba0afd8270cb025"
         }
       ],
-      "reviewBase": "0f2ea009332330e8cea2a6076c3afc4a2004c5a1",
+      "reviewBase": "fea9beed6b122c7b49fca7a94ba0afd8270cb025",
       "escalation": {
         "reason": "round-cap",
         "at": "2026-12-08T01:12:16.587Z",
@@ -1929,7 +1943,7 @@
     },
     "T-025-the-resource-bar": {
       "id": "T-025-the-resource-bar",
-      "state": "PLAN",
+      "state": "PLAN_REVIEW",
       "round": 0,
       "returnTo": null,
       "history": [
@@ -1942,8 +1956,25 @@
           "at": "2026-12-07T20:33:30.000Z",
           "event": "unblocked",
           "note": "step 0 closed on main at c7cabf0, the Reviewer's agents/instinct/status.md brought to current reality and confirmed by the Reviewer with an ancestor check, a byte-identical comparison and its own 297/297 gate run. The owner's condition on this task is satisfied; it is startable, second in his order."
+        },
+        {
+          "at": "2026-12-08T02:37:53.813Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "PLAN",
+          "round": 0,
+          "branchHead": "2f04939edf1f05b25a22d3aa456ba8a98e512666"
+        },
+        {
+          "at": "2026-12-08T02:43:50.230Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 0,
+          "state": "PLAN_REVIEW",
+          "branchHead": "3c14afa4595455f343c8f4af4973dcf30676535c"
         }
-      ]
+      ],
+      "candidate": "3c14afa4595455f343c8f4af4973dcf30676535c"
     },
     "T-020c-the-ai-asks-the-engine": {
       "id": "T-020c-the-ai-asks-the-engine",
