@@ -22,3 +22,15 @@ and 11; my run of the probe from this worktree printed those two rows exactly as
 Proposed fix: name both sources in the table's caption - the probe for the two churn seeds, the harness for the four - and
 put the harness's four-row output in `evidence/` beside the probe's, so every row of the record's table has a command and a
 file behind it.
+
+Fixed, and the fix is the one the objection proposes. `plan.md` section 1 is now two tables with two captions:
+
+1. The four measured seeds, captioned as the harness's own output: `reportMatches([7, 5, 11, 23], 40)`, saved at
+   `evidence/t018-harness-four-seeds.out.txt`, printed by `tests/unit/match-ai-versus-ai.test.mjs:95`. The file is committed
+   beside the probe's, so every row of that table has a command and a file behind it.
+2. The two churn seeds, captioned as the probe's: `node agents/muse/evidence/t018-churn-probe.mjs`, whose `SEEDS` is `[7, 11]`,
+   output at `evidence/t018-churn-probe.out.txt`. It is the only source for the columns the harness does not print - men, unit
+   types, gold, sources, tiles at the supply floor - and it says nothing about seeds 5 and 23.
+
+The two tables are separate because they answer different questions, and the split is what makes the probe's scope visible in the
+record instead of hidden behind one caption.

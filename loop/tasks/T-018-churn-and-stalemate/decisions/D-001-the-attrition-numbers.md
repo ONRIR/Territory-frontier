@@ -36,3 +36,23 @@ effect is large and why it is not sufficient on its own: see D-003.
 
 Whether the ending rule's room-to-arm branch may be corrected in this task. That is D-003, and it is Main's call, not this
 role's.
+
+## Revision, 2026-12-08 07:37 EET - the floor-keyed rule was measured and withdrawn
+
+Rules 1 to 4 above were the first version, and the measurement killed them. `agents/muse/evidence/t018-attrition-projection.mjs`
+applies them from outside the engine over the four measured seeds, and the result is in `evidence/t018-attrition-projection.out.txt`:
+**all four seeds draw**, seeds 5 and 23 included, which decide today. The reason is in the probe the plan already carried: no
+nation builds a source on any seed, so `supplyAt` returns the floor on every tile either nation owns, rule 4 refuses every
+recruit for every nation from step 1, no army is ever raised and no ground is ever taken.
+
+The floor is this board's normal state, not a siege. The rule that ships is keyed on the exceptional state instead:
+
+1. **Attrition.** A force standing on a tile with no path of friendly-owned tiles back to its own nation's start tile loses one man
+   per step, taken from the largest record on that tile; a record reduced to zero is removed.
+2. **No recruit into a pocket.** A recruit onto a tile with no such path is refused by the engine, with its own reason string.
+3. **Nothing keyed on the supply floor.** Supply keeps the job T-010 gave it - the fight's S factor - and no nation-wide recruit
+   ban exists, because the measurement showed it stops the game rather than ending a siege.
+
+Measured by the same probe: seed 5 decides at 18 by map control, seed 11 at 24 by map control, seed 23 at 9 by map control, seed
+7 still draws with p2 holding 86 tiles of which 10 are cut off, 75 men lost to attrition and 151 recruits refused. Three of four,
+in projection. The engine's own measurement is the implementing round's, and the plan says so rather than claiming the bar.

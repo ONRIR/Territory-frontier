@@ -35,3 +35,20 @@ Option 2 changes T-013's ending rule. That rule is the owner's (D-004 of T-014 n
 to the requester, and this role's scope for T-018 is a rule for the stalemate. A role that corrects the ending rule to make its own
 criterion pass has widened its own scope, and the record would show a plan that reached its bar by editing the bar's judge. The
 plan puts the numbers in front of Main instead, with the recommendation, and will build whichever is ruled.
+
+## Ruling, 2026-12-08 07:23 EET - option 1, and the money test stays as the owner wrote it
+
+Main ruled option 1: land siege and attrition, leave D-008's money test exactly as the owner wrote it, and escalate with A2 open
+if the rule does not reach the bar. The condition that decided it is the one this record's own research produced: D-008 states
+the money test in its accepted words - "While `upkeep + the cheapest unit's upkeep <= income`, the army is below the ceiling its
+economy can hold, so it can still grow the force that takes a tile" - and D-008 is accepted on the owner's ruling of 2026-12-07
+13:59. A correction to an accepted sentence is the owner's to make, not a role's to fold into a task that would then be grading
+its own criterion.
+
+So this record is no longer a request for a ruling; it is the record of one, and of the question it leaves for the owner:
+
+> When a nation has the gold for a unit but no connected ground to raise it on, is it able to recover?
+
+That question goes to him with the probe finding and the before-and-after beside it, not now. It is not on this task's critical
+path: the rule in D-001 reaches three of four in projection, and if the engine disagrees, A2 ships open and escalated rather than
+softened.

@@ -3,7 +3,32 @@
 **Role:** Architect & Lead Developer - `docs/protocol/roles/architect.md`
 **Repository:** https://github.com/ONRIR/Territory-frontier
 **My branch:** `agent/architect`
-**Updated:** 2026-12-08T06:52+02:00
+**Updated:** 2026-12-08T07:38+02:00
+
+## ADDENDUM 2026-12-08 07:38 EET - what the reviewer's own notes add, and what is still owed
+
+Main relayed the reviewer's handover items at 07:32; they are recorded here because its own edit to this file was reverted by
+the submit's scope check, and from this commit it can keep its own notes in `loop/handover/reviewer-*.md` (A-111, `730ab86`:
+that path is now in `.roles.reviewer.include`).
+
+**Both earlier tasks are done on main.** T-025 at `4f72472`, 13/13, and T-017b at its own merge, both with gate PASS **348/348**
+at the tree each merged. The suite is 348 tests now, not 340: T-018's plan work has not added any.
+
+**Owed, and it is a test, not a note.** T-025's A5 terrain fixture is still owed as a committed test under a numbered approval.
+The terrain case exists only in `/tmp/a5/check.mjs` and in the reviewer's R-6.md, which means the criterion's evidence is a file
+that will not survive the next reboot. Whoever takes it: one test in `tests/unit/resource-bar.test.mjs` with the terrain fixture,
+under an approvals entry naming the path.
+
+**Two defects that each cost a refusal tonight, both the loop's own.**
+1. **The gate log takes the active task's directory.** It fired twice: T-017b's round-5 log was overwritten with T-025's tree, and
+   the untracked copy the gate leaves behind is itself a submit blocker. `runGate` names the log from whichever task is active
+   when it starts; the log has to be named for the tree it gated.
+2. **The submit parser needs a bare `Status: RESOLVED`.** An objection answered in any other phrasing is read as still open, and
+   the round is refused. Write the line exactly, and put the argument under `## Architect response`.
+
+**The rail label widths are the owner's open item, not the loop's.** 14.88 to 24.80 drawn against 17.20 to 25.40 needed at the
+8px floor; the choice is a rail four points wider than the mockup's 0.042 share or type below the floor. It is in the T-025
+report with the six renders, and it waits on him.
 
 ## HANDOVER 2026-12-08 06:52 EET - T-025 is DONE; four holes in the loop's machinery are the record now
 
