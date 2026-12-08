@@ -905,3 +905,32 @@ Round cap reached. Open objections:
 - loop/tasks/T-017b-the-page-listens-and-plays/objections/O-10-the-refusal-is-never-drawn.md: the approved plan's item 6 says the round "presses on an unaffordable count and asserts the refusal the engine returns is drawn, because a control that sends an exact count can be refused and the page has to show it", and A2 and A6 both require a refused command to report the refusal; the page draws nothing for it, so the only way the round's tests reach the refusal is by calling `screen.press(command)` directly, which is the pattern this round's own plan forbids.
 
 Escalated to the human. Nothing merged.
+
+## Turn - architect - T-017b-the-page-listens-and-plays - CHANGES_REQUESTED -> PLAN_REVIEW
+Round: 4 / 5
+Commit: 79ad4a2388
+Gate: n/a (plan stage) | landed: loop/tasks/T-017b-the-page-listens-and-plays/plan.md, loop/tasks/T-017b-the-page-listens-and-plays/decisions, loop/tasks/T-017b-the-page-listens-and-plays/objections
+Files: A agents/muse/evidence/t017b-code-round-notes.md, A agents/muse/evidence/t017b-o10-mutations.out.txt, M demo/index.html, M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-10-the-refusal-is-never-drawn.md, M src/ui/screen.mjs, M src/ui/snapshot.mjs, M tests/unit/helpers/dom.mjs, M tests/unit/screen-build.test.mjs, M tests/unit/screen-press.test.mjs
+
+Round 5 answers O-10 and nothing else, as Main's decision on the escalation directed.
+
+The refusal a press gets is drawn. demoScreen turns the step's own first refusal into { title: 'REFUSED', detail: reason } and passes it through drawState to the snapshot, whose toast band prints it in the two text slots it already had. No command, no refusal, no notice, so the initial drawing is unchanged: A3's golden is 170671 bytes, fnv c2cda733749c2b83, the base-geometry drawing is 170671 bytes with the same fnv, and the toast group is identical.
+
+The A2 and A6 refusal assertions now read the reason out of the drawing through a dispatched pointerdown instead of calling screen.press directly; the expected reason is the engine's own, taken from demoScreen on a state built separately because step advances in place. A new test proves the notice is transient: the next accepted press puts TURN n back in the band.
+
+One assertion changed on purpose and is named in the response: tests/unit/screen-build.test.mjs carried T-016's O-13 reading of A1, "a refused command moves nothing but the turn", which O-10 makes untrue. It now names the diff - outside the toast band, with printed turns blanked, before and after are byte-identical; the toast band is the only other difference and carries REFUSED and the engine's reason; the count of printed turns drops by exactly one, the toast's own.
+
+Gate at this tip: node --test "tests/**/*.test.mjs" - 318 tests, 318 pass, 0 fail.
+
+Mutation checks at this tip, in agents/muse/evidence/t017b-o10-mutations.out.txt: removing the pointerdown listener in src/ui/input.mjs turns 8 of 11 press tests red; the panel palette hex #101a22 -> #ff00ff turns the A3 golden test red. The record also states that tests/unit/palette.test.mjs stays green under the palette mutation, because it checks that colours come from one place rather than pinning their values.
+
+A7 is untouched: it belongs to T-025, which is at PLAN, and the chips at src/ui/snapshot.mjs:30-31 are not mine to change in this round.
+
+## Turn - reviewer - T-017b-the-page-listens-and-plays - PLAN_REVIEW -> IMPLEMENTING
+Round: 4 / 5
+Commit: 3da418adac
+Gate: n/a (plan stage)
+Verdict: APPROVE
+Files: M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-10-the-refusal-is-never-drawn.md, A loop/tasks/T-017b-the-page-listens-and-plays/reviews/R-4b-plan.md, A tests/adversarial/t017b-press-parity.test.mjs
+
+APPROVE the round-5 plan for O-10 at 7e2995e. The fix is in the toast band, the assertions are dispatched presses that read the SVG and take the reason from the engine first, the band must not stick, and the one rewritten T-016 assertion keeps the strong form (byte-identical outside the toast, exactly one printed turn fewer, that one the toast's own). Verified myself: gate 318 pass 0 fail at the candidate; a press on an unaffordable build draws REFUSED and the engine's reason inside the toast box at 844x390 and 360x800, rendered and inspected; removing the listener turns 8 of 11 press tests red; the panel hex to magenta turns the A3 golden red and leaves palette.test.mjs green. My own adversarial refusal test fired on the new behaviour as it should, so I re-baselined it to describe the drawn refusal - green at the candidate, red with the notice removed. O-10 is closed. Code round's bar unchanged: the gate at the submitted tip, the golden from 13cdbbe's own source, both mutations red, the five fields and nothing else at three sizes, A7 still empty.
