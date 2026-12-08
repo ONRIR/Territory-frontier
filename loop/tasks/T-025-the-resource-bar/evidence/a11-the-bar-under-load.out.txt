@@ -1,0 +1,124 @@
+{
+  "commit": "a823162",
+  "machine": {
+    "platform": "linux",
+    "release": "7.3.4",
+    "cpu": "AMD EPYC 9655 96-Core Processor",
+    "cores": 1
+  },
+  "states": [
+    "demo: two nations on 24x18, forty tiles each",
+    "loaded: four nations on 32x24, sixty tiles each"
+  ],
+  "rows": [
+    {
+      "state": "demo: two nations on 24x18, forty tiles each",
+      "viewport": "844x390",
+      "runs": 25,
+      "drawMsMedian": 9.702,
+      "drawMsMin": 4.713,
+      "drawMsMax": 22.882,
+      "svgBytes": 175416,
+      "polygons": 432,
+      "strokedPolygons": 432,
+      "lines": 0,
+      "paths": 53,
+      "resourceRowsDrawn": 26,
+      "frame": {
+        "elementsRewritten": 1,
+        "elements": [
+          "the band path, [data-band=\"1\"]"
+        ],
+        "attributesWritten": 3,
+        "bandPathBytes": 76,
+        "bandStrokeWidth": 6.4167,
+        "drawingUnchanged": true,
+        "fullRedrawBytes": 175416,
+        "ratio": 0.000433,
+        "note": "one frame of one step through the page own mountScreen against a stub document; the full redraw beside it is the same state and viewport"
+      }
+    },
+    {
+      "state": "demo: two nations on 24x18, forty tiles each",
+      "viewport": "393x852",
+      "runs": 25,
+      "drawMsMedian": 7.855,
+      "drawMsMin": 4.683,
+      "drawMsMax": 19.945,
+      "svgBytes": 175204,
+      "polygons": 432,
+      "strokedPolygons": 432,
+      "lines": 0,
+      "paths": 48,
+      "resourceRowsDrawn": 26,
+      "frame": {
+        "elementsRewritten": 1,
+        "elements": [
+          "the band path, [data-band=\"1\"]"
+        ],
+        "attributesWritten": 3,
+        "bandPathBytes": 87,
+        "bandStrokeWidth": 6.4167,
+        "drawingUnchanged": true,
+        "fullRedrawBytes": 175204,
+        "ratio": 0.000497,
+        "note": "one frame of one step through the page own mountScreen against a stub document; the full redraw beside it is the same state and viewport"
+      }
+    },
+    {
+      "state": "loaded: four nations on 32x24, sixty tiles each",
+      "viewport": "844x390",
+      "runs": 25,
+      "drawMsMedian": 11.411,
+      "drawMsMin": 8.657,
+      "drawMsMax": 32.892,
+      "svgBytes": 296425,
+      "polygons": 768,
+      "strokedPolygons": 768,
+      "lines": 0,
+      "paths": 89,
+      "resourceRowsDrawn": 26,
+      "frame": {
+        "elementsRewritten": 1,
+        "elements": [
+          "the band path, [data-band=\"1\"]"
+        ],
+        "attributesWritten": 3,
+        "bandPathBytes": 89,
+        "bandStrokeWidth": 6.4167,
+        "drawingUnchanged": true,
+        "fullRedrawBytes": 296425,
+        "ratio": 0.0003,
+        "note": "one frame of one step through the page own mountScreen against a stub document; the full redraw beside it is the same state and viewport"
+      }
+    },
+    {
+      "state": "loaded: four nations on 32x24, sixty tiles each",
+      "viewport": "393x852",
+      "runs": 25,
+      "drawMsMedian": 11.128,
+      "drawMsMin": 8.607,
+      "drawMsMax": 29.406,
+      "svgBytes": 295341,
+      "polygons": 768,
+      "strokedPolygons": 768,
+      "lines": 0,
+      "paths": 89,
+      "resourceRowsDrawn": 26,
+      "frame": {
+        "elementsRewritten": 1,
+        "elements": [
+          "the band path, [data-band=\"1\"]"
+        ],
+        "attributesWritten": 3,
+        "bandPathBytes": 74,
+        "bandStrokeWidth": 6.4167,
+        "drawingUnchanged": true,
+        "fullRedrawBytes": 295341,
+        "ratio": 0.000251,
+        "note": "one frame of one step through the page own mountScreen against a stub document; the full redraw beside it is the same state and viewport"
+      }
+    }
+  ],
+  "notMeasured": "no frame rate on a device, no memory, no long-run profile: this measures one draw and one frame, in node, on the machine above"
+}
