@@ -2181,6 +2181,14 @@
           "state": "REVIEW",
           "round": 4,
           "branchHead": "488d15d393685bc0b2e0089caa26be09e357254d"
+        },
+        {
+          "at": "2026-12-08T04:10:19.618Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 5,
+          "state": "CHANGES_REQUESTED",
+          "branchHead": "08df113f574f738ae6b6e8ff82ba4df826177af4"
         }
       ],
       "candidate": "b1d6fe6f41702a1357fecc0b754a9374b73342dd",
