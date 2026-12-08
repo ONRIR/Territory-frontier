@@ -40,17 +40,16 @@ to the settlement's `nationUpkeep`), M2 at `nationYield`'s `buildings.production
 `snapshot.mjs`'s `nationIncome` call. M1 and M2 are the two historical bugs in the shape they would take today, which is what
 makes them worth writing down.
 
-## One point that is not an objection, and why it is not one
+## The one objection, and it is about the plan's own record, not its work
 
-Section 6 describes the stale-board fix as work still to be committed, names `tests/unit/orchestrator-status-sync.test.mjs`,
-and cites `cmdStatus` 569 and `cmdNext` 591. The fix had landed at `b08f7a67` before this plan reached review, in one
+**O-1** - section 6 describes the stale-board fix as work still to be committed, names a test file that does not exist, and
+cites two line numbers the landed commit has moved. The fix had landed at `b08f7a67` before this plan reached review, in one
 separately revertable commit, with `tests/unit/orchestrator-status-reads-origin.test.mjs` (both cases fail with the two
-`syncFromOrigin()` calls removed and pass with them), and the protocol line in `loop/README.md`. The two added lines moved the
-functions.
+`syncFromOrigin()` calls removed and pass with them) and the protocol line in `loop/README.md`.
 
-It is not an objection because nothing in the plan's work depends on it: the fix is in, and the plan already carries no work
-item for it. It is condition 0 below, so the implementing round records the commit rather than leaving a future reader hunting
-for a test file that does not exist.
+Nothing in the plan's work depends on it - the fix is in, and the plan already carries no work item for it - so this is a
+record correction, filed and left OPEN rather than waved through. It closes when section 6 records the landed commit. It is
+also condition 0 below, so the implementing round cannot read the review alone and miss it.
 
 ## Conditions the implementing round must hold, none of them a condition on this plan
 
