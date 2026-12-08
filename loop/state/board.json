@@ -1359,10 +1359,10 @@
       "returnTo": "REVIEW",
       "candidate": "dc3d4e7dedc53aaaaaf7bc4fc3b61b90fc639da3",
       "gate": {
-        "status": "FAIL",
-        "at": "2026-12-08T03:48:14.828Z",
-        "log": "loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-manual-2026-12-08T03-46-31-761Z.log",
-        "summary": "pass=310 fail=16"
+        "status": "PASS",
+        "at": "2026-12-08T04:10:00.878Z",
+        "log": "loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-manual-2026-12-08T04-08-46-790Z.log",
+        "summary": "pass=340 fail=0"
       },
       "history": [
         {
@@ -1971,9 +1971,9 @@
     },
     "T-025-the-resource-bar": {
       "id": "T-025-the-resource-bar",
-      "state": "IMPLEMENTING",
-      "round": 4,
-      "returnTo": "PLAN_REVIEW",
+      "state": "CHANGES_REQUESTED",
+      "round": 5,
+      "returnTo": "REVIEW",
       "history": [
         {
           "at": "2026-12-07T20:29:00.000Z",
@@ -2159,10 +2159,46 @@
           "role": "architect",
           "state": "IMPLEMENTING",
           "summary": "pass=327 fail=3"
+        },
+        {
+          "at": "2026-12-08T04:01:08.327Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 4,
+          "state": "REVIEW",
+          "branchHead": "b1d6fe6f41702a1357fecc0b754a9374b73342dd"
+        },
+        {
+          "at": "2026-12-08T04:03:26.973Z",
+          "event": "review-base",
+          "base": "488d15d393685bc0b2e0089caa26be09e357254d",
+          "candidate": "b1d6fe6f41702a1357fecc0b754a9374b73342dd"
+        },
+        {
+          "at": "2026-12-08T04:03:26.977Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 4,
+          "branchHead": "488d15d393685bc0b2e0089caa26be09e357254d"
+        },
+        {
+          "at": "2026-12-08T04:10:19.618Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 5,
+          "state": "CHANGES_REQUESTED",
+          "branchHead": "08df113f574f738ae6b6e8ff82ba4df826177af4"
         }
       ],
-      "candidate": "c013b6d58daccb044cc0a5fdac54b5da65d0f436",
-      "reviewBase": null
+      "candidate": "b1d6fe6f41702a1357fecc0b754a9374b73342dd",
+      "reviewBase": "488d15d393685bc0b2e0089caa26be09e357254d",
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-08T04:01:08.302Z",
+        "log": "loop/tasks/T-025-the-resource-bar/gate/gate-r4-architect.log",
+        "summary": "pass=340 fail=0"
+      }
     },
     "T-020c-the-ai-asks-the-engine": {
       "id": "T-020c-the-ai-asks-the-engine",
