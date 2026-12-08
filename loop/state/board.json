@@ -1956,6 +1956,14 @@
           "at": "2026-12-07T20:33:30.000Z",
           "event": "unblocked",
           "note": "step 0 closed on main at c7cabf0, the Reviewer's agents/instinct/status.md brought to current reality and confirmed by the Reviewer with an ancestor check, a byte-identical comparison and its own 297/297 gate run. The owner's condition on this task is satisfied; it is startable, second in his order."
+        },
+        {
+          "at": "2026-12-08T02:37:53.813Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "PLAN",
+          "round": 0,
+          "branchHead": "2f04939edf1f05b25a22d3aa456ba8a98e512666"
         }
       ]
     },
