@@ -1435,11 +1435,16 @@
     },
     "T-019-a-state-that-can-show-a-divergence": {
       "id": "T-019-a-state-that-can-show-a-divergence",
-      "state": "IMPLEMENTING",
+      "state": "REVIEW",
       "round": 0,
       "returnTo": null,
-      "candidate": "ec22cf94d9bf7b87dd7d075226f6cd31da7ce711",
-      "gate": null,
+      "candidate": "7d4df8cb60f03260a0612e0ba1211a62bc08e4c2",
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-08T07:08:16.391Z",
+        "log": "loop/tasks/T-019-a-state-that-can-show-a-divergence/gate/gate-r0-architect.log",
+        "summary": "pass=364 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-07T15:28:08.661Z",
@@ -1476,6 +1481,22 @@
           "round": 0,
           "state": "IMPLEMENTING",
           "branchHead": "fa0a9c5acc2ba28120650e05aec2c7da4a9ca1a2"
+        },
+        {
+          "at": "2026-12-08T07:02:37.096Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "IMPLEMENTING",
+          "round": 0,
+          "branchHead": "f738e5fffbd3ef0c79e4a6e3e92823d76a5a6c21"
+        },
+        {
+          "at": "2026-12-08T07:08:16.408Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 0,
+          "state": "REVIEW",
+          "branchHead": "7d4df8cb60f03260a0612e0ba1211a62bc08e4c2"
         }
       ],
       "reviewBase": null
