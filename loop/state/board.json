@@ -2798,8 +2798,8 @@
       "reviewBase": "6b545423227244b8de4230ea11af48e6d20f8d3a",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-08T09:32:14.907Z",
-        "log": "loop/tasks/T-020c-the-ai-asks-the-engine/gate/gate-r2-architect.log",
+        "at": "2026-12-08T09:40:40.672Z",
+        "log": "loop/tasks/T-020c-the-ai-asks-the-engine/gate/gate-r3-architect.log",
         "summary": "pass=377 fail=0"
       }
     },
