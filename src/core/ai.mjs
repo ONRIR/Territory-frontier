@@ -132,7 +132,9 @@ const gapTo = (tile, tiles) => (tiles.length ? Math.min(...tiles.map((other) => 
  * this step; it is applied to the clone first, so this nation plans against the state it will actually
  * meet (D-002, D-004).
  */
-export function decide(state, playerId, seed = 0, pending = []) {
+export function decide(state, playerId, seed = 0, pending = [], deps = {
+  canAfford, nationYield, nationUpkeep, observe: () => {},
+}) {
   const scratch = cloneState(state);
   if (pending.length) {
     step({ state: scratch, commands: pending, attrition: false });
@@ -163,8 +165,8 @@ export function decide(state, playerId, seed = 0, pending = []) {
    * settlement is a wasted step the nation never earns back.
    */
   const settlementOf = () => {
-    const bill = nationUpkeep({ map: scratch.map, ownership: scratch.ownership, playerId, buildings: scratch.buildings, units: scratch.units });
-    const crop = nationYield({ map: scratch.map, ownership: scratch.ownership, playerId, taxLevel: scratch.taxLevels[playerId], buildings: scratch.buildings });
+    const bill = deps.nationUpkeep({ map: scratch.map, ownership: scratch.ownership, playerId, buildings: scratch.buildings, units: scratch.units });
+    const crop = deps.nationYield({ map: scratch.map, ownership: scratch.ownership, playerId, taxLevel: scratch.taxLevels[playerId], buildings: scratch.buildings });
     return {
       balance: scratch.ledger.balanceOf(playerId),
       upkeep: bill.ok ? bill.upkeep.gold : 0,
@@ -181,7 +183,7 @@ export function decide(state, playerId, seed = 0, pending = []) {
    * nation's id, because `scratch` carries no `playerId` and `canAfford` would ask `ledger.balanceOf(undefined)`.
    * It walks the map through `stocksOf`, so it is called once for the candidate about to be accepted, never per tile.
    */
-  const affordable = (cost) => canAfford({
+  const affordable = (cost) => deps.canAfford({
     map: scratch.map, ownership: scratch.ownership, ledger: scratch.ledger, treasury: scratch.treasury, playerId,
   }, cost).ok;
   /** D-006's rule for the settlement itself - not a cost question, so not `canAfford` (`economy.mjs:299`). */
@@ -270,6 +272,7 @@ export function decide(state, playerId, seed = 0, pending = []) {
     // The engine answers for the tile about to be taken, once: the budget test above is the per-candidate filter,
     // and a no here ends the rung because the answer is about the budget, which is the same for every candidate.
     const chosenCost = expansionCost({ map: scratch.map, ownership: scratch.ownership, playerId, tile: chosen.tile });
+    deps.observe(scratch);
     if (!affordable({ gold: chosenCost })) break;
     if (!accepted({ type: 'expand', playerId, tile: at(chosen.tile.q, chosen.tile.r) })) break;
   }
@@ -283,10 +286,12 @@ export function decide(state, playerId, seed = 0, pending = []) {
       .sort((a, b) => (a.cost - b.cost) || (a.building < b.building ? -1 : 1))[0];
     if (cheapest && Number.isFinite(cheapest.cost) && cheapest.cost <= spare()) {
       const entries = scratch.buildings.entries();
+      deps.observe(scratch);
+      const payable = affordable({ gold: cheapest.cost });
       for (const tile of ownedTiles()) {
+        if (!payable) break;
         const held = entries.some((entry) => entry.playerId === playerId && entry.q === tile.q && entry.r === tile.r);
         if (held) continue;
-        if (!affordable({ gold: cheapest.cost })) break;
       if (accepted({ type: 'build', playerId, tile: at(tile.q, tile.r), building: cheapest.building, level: 1 })) break;
       }
     }
@@ -317,12 +322,13 @@ export function decide(state, playerId, seed = 0, pending = []) {
     const raising = pass % 8 === 0 ? 'supply' : unit;
     const row = UNIT_TYPES[raising];
     for (const tile of targets) {
-      const current = nationUpkeep({ map: scratch.map, ownership: scratch.ownership, playerId, buildings: scratch.buildings, units: scratch.units });
+      const current = deps.nationUpkeep({ map: scratch.map, ownership: scratch.ownership, playerId, buildings: scratch.buildings, units: scratch.units });
       const bill = current.ok ? current.upkeep.gold : now.upkeep;
       if (bill + row.upkeep > Math.floor(now.gross * ARMY_MARGIN)) break;
       if (scratch.ledger.balanceOf(playerId) < row.cost) break;
       // `bill` is recomputed here and only accepted orders move it, so `upkeep <= bill`, and with ARMY_MARGIN = 0.75
       // the two breaks above already imply `balance - cost + gross - upkeep - delta >= 0`. The engine still answers.
+      deps.observe(scratch);
       if (!affordable({ gold: row.cost })) break;
       if (accepted({ type: 'recruit', playerId, tile: at(tile.q, tile.r), unit: raising, count: 1 })) placed = true;
     }
