@@ -37,8 +37,12 @@ panel shares. The rail rule from A-107 is asserted in `tests/unit/hud-draw.test.
 wide at 844x390, 393x852 and 360x800, single digits exempted.
 
 A9's renders were drawn in headless Chrome from the built page at exactly 844x390 and 393x852 and looked at, then the strip and
-the rail cropped and enlarged 2x, 2.5x and 4x and looked at again. The seven files are `shot2-844x390.png`, `shot2-393x852.png`,
-`shot3-393x852.png`, `strip-844.png`, `strip-393.png`, `rail-portrait-after.png` and `chip-uranium-after.png`.
+the rail cropped and enlarged with point filtering and looked at again. The files are in this directory and are the output of
+`a9-renders.sh` beside them, which builds the page and redraws all six, so they can be regenerated rather than trusted:
+`shot-844x390.png` and `shot-393x852.png` (the page at scale 2, with the palette line under it), `strip-844x390.png` and
+`strip-393x852.png` (the strip at 1.5x), `rail-844x390.png` and `rail-393x852.png` (the rail at 4x). The card and its army row
+are in the two full shots rather than in a crop: the portrait arrangement places the card where `panels.card` does not name it,
+and a crop cut from a box the drawing does not use would be a picture of the wrong thing.
 
 **The renders are drawn in the provisional palette.** Colour is the owner's decision and comes last, at the visual stage, so
 nothing in them should be read as a colour that has been decided. That sentence is the label A12 asks for, and it is repeated in
@@ -78,7 +82,7 @@ own phone, and that is the measurement that decides.
 
 **What it says.** Every number in this report is the output of a command in this repository, and each names the file it came
 from: the gate logs under `gate/`, the mutation record under `evidence/`, the draw measurements under `evidence/`, and the
-renders by filename. The palette is labelled provisional in this report and in the message that carries the renders. The open
+renders by filename in this same directory, redrawable with the script beside them. The palette is labelled provisional in this report and in the message that carries the renders. The open
 rail deviation is recorded as open, with the numbers, rather than closed by widening the mockup's own 0.042 share.
 
 **What it does not say.** No record here claims the engine is sound, no record claims the colours are decided, and no record
