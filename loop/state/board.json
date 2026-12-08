@@ -2136,6 +2136,14 @@
           "state": "PLAN_REVIEW",
           "round": 4,
           "branchHead": "20def7d6469e86a71df469fee5799ef79167685b"
+        },
+        {
+          "at": "2026-12-08T02:55:42.694Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 4,
+          "state": "IMPLEMENTING",
+          "branchHead": "4b5e40fd994e830b52b19a443c6ef99d19050ba2"
         }
       ],
       "candidate": "c013b6d58daccb044cc0a5fdac54b5da65d0f436",
