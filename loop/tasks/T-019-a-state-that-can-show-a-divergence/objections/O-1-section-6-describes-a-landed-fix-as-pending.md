@@ -1,9 +1,10 @@
 # O-1 - Section 6 describes a fix that had already landed as work still to come
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
+Closed: section 6 rewritten at 7d4df8cb60 - it records b08f7a67 as landed, names tests/unit/orchestrator-status-reads-origin.test.mjs, records that cmdPacket was left out, and drops the moved line numbers. Checked on the branch this submit merges, in .worktrees/reviewer at 7f1f71585.
 Severity: minor
 
 Reason: Section 6 reads as a proposal awaiting a ruling and a commit - "what this needs before it can be committed", a test
