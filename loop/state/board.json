@@ -2619,7 +2619,7 @@
     "T-020c-the-ai-asks-the-engine": {
       "id": "T-020c-the-ai-asks-the-engine",
       "state": "REVIEW",
-      "round": 1,
+      "round": 2,
       "returnTo": "REVIEW",
       "history": [
         {
@@ -2716,14 +2716,52 @@
           "state": "REVIEW",
           "round": 1,
           "branchHead": "8e432883a0bfcabae7ced7b22baab13148d1176a"
+        },
+        {
+          "at": "2026-12-08T08:36:55.537Z",
+          "event": "review-base",
+          "base": "6f6afd5382497d8d9bd07b3f041879b9f91f5b63",
+          "candidate": "287a73f8e8cac9d3e22ff31bbfb6ba001fc4c0fa"
+        },
+        {
+          "at": "2026-12-08T08:36:55.537Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 1,
+          "branchHead": "6f6afd5382497d8d9bd07b3f041879b9f91f5b63"
+        },
+        {
+          "at": "2026-12-08T08:37:23.474Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 2,
+          "state": "CHANGES_REQUESTED",
+          "branchHead": "d0a20c96a41834edd263c0c50fc940fe684b9ec6"
+        },
+        {
+          "at": "2026-12-08T08:37:53.525Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "CHANGES_REQUESTED",
+          "round": 2,
+          "branchHead": "36546e7551ebf7543be1115d1340cbd7af6ca65e"
+        },
+        {
+          "at": "2026-12-08T09:32:14.924Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 2,
+          "state": "REVIEW",
+          "branchHead": "2e01cd0d242603529e350df4c094f29494aa6d41"
         }
       ],
-      "candidate": "287a73f8e8cac9d3e22ff31bbfb6ba001fc4c0fa",
-      "reviewBase": "8e432883a0bfcabae7ced7b22baab13148d1176a",
+      "candidate": "2e01cd0d242603529e350df4c094f29494aa6d41",
+      "reviewBase": "6f6afd5382497d8d9bd07b3f041879b9f91f5b63",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-08T08:33:29.416Z",
-        "log": "loop/tasks/T-020c-the-ai-asks-the-engine/gate/gate-r1-architect.log",
+        "at": "2026-12-08T09:32:14.907Z",
+        "log": "loop/tasks/T-020c-the-ai-asks-the-engine/gate/gate-r2-architect.log",
         "summary": "pass=377 fail=0"
       }
     },
