@@ -69,7 +69,7 @@ taken while every build fails is not a baseline.
 
 ## Performance: measured separately, and honest about what moves
 
-- [ ] **A6 Decision time is measured separately from command application and drawing**, at **432, 4,000, 8,000 and
+- [x] **A6 Decision time is measured separately from command application and drawing**, at **432, 4,000, 8,000 and
       16,000** cells, with the three figures reported as three figures - decision seconds, apply milliseconds, draw
       milliseconds - and the state shape (cells, nations, owned per nation) recorded beside each row. The measurement uses
       `scripts/bench/` (`decide1.mjs`, `tick.mjs`, `scene3.mjs`), and the report says **which defect each size buys**: at 432
@@ -80,7 +80,7 @@ taken while every build fails is not a baseline.
       two nations' decision calls compared against the recorded **158.2 s** baseline. **63.7 s and 94.5 s are measured
       values of two separate nations at 16,000 cells**, not estimates and not extrapolations, and a report that describes
       them as either is refused.
-- [ ] **A7 Before and after are compared on fresh, matching cases.** Same seed, same claim prep, a fresh state per rep,
+- [x] **A7 Before and after are compared on fresh, matching cases.** Same seed, same claim prep, a fresh state per rep,
       ten reps or a GC-free run on the apply rows, and the same number of reps before and after. A comparison that reuses
       a state, or compares a three-rep row to a ten-rep row, is not accepted.
 
@@ -96,12 +96,12 @@ taken while every build fails is not a baseline.
       that carries the second claim.
 - [ ] **A9 The completion report separates rule correctness and determinism, feature completeness, performance under
       load, and record correctness.** No record says the engine or the AI is sound.
-- [ ] **A10 The rollback is stated and true:** reverting the commit restores today's behaviour, nothing persisted needs
+- [x] **A10 The rollback is stated and true:** reverting the commit restores today's behaviour, nothing persisted needs
       migrating, and the report says openly that any AI order set, golden or fixture recorded after this task is not
       comparable to one recorded before it.
-- [ ] **A11 T-025 stays independent.** No change to the core engine comes from the resource task, and this task does not
+- [x] **A11 T-025 stays independent.** No change to the core engine comes from the resource task, and this task does not
       touch `src/ui/**` or the page.
-- [ ] **A12 The task is not complete because decision time fell.** A2 (a build the AI issues lands) and A3 (the refusal
+- [x] **A12 The task is not complete because decision time fell.** A2 (a build the AI issues lands) and A3 (the refusal
       is correct, with its reason) are both ticked before any completion report is written. A report that shows only a
       faster decision, or a faster decision with the build count where it was, is refused: the two defects are one task
       because a performance number taken on a broken build proves nothing.
