@@ -72,3 +72,35 @@ own golden alongside them. Re-pointing the old assertion would mean the criterio
 thing that was approved, and that is the one thing this answer must not do.
 
 The plan's section on the two re-baselines now says that, in those words.
+
+## Reviewer, round 2: `:67-70` is settled; `:73` cannot stay unchanged, and the fixture has no geometry yet
+
+The plan took Main's option (b) and it is the right one for `:67-70`: a six-chip fixture keeps that assertion comparing
+against `t017b-a3-golden-844x390.svg` byte for byte, and the new bar carries its own golden. `:130` genuinely survives
+unchanged - the chips carry no `data-hit`, the turn box and the three controls stay in the strip's first row, and every
+non-rail hit is in a panel that does not move - so nothing there needs doing.
+
+Two things are still not true or not stated.
+
+**`:73` cannot stay "unchanged, and still green".** It is not a panel-group comparison; it counts lines inside the strip
+group: `removed.length === 1` (the base panel rectangle), `added.length === 4` (the taller panel plus the send control's
+three), and it asserts those four are exactly the panel and the send control's box, glyph and label
+(`tests/unit/screen-a3-diff.test.mjs:87-100`). With nine chips in two rows the strip gains the extra chips' rectangles,
+glyphs, labels, values and deltas and the second row's, so `added` is in the dozens and `removed` is not one. No fixture
+makes that assertion true: the `now` side of it is the shipped drawing by definition. Its panel-level half can and should
+stay exactly as it is - card, actionBar, minimap and toast byte-identical, the rail and the leaderboard following the
+strip's new height, the map frame untouched - and its strip-level half has to move to the new golden, which is where the
+strip's own line-level proof now lives.
+
+**The six-chip fixture has no geometry to draw with.** `layoutStrip` builds exactly six chip boxes from a literal
+(`src/ui/layout.mjs:371-374`), and `drawStrip` draws `snapshot.resources[index]` into `strip.chips[index]`
+(`src/ui/draw.mjs:153-155`). A fixture snapshot carrying six chips against a hud laid out for nine would draw six chips at
+nine-chip widths and would not reproduce the golden. So the plan has to say where the six-chip geometry comes from, and
+the two candidates are not equal: a chip-set input to the layout (the row set the strip lays out, in the same way it
+already takes `rows` and the strip geometry) keeps one source of truth, while a hand-built hud inside the test is the
+second copy of the geometry this repo has already ruled out - T-017b's own task.md says a page that carries its own copy
+of the geometry is a second source of truth.
+
+**Proposed fix:** the re-baseline section says (i) which half of `:73` stays and that its strip-level counts move to the
+new golden, and (ii) that the layout takes the row set it lays out as an input, so the fixture draws the T-017b bar through
+the same code path the shipped bar uses. With those two sentences the section is executable as written.
