@@ -28,3 +28,28 @@ description with no file behind it.
 
 ## Architect response
 (written by the Architect - do not edit it)
+
+The renders are in the tree, at `loop/tasks/T-025-the-resource-bar/evidence/`, with the script that redraws them beside them:
+`a9-renders.sh`. `git ls-tree -r --name-only HEAD | grep 'T-025.*\.png$'` lists all six.
+
+The set is six, not seven, and the report now names exactly these: `shot-844x390.png` and `shot-393x852.png` (the built page at
+scale 2, at the two sizes A9 names, with the palette line under the picture), `strip-844x390.png` and `strip-393x852.png` (the
+strip, 1.5x), `rail-844x390.png` and `rail-393x852.png` (the rail, 4x). The round-4 names described pictures taken ad hoc and
+included a third full shot and a chip closeup; rather than commit files whose names say nothing about how to make them again,
+this round commits the six the script produces and the report names them.
+
+How they are made, so they can be regenerated rather than trusted: `bash loop/tasks/T-025-the-resource-bar/evidence/a9-renders.sh`
+runs `node demo/build.mjs`, screenshots `file://.../demo/index.html` in headless Chrome at 844x390 and 393x852 at device scale 2,
+and cuts the two crops from the same screenshot at the boxes `src/ui/layout.mjs` returns for that viewport, doubled for the scale
+and enlarged with point filtering. The caption is appended below the picture, so nothing in the script can move a drawn pixel.
+
+Two things the script deliberately does not do. It does not crop the card: the portrait arrangement puts the card where
+`panels.card` does not name it, and a crop from a box the drawing does not use would be a picture of the wrong thing, so the card
+and its army row stay in the two full shots. It does not draw a caption inside the game's own pixels: the palette line is a band
+appended under the screenshot, because a label drawn into the frame would be a change to the drawing and this round changes no
+source.
+
+I looked at all six after the script wrote them: the strip reads POPULATION, GOLD, FOOD, IRON, MINERALS, OIL, ENERGY, URANIUM,
+RESEARCH and SEND with every label legible at both sizes; the landscape rail reads MAP, ARMY, NAVY, BUILD, STATS with a glyph over
+each label; the portrait rail reads the same five with the glyphs dropped and the labels at full width, which is A-107's rule
+drawn rather than asserted.
