@@ -81,7 +81,7 @@ test('A1: at 844x390 every panel is inside the viewport, no two panels overlap, 
   }
 });
 
-test('A2: every panel is within three percentage points of the mockup\'s share and anchored to the same edge', () => {
+test('A2: the strip is the three rows the nine-row bar needs, and every other panel is within three points of the mockup\'s share and anchored to the same edge', () => {
   const hud = layoutHud({ viewport: LANDSCAPE, resources: RESOURCE_ROWS });
   const { width: vw, height: vh } = LANDSCAPE;
   const { panels } = hud;
@@ -304,8 +304,13 @@ test('A1: the leaderboard is as tall as its rows need at 390x844, and T-003\'s h
     'more than a row is empty below the last row with eight nations');
   assert.ok(bottom(lb8) <= eight.panels.toast.y, 'the eight-row leaderboard runs into the toast');
   // T-025: with eight rows this hud is T-003's arrangement, where the toast takes a share of the band rather than
-  // sizing to its lines. The property that matters either way is that it can hold two lines.
-  assert.ok(eight.panels.toast.h >= CONTENT_MINIMUMS.toast - 1,
+  // sizing to its lines. Two claims, both of which can fail: it is the share T-003 gives it at this viewport, and that
+  // share holds the two lines. The share is asserted, not a floor with slack under it - the share is 50.6 pixels here
+  // and the two lines need 40, so a floor would have let the toast lose eleven pixels and still pass.
+  const toastShare = SHARES.toast[1] * PORTRAIT.height;
+  assert.ok(Math.abs(eight.panels.toast.h - toastShare) <= 1,
+    `the eight-row toast is ${eight.panels.toast.h} pixels, T-003 gives it ${toastShare} at this viewport`);
+  assert.ok(eight.panels.toast.h >= CONTENT_MINIMUMS.toast,
     `the toast has ${eight.panels.toast.h} pixels, under the ${CONTENT_MINIMUMS.toast} its two lines need`);
 
   // The row count is clamped to what drawHud draws, and a single row still gets the floor.

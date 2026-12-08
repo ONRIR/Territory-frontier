@@ -1,6 +1,7 @@
 # O-8 - No render message labels the palette as provisional
 
-Status: RESOLVED (fixed in `9bc1784`, verified by the reviewer at round 5)
+Status: RESOLVED
+Closed: fixed in `9bc1784`, verified by the reviewer at round 5.
 Raised by: reviewer
 Round: 4
 Target: code

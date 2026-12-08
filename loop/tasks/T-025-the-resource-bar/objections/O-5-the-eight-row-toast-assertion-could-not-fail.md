@@ -1,6 +1,7 @@
 # O-5 - The eight-row toast assertion could not fail
 
-Status: RESOLVED (fixed in `b1d6fe6`, verified by the reviewer at round 4)
+Status: RESOLVED
+Closed: fixed in `b1d6fe6`, verified by the reviewer at round 4 by mutation.
 Raised by: reviewer
 Round: 4
 Target: code
