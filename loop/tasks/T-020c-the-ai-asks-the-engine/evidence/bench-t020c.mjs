@@ -14,11 +14,11 @@
 // The state shape and the accepted-command count sit beside each row so a reader can see what was measured.
 
 import { appendFileSync, readFileSync } from 'node:fs';
-import { createState, step } from '../../src/core/simulation.mjs';
-import { decide } from '../../src/core/ai.mjs';
-import { buildScene } from '../../src/render/scene.mjs';
-import { createCamera } from '../../src/render/camera.mjs';
-import { fitViewport } from '../../src/render/layout.mjs';
+import { createState, step } from '../../../../src/core/simulation.mjs';
+import { decide } from '../../../../src/core/ai.mjs';
+import { buildScene } from '../../../../src/render/scene.mjs';
+import { createCamera } from '../../../../src/render/camera.mjs';
+import { fitViewport } from '../../../../src/render/layout.mjs';
 
 const SEED = 7, PLAYERS = ['p1', 'p2'], BUDGET = 150, VIEWPORT = { width: 1280, height: 720 };
 const SIZES = { '432': [24, 18], '4096': [80, 50], '8000': [100, 80], '16000': [160, 100] };
