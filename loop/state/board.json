@@ -1360,9 +1360,9 @@
       "candidate": "dc3d4e7dedc53aaaaaf7bc4fc3b61b90fc639da3",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-08T04:10:00.878Z",
-        "log": "loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-manual-2026-12-08T04-08-46-790Z.log",
-        "summary": "pass=340 fail=0"
+        "at": "2026-12-08T04:28:39.170Z",
+        "log": "loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-r5-reviewer.log",
+        "summary": "pass=348 fail=0"
       },
       "history": [
         {
@@ -1972,7 +1972,7 @@
     "T-025-the-resource-bar": {
       "id": "T-025-the-resource-bar",
       "state": "REVIEW",
-      "round": 5,
+      "round": 6,
       "returnTo": "REVIEW",
       "history": [
         {
@@ -2205,14 +2205,52 @@
           "round": 5,
           "state": "REVIEW",
           "branchHead": "9bc17844c36198963611855ab601fcb207e5ab85"
+        },
+        {
+          "at": "2026-12-08T04:25:48.308Z",
+          "event": "review-base",
+          "base": "d5ee0ec4b3c0e34a246116be98bd25f676a2a24c",
+          "candidate": "9bc17844c36198963611855ab601fcb207e5ab85"
+        },
+        {
+          "at": "2026-12-08T04:25:48.311Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 5,
+          "branchHead": "d5ee0ec4b3c0e34a246116be98bd25f676a2a24c"
+        },
+        {
+          "at": "2026-12-08T04:28:44.613Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 6,
+          "state": "CHANGES_REQUESTED",
+          "branchHead": "c7963d5afbad59de3b3adfdd552550e3c3d040c8"
+        },
+        {
+          "at": "2026-12-08T04:29:03.236Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "CHANGES_REQUESTED",
+          "round": 6,
+          "branchHead": "d4378d2c0c8d7ebd06198fa5d3bee03dbb096314"
+        },
+        {
+          "at": "2026-12-08T04:32:09.229Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 6,
+          "state": "REVIEW",
+          "branchHead": "8894548734c3c6383c474e7819c7d216a53933e8"
         }
       ],
-      "candidate": "9bc17844c36198963611855ab601fcb207e5ab85",
-      "reviewBase": "488d15d393685bc0b2e0089caa26be09e357254d",
+      "candidate": "8894548734c3c6383c474e7819c7d216a53933e8",
+      "reviewBase": "d5ee0ec4b3c0e34a246116be98bd25f676a2a24c",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-08T04:13:11.268Z",
-        "log": "loop/tasks/T-025-the-resource-bar/gate/gate-r5-architect.log",
+        "at": "2026-12-08T04:32:09.214Z",
+        "log": "loop/tasks/T-025-the-resource-bar/gate/gate-r6-architect.log",
         "summary": "pass=340 fail=0"
       }
     },
