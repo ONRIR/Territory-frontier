@@ -25,7 +25,14 @@
  *    names the minimap (T-016's A3, the reviewer's own mutation);
  *  - move the strip's first chip background 20 px up (`y - 20`): the failure names the strip;
  *  - put the first-close regex back: the leaderboard reads 4 strings instead of 7;
- *  - drop one `</g>` from the drawing: the walk reports the panel unclosed instead of reading an empty body;
+ *  - drop the `</g>` that closes the minimap's own `<g data-minimap="1">` (draw.mjs:357): the body absorbs everything
+ *    drawn after it, and the failure is the exact count - "the minimap panel's body holds 456 rects where the whole
+ *    body has 434". 456 since T-017b's code round (7613cc4) moved one rect across the minimap's boundary; 455 before
+ *    it. "Drop one `</g>`" is not this recipe and this line used to say it was: the result group's close (:402), the
+ *    map-offset group's (:467) and the `<g data-hud="1">` group's (:471) can each be dropped on its own, and this file
+ *    stays green - 6 pass, 0 fail;
+ *  - drop the minimap panel's own close, the `group('minimap', ...)` call (draw.mjs:419), and the `<g data-hud="1">`
+ *    group's close (draw.mjs:471) together: every failure reads "the minimap panel's group never closes";
  *  - start `layoutCard`'s contents 30 px above their own panel (O-11's own mutation), or draw a string as a path
  *    instead of a `<text>`.
  */
