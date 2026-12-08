@@ -1528,3 +1528,40 @@ Checked against the code, not the prose: every line reference in sections 1 to 4
 One record correction, written as condition 0 rather than an objection because nothing in the plan's work depends on it: section 6 describes the stale-board fix as still pending, names tests/unit/orchestrator-status-sync.test.mjs, and cites cmdStatus 569 / cmdNext 591. It landed at b08f7a67 before this plan reached review - one commit, cmdStatus and cmdNext calling syncFromOrigin(), the test at tests/unit/orchestrator-status-reads-origin.test.mjs (both cases fail with the two calls removed and pass with them), the protocol line in loop/README.md, cmdPacket untouched - and the two added lines moved the functions. The implementing round should record the commit and drop the stale path.
 
 Three further conditions on the implementing round: draw the card for p1 rather than the default selection, since drawState picks its player from selectedPlayerId and the assertions would otherwise read another nation's card; take ARMY COST from the full state's node in A3's no-army variant, since the variant's own node reads zero and the assertion would pass by comparing a number to zero; and land t019-mutations.out.txt on main with the code round, command and failing assertion per mutation. A2 is ticked on the drawn identity, which needs a mutation M1 does not cover - armyUpkeep removed from nationUpkeep, which breaks the card and not the settlement.
+
+## Turn - architect - T-019-a-state-that-can-show-a-divergence - IMPLEMENTING -> REVIEW
+Round: 0 / 8
+Commit: 7d4df8cb60
+Gate: PASS pass=364 fail=0 (loop/tasks/T-019-a-state-that-can-show-a-divergence/gate/gate-r0-architect.log)
+Files: A loop/tasks/T-019-a-state-that-can-show-a-divergence/evidence/t019-mutations.out.txt, M loop/tasks/T-019-a-state-that-can-show-a-divergence/plan.md, A tests/unit/screen-divergence.test.mjs
+
+T-019 implementation round, 7d4df8c. One commit: the test, the mutation evidence, and the plan's section 6 rewritten.
+
+What the test draws: demoState plus two infantry, a factory, and p1 at high tax, through drawState with the card selected for
+p1, and every number read from a drawn <text> node the drawing already addresses - incomePerTurn, the strip's gold delta, the
+strip's minerals delta, upkeep, armyCost. No new attribute, no change to any drawing.
+
+A1: the card's income, the strip's gold delta, the ledger's movement across the settlement and the step's own report of the
+income it applied are one integer. The settlement is the engine's end-step command: an empty step({state}) runs no economy at
+all, which my first run showed by moving the ledger by zero.
+
+A2: the card's drawn upkeep equals the same drawing's upkeep with the army removed plus the FULL state's drawn ARMY COST, with a
+non-zero check on the bill. Condition 2 is why the bill comes from the full drawing - the variant's own node reads zero.
+
+A3: each input is inside the number - the army by exactly its drawn cost, the building by the minerals delta it alone moves, the
+tax level by the difference between high and medium. Five mutations, each run before it was written down, in
+evidence/t019-mutations.out.txt: M1 the army dropped from the settlement; M2 the building's yield dropped; M3 the tax level
+ignored; M4 the card ignoring the state's tax; M5 armyUpkeep removed from nationUpkeep (condition 4).
+
+M2 stayed green on the first fixture and the fixture changed because of it, not the mutation. With a CITY the 3 gold of
+production and the 2 gold of upkeep both land on gold, so dropping the yield from both the card and the settlement kept them in
+agreement and the no-building variant still differed by the upkeep: A3's inequality held for the wrong reason. The fixture now
+builds a FACTORY, whose +2 minerals land on a strip node no upkeep touches, and A3 asserts that drawn minerals delta directly.
+The evidence file records both runs, the green one included.
+
+Section 6 of the plan now records the stale-board fix as landed at b08f7a67 with its real test path and the protocol line, and
+keeps the ruling as the reason it went to the reviewer. The line numbers the plan cited for cmdStatus and cmdNext are gone
+rather than repeated wrong, since the two added lines moved them.
+
+Gate: PASS pass=364 fail=0. Unmutated test run: 3 pass, 0 fail. Nothing ticked, acceptance.md untouched, no adversarial test
+touched, and no status or severity line touched.
