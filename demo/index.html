@@ -3276,7 +3276,9 @@ function selectedFor({ map, ownership, playerId, playerIds, totals, ledger, buil
  * `selectedId` defaults to the first player id in sorted order, so a caller that has not chosen a
  * nation yet still gets a card that describes a nation on the map rather than nothing.
  */
-function buildSnapshot({ state, map, ownership, turn = 0, selectedId, selectedTile = null, goldDelta = null } = {}) {
+function buildSnapshot({
+  state, map, ownership, turn = 0, selectedId, selectedTile = null, goldDelta = null, notice = null,
+} = {}) {
   // T-014's D-002: the screen is given a state, and everything it draws comes from it. The old
   // `{ map, ownership, turn }` shape still works for the tests that call the snapshot directly; it gets an
   // empty ledger, no buildings and no units, so its treasury reads 0 and its army 0 rather than inventing them.
@@ -3350,11 +3352,17 @@ function buildSnapshot({ state, map, ownership, turn = 0, selectedId, selectedTi
       taxLevel: taxOf(chosen),
       tile: selectedTile,
     }),
-    toast: {
-      id: 'turn-toast',
-      title: `TURN ${turn_}`,
-      detail: `${ranked.length} NATIONS IN PLAY`,
-    },
+    // T-017b's O-10: a press the rules refuse has to say why on the page, not only in the object `press` returns.
+    // The toast band is the one place the layout already keeps free for a line of news, so a notice takes it - the
+    // same two text slots, the same sizes, nothing moved. With no notice the band reads what it always read, which is
+    // why A3's golden is untouched by this.
+    toast: notice
+      ? { id: 'turn-toast', title: notice.title, detail: notice.detail }
+      : {
+        id: 'turn-toast',
+        title: `TURN ${turn_}`,
+        detail: `${ranked.length} NATIONS IN PLAY`,
+      },
   };
 }
 
@@ -4693,8 +4701,14 @@ function demoScreen({
   // refused build from a step that legitimately netted nothing, and printed the forecast where the truth was 0.
   const settled = outcomes.some((outcome) => outcome.ok && outcome.type === 'end-step');
   const goldDelta = settled ? drawn.ledger.balanceOf(deltaPlayer) - goldBefore : null;
+  // T-017b's O-10: the step's own refusal is drawn. `press` already returned it, and the plan's item 6 asks the page
+  // to show it - a control that sends an exact count can be refused, and a page that only advances the turn teaches
+  // the player that the press did nothing for no reason. The toast band carries it; nothing else on the page moves.
+  const notice = refused.length > 0
+    ? { title: 'REFUSED', detail: String(refused[0].reason ?? 'the rules refused that') }
+    : null;
   const drawnScreen = drawState({
-    state: drawn, selected, viewport, result, goldDelta, strip,
+    state: drawn, selected, viewport, result, goldDelta, strip, notice,
   });
   const { svg, hud } = drawnScreen;
   const playerId = selectedPlayerId(drawn, selected);
@@ -4735,14 +4749,16 @@ function selectedTile(state, playerId, selected) {
  * bytes instead of argued.
  */
 function drawState({
-  state, selected, viewport, result, goldDelta = null, strip = undefined,
+  state, selected, viewport, result, goldDelta = null, strip = undefined, notice = null,
 }) {
   const map = state.map;
   const ownership = state.ownership;
   const playerId = selectedPlayerId(state, selected);
   const playerIds = [...new Set(ownership.entries().map(([, owner]) => owner))].sort();
   const tile = selectedTile(state, playerId, selected);
-  const snapshot = buildSnapshot({ state, selectedId: playerId, selectedTile: tile, goldDelta });
+  const snapshot = buildSnapshot({
+    state, selectedId: playerId, selectedTile: tile, goldDelta, notice,
+  });
   // T-007 (O-1): the camera is fitted once, the rectangle the map is drawn at is derived from it,
   // and both the scene and the layout are given it. Before this the layout ran one line before
   // `fitCamera` and could not see the bands the fit leaves.

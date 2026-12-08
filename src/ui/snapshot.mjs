@@ -170,7 +170,9 @@ function selectedFor({ map, ownership, playerId, playerIds, totals, ledger, buil
  * `selectedId` defaults to the first player id in sorted order, so a caller that has not chosen a
  * nation yet still gets a card that describes a nation on the map rather than nothing.
  */
-export function buildSnapshot({ state, map, ownership, turn = 0, selectedId, selectedTile = null, goldDelta = null } = {}) {
+export function buildSnapshot({
+  state, map, ownership, turn = 0, selectedId, selectedTile = null, goldDelta = null, notice = null,
+} = {}) {
   // T-014's D-002: the screen is given a state, and everything it draws comes from it. The old
   // `{ map, ownership, turn }` shape still works for the tests that call the snapshot directly; it gets an
   // empty ledger, no buildings and no units, so its treasury reads 0 and its army 0 rather than inventing them.
@@ -244,10 +246,16 @@ export function buildSnapshot({ state, map, ownership, turn = 0, selectedId, sel
       taxLevel: taxOf(chosen),
       tile: selectedTile,
     }),
-    toast: {
-      id: 'turn-toast',
-      title: `TURN ${turn_}`,
-      detail: `${ranked.length} NATIONS IN PLAY`,
-    },
+    // T-017b's O-10: a press the rules refuse has to say why on the page, not only in the object `press` returns.
+    // The toast band is the one place the layout already keeps free for a line of news, so a notice takes it - the
+    // same two text slots, the same sizes, nothing moved. With no notice the band reads what it always read, which is
+    // why A3's golden is untouched by this.
+    toast: notice
+      ? { id: 'turn-toast', title: notice.title, detail: notice.detail }
+      : {
+        id: 'turn-toast',
+        title: `TURN ${turn_}`,
+        detail: `${ranked.length} NATIONS IN PLAY`,
+      },
   };
 }

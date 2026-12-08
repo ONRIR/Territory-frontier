@@ -21,10 +21,12 @@ import {
 import { layoutHud } from '../../src/ui/layout.mjs';
 import { hitTest } from '../../src/ui/input.mjs';
 import { commandLine, parseCommandLine, validateCommand } from '../../src/core/commands.mjs';
-import { countAt } from '../../src/core/army.mjs';
+import { countAt, UNIT_TYPE_NAMES } from '../../src/core/army.mjs';
 import { createLedger } from '../../src/core/ledger.mjs';
 import { tileAt } from '../../src/core/map.mjs';
-import { centreOf, createWindowStub, pressAt } from './helpers/dom.mjs';
+import {
+  centreOf, createWindowStub, panelLines, pressAt,
+} from './helpers/dom.mjs';
 
 const SIZES = Object.freeze([
   { width: 844, height: 390 },
@@ -94,22 +96,31 @@ test('A2: a press on expand takes a tile that is not yet owned', () => {
 test('A2: a refused build changes nothing but the turn, and the refusal names what it wanted', () => {
   // A nation with no money at all: the same state, a ledger that holds nothing. The demo's ledger is rebuilt empty
   // rather than pretended empty, so the engine's own affordability check is the thing that refuses.
-  const empty = demoState();
-  empty.ledger = createLedger({ p1: 0, p2: 0 });
-  const { screen, press, control } = mount({ state: empty });
+  // `step` advances the state it is given in place (T-014's O-12), so the probe below runs on a state of its own: the
+  // same state built the same way, twice, rather than one state read before and after the engine touched it.
+  const broke = () => {
+    const state = demoState();
+    state.ledger = createLedger({ p1: 0, p2: 0 });
+    return state;
+  };
+  const { window, screen, press, control } = mount({ state: broke() });
   const build = control('build-city');
   const { tile } = build.command;
   const tickBefore = screen.state.tick;
   const buildingsBefore = screen.state.buildings.countFor('p1');
+  // What the engine itself says this command does to this state, asked of the engine and not of a press: the drawn
+  // refusal has to be that reason, so the assertion cannot pass on a string the page made up.
+  const engine = demoScreen({ state: broke(), viewport: DEMO.viewport, commands: [build.command] });
+  assert.equal(engine.refused.length, 1, 'the engine did not refuse the build at all, so the press proves nothing');
+  const reason = engine.refused[0].reason;
   press(build.rect);
   assert.equal(screen.state.buildings.countFor('p1'), buildingsBefore, 'a refused build landed anyway');
   assert.equal(screen.state.buildings.buildingAt(tile), null);
   assert.equal(screen.state.tick, tickBefore + 1, 'the step did not advance the turn');
-  // The refusal itself is what the press path returns for that control's own command: `press` is the function the
-  // listener calls, and the drawing carries nothing for a refusal to be read from yet.
-  const refused = screen.press(build.command);
-  assert.equal(refused.refused.length, 1, 'the press reported no refusal');
-  assert.match(refused.refused[0].reason, /gold|cost|afford/i, `the refusal does not name the cost: ${refused.refused[0].reason}`);
+  // T-017b's O-10: the refusal is drawn. Read from the SVG the page was given, through the dispatched press only.
+  const drawn = panelLines(window.element.innerHTML, 'toast');
+  assert.match(drawn.join(' | '), /REFUSED/i, `the drawing does not say the press was refused: ${drawn.join(' | ')}`);
+  assert.ok(drawn.includes(reason), `the drawing does not carry the engine's own reason (${reason}): ${drawn.join(' | ')}`);
 });
 
 test('A4: at each size a press at a control\'s centre hits that control and no other', () => {
@@ -184,27 +195,86 @@ test('A6: one press on a tile holding a force sends that type and its whole coun
 
 test('A6: a send the rules refuse changes nothing but the turn, and the refusal names why', () => {
   // A force on the tile and a nation that cannot pay for another: the send is refused for gold, not for population.
-  const base = demoState();
-  const probe = demoScreen({ state: base, viewport: DEMO.viewport });
-  const { tile } = probe.controls.find((entry) => entry.id === 'action-expand').command;
-  const seeded = demoScreen({
-    state: base,
-    viewport: DEMO.viewport,
-    commands: [{
-      type: 'recruit', playerId: 'p1', tile, unit: 'infantry', count: 2,
-    }],
-  });
-  assert.equal(seeded.refused.length, 0, `the engine refused the seed recruit: ${JSON.stringify(seeded.refused)}`);
-  seeded.state.ledger = createLedger({ p1: 0, p2: 0 });
-  const { screen, press, control } = mount({ state: seeded.state });
+  // Two units on the tile, then a ledger that holds nothing: the send is refused for gold, not for population. Built
+  // twice from scratch, because the engine's probe below advances the state it is given in place (T-014's O-12).
+  const seed = () => {
+    const probe = demoScreen({ state: demoState(), viewport: DEMO.viewport });
+    const { tile } = probe.controls.find((entry) => entry.id === 'action-expand').command;
+    const seeded = demoScreen({
+      state: demoState(),
+      viewport: DEMO.viewport,
+      commands: [{
+        type: 'recruit', playerId: 'p1', tile, unit: 'infantry', count: 2,
+      }],
+    });
+    assert.equal(seeded.refused.length, 0, `the engine refused the seed recruit: ${JSON.stringify(seeded.refused)}`);
+    seeded.state.ledger = createLedger({ p1: 0, p2: 0 });
+    return { state: seeded.state, tile };
+  };
+  const first = seed();
+  const { tile } = first;
+  const { window, screen, press, control } = mount({ state: first.state });
   const send = control('action-send');
   assert.equal(send.command.count, 2, 'the send control did not carry the whole count of the tile');
+  const engine = demoScreen({ state: seed().state, viewport: DEMO.viewport, commands: [send.command] });
+  assert.equal(engine.refused.length, 1, 'the engine did not refuse the send at all, so the press proves nothing');
+  const reason = engine.refused[0].reason;
   const tickBefore = screen.state.tick;
   press(send.rect);
   assert.equal(countAt(screen.state.units, 'p1', tile, 'infantry'), 2, 'a refused send raised units anyway');
   assert.equal(screen.state.ledger.balanceOf('p1'), 0, 'a refused send spent gold anyway');
   assert.equal(screen.state.tick, tickBefore + 1, 'the step did not advance the turn');
-  const refused = screen.press(send.command);
-  assert.equal(refused.refused.length, 1, 'the press reported no refusal');
-  assert.match(refused.refused[0].reason, /gold|cost|afford/i, `the refusal does not say why: ${refused.refused[0].reason}`);
+  const drawn = panelLines(window.element.innerHTML, 'toast');
+  assert.match(drawn.join(' | '), /REFUSED/i, `the drawing does not say the send was refused: ${drawn.join(' | ')}`);
+  assert.ok(drawn.includes(reason), `the drawing does not carry the engine's own reason (${reason}): ${drawn.join(' | ')}`);
+});
+
+test('O-10: the refusal a press draws is transient - the next accepted press puts the turn back in the toast', () => {
+  // The band is the page's only news surface, so a refusal must not stick to it: once the next press is accepted, the
+  // toast reads the turn and the nation count again, exactly as it did before the refusal.
+  const empty = demoState();
+  empty.ledger = createLedger({ p1: 0, p2: 0 });
+  const { window, screen, press, control } = mount({ state: empty });
+  press(control('build-city').rect);
+  assert.match(panelLines(window.element.innerHTML, 'toast').join(' | '), /REFUSED/i, 'the refusal was not drawn');
+  press(control('turn-next').rect);
+  const after = panelLines(window.element.innerHTML, 'toast');
+  assert.ok(!after.join(' ').includes('REFUSED'), `the refusal outlived the next accepted press: ${after.join(' | ')}`);
+  assert.match(after.join(' '), new RegExp(`TURN ${screen.state.tick}`), `the toast does not read the turn again: ${after.join(' | ')}`);
+});
+
+test('A6 and D-002: the type sent is the one with the most units there, and a tie is broken by UNIT_TYPE_NAMES', () => {
+  // Two types on one tile, so the rule "the type with the most units" is actually exercised: with one type present any
+  // rule that picks a type passes. Recon outnumbers infantry here, so recon is what a press sends.
+  const base = demoState();
+  const probe = demoScreen({ state: base, viewport: DEMO.viewport });
+  const { tile } = probe.controls.find((entry) => entry.id === 'action-expand').command;
+  const seed = (commands) => demoScreen({ state: demoState(), viewport: DEMO.viewport, commands });
+  const outnumbered = seed([
+    {
+      type: 'recruit', playerId: 'p1', tile, unit: 'infantry', count: 1,
+    },
+    {
+      type: 'recruit', playerId: 'p1', tile, unit: 'recon', count: 2,
+    },
+  ]);
+  assert.equal(outnumbered.refused.length, 0, `the engine refused the seed: ${JSON.stringify(outnumbered.refused)}`);
+  const { control } = mount({ state: outnumbered.state });
+  assert.equal(control('action-send').command.unit, 'recon', 'the send control did not pick the type with the most units');
+  assert.equal(control('action-send').command.count, 2);
+
+  // A tie goes to the earlier name in `UNIT_TYPE_NAMES`, which is the engine's own order - infantry before recon.
+  const tied = seed([
+    {
+      type: 'recruit', playerId: 'p1', tile, unit: 'infantry', count: 2,
+    },
+    {
+      type: 'recruit', playerId: 'p1', tile, unit: 'recon', count: 2,
+    },
+  ]);
+  assert.equal(tied.refused.length, 0, `the engine refused the tie seed: ${JSON.stringify(tied.refused)}`);
+  const tieMount = mount({ state: tied.state });
+  assert.equal(tieMount.control('action-send').command.unit, UNIT_TYPE_NAMES[0],
+    'a tie was not broken by UNIT_TYPE_NAMES order');
+  assert.equal(tieMount.control('action-send').command.count, 2);
 });

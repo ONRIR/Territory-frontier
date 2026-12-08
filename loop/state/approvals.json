@@ -1388,6 +1388,28 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 03:18 EET",
       "note": "Main at 03:18 EET on 2026-12-08: put the round-5 plan section (7e2995e) on the candidate the reviewer is actually reading, because a plan review that starts on a plan missing a section that exists on the branch is a staging artifact. The loop's own `revise` verb refused (the reviewer had taken its round-4 turn), so the board's candidate for T-017b is moved from 79ad4a2 to 7e2995e, which is that commit plus the section. No history rewritten, no force-push, no reviewer-owned file touched."
+    },
+    {
+      "id": "A-097",
+      "kind": "repository-change",
+      "date": "2026-12-08",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "agents/muse/evidence/t017b-code-round-notes.md",
+        "agents/muse/evidence/t017b-o10-mutations.out.txt",
+        "demo/index.html",
+        "src/ui/screen.mjs",
+        "src/ui/snapshot.mjs",
+        "tests/unit/helpers/dom.mjs",
+        "tests/unit/screen-build.test.mjs",
+        "tests/unit/screen-press.test.mjs",
+        "loop/tasks/T-017b-the-page-listens-and-plays/plan.md",
+        "loop/tasks/T-017b-the-page-listens-and-plays/objections/O-10-the-refusal-is-never-drawn.md",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 03:45 EET",
+      "note": "Main at 03:45 EET on 2026-12-08, choosing option 1 of the three the architect put to him: cherry-pick the round-5 code (79ad4a2 and 7e2995e, the O-10 fix the reviewer approved in reviews/R-4b-plan.md) onto main as an orchestrator commit with this approvals entry. Why: main was red because the reviewer re-baselined a test on main that depends on code main can only receive through the submit, so the submit could never run - the second time tonight that shape cost a round. Limits, the same as A-094 and A-096: this puts the code on main and releases nothing - no tag, no release, no publish, no version bump. The owner tests on his phone before any of that. Main also declined option 2 (pushing the branch tip to main by hand) as the thing that produced the empty-turn refusal earlier, and set a process rule for later rounds: a reviewer re-baseline that depends on the submit's code rides in with the code or waits, and is not landed on main ahead of it."
     }
   ]
 }
