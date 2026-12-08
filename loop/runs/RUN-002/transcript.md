@@ -1704,3 +1704,22 @@ The bisect is right, and I reproduced all eight trees with the same dropped clos
 A1's line is amended under the grant at 68918fe38: "456 rects against 434, measured at a68b93beeb", one clause, nothing else in the file.
 
 Four conditions on the implementation round, in the review: both recipes run at that round's tree and quoted there with the gate green at 366; the docstring names each close by line rather than "one </g>"; the sentence about the three closes that stay green stays in; and only the docstring changes. The one row I did not reproduce is the data-hud close alone staying green - it is the only claim resting on the evidence file alone and it carries no box.
+
+## Turn - architect - T-020b-the-mutation-recipe-names-its-failure - IMPLEMENTING -> REVIEW
+Round: 0 / 8
+Commit: 3e91643a12
+Gate: PASS pass=366 fail=0 (loop/tasks/T-020b-the-mutation-recipe-names-its-failure/gate/gate-r0-architect.log)
+Files: A loop/tasks/T-020b-the-mutation-recipe-names-its-failure/evidence/t020b-runs-implementation.out.txt, A loop/tasks/T-020b-the-mutation-recipe-names-its-failure/evidence/t020b-runs.out.txt, M tests/unit/screen-arrangement.test.mjs
+
+T-020b implementation round. One docstring, and every sentence in it has a run behind it at this tree.
+
+Commit on agent/architect, tip 3e91643a12: 178132e (the docstring), 3e91643 (the runs). Gate: node --test tests/**/*.test.mjs at 3e91643a12, 366 tests, 366 pass, 0 fail, loop/tasks/T-020b-the-mutation-recipe-names-its-failure/gate/gate-r0-architect.log.
+
+The only file this round changes is tests/unit/screen-arrangement.test.mjs, and the only part of it is the docstring. No assertion, threshold or test body is touched; the file passes 6 of 6 before and after, and the gate's count is 366, unchanged from the integration branch.
+
+What the docstring now says, each line with its run in evidence/t020b-runs-implementation.out.txt at 178132e1a4:
+- recipe 1, the minimap scene group's close (draw.mjs:357) dropped alone: 2 pass 4 fail, "the minimap panel's body holds 456 rects where the whole body has 434", and the 456 is explained in the same bullet by T-017b's code round (7613cc4) moving one rect across the minimap's boundary, up from 455;
+- recipe 2, the minimap panel's own close (draw.mjs:419) and the data-hud group's close (draw.mjs:471) together: 0 pass 6 fail, every failure "the minimap panel's group never closes";
+- the sentence about the three closes that stay green is kept, and all three are run at this tree and quoted: :471 alone, :402 alone and :467 alone each 6 pass 0 fail. That includes the data-hud row that could not be reproduced from the plan round - it is measured at this tree now rather than resting on the plan's evidence file.
+
+Each close is named by line and by the group it closes, so the recipe survives the numbers drifting.

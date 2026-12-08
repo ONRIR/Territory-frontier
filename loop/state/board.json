@@ -2084,11 +2084,16 @@
     },
     "T-020b-the-mutation-recipe-names-its-failure": {
       "id": "T-020b-the-mutation-recipe-names-its-failure",
-      "state": "IMPLEMENTING",
+      "state": "REVIEW",
       "round": 0,
       "returnTo": null,
-      "candidate": "84e5b6194bcf30fd75eb347a2a37f9eafbfa0f7b",
-      "gate": null,
+      "candidate": "3e91643a1277d88d816a5e1cc7610cb8b92d7aa6",
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-08T07:54:44.083Z",
+        "log": "loop/tasks/T-020b-the-mutation-recipe-names-its-failure/gate/gate-r0-architect.log",
+        "summary": "pass=366 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-07T16:55:50.000Z",
