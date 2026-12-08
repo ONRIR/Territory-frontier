@@ -1477,6 +1477,19 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 04:44 EET",
       "note": "Main at 04:44 EET on 2026-12-08, after the architect brought him a red main instead of a claim of green: A-099 widened cmdTurn's signature to `cmdTurn(role, taskId = null)`, and tests/unit/landing-guard.test.mjs anchored on the literal text `function cmdTurn(role) {`, so its ordering assertion stopped reading the function and main has been 328/1 since 7f9d6e3. The property the test protects - cmdTurn syncs from origin before it reads the board, and syncFromOrigin asks the state-sync guard before it merges - is untouched and still true in the code; only the anchor was stale. The change is one line: anchor on `function cmdTurn(`, and assert that the function was found so a rename can never quietly turn the check into a no-op. This is not loop/ and so it is not covered by A-100; Main authorised it separately rather than letting the architect fold it into that change. Limits: no tag, no release, no publish, no version bump comes of this."
+    },
+    {
+      "id": "A-104",
+      "kind": "repository-change",
+      "date": "2026-12-08",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "loop/config.json",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 04:53 EET",
+      "note": "Main at 04:53 EET on 2026-12-08: maxRounds 5 to 8 in loop/config.json. The reason, stated honestly as he asked: four of T-025's five rounds went on amendments he ruled himself rather than on defects in the plan, and a task with no engine change in it should not reach the round cap because the authoriser was iterating. Each rejection increments the round, so with the cap at 5 the code round would have had exactly one review before escalating on arithmetic. The raise is headroom, not licence - a real objection in the code round is answered in round 5 or 6, and the extra rounds are not for re-litigating a plan that three reviews and three rulings have settled. Limits: no tag, no release, no publish, no version bump comes of this."
     }
   ]
 }
