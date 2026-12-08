@@ -56,6 +56,7 @@ function ownedTilesOf(state, playerId = P1) {
   return state.ownership.ownedTiles(playerId).sort((a, b) => order.get(key(a.q, a.r)) - order.get(key(b.q, b.r)));
 }
 
+
 /** demoState, with p1 holding the cash the build rung needs. */
 function richState() {
   const state = demoState();
@@ -249,23 +250,42 @@ test('A13 a refused candidate leaves the state the caller owns byte-identical', 
   assert.equal(digest(refused), refusedBefore, 'the refused decision moved the state its caller owns');
 });
 
-test('A4 the recruit rung terminates, and its refusals stay inside the tiles it considers', () => {
-  // "Plus one per engine refusal" is only safe if the refusals inside a rung are bounded and the rung ends. This test
-  // is what makes it a bound rather than an open-ended loop with a green light on it: every candidate boundary the hook
-  // observes is counted, the calls are counted, and the decision is required to finish.
-  const { counts, engine } = counting();
-  const boundaries = [];
-  const wrapped = { ...engine, observe: (live) => { boundaries.push(1); } };
+test('A4 each rung asks the engine no more often than it visits a candidate, and no tile twice in one pass', () => {
+  // The hook carries the rung, the pass index and the tile, so this can assert the two things the bound needs: a rung
+  // never asks the engine more often than it visits a candidate, and no pass visits the same tile twice. The second is
+  // what a doubled probe breaks - `for (const tile of [...targets, ...targets])` visits every tile twice per pass - and
+  // the run that proves it is in evidence/t020c-mutations.out.txt.
+  const visits = { expand: 0, build: 0, recruit: 0 };
+  const calls = { expand: 0, build: 0, recruit: 0 };
+  const seen = new Map();
+  let current = null;
+  const engine = {
+    observe: (_live, rung, pass, tile) => {
+      current = rung;
+      visits[rung] += 1;
+      if (!tile) return;
+      const id = `${rung}:${pass}:${tile.q},${tile.r}`;
+      seen.set(id, (seen.get(id) ?? 0) + 1);
+    },
+    canAfford: (state, cost) => { if (current) calls[current] += 1; return canAfford(state, cost); },
+    nationYield: (args) => nationYield(args),
+    nationUpkeep: (args) => nationUpkeep(args),
+  };
   const state = richState();
-  const orders = decide(state, P1, SEED, [], wrapped);
-  assert.ok(orders.length > 0, 'the AI decided nothing');
-  assert.ok(boundaries.length > 0, 'the hook observed no candidate boundary');
-  // One canAfford call per candidate boundary at most, and one boundary per call at least: the two counts move together.
-  assert.ok(counts.canAfford <= boundaries.length,
-    `${counts.canAfford} canAfford calls from ${boundaries.length} candidate boundaries`);
-  // The recruit rung's own pass bound: at most 64 passes over at most the target tiles it considers.
+  const orders = decide(state, P1, SEED, [], engine);
+
+  assert.ok(orders.length > 0, 'the AI decided nothing, so no rung ran');
+  for (const rung of ['expand', 'build', 'recruit']) {
+    assert.ok(visits[rung] > 0, `the ${rung} rung visited no candidate, so this proves nothing about it`);
+    assert.ok(calls[rung] <= visits[rung],
+      `the ${rung} rung asked the engine ${calls[rung]} times for ${visits[rung]} candidate boundaries`);
+  }
+  const twice = [...seen.entries()].filter(([, count]) => count > 1);
+  assert.deepEqual(twice, [], `these candidates were visited twice in one pass: ${JSON.stringify(twice.slice(0, 5))}`);
+
   const recruits = orders.filter((order) => order.type === 'recruit').length;
-  assert.ok(recruits <= 64 * ownedTilesOf(state).length, `${recruits} recruits from a rung bounded at 64 passes`);
+  assert.ok(visits.recruit <= recruits + 64,
+    `the recruit rung visited ${visits.recruit} candidates for ${recruits} recruits and at most 64 passes`);
 });
 
 test('A1 the recruit rung refuses on the bill, with an accepted order behind it', () => {
