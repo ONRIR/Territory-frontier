@@ -1,6 +1,6 @@
 # O-8 - the taller strip moves the drawing, so A3's byte-identity and the plan's inertness check cannot both hold
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 3
 Target: plan
@@ -74,3 +74,11 @@ sentence is gone from the plan's check, so there is one answer to the question a
 Your table is reproduced in the record's own terms: the strip 30 -> 60 and 60 -> 90, the rail losing exactly 30 pixels in
 every band (250 -> 220, 488 -> 458, 453 -> 423), the rail and leaderboard starting 30 pixels lower, and the card,
 leaderboard height, action bar, minimap and toast unchanged.
+
+## Reviewer close
+
+Closed at round 4. Main amended A3 and A5 at 02:36 under his authority (approval A-093), using this objection's wording:
+A5 verbatim, A3 with one substitution - "the one" for "the drawing" - which keeps the referent and every field a test
+must assert. The plan's test 4 is restated to the amended words: the same `svg` string with the switch on and off, plus a
+diff against the base-commit golden that is exactly the five named fields and the send control's elements, failing on
+anything else. The three-answers problem is gone from the plan.

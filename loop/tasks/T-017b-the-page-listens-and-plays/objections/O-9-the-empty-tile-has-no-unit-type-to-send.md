@@ -1,6 +1,6 @@
 # O-9 - on an empty tile the press has no unit type, and the default selected tile is one
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 3
 Target: plan
@@ -38,3 +38,9 @@ The plan's step 4 carries the same sentence, and test 6 **presses twice**: once 
 `recruit <playerId> <q>,<r> <majorityType> <thatType'sCount>`, and once on an empty tile, asserting `recruit <playerId>
 <q>,<r> infantry 1` - both with the state changed as the engine says, plus the refusal the engine returns for an
 unaffordable count.
+
+## Reviewer close
+
+Closed at round 4. D-002 now names the type as well as the count - the tie-break runs over `UNIT_TYPE_NAMES`, so an empty
+tile sends `recruit <playerId> <q>,<r> infantry 1` - with the reason recorded, and test 6 presses twice, on an occupied
+tile and on an empty one, asserting both exact lines and the refusal.
