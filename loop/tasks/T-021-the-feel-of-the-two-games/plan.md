@@ -36,12 +36,14 @@ node agents/muse/evidence/t021-share-and-clock.mjs      # the match, the shares,
 node agents/muse/evidence/t021-criteria.mjs             # the criteria the change re-baselines
 ```
 
-- **The step is the only unit of time.** `src/core/simulation.mjs:111` applies an ordered command list, settles the
+- **The step is the only unit of time.** `src/core/simulation.mjs:112` applies an ordered command list, settles the
   economy for the nations that sent `end-step`, and adds one to the tick. The harness loops it (`src/core/match.mjs:104`)
   with `STEP_LIMIT = 40`, and a step is 30 seconds of game time (T-008's D-005).
 - **A match, measured.** Seed 7, 40 steps, a draw at the limit: **1970 orders**, 29 at the fewest in a step, **49.25 on
-  average**, 94 at the most. One step costs **2.84 ms** at the median and 11.22 ms at the worst; one command costs
-  **55.9 µs** at the median. Two settlements a step, one per nation.
+  average**, 94 at the most. One step costs **2.88 ms** at the median and 12.06 ms at the worst; one command costs
+  **64.4 µs** at the median. These four timings and the redraw below are the committed run's numbers, taken on this
+  box, which is slower than the box the 2026-12-07 baseline was taken on; the reviewer's box gave higher figures for
+  the same run and the conclusion does not change at either. Two settlements a step, one per nation.
 - **A force is an exact integer on a tile.** `recruit` and `move` take a `count` that must be a positive integer
   (`src/core/commands.mjs:64-71`). Measured: **1190 stack observations** over the match, the largest stack 95 men.
 - **A move teleports.** `move` (`src/core/army.mjs:149`) resolves its fight inside the command; the men are on the
@@ -49,14 +51,14 @@ node agents/muse/evidence/t021-criteria.mjs             # the criteria the chang
 - **The map draws no force at all.** `src/render/scene.mjs` and `src/ui/draw.mjs` do not mention units. The card prints
   one total (`src/ui/snapshot.mjs:199`); at tick 12 the measured state is 83 men of p1 in 20 stacks on 20 tiles, and not
   one of those stacks is drawn on the map.
-- **One redraw, measured.** At 393x852 a full screen is a **201,333 byte** SVG string built in **23.35 ms** at the
+- **One redraw, measured.** At 393x852 a full screen is a **201,333 byte** SVG string built in **24.96 ms** at the
   median (201,277 bytes at 844x390). That number decides question 7, and it is not the simulation.
 - **The land.** 400 land tiles; at the end of the match p1 holds 150 and p2 250, with p1's army at 218 men.
 
 **Drift from revision 3, said plainly.** Revision 3's table was taken on 2026-12-07 22:15: 31 source modules, 62 test
 files, 42 criteria in the eight files, 43.6 orders a step, 79.5 µs a command, 1065 stack observations, a 182 KB and 19 ms
-redraw. Today: **34 source modules, 76 test files, 45 criteria in those files, 49.25 orders a step, 55.9 µs a command,
-1190 stack observations, 201 KB and 23.35 ms.** The shapes hold and the counts moved; every figure this document uses is
+redraw. Today: **34 source modules, 76 test files, 45 criteria in those files, 49.25 orders a step, 64.4 µs a command,
+1190 stack observations, 201 KB and 24.96 ms.** The shapes hold and the counts moved; every figure this document uses is
 the one measured today, and the section below says where each came from.
 
 ## 2. The three rules, placed
@@ -72,7 +74,7 @@ not reopen it.
 | file | call site | change |
 | --- | --- | --- |
 | `src/core/clock.mjs` (new) | - | `TICKS_PER_SECOND = 10`, `TICKS_PER_STEP = 300`, the settlement window, march arrivals |
-| `src/core/simulation.mjs` | `step()` at :111, the `end-step` branch at :82 | `advance({ state, commands, ticks })` becomes the primitive; `step()` becomes `advance` over one step so the harness and every existing scenario test keep working; the economy is reached from the clock |
+| `src/core/simulation.mjs` | `step()` at :112, the `end-step` branch at :82 | `advance({ state, commands, ticks })` becomes the primitive; `step()` becomes `advance` over one step so the harness and every existing scenario test keep working; the economy is reached from the clock |
 | `src/core/commands.mjs` | `validateCommand` :64 | commands carry `at`, the tick they were issued on; a command naming an earlier tick is refused |
 | `src/core/economy.mjs` | `stepEconomy` | called at the step boundary from the clock instead of from the command |
 | `src/core/match.mjs` | :104, `STEP_LIMIT` | the harness's loop becomes a clock loop; the limit becomes match time |
@@ -243,13 +245,13 @@ The exploits real time could create, and the answers:
 
 The measurements say the simulation is not the problem and the drawing is.
 
-- **The simulation**: 55.9 µs per command applied, and a player issues a handful of commands a second rather than the
+- **The simulation**: 64.4 µs per command applied, and a player issues a handful of commands a second rather than the
   AI's 49.25 a step. The AI's orders spread over 300 ticks are about 0.16 a tick.
-- **The drawing**: one full redraw is **201,333 bytes and 23.35 ms** at 393x852. Ten a second would be 233 ms of work
+- **The drawing**: one full redraw is **201,333 bytes and 24.96 ms** at 393x852. Ten a second would be 250 ms of work
   every second on one core, which is not a phone budget. So the page draws only what changed: the map layer when
   ownership or a march changes, the HUD once a second, and the drawn state built once per change rather than once per
   frame.
-- **The budget the plan sets**: 10 ticks a second of simulation, at most **4 map redraws a second** (93 ms of work a
+- **The budget the plan sets**: 10 ticks a second of simulation, at most **4 map redraws a second** (about 100 ms of work a
   second), one HUD redraw a second. None of these is a control the player gets: they are constants in the page, not
   settings, so nothing here reintroduces a speed control by the back door.
 - **The fallback if that is still too slow on his phone**: draw the ownership layer as one path per nation instead of
@@ -267,12 +269,12 @@ google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars \
 
 The script plays the harness's own match on today's engine, measures the three rules on it, and draws the state the page
 would draw at 393x852, the phone the owner tests on. It writes `/tmp/t021-render/report.json` and
-`/tmp/t021-render/state-393.html` and prints the same report. Today's run, in 2.3 seconds:
+`/tmp/t021-render/state-393.html` and prints the same report. Today's committed run:
 
 - **The share table** above, from 1190 stack observations: at 25%, 591 of them would send nothing without the floor of
   one.
 - **The clock**: 372.08 gold a step, 12.40 a second, and 21.1 gold (4.3%) lost over a match if the remainder is dropped.
-- **The drawing**: 201,333 bytes, 23.35 ms, 77 text elements, p1's 83 men in 20 stacks - none of them drawn on the map,
+- **The drawing**: 201,333 bytes, 24.96 ms, 77 text elements, p1's 83 men in 20 stacks - none of them drawn on the map,
   which is the third rule's visible cost.
 
 `evidence/t021-demonstration.out.txt` in this task's directory carries the run's output, and
@@ -315,10 +317,10 @@ than discovered later.
 - **The risk that matters** is that real time changes the feel of the economy in a way the numbers do not show: a player
   watching income tick may spend differently from one who reads a per-turn number. That is why stage 2 is tested as a
   whole-match comparison and why the owner sees a march before any of it is called done.
-- **The second risk** is the drawing, not the simulation: 23.35 ms a redraw is 43 redraws a second of headroom at best,
+- **The second risk** is the drawing, not the simulation: 24.96 ms a redraw is 40 redraws a second of headroom at best,
   and a phone is slower than this box. The redraw budget in Q7 is the answer, and stage 6 is where it is measured on his
   device rather than assumed.
-- **The estimate**: 10 ticks a second of simulation at 0.16 AI orders a tick and 55.9 µs a command is under a
+- **The estimate**: 10 ticks a second of simulation at 0.16 AI orders a tick and 64.4 µs a command is under a
   millisecond a tick of engine work; the page's cost is the drawing, which is bounded by the redraw budget. Nothing in
   the plan is called playable on a phone before stage 6 measures it.
 
