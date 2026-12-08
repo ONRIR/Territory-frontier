@@ -1628,3 +1628,29 @@ O-1 was my finding that M3 claimed a drawn iron delta the drawing cannot produce
 The code round is already in this candidate and I read it: the test passes 2/2 at the tip, and the embedded demo/index.html change regenerates byte-identically with node demo/build.mjs, so it is generated rather than hand-edited. A1 is not ticked here - this is the plan stage - and I will hold the code round to the same runs when the board reaches REVIEW.
 
 One thing that is yours and not the plan's: section 1a says the honest title for what lands is "the settlement and the card read one home" and leaves the choice to you. My view, offered not assumed: either the title changes or the acceptance box says which two surfaces it covers, because a task called "one function owns the income" that leaves a third surface drawing the yield will be quoted later as if it were true.
+
+## Turn - architect - T-020-one-function-owns-the-income - IMPLEMENTING -> REVIEW
+Round: 0 / 8
+Commit: b52c27fa93
+Gate: PASS pass=366 fail=0 (loop/tasks/T-020-one-function-owns-the-income/gate/gate-r0-architect.log)
+Files: M demo/index.html, A loop/tasks/T-020-one-function-owns-the-income/evidence/t020-mutations.out.txt, A loop/tasks/T-020-one-function-owns-the-income/evidence/t020-strip-task-draft.md, A loop/tasks/T-020-one-function-owns-the-income/plan.md, M src/core/economy.mjs, A tests/unit/economy-one-home.test.mjs
+
+T-020 code round, round 0. The plan is approved and O-1 closed, so this is the code the review already read at the tip.
+
+Commits on agent/architect, tip b52c27fa93: dbde80b (the settlement takes its income from nationIncome), 203bca8 (the page rebuilt from it), b52c27f (the plan's M3 paragraph names the charge the run used - text only).
+Gate: node --test tests/**/*.test.mjs at tree b52c27fa93 on agent/architect, 366 tests, 366 pass, 0 fail, loop/tasks/T-020-one-function-owns-the-income/gate/gate-r0-architect.log.
+
+src/core/economy.mjs, affordable branch only: it calls nationIncome({ map, ownership, playerId, taxLevel, buildings, units }) and returns { ok, idle: false, upkeep: net.upkeep, yield: net.yield, income: net.income }. The nationYield call and the two subtractions named by hand are gone, replaced by a comment saying why they agreed by coincidence rather than by construction. The refused branch, the affordability check above it and the returned shape are untouched.
+
+Test files changed - one new file, no existing test edited:
+- tests/unit/economy-one-home.test.mjs, new, 2 tests. Case 1 "A1 the settlement reports the income function's answer, key for key, and the drawn deltas agree with it": the settlement is run through the engine's own end-step command on demoState plus two infantry, a factory, taxLevels.p1 = 'high' and 50 research credited, and it asserts the settlement's income deep-equals nationIncome's key for key, the drawn gold and food deltas equal that answer's gold and food, the ledger moved by it, and the pocket-tile path is empty. Case 2 "A1 the refused branch keeps its tiles-only arithmetic": pins the refused branch as idling with a shortfall and no income keys.
+
+evidence/t020-mutations.out.txt, three runs, each with its command:
+- M1, the settlement reports food gross: fails, "food: the settlement says 57, the income function says 34".
+- M2, the pre-T-020 shape restored verbatim: passes. Recorded as the measurement of the coincidence, not as a mutation.
+- M3, one temporary third row in UPKEEP (research, per hundred population, reverted after): the new shape passes, the pre-T-020 shape fails with "research: the settlement says 6, the income function says 3". One run, both halves.
+The strip is out of every run with the reason beside them: it draws gold net, food net and the other six gross, so a chip assertion would fail for a reason T-020 does not fix. Section 1a carries the ruling in the operator's terms and T-026 is on the board for the third home.
+
+demo/index.html is generated, not hand-edited: node demo/build.mjs at the tip reproduces it byte-identically, as the review verified. The page diff is the settlement's own body, 10 insertions and 6 deletions.
+
+The evidence file in this tree is the text the review read at the tip; nothing in evidence/ has changed since b46e7db except the M3 wording the plan now matches.

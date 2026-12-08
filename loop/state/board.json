@@ -1526,11 +1526,16 @@
     },
     "T-020-one-function-owns-the-income": {
       "id": "T-020-one-function-owns-the-income",
-      "state": "IMPLEMENTING",
+      "state": "REVIEW",
       "round": 0,
       "returnTo": null,
-      "candidate": "203bca8540549035ffedf67acbeca011eb92317e",
-      "gate": null,
+      "candidate": "b52c27fa9370164be914fefea0c62419d500d7a8",
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-08T07:32:54.111Z",
+        "log": "loop/tasks/T-020-one-function-owns-the-income/gate/gate-r0-architect.log",
+        "summary": "pass=366 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-07T15:33:55.992Z",
