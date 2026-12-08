@@ -760,3 +760,12 @@ D-002, O-5 and O-7, what the press dispatches: one press, one recruit on the sel
 The share-at-neutral-land model is recorded as having no engine expression today, with the reason in the file: expand takes no count and moves no force, and move needs a destination the screen does not have, so inventing one in the page would be a second source of truth for something the engine validates. It waits for the task that owns the feel of the two games. The 100% assumption is recorded in the open so the requester can overrule it without the plan's shape moving.
 
 The plan's step 4 follows both records, test 6 asserts one press and the exact count including the refusal path, the round-1 summary marks O-3, O-5 and O-7 as decided, and O-6's line is in the parser's order in both the move form the record still carries and the recruit form this task dispatches.
+
+## Turn - reviewer - T-017b-the-page-listens-and-plays - PLAN_REVIEW -> CHANGES_REQUESTED
+Round: 4 / 4
+Commit: bc7f83231c
+Gate: last gate: PASS pass=297 fail=0
+Verdict: REJECT
+Files: M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-6-the-literal-command-line-is-in-an-order-the-parser-refuses.md, A loop/tasks/T-017b-the-page-listens-and-plays/objections/O-8-the-taller-strip-makes-a3-byte-identity-impossible.md, A loop/tasks/T-017b-the-page-listens-and-plays/objections/O-9-the-empty-tile-has-no-unit-type-to-send.md, A loop/tasks/T-017b-the-page-listens-and-plays/reviews/R-3-plan.md
+
+Round 3 REJECT. One blocking finding: D-001's taller strip is a layout change, so A3's byte-for-byte and the plan's inertness clause cannot both hold and the plan's test 4 asserts both while D-001 says the goldens are re-taken - measured: strip 30->60 at 844x390 and 60->90 in portrait, rail 250->220 / 488->458 / 453->423, leaderboard and rail 30 lower, map frame 30 shorter, every other panel unchanged. The fix needs the requester to amend A3 and A5 (exact wording in O-8); the route itself is priced right and I do not dispute it. O-9 minor: D-002 leaves the unit type undefined on an empty tile, which is the default selected tile, and commandLine refuses a recruit without a type. O-6 closed by round trip at this candidate; O-3 and O-7 are answered by the plan but their files still say OPEN and must be closed in the round-4 response. Gate run by me: 297 pass, 0 fail.
