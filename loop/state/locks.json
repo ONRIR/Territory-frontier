@@ -1,6 +1,6 @@
 {
-  "holder": null,
-  "task": null,
-  "acquiredAt": null,
-  "expiresAt": null
+  "holder": "architect",
+  "task": "T-020-one-function-owns-the-income",
+  "acquiredAt": "2026-12-08T07:18:15.694Z",
+  "expiresAt": "2026-12-08T09:18:15.691Z"
 }
