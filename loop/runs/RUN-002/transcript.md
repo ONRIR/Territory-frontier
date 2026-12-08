@@ -952,3 +952,12 @@ Evidence in agents/muse/evidence/t017b-toast-fit.mjs and .out.txt: 5 of 10 reaso
 Gate at this tip: 327 tests, 327 pass, 0 fail. The five new tests are tests/unit/text-width.test.mjs and the drawn-refusal case in tests/unit/screen-press.test.mjs.
 
 Also in the round: the demo page rebuild now inlines ui/text-width.mjs (demo/build.mjs), which the page tests caught when it was missing. O-10 is RESOLVED in its own file by the reviewer. A7 is untouched and belongs to T-025.
+
+## Turn - reviewer - T-017b-the-page-listens-and-plays - REVIEW -> CHANGES_REQUESTED
+Round: 5 / 5
+Commit: 41aafb912c
+Gate: last gate: PASS pass=327 fail=0
+Verdict: REJECT
+Files: M loop/tasks/T-017b-the-page-listens-and-plays/acceptance.md, A loop/tasks/T-017b-the-page-listens-and-plays/reviews/R-4c.md
+
+REJECT at round 4 on O-11 only. The candidate's tree is ecda2e9's: gate 327 pass 0 fail, the A3 golden still the base commit's own drawing (170671 bytes, drawn from 13cdbbe), the five fields and nothing else at three sizes, both mutations red, and O-10 verified closed - a refused press draws REFUSED and the engine's own reason inside the toast box at 844x390 and 360x800, rendered and inspected, and Main's 03:54 truncation keeps the widest reason inside the band. O-11 open: build-port, build-defense-post and build-missile-silo dispatch building names the engine does not have, so pressing PORT draws malformed: port is not one of the twelve building types at the player, and the CONTROL_LIST docstring's claim that D-001's test covers every control's validateCommand is false - no such test exists. Main has ruled: PORT builds a harbour, the other two go inert, and the missing test lands with the fix. A1, A3, A4, A5 and A6 ticked; A2 short on its build clause only; A7 still blocked on T-025 at PLAN.

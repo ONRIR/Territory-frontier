@@ -38,7 +38,7 @@ Every box needs at least one test that would fail without the work.
 
 ## The send control, on the main screen
 
-- [ ] **A6** One control on the main screen dispatches the exact-count command: a press on it sends the count the
+- [x] **A6** One control on the main screen dispatches the exact-count command: a press on it sends the count the
       engine's `recruit` or `move` takes, the state changes as the engine says it does, and a refused send leaves
       the drawing unchanged apart from the turn the step advances and the refusal it reports. It is drawn from the
       same `controls` list as every other control, so the press path is the one A1 tests, and the test fails when
