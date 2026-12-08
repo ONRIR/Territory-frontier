@@ -1,0 +1,379 @@
+# T-021 - the plan, and what it costs
+
+**Author:** Muse, Architect. **Requester:** Main, on the owner's direction in
+`docs/design/direction-2026-12-07-the-feel-of-the-two-games.md`. **Round:** plan round 0.
+
+**Status: a plan and a cost, and nothing else.** No file under `src/` or `tests/` moves with this task (A4). The owner
+approves the direction; that is not permission to start, and this round asks for Main's word in the record and the
+owner's sight of the cost before any engine file moves.
+
+The longer argument, revision 3, is `docs/design/plan-2026-12-07-the-real-time-arc.md`. This document is the plan of
+record for the task: it re-measures every number it uses against the tree as it stands today, answers the seven
+questions in the requester's order, and maps each acceptance criterion to the section that satisfies it. Where today's
+numbers differ from revision 3's, this document says so and uses today's.
+
+## 0. The three rules, in one paragraph each
+
+1. **Real time.** The step stops being the only unit of time. A clock advances the state ten times a second, and a step
+   becomes a window of 300 ticks - still 30 seconds of game time, so every balance number in the tree keeps its meaning.
+   Commands carry the tick they were issued on; `step()` keeps its name and its meaning for the harness and the tests.
+2. **A share of the force.** Sending men names a share - 25, 50, 75 or 100 percent - not a count, and the share is
+   resolved at execution against the stack the order actually meets. Recruiting still names a count, because raising men
+   buys a number of them.
+3. **Growth with territory and resources.** A nation raises men over time: a muster point counts tile-seconds, one man
+   per 300 tile-seconds, paid for through the same `spend` the recruit uses, spilling outward from the centre when its
+   tile is full.
+
+Each rule is placed in section 2, with the modules and call sites it changes and the criteria it re-baselines.
+
+## 1. The baseline, measured today
+
+Every number below is a run, with its command. Today is 2026-12-08 and the tree has moved since revision 3 was written,
+so these are not the design document's numbers.
+
+```
+node agents/muse/evidence/t021-share-and-clock.mjs      # the match, the shares, the clock, the drawing
+node agents/muse/evidence/t021-criteria.mjs             # the criteria the change re-baselines
+```
+
+- **The step is the only unit of time.** `src/core/simulation.mjs:112` applies an ordered command list, settles the
+  economy for the nations that sent `end-step`, and adds one to the tick. The harness loops it (`src/core/match.mjs:104`)
+  with `STEP_LIMIT = 40`, and a step is 30 seconds of game time (T-008's D-005).
+- **A match, measured.** Seed 7, 40 steps, a draw at the limit: **1970 orders**, 29 at the fewest in a step, **49.25 on
+  average**, 94 at the most. One step costs **2.88 ms** at the median and 12.06 ms at the worst; one command costs
+  **64.4 µs** at the median. These four timings and the redraw below are the committed run's numbers, taken on this
+  box, which is slower than the box the 2026-12-07 baseline was taken on; the reviewer's box gave higher figures for
+  the same run and the conclusion does not change at either. Two settlements a step, one per nation.
+- **A force is an exact integer on a tile.** `recruit` and `move` take a `count` that must be a positive integer
+  (`src/core/commands.mjs:64-71`). Measured: **1190 stack observations** over the match, the largest stack 95 men.
+- **A move teleports.** `move` (`src/core/army.mjs:149`) resolves its fight inside the command; the men are on the
+  destination tile before the command returns.
+- **The map draws no force at all.** `src/render/scene.mjs` and `src/ui/draw.mjs` do not mention units. The card prints
+  one total (`src/ui/snapshot.mjs:199`); at tick 12 the measured state is 83 men of p1 in 20 stacks on 20 tiles, and not
+  one of those stacks is drawn on the map.
+- **One redraw, measured.** At 393x852 a full screen is a **201,333 byte** SVG string built in **24.96 ms** at the
+  median (201,277 bytes at 844x390). That number decides question 7, and it is not the simulation.
+- **The land.** 400 land tiles; at the end of the match p1 holds 150 and p2 250, with p1's army at 218 men.
+
+**Drift from revision 3, said plainly.** Revision 3's table was taken on 2026-12-07 22:15: 31 source modules, 62 test
+files, 42 criteria in the eight files, 43.6 orders a step, 79.5 µs a command, 1065 stack observations, a 182 KB and 19 ms
+redraw. Today: **34 source modules, 76 test files, 45 criteria in those files, 49.25 orders a step, 64.4 µs a command,
+1190 stack observations, 201 KB and 24.96 ms.** The shapes hold and the counts moved; every figure this document uses is
+the one measured today, and the section below says where each came from.
+
+## 2. The three rules, placed
+
+### 2.1 Real time, and where it enters the engine
+
+**Not touched:** `hex.mjs`, `map.mjs`, `ownership.mjs`, `expansion.mjs`, `combat.mjs`, `supply.mjs`. Distance, adjacency,
+terrain factors and the fight formula stay byte for byte what they are; the grid ruling is the owner's and this plan does
+not reopen it.
+
+**What changes, by file and call site:**
+
+| file | call site | change |
+| --- | --- | --- |
+| `src/core/clock.mjs` (new) | - | `TICKS_PER_SECOND = 10`, `TICKS_PER_STEP = 300`, the settlement window, march arrivals |
+| `src/core/simulation.mjs` | `step()` at :112, the `end-step` branch at :82 | `advance({ state, commands, ticks })` becomes the primitive; `step()` becomes `advance` over one step so the harness and every existing scenario test keep working; the economy is reached from the clock |
+| `src/core/commands.mjs` | `validateCommand` :64 | commands carry `at`, the tick they were issued on; a command naming an earlier tick is refused |
+| `src/core/economy.mjs` | `stepEconomy` | called at the step boundary from the clock instead of from the command |
+| `src/core/match.mjs` | :104, `STEP_LIMIT` | the harness's loop becomes a clock loop; the limit becomes match time |
+| `src/core/ai.mjs` | `decide` :135 | the AI decides on a cadence rather than once per step |
+| `src/ui/screen.mjs` | the page loop | the loop calls `advance` and draws; the play screen has **no time control of any kind** (the owner's ruling, revision 3) |
+| `demo/build.mjs` | the page's tail | becomes the loop |
+
+**Criteria this re-baselines:** T-011 A1 (a step advances the tick by exactly one), T-014 A2 (the next-turn command
+advances the tick), T-016 A4 (the chip delta follows an accepted end-step), T-018 A2 (a match decides inside the step
+limit), T-013 A3 (the AI reaches an ending within the step limit), T-015 A1 and A3 (the ledger moves by the step's net;
+the invariant holds at every step), T-003 A6 and A10 (INCOME/TURN, and the strip's turn number).
+
+**Determinism.** The clock is simulated, never read from a wall clock (D-003). A replay is still `(seed, log)`, and the
+log now carries the tick each command was issued on.
+
+### 2.2 A share of the force, and what it does to a stack
+
+- `{ type: 'move', playerId, from, to, unit, share }` with `share` one of `SHARES = [25, 50, 75, 100]`.
+- Resolved at execution: `count = share === 100 ? n : max(1, min(n - 1, floor(n * share / 100)))`, where `n` is the stack
+  at that moment.
+- **Why the floor of one is a measured decision, not a preference.** Over the match's 1190 stack observations:
+
+  | share | stacks that are not a whole number of men | stacks that floor to zero |
+  | --- | --- | --- |
+  | 25% | 1026 (86.2%) | 591 |
+  | 50% | 730 (61.3%) | 359 |
+  | 75% | 1026 (86.2%) | 359 |
+  | 100% | 0 | 0 |
+
+  A share that sends nothing is a press whose effect the player cannot see. So a share below 100 sends at least one man,
+  and a stack of one cannot be split: it sends its one man.
+- **The log line changes shape**: `move p1 5,16 5,17 infantry 50%` in place of a count. `COMMAND_TOKENS`, `KEYS`,
+  `commandLine` and `parseCommandLine` move together, and a line carrying both a count and a share is refused rather
+  than read one way.
+- **Files:** `src/core/commands.mjs`, `src/core/army.mjs` (the `move` resolution at :149), `src/core/commandlog.mjs`,
+  `src/ui/snapshot.mjs`. **Criteria:** T-011 A3 (the log round-trips through its own serialisation).
+
+### 2.3 Growth with territory and resources, and why a cap cannot throttle it
+
+- **The centre.** A `muster` command names one owned land tile as the nation's muster point. It is sent once and can be
+  changed by sending it again.
+- **The rate.** `state.muster[playerId]` counts **tile-seconds**: every second it grows by the number of tiles the
+  nation owns, and at `TILE_SECONDS_PER_MAN = 300` the nation raises one man, paying the recruit price through the same
+  `spend`. At the measured 150 tiles that is 0.5 men a second, 30 a minute.
+- **The spill.** The man is raised at the first tile with room in a breadth-first walk outward from the centre over the
+  nation's own land, ordered by hex distance from the centre and then by tile key `q,r`, so the order is fixed and a
+  replay reproduces it. A single muster point therefore never throttles growth.
+- **The capacity, and why it does not bite.** A tile holds at most `GARRISON_CAP_PER_TILE = 3` men of the raised kind.
+  Gold binds first at every measured point: the measured net income is 372.08 gold a step, about 12.4 a second, which
+  pays for about 12 men a second at 1 gold a man a second, against 0.5 men a second the tiles raise at 150 tiles. The
+  capacity is a backstop, not a throttle.
+- **No banked burst.** If every owned tile is full, the pool stops at one man's worth instead of accumulating.
+- **What is raised:** `infantry`, the cheapest line unit. Everything else still comes from `recruit`.
+- **Files:** `src/core/army.mjs`, `src/core/economy.mjs`, `src/core/simulation.mjs`, `src/core/commands.mjs`,
+  `src/core/ai.mjs` (the AI sets a muster point). **Criteria:** T-013 A4 (the treasury is never negative), T-015 A2 (the
+  chip's delta, the card's number and the ledger are one number).
+
+### 2.4 The modules the change touches, counted
+
+**Eleven source modules, nine existing and two new**, and one demo file:
+
+`src/core/clock.mjs` (new), `src/core/march.mjs` (new), `src/core/simulation.mjs`, `src/core/economy.mjs`,
+`src/core/army.mjs`, `src/core/commands.mjs`, `src/core/commandlog.mjs`, `src/core/match.mjs`, `src/core/ai.mjs`,
+`src/ui/screen.mjs`, `src/ui/snapshot.mjs`, and `demo/build.mjs`.
+
+## 3. The cost, counted today
+
+| what | count | the command that produces it |
+| --- | --- | --- |
+| source modules in the tree | 34 | `find src -name '*.mjs' \| wc -l` |
+| lines in `src/core` | 2745 | `wc -l src/core/*.mjs \| tail -1` |
+| lines in all of `src` | 6429 | `find src -name '*.mjs' -exec wc -l {} + \| tail -1` |
+| **source modules the change touches** | **11** (9 existing, 2 new) | the table in 2.4 |
+| demo files | 1 | `demo/build.mjs` |
+| test files in the tree | 76 | `find tests -name '*.test.mjs' \| wc -l` |
+| **test files that import a touched module** | **43** | `git grep -l -E "(simulation\|match\|ai\|commands\|commandlog\|army\|economy\|snapshot\|screen)\.mjs" -- tests \| wc -l` |
+| test files that import none of them, and must pass unchanged | 33 | 76 minus 43 |
+| files that reference the tick, the settlement or the step today | 8 | `git grep -l -E "\.tick\|stepEconomy\|end-step\|\bstep\(" -- src \| wc -l` |
+| **existing criteria re-baselined** | **14**, of 45 in the 8 files that own them | `node agents/muse/evidence/t021-criteria.mjs` |
+
+The fourteen, by task and letter: T-003 A6 and A10, T-011 A1 and A3, T-013 A3 and A4, T-014 A2 and A6, T-015 A1, A2
+and A3, T-016 A4, T-017b A2, T-018 A2. The script prints each with its reason and fails if a name does not exist in its
+file.
+
+**What this count does not cover**, said out loud: interception (4.5), the ownership layer drawn as one path per nation
+(7), terrain slowing a march (4.4), and anything the owner adds after seeing a march. The count is of the six stages as
+written; if a stage is dropped the count falls with it.
+
+## 4. The seven questions, in the requester's order
+
+### Q1. How the engine becomes real time without breaking the hex systems
+
+Section 2.1. The hex modules are not in the touched set at all; 33 of the 76 test files import none of the touched
+modules and must pass unchanged, which is the proof that the hex systems still work rather than a hope that they do.
+`step()` keeps its name and meaning, so every existing scenario test runs against the new engine unchanged. Cost: 11
+modules, 8 of which already reference the tick, the settlement or the step.
+
+### Q2. How army and resource growth is computed per second
+
+Section 2.3 for forces. For resources: every income in the tree is an integer per step, and a rate with a fraction needs
+a remainder or the treasury loses money. Measured over the match: net gold **372.08 a step**, which is **12.40 a
+second**. Flooring each second and dropping the remainder would have paid **475 gold** over the match instead of
+**496.1**, losing **21.1 gold, 4.3%** of the income. So the rate carries an integer remainder per nation and per
+resource: the settlement credits the whole units and keeps the rest. `nationRate` is the pure function, `applyIncome`
+stays the writer.
+
+### Q3. How sending 25, 50, 75 and 100 percent of a force works
+
+Section 2.2, with the measured floor table. The share is resolved at execution because in real time an order waits in
+the queue across ticks, so a count computed when the player pressed is stale when it runs and the log would stop
+reproducing the match. Cost: 4 modules, 1 re-baselined criterion (T-011 A3).
+
+### Q4. How units move between hex tiles
+
+- **A march is a path of adjacent hexes.** `state.marches` holds `{ playerId, from, to, path, unit, count, points,
+  departTick, arriveTick }`. The path is a breadth-first search from `from` to `to` over the mover's own land, with the
+  last hop allowed onto the destination, and it is at most the unit's `speed` in hexes.
+- **The force walks.** Each hop takes `MARCH_TICKS_PER_HEX = TICKS_PER_STEP / speed` ticks and the march stands on the
+  hex it has reached. At speed 1 that is 300 ticks a hex, one hex per 30 seconds: today's pace, so no balance number
+  moves by default.
+- **It may not cross enemy ground.** Only the final hop may land on another nation's tile, which is the attack, so the
+  fight happens in one place. A path that would need to cross an enemy tile is refused when the order is given, with a
+  reason. That is a temporary limit, named in Q5.
+- **Ownership changing mid-march is a halt.** On every hop the march checks the next hex: if it is no longer the mover's
+  own and is not the final destination, the march stops on the hex it holds, reports `halted`, and its men stay there as
+  a normal stack. At the destination the classification is today's: an enemy tile is fought, an own tile is joined, an
+  unowned tile halts the march.
+- **Terrain and supply do not change march speed in this stage.** They change the fight, through `combat.mjs`'s factors.
+  Slowing a march by terrain is one read of `terrainFactor` in the clock and it is a balance change, so it is named here
+  and not built.
+- **No redirection in flight.** A new order is a new march from the hex the force holds; the force can be **cancelled**
+  at any tick, and its men stop where they reached. One march, one departure, one arrival or one halt, so the log stays
+  unambiguous.
+- **Files:** `src/core/march.mjs` (new), `src/core/simulation.mjs`, `src/core/army.mjs`, `src/core/commands.mjs`,
+  `src/ui/snapshot.mjs`. **The two dials** stay at the proposed 300 and 3; the owner judges them after watching a force
+  march at several distances while another force defends.
+
+### Q5. How opposing forces interact when they meet
+
+- A march arriving at an enemy tile fights the men holding it through today's `resolveFight`.
+- **Two arrivals on one tile in one tick**: the earlier `arriveTick` resolves first, then the later meets whatever
+  survived. That is the meeting rule, it is one comparison, and it is testable.
+- The front is the ownership border, which already exists and is drawn. Terrain, fortification and supply decide the
+  fight as they do today.
+- **Interception is an explicit temporary limit of this arc, not a finished combat system.** Two forces that pass each
+  other do not fight, and a force cannot be caught on the way. It needs path-crossing maths, a rule for who is in front
+  when three marches meet, and it changes the fight's inputs; it is its own task with its own cost, and this document
+  does not guess that cost.
+
+### Q6. How speed exploits and tampering with the maths are prevented
+
+**In single player, a player who tampers with the maths cheats only himself.** There is no score to protect and no
+opponent to deceive. The weight goes on what the engine already has and what any future authoritative version would
+need: a deterministic simulation (D-003), a seeded RNG (`src/core/rng.mjs`), and a replayable command log
+(`src/core/commandlog.mjs`) that now carries a tick stamp per command.
+
+The exploits real time could create, and the answers:
+
+1. **Banking a count** - killed by resolving the share at execution (2.2).
+2. **Arriving in the past** - refused by `validateCommand`, which knows the current tick.
+3. **Settling twice** - the settlement is keyed to the clock in the state, once per settlement.
+4. **Redirecting a march to dodge a defence** - a march cannot be redirected, only cancelled (Q4).
+5. **Pausing to think** - closed by construction: the play screen has no time control of any kind, so there is no pause
+   to press and no such state for a log line to carry. When the page is not visible the clock does not advance, because
+   the loop is driven by the page's own frames; that is what happens when a phone takes a call, not a cheat surface.
+
+### Q7. How the game stays performant on a phone
+
+The measurements say the simulation is not the problem and the drawing is.
+
+- **The simulation**: 64.4 µs per command applied, and a player issues a handful of commands a second rather than the
+  AI's 49.25 a step. The AI's orders spread over 300 ticks are about 0.16 a tick.
+- **The drawing**: one full redraw is **201,333 bytes and 24.96 ms** at 393x852. Ten a second would be 250 ms of work
+  every second on one core, which is not a phone budget. So the page draws only what changed: the map layer when
+  ownership or a march changes, the HUD once a second, and the drawn state built once per change rather than once per
+  frame.
+- **The budget the plan sets**: 10 ticks a second of simulation, at most **4 map redraws a second** (about 100 ms of work a
+  second), one HUD redraw a second. None of these is a control the player gets: they are constants in the page, not
+  settings, so nothing here reintroduces a speed control by the back door.
+- **The fallback if that is still too slow on his phone**: draw the ownership layer as one path per nation instead of
+  one per tile, which is where the 201 KB comes from. It changes `render/scene.mjs` and is not in this plan's count.
+- **What decides it is his phone**, and that is stage 6, with its own tests and its own rollback.
+
+## 5. What the owner will see: the demonstration (A3)
+
+```
+node agents/muse/evidence/t021-share-and-clock.mjs
+google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars \
+  --force-device-scale-factor=2 --window-size=393,852 \
+  --screenshot=/tmp/t021-render/state-393.png /tmp/t021-render/state-393.html
+```
+
+The script plays the harness's own match on today's engine, measures the three rules on it, and draws the state the page
+would draw at 393x852, the phone the owner tests on. It writes `/tmp/t021-render/report.json` and
+`/tmp/t021-render/state-393.html` and prints the same report. Today's committed run:
+
+- **The share table** above, from 1190 stack observations: at 25%, 591 of them would send nothing without the floor of
+  one.
+- **The clock**: 372.08 gold a step, 12.40 a second, and 21.1 gold (4.3%) lost over a match if the remainder is dropped.
+- **The drawing**: 201,333 bytes, 24.96 ms, 77 text elements, p1's 83 men in 20 stacks - none of them drawn on the map,
+  which is the third rule's visible cost.
+
+`evidence/t021-demonstration.out.txt` in this task's directory carries the run's output, and
+`evidence/t021-criteria.out.txt` the re-baselined list.
+
+## 6. What we keep, and what we do not copy
+
+**Keep**, because they are ours and the owner's addition: expansion with a distance, terrain and resource cost;
+ownership; supply; land combat; buildings; the economy; an AI nation; recruit and move with speed and range; the step
+engine with a command log. The gap was never that these systems do not exist; it is their feel.
+
+**Do not copy, deliberately:**
+
+- **The grid.** Hex stays, for the reasons in the direction document, and it is the owner's to reopen if the movement
+  tests turn up a fundamental problem.
+- **Interception**, in this arc (Q5), because it needs maths nobody has costed yet.
+- **A server**, today (section 9), because the game is single player and D-006 keeps the page opening from a file
+  manager.
+- **Time controls on the play screen**, because the owner ruled the game runs on its own.
+- **Terrain slowing a march**, in this arc, because it is a balance change he has not seen yet.
+
+## 7. The stages, how each is tested, and the rollback
+
+| stage | what lands | how it is tested |
+| --- | --- | --- |
+| 1 | the clock, `advance`, `step()` as one step, commands carrying `at` | the whole suite unchanged; a step still advances the tick by one; a settlement still happens once per step, so stage 1 is provably behaviour-identical |
+| 2 | the per-second rate with its remainder, the muster and the spill | the whole-match economy comparison against today's run, not a final-gold check: the measured net per step and per second, the lost-remainder figure, and a treasury that is never negative |
+| 3 | the share in the command, the log line, the floor of one | the share table reproduced from a fixture, the log round-trip with a share and a tick stamp, and a refusal for a line carrying both |
+| 4 | the march: path, hops, halt, cancel | a two-hop march on the middle tile at the halfway tick; a halt when ownership changes under it; a cancel; the pace dial watched at several distances while another force defends |
+| 5 | the page's loop, the AI's cadence, no time controls | the page plays a match from `demo/index.html` with no control that stops the clock; the AI still reaches an ending |
+| 6 | the phone: the drawing budget and the redraw rules | the measured redraw budget on the owner's phone, with the one-path-per-nation fallback if it does not hold |
+
+**The rollback**, per stage and for the arc: stage 1's `step()` keeps the old entry point, so a revert is a revert of the
+clock; no save format changes, and nothing persisted needs migrating. The irreversible part is the command log's shape -
+a log written after the share lands is not readable by the engine before it - and that is named in section 11 rather
+than discovered later.
+
+## 8. The risk, and the phone estimate
+
+- **The risk that matters** is that real time changes the feel of the economy in a way the numbers do not show: a player
+  watching income tick may spend differently from one who reads a per-turn number. That is why stage 2 is tested as a
+  whole-match comparison and why the owner sees a march before any of it is called done.
+- **The second risk** is the drawing, not the simulation: 24.96 ms a redraw is 40 redraws a second of headroom at best,
+  and a phone is slower than this box. The redraw budget in Q7 is the answer, and stage 6 is where it is measured on his
+  device rather than assumed.
+- **The estimate**: 10 ticks a second of simulation at 0.16 AI orders a tick and 64.4 µs a command is under a
+  millisecond a tick of engine work; the page's cost is the drawing, which is bounded by the redraw budget. Nothing in
+  the plan is called playable on a phone before stage 6 measures it.
+
+## 9. What runs locally today, and what a server would add
+
+Today everything runs in the page, from a file manager, with no server (D-006): the simulation, the AI, the clock and
+the drawing. A server would add one thing the owner asked for - authoritative maths for a future multiplayer - and it
+would cost the property D-006 protects: the page that opens with no server at all.
+
+**This is an open decision, with both sides named, and this plan does not resolve it.** Main's position, recorded: today
+the game is single player against the AI, so there is nothing to build now, and the server decision is the owner's when
+multiplayer is actually on the table. Nothing in the six stages depends on the answer; what a future server would need is
+already being built, because the simulation is deterministic, the RNG is seeded and the command log is replayable.
+
+## 10. His four questions
+
+- **Are the calculations sane?** They are measured on today's engine: 12.40 gold a second from 372.08 a step, a
+  remainder that keeps 4.3% of the income that flooring would lose, 0.5 men a second raised at 150 tiles against gold
+  that pays for far more, and a share table that shows exactly how often a share would send nothing without the floor.
+- **Is the movement actually implementable?** It is a breadth-first search over the mover's own tiles bounded by the
+  unit's speed, one hop per 300 ticks at speed 1, with a halt rule and a cancel. Nothing in it needs the hex modules to
+  change, and the default pace moves no balance number.
+- **Will it really give the feel of the two games?** The three rules are the three the owner named, each placed, and
+  the demonstration shows their cost in play rather than in a table. Whether it feels right is his judgement when he
+  sees a march, which is why the dials stay where they are until he does.
+- **Are there decisions that would force a rebuild later?** Yes, and they are named in section 11 rather than left to be
+  discovered.
+
+## 11. The irreversible choices, named
+
+1. **The command log's shape.** A log line gains a tick stamp and a share in place of a count; a log written after this
+   change cannot be read by the engine before it. Nothing persisted needs migrating, and the log is a development and
+   replay artifact, not a save.
+2. **The clock's granularity.** `TICKS_PER_SECOND = 10` and `TICKS_PER_STEP = 300` are in the state's arithmetic; moving
+   them later re-baselines every rate and every march time at once. They are chosen so that a step stays 30 seconds and
+   no balance number moves today.
+3. **The share's floor of one.** It changes what a press does at small stacks; removing it later would change what the
+   player sees without changing any number in the code.
+4. **`step()` staying the entry point.** It is what makes the arc reversible, and it constrains the clock to remain a
+   function of the state rather than of the wall.
+
+## 12. Acceptance mapping
+
+| criterion | where it is answered |
+| --- | --- |
+| A1 the three rules, each placed, with modules, call sites and re-baselined criteria | 2.1, 2.2, 2.3, and the criteria named in each |
+| A2 the cost, counted, with the command that produces each number | 3 |
+| A3 a demonstration on today's engine | 5, with the run's output in `evidence/` |
+| A4 no `src/` or `tests/` change; nothing past the plan without Main's word | the whole document; section 0 states it, and this round's commit touches no source |
+| A5 the seven questions, in his order, each with its counted cost | 4, Q1 to Q7 |
+
+## 13. What approval means
+
+This plan asks for two things and no more: **Main's word in the record** that the plan is what the arc should be built
+from, and **the owner's sight of the cost** in section 5. Neither is given by this document, and no `src/` file moves
+until both are in the record.
