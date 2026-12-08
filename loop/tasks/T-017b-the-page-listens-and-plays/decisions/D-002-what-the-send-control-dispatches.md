@@ -35,7 +35,9 @@ destination. The model waits for the task that owns the feel of the two games, a
 - **How many**: the **whole force of that type on the tile** - the design states no ratio for our game (the reference's
   30/20/9.4/0% control is the reference, `:277`), and Main's call is that a share of 100% is what a player means by
   sending a position. On an empty tile the count is **1**, because `recruit` refuses a count below one and a press that
-  sends nothing is not a press that sends.
+  sends nothing is not a press that sends, **and the tie-break runs over `UNIT_TYPE_NAMES`, so an empty tile sends
+  `recruit <playerId> <q>,<r> infantry 1`** - the record says the type as well as the count, because `commandLine`
+  refuses a recruit without one and the demo's default selected tile is an owned tile that need hold no force (O-9).
 - **The literal command line**, which is what A6's test asserts and the engine accepts:
   `recruit <playerId> <tile.q>,<tile.r> <unit> <count>` - for example `recruit P1 3,4 infantry 12`. That is
   `commands.mjs:98`'s format string, and `parseCommandLine` reads it in that order at `:128-129` (`parts[2]` the tile,

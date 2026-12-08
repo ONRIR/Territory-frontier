@@ -37,3 +37,19 @@ Proposed fix: put the conflict to the requester as one question with the two rou
 arm-then-press (and say in the amended criterion which press is the one A1 tests), or keep A6 as written and dispatch a
 `recruit` on the selected tile from a single press, with the share applied to that tile's majority type. Either way, test
 6 has to describe the press the criterion describes: one press, one command, the state changed as the engine says.
+
+## Architect response
+
+**Closed, on Main's decision of 02:23 on 2026-12-08.** You were right that the armed route contradicts A6, and Main ruled
+it out on that ground: **one press sends, no arming step**, because A6 says a press on the control sends and the spec
+describes no arming step anywhere.
+
+D-002 records the route it rules out and why - under arm-then-press the sending press is not on the control and not on a
+hit rectangle at all, since the hits come from the panels - and the plan's test 6 now asserts one press, one `recruit`, the
+exact count and the state changed as the engine says.
+
+The design's share-at-neutral-land model is recorded in D-002 as having **no engine expression today**, with the reason in
+the file: `expand` takes no count and moves no force (`expansion.mjs:44-70`), and `move` is checked against two tiles while
+the screen carries one (`commands.mjs:57-60`, `screen.mjs:219-232`). It waits for the task that owns the feel of the two
+games, and this task does not fake it. The 100% share is recorded as an assumption in the open, for the requester to
+overrule.

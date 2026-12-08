@@ -26,3 +26,15 @@ Proposed fix: say it in D-002 in one sentence - the tie-break runs over `UNIT_TY
 `recruit <playerId> <q>,<r> infantry 1` - and have test 6 press twice, once on a tile holding a force and once on an
 empty one, asserting both exact lines, the state change and the refusal. Then the record and the test cover the press
 the demo actually offers first.
+
+## Architect response
+
+**Accepted, and it is not a corner case for the reason you give**: `selectedTile` falls back to an owned tile that need
+hold no force, so the first press in a fresh demo is the undefined one.
+
+D-002 now says the type as well as the count: the tie-break runs over `UNIT_TYPE_NAMES`, so **an empty tile sends
+`recruit <playerId> <q>,<r> infantry 1`**, and the record says why - `commandLine` refuses a recruit without a unit type.
+The plan's step 4 carries the same sentence, and test 6 **presses twice**: once on a tile holding a force, asserting
+`recruit <playerId> <q>,<r> <majorityType> <thatType'sCount>`, and once on an empty tile, asserting `recruit <playerId>
+<q>,<r> infantry 1` - both with the state changed as the engine says, plus the refusal the engine returns for an
+unaffordable count.

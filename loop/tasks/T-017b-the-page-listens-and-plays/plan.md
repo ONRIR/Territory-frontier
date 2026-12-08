@@ -85,11 +85,12 @@ labels the provisional palette.
 
 - **the switch is inert**: the same state and viewport drawn with `interaction: true` and `false` produce the same `svg`
   string;
-- **nothing else moved**: a **golden produced by the code at this task's base commit** - the `svg` string's sha256 at a
-  named state and viewport, produced by a committed script in the pattern of `agents/muse/evidence/t017a-a4-baseline.mjs`
-  and its `.out.txt` - which the new code with the switch off must reproduce exactly. The send control's own elements are
-  excluded **by its id**, not by assuming where it lands, since A5 permits that one addition; the rest of the string is
-  compared whole.
+- **nothing else moved**: a **golden produced by the code at this task's base commit** - the `svg` string at a named
+  state and viewport, produced by a committed script in the pattern of `agents/muse/evidence/t017a-a4-baseline.mjs` and
+  its `.out.txt` - compared against the new code with the switch off. It is not a byte-for-byte match: A3 as amended by
+  Main requires an **exact, named diff**, which is the send control's own elements plus the strip's height, the rail's
+  height, the rail's and the leaderboard's y and the map frame, and the test fails on anything else. That is what makes
+  the check able to tell the permitted layout change from a leaked drawing change, which a byte-for-byte rule could not.
 
 **4. The send control, and the layout change that draws it.** An entry in `CONTROL_LIST` alone draws nothing:
 `controlsFor` (`src/ui/screen.mjs:141-149`) builds a control only for an id that already appears in `hud.hits`, and skips
@@ -108,8 +109,9 @@ from the panels below in each orientation, with the share assertions re-baseline
 **What the press dispatches is D-002's: one `recruit` on the selected tile, on the same press.** No mode and no second
 press, because A6 says a press on the control sends and the spec describes no arming step. The unit is the type with the
 most units on the selected tile, read from the state through the engine's own `recordsAt`/`countAt`, ties broken by
-`UNIT_TYPE_NAMES` order; the count is that type's whole count on the tile, 1 on an empty one, because the design states no
-ratio for our game and 100% is what a player means by sending a position. The literal line the test asserts and the engine
+`UNIT_TYPE_NAMES` order; the count is that type's whole count on the tile, and on an empty tile the tie-break runs over
+`UNIT_TYPE_NAMES` so the line is `recruit <playerId> <q>,<r> infantry 1` - because the design states no ratio for our game
+and 100% is what a player means by sending a position. The literal line the test asserts and the engine
 reads is **`recruit <playerId> <tile.q>,<tile.r> <unit> <count>`** - for example `recruit P1 3,4 infantry 12` - which is
 `commands.mjs:98`'s format in the order `parseCommandLine` reads it at `:128-129`; the test builds the command, serialises it
 through `commandLine`, parses it back and compares the two, after O-6 caught the first version of this line in an order the
@@ -127,14 +129,20 @@ requester can overrule it without the plan's shape moving.
    expand takes the tile.
 3. **A refused command changes nothing but the turn**: press a build that cannot be paid for, assert the drawing is
    unchanged apart from the step and that `refused` names the refusal.
-4. **The switch is inert and the drawing is unchanged**: `interaction: false` and `true` produce the same `svg` string,
-   and with the switch off the string's sha256 equals the golden committed from this task's base commit at the same state
-   and viewport, with the send control's elements excluded by id. A drawing change made in both modes passes the first
-   check and fails the second, which is why both exist.
+4. **The switch is inert, and the drawing differs from the base commit only where A3 now says it may**: with
+   `interaction: false` and `true` the same state and viewport produce the same `svg` string, and with the switch off the
+   drawing differs from the base-commit golden in **exactly five named fields and the send control's own elements** - the
+   strip's height, the rail's height, the rail's and the leaderboard's y, and the map frame - and the test fails on
+   anything else. The named diff is A3 as Main amended it at 02:36 on 2026-12-08 on the reviewer's O-8 wording; a
+   byte-for-byte rule cannot hold once the strip is taller, and a rule that excludes only the send control's elements
+   cannot tell the permitted layout change from a leaked one.
 5. **The press geometry is the drawn geometry**: at 844x390, 393x852 and 360x800, a press at each control's centre hits
    that control and no other - asserted against `controls` rather than a table in the test.
 6. **The send control is in the list** and its command passes `validateCommand`; **one press dispatches one `recruit`**
-   carrying the exact count D-002 fixes, and the state changes as the engine says it does. The test builds the command,
+   carrying the exact count D-002 fixes, and the state changes as the engine says it does. It presses **twice**: once on a
+   tile holding a force, where the line is `recruit <playerId> <q>,<r> <majorityType> <thatType'sCount>`, and once on an
+   empty tile, where the tie-break over `UNIT_TYPE_NAMES` makes it `recruit <playerId> <q>,<r> infantry 1` - the press a
+   fresh demo state offers first, because the selected tile falls back to an owned tile that need hold no force. The test builds the command,
    serialises it through `commandLine`, parses it back through `parseCommandLine` and compares the two, so the literal
    line cannot drift from the engine. It also presses on an unaffordable count and asserts the refusal the engine returns
    is drawn, because a control that sends an exact count can be refused and the page has to show it.
