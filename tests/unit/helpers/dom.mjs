@@ -87,3 +87,19 @@ export function pressAt(point) {
 export function centreOf(rect) {
   return { x: rect.x + rect.w / 2, y: rect.y + rect.h / 2 };
 }
+
+/**
+ * The text a named panel of a drawing carries, in drawing order (T-017b's O-10).
+ *
+ * The drawing is the page: a test that wants to know what the page says has to read it out of the SVG the page was
+ * given, not out of the object the call returned. Each panel is its own `<g data-panel="...">`, which is how A4 finds
+ * a box in the wrong panel, so the same marker finds the lines a panel carries.
+ */
+export function panelLines(html, panel) {
+  const at = String(html).indexOf(`data-panel="${panel}"`);
+  if (at < 0) return [];
+  const open = html.lastIndexOf('<g', at);
+  const close = html.indexOf('</g>', at);
+  const body = html.slice(open, close < 0 ? undefined : close);
+  return [...body.matchAll(/>([^<]*)<\/text>/g)].map((match) => match[1]);
+}

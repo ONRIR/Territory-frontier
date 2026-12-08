@@ -240,8 +240,14 @@ export function demoScreen({
   // refused build from a step that legitimately netted nothing, and printed the forecast where the truth was 0.
   const settled = outcomes.some((outcome) => outcome.ok && outcome.type === 'end-step');
   const goldDelta = settled ? drawn.ledger.balanceOf(deltaPlayer) - goldBefore : null;
+  // T-017b's O-10: the step's own refusal is drawn. `press` already returned it, and the plan's item 6 asks the page
+  // to show it - a control that sends an exact count can be refused, and a page that only advances the turn teaches
+  // the player that the press did nothing for no reason. The toast band carries it; nothing else on the page moves.
+  const notice = refused.length > 0
+    ? { title: 'REFUSED', detail: String(refused[0].reason ?? 'the rules refused that') }
+    : null;
   const drawnScreen = drawState({
-    state: drawn, selected, viewport, result, goldDelta, strip,
+    state: drawn, selected, viewport, result, goldDelta, strip, notice,
   });
   const { svg, hud } = drawnScreen;
   const playerId = selectedPlayerId(drawn, selected);
@@ -282,14 +288,16 @@ function selectedTile(state, playerId, selected) {
  * bytes instead of argued.
  */
 export function drawState({
-  state, selected, viewport, result, goldDelta = null, strip = undefined,
+  state, selected, viewport, result, goldDelta = null, strip = undefined, notice = null,
 }) {
   const map = state.map;
   const ownership = state.ownership;
   const playerId = selectedPlayerId(state, selected);
   const playerIds = [...new Set(ownership.entries().map(([, owner]) => owner))].sort();
   const tile = selectedTile(state, playerId, selected);
-  const snapshot = buildSnapshot({ state, selectedId: playerId, selectedTile: tile, goldDelta });
+  const snapshot = buildSnapshot({
+    state, selectedId: playerId, selectedTile: tile, goldDelta, notice,
+  });
   // T-007 (O-1): the camera is fitted once, the rectangle the map is drawn at is derived from it,
   // and both the scene and the layout are given it. Before this the layout ran one line before
   // `fitCamera` and could not see the bands the fit leaves.

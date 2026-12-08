@@ -1,0 +1,44 @@
+# T-017b round 5 (O-10) - the two mutation checks, run at this candidate
+# date: 2026-12-08T01:17:24Z  tree: 55dde4a+uncommitted
+
+## baseline
+palette.test.mjs                   # tests 2 # pass 2 # fail 0 
+screen-a3-diff.test.mjs            # tests 4 # pass 4 # fail 0 
+screen-press.test.mjs              # tests 11 # pass 11 # fail 0 
+
+## mutation 1: the palette hex to magenta (src/ui/draw.mjs PANEL '#101a22' -> '#ff00ff')
+24:export const PANEL = '#ff00ff';
+-- palette.test.mjs (the file that owns the palette's shape, not its bytes):
+# tests 2
+# pass 2
+# fail 0
+-- screen-a3-diff.test.mjs (the file that owns the drawing's bytes):
+not ok 2 - A3: with the five fields back at their base values the current code draws the base commit's golden, byte for byte
+# tests 4
+# pass 3
+# fail 1
+restored: 1 line with the original hex
+
+## mutation 2: the pointerdown listener removed (src/ui/input.mjs line 88)
+88:  // MUTATION: the listener removed
+not ok 1 - A1: a press at the turn control's centre advances the turn, and the drawing says so
+not ok 2 - A2: a press on a build button lands that building on the selected tile
+not ok 3 - A2: a press on expand takes a tile that is not yet owned
+not ok 4 - A2: a refused build changes nothing but the turn, and the refusal names what it wanted
+not ok 7 - A6: one press on an empty tile sends the whole of nothing - infantry 1 - and the engine takes it
+not ok 8 - A6: one press on a tile holding a force sends that type and its whole count
+not ok 9 - A6: a send the rules refuse changes nothing but the turn, and the refusal names why
+not ok 10 - O-10: the refusal a press draws is transient - the next accepted press puts the turn back in the toast
+# tests 11
+# pass 3
+# fail 8
+restored: 1 listener line
+
+## after restoring both
+palette.test.mjs                   # tests 2 # pass 2 # fail 0 
+screen-a3-diff.test.mjs            # tests 4 # pass 4 # fail 0 
+screen-press.test.mjs              # tests 11 # pass 11 # fail 0 
+
+# What this record says, plainly: the magenta mutation is caught by the A3 golden test and NOT by palette.test.mjs,
+# which checks that colours come from one place rather than pinning their values. A record that claimed 'both go red'
+# without naming the file would be overclaiming, so both results are here.
