@@ -43,6 +43,19 @@ kept as he computed them:
   arrangement is re-baselined from 60 to 90. That is a note against the mockup in the design document, which is what
   Main's basis accepts as the price, and not a screen where a control cannot be read.
 
+## Which panel pays the 30 pixels, from the constants
+
+Arithmetic from `src/ui/layout.mjs`, not a render - the render check is A9's, and this is what it will be checked against.
+Both arrangements anchor the card, the minimap and the action bar to the bottom of the screen and place the strip at the
+top, so a taller strip moves the panels below it down and leaves their own heights alone: the card, the action bar and the
+minimap are shares of `vh` (`portraitPanels`, `:230-244`), and the leaderboard's height is a share of `vh` too. What
+absorbs the 30 pixels is therefore the two things that are laid out as *the space between* the strip and those panels:
+**the rail's height** (`rail: box(0, stripH + GAP, ..., card.y - GAP - (stripH + GAP))`, `:250`) and **the map's height**,
+which is measured from `panelsBottom` to the minimap. At 393x852 the rail is 488 pixels tall with the strip at 60 and 458
+with it at 90; at 844x390 the same subtraction applies. No width changes anywhere, so the rail's 28-pixel width minimum
+and the leaderboard's 128 are untouched, and the map keeps the fitted rectangle's own shape at the cost of 30 pixels of
+height.
+
 ## Re-baselines this decision names
 
 - `tests/unit/hud-layout.test.mjs`: the strip-share assertions (A1/A2) are **updated to the new share** - 0.154 in
