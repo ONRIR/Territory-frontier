@@ -1260,3 +1260,11 @@ about 1,785 times, which is why the organic border is the shape of a pixel-scale
 a 432-cell lattice. What we take now, what we do not take now, and the caveat that the write-up's balance numbers are
 an AI summary of fan wikis are all recorded. Annexation is filed in the new docs/design/ideas-2026-12-07-the-backlog.md
 as an idea with no task and no criteria, and the not-taken list is written down there so the decision stays visible.
+
+## Loop follow-ups to fix in the next loop change (not tonight)
+
+- **A-100's fallback should skip a task that is waiting on another task.** As landed, `pickTaskForRole` falls back to the
+  lowest-sorted live task the role owns, and on 2026-12-08 that is T-017b - which is blocked and waiting on T-025 - so a
+  `turn` with no task id sends a role to a task it cannot progress. The fallback is meant to name the next piece of real
+  work, not the head of a queue that is stuck. Main's instruction at 04:50 EET: note it here, fix it in the next loop
+  change with its own authorisation, do not patch it tonight. Until then both roles pass `--task <id>` explicitly.
