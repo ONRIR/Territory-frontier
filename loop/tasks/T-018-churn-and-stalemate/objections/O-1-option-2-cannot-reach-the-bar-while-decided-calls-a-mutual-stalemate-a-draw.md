@@ -28,3 +28,12 @@ implementation), over all four measured seeds, reporting each seed's outcome, st
 nations beaten together - which the code above says it will - the plan must also name the tie-break the ending uses to
 choose between them, the way `map control` already answers it by ground held, and say that the tie-break is part of what
 option 2 costs. Then Main is ruling on numbers and on a named rule rather than on an expectation.
+
+Addendum, 07:35, after Main's ruling of 07:32: option 2 is off the table. The money test in `cannotRecover` is D-008's
+own accepted sentence and stays; A2 ships open and escalated rather than being reached by correcting the ending rule. So
+the revision this objection asks for is **option 1 plus the measurement**, not option 2 fixed: the plan lands siege and
+attrition, records that A2 stays open with the measured drawn set, and carries the escalation, and it commits
+`evidence/t018-option-2.out.txt`-style numbers for option 1's own outcome - the four seeds after D-001's rules, each with
+outcome, step and reason - so the escalation is filed with the measurement that shows what the rule did and did not
+change. The tie-break paragraph below is void with option 2. The finding itself stands and is worth keeping in the record:
+a rule that makes both nations unable to arm at once cannot be what ends a stalemate, because `decided()` calls that a draw.
