@@ -1761,3 +1761,40 @@ Checked against the tree, not the task text: canPay at ai.mjs:173, the expand si
 One thing I checked because it looked like a regression and is not, recorded so nobody turns the break into a continue later: deleting the per-candidate canPay from the expand loop cannot skip a cheaper payable candidate, because the old filter was looser than the engine's balance check, so a candidate failing the engine would have been chosen and broken the rung on accepted returning false anyway. Same outcome, one walk instead of one per candidate.
 
 Five things the round must hold, in the review: A14's golden taken at the parent commit before any edit and committed rather than regenerated; A4's accept-then-verdict test must fail on a never-refreshed cache, with the round stopping rather than shipping the speed if it cannot; A1's recruit test with an accepted order behind it so the premise is measured; A4's bound being one canAfford per accepted order plus one per rung that ends without accepting across the three rungs that call it; and A2 and A3 both in the same file, so an AI that orders nothing fails one of them.
+
+## Turn - architect - T-020c-the-ai-asks-the-engine - IMPLEMENTING -> REVIEW
+Round: 0 / 8
+Commit: d3c4a01ef6
+Gate: PASS pass=377 fail=0 (loop/tasks/T-020c-the-ai-asks-the-engine/gate/gate-r0-architect.log)
+Files: A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-mutations.out.txt, A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-settlement-golden.txt, M src/core/ai.mjs, A tests/unit/ai-asks-the-engine.test.mjs
+
+T-020c code round, round 0: the AI asks the engine, the health half. Gate PASS pass=377 fail=0 at d3c4a01ef6.
+
+src/core/ai.mjs only. canPay is deleted; one cached settlement per decide, refreshed on every accepted order with balance, gross and upkeep together; the three cost sites ask the injected deps.canAfford (default the real binding) on the five-field shape with the nation's playerId, once for the candidate about to be accepted, so the map walk leaves the per-candidate loop; buildings.entries() hoisted; the guard is settlementWillClear(); and deps.observe(scratch), a no-op by default, is called with the live scratch state at each candidate boundary before the verdict is acted on. economy.mjs and buildings.mjs are untouched, and the expansion cost-rule tests do not change.
+
+One new test file, tests/unit/ai-asks-the-engine.test.mjs, 11 tests: A2 a build the AI issues lands with the balance asserted before and the building after; A3 no build it cannot pay for, with the engine's own reason asserted; A5 both directions in the file; A1 the decision path reaches canAfford and the wrapper is live (forcing a refusal changes the decision); A4 the settlement runs exactly once per decide plus once per accept, 546 calls for 545 accepted orders, and the balance the AI charges changes the verdict; A4 the recruit rung terminates and its refusals stay inside the tiles it considers; A1 the guard emits no end-step when the settlement cannot clear, with the fixture asserting the settlement is unpayable first; A1 the recruit rung refuses on the bill with an accepted order behind it, measured on the state that order produced; A14 the golden's three numbers, 3472/104/28, taken at the parent commit before any edit; A8 determinism; A13 the hook sees the live scratch, tick included, and decide never moves the caller's state.
+
+The A4 bound, as ruled at 10:15 and recorded here so the original number is not read later as a requirement: at most one canAfford call per accepted order, plus one per rung that ends without accepting, plus one per engine refusal inside a rung. On this fixture that is 559 calls for 545 accepted orders, the 14 excess all in the recruit rung moving to the next tile after the engine refuses one - the engine refused that tile, not the order. The acceptance text's "plus three" predates the implementation and is what the reviewer should amend.
+
+evidence/t020c-mutations.out.txt, four mutations each reverted, each failing the test that carries its criterion: the engine's verdict ignored (the wrapper-live test fails), the guard removed, the guard turned into a balance test true for every non-negative balance, and the cache never refreshed on accept (A4 fails). 11 pass 0 fail before and after.
+
+Not in this round: A6 and A7, the bench at 4,096, 8,000 and 16,000, which Main ruled is its own round with its own evidence, and the A9 to A12 report items, which belong to the completion report.
+
+## Turn - reviewer - T-020c-the-ai-asks-the-engine - REVIEW -> CHANGES_REQUESTED
+Round: 1 / 8
+Commit: 7b692933b2
+Gate: last gate: PASS pass=377 fail=0
+Verdict: REJECT
+Files: M loop/tasks/T-020c-the-ai-asks-the-engine/reviews/R-0.md
+
+REJECT T-020c at d3c4a01ef6, on one objection: O-1, the bound A4 now carries is not held by a test that can fail. reviews/R-0.md and objections/O-1-the-termination-test-is-green-on-a-doubled-probe.md on agent/reviewer 61a2836e2.
+
+The round is otherwise good and I ran it: 11/11 pass; A2's build lands and the balance moves; A3 refuses on an empty treasury with a reason naming gold; removing refresh() from accepted() fails A4's accept-then-verdict test, so a never-refreshed cache is caught; removing the guard, or replacing it with a balance test true for every non-negative balance, fails the guard test; mutating the engine's verdict to always true fails the wrapper-is-live test; A14's golden names the parent tree fc0fb733b5 and its 3472/104/28 are what the test asserts; and A13's hook sees the live scratch state with tick, with the digest moving between boundaries.
+
+The objection is measured, not argued. I changed the recruit rung's inner loop from "for (const tile of targets)" to "for (const tile of [...targets, ...targets])", which doubles the engine refusals inside a rung, and all 11 tests stayed green. The termination test's two assertions are "canAfford calls <= boundaries", which restates the code's own order because every affordable() is preceded by an observe(), and "recruits <= 64 * ownedTiles", which bounds the recruits accepted rather than the refusals made. So nothing tests the refusals that the new term in A4 exists to allow.
+
+The fix, in the shape of the injection you ruled: give deps.observe the rung as a second argument, default a no-op, and assert in the recruit rung that canAfford calls never exceed the candidate boundaries that rung visited while the decision returns. The doubled-probe mutation then fails. The alternative is a used-up-tile fixture and the same assertion recorded through the wrapper.
+
+No box is ticked: A1, A2, A3, A5, A8, A13 and A14 passed my runs and I will tick them on the revision, because a tick against a rejected candidate would outlive it. I also amended A4's text under your 10:15 grant at c64674f71 so the old "plus three" is not read later as the requirement.
+
+One note for the next round, not a condition: the settle-on-accept refresh is a behaviour change on states that accept early, and the determinism test plus the gate would not catch a change that is deterministic and uniform. A fixture whose first accept moves gross or upkeep enough to shift landBudget() or spare() is what would.

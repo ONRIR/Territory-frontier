@@ -2618,9 +2618,9 @@
     },
     "T-020c-the-ai-asks-the-engine": {
       "id": "T-020c-the-ai-asks-the-engine",
-      "state": "IMPLEMENTING",
-      "round": 0,
-      "returnTo": null,
+      "state": "CHANGES_REQUESTED",
+      "round": 1,
+      "returnTo": "REVIEW",
       "history": [
         {
           "at": "2026-12-07T20:47:00.000Z",
@@ -2650,10 +2650,60 @@
           "round": 0,
           "state": "IMPLEMENTING",
           "branchHead": "be44d68e5e77f7f1f26b658ccd96b47c0a59ba97"
+        },
+        {
+          "at": "2026-12-08T08:24:02.284Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 0,
+          "state": "REVIEW",
+          "branchHead": "d3c4a01ef6cb1751f8d58043c1e695aeb1df9dc3"
+        },
+        {
+          "at": "2026-12-08T08:26:12.012Z",
+          "event": "review-base",
+          "base": "74dc625ed393d0e9dc8c647325f15947480ef859",
+          "candidate": "d3c4a01ef6cb1751f8d58043c1e695aeb1df9dc3"
+        },
+        {
+          "at": "2026-12-08T08:26:12.015Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 0,
+          "branchHead": "74dc625ed393d0e9dc8c647325f15947480ef859"
+        },
+        {
+          "at": "2026-12-08T08:28:11.643Z",
+          "event": "review-base",
+          "base": "e6ab254ccdca48921b69cd7a1d396d5c225df0f2",
+          "candidate": "d3c4a01ef6cb1751f8d58043c1e695aeb1df9dc3"
+        },
+        {
+          "at": "2026-12-08T08:28:11.645Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 0,
+          "branchHead": "e6ab254ccdca48921b69cd7a1d396d5c225df0f2"
+        },
+        {
+          "at": "2026-12-08T08:28:16.091Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 1,
+          "state": "CHANGES_REQUESTED",
+          "branchHead": "7b692933b2bf442a607f7cd9b4fef440b4187fee"
         }
       ],
-      "candidate": "7243e338798348a4218d66de3fef16adf62f7048",
-      "reviewBase": null
+      "candidate": "d3c4a01ef6cb1751f8d58043c1e695aeb1df9dc3",
+      "reviewBase": "e6ab254ccdca48921b69cd7a1d396d5c225df0f2",
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-08T08:24:02.248Z",
+        "log": "loop/tasks/T-020c-the-ai-asks-the-engine/gate/gate-r0-architect.log",
+        "summary": "pass=377 fail=0"
+      }
     },
     "T-026-the-strip-draws-its-income": {
       "id": "T-026-the-strip-draws-its-income",
