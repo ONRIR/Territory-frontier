@@ -26,7 +26,7 @@
  *   ESCALATED         -           round cap or a decision code cannot make; a human acts
  */
 
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -181,10 +181,30 @@ const roleOwner = (state) => ROLE_NAMES.find((r) => CFG.roles[r].states.includes
  * what `status`-style callers want. The rule itself lives in `lib/turn-order.mjs` so the regression test can reproduce
  * the deadlocked board without a repository.
  */
-function activeTask(board, role = null) {
-  const picked = pickTaskForRole({ tasks: board.tasks, role, ownerOf: roleOwner });
+function activeTask(board, role = null, taskId = null) {
+  const picked = pickTaskForRole({ tasks: board.tasks, role, ownerOf: roleOwner, taskId });
   if (picked.error) die(picked.error);
+  // A-100: a fallback is said out loud. The role asked for the task it is on and no turn was open anywhere, so this is
+  // the lowest-sorted task it owns - the caller's own validation still decides whether there is anything to submit.
+  if (picked.fallback) {
+    console.log(`pick: no turn is open for ${role}; falling back to the lowest-sorted task it owns (${picked.id}).`);
+  }
   return board.tasks[picked.id];
+}
+
+/**
+ * A-100: the loop's own turn-order tests run on every turn (Main, 04:39 EET on 2026-12-08).
+ *
+ * They live at `loop/orchestrator-turn.test.mjs` because the loop/ limit of A-099 put them outside the repository gate's
+ * `tests/**` glob. A test that the gate cannot run is a test nobody runs unless something runs it: this is that
+ * something, and it runs before the lock is taken so a broken turn order stops the loop instead of steering it.
+ */
+function loopSelfCheck() {
+  const r = spawnSync(process.execPath, ['--test', 'loop/orchestrator-turn.test.mjs'], { cwd: ROOT, encoding: 'utf8' });
+  if (r.status !== 0) {
+    const out = `${r.stdout || ''}${r.stderr || ''}`.trim().split('\n').slice(-25).join('\n');
+    die(`Refused: the loop's own turn-order tests fail, so the turn order cannot be trusted.\n${out}`);
+  }
 }
 
 /* ------------------------------------------------------------------ locks */
@@ -634,6 +654,7 @@ function cmdPacket(role) {
 
 function cmdTurn(role, taskId = null) {
   if (!CFG.roles[role]) die(`Unknown role "${role}". Roles: ${ROLE_NAMES.join(', ')}`);
+  loopSelfCheck();
   syncFromOrigin();
 
   const board = loadBoard();
@@ -743,7 +764,7 @@ function cmdRevise(role, opts) {
   syncFromOrigin();
 
   const board = loadBoard();
-  const task = activeTask(board, role);
+  const task = activeTask(board, role, typeof opts.task === 'string' ? opts.task : null);
   if (task.state !== 'PLAN_REVIEW' && task.state !== 'REVIEW') {
     die(`Refused: ${task.id} is ${task.state}; a revision is only for a submission awaiting review.`);
   }
@@ -829,7 +850,7 @@ function cmdSubmit(role, opts) {
   syncFromOrigin();
 
   const board = loadBoard();
-  const task = activeTask(board, role);
+  const task = activeTask(board, role, typeof opts.task === 'string' ? opts.task : null);
   const owner = roleOwner(task.state);
   if (owner !== role) die(`Refused: ${role} has nothing to submit; ${task.id} is ${task.state} and belongs to ${owner || 'a human'}.`);
 
@@ -1429,8 +1450,8 @@ try {
   next                        who is due next (for a scheduler)
   packet <role>               the handoff packet for a separate agent: facts, no reasoning
   turn <role> [--task <id>]   take the lock, sync the worktree, print the brief (a role's own live task by default)
-  submit <role> --message     validate the turn, run the gate, advance the state
-  revise <role> --message     replace a candidate that is still in review, before the reviewer's turn
+  submit <role> [--task <id>] --message   validate the turn, run the gate, advance the state
+  revise <role> [--task <id>] --message   replace a candidate that is still in review, before the reviewer's turn
   release <role>              give the turn back without submitting
   gate                        run the test gate on the integration branch
   verify [task]               check a task's completion conditions

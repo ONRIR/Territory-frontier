@@ -238,7 +238,7 @@
       "commit": "the commit that carries this entry",
       "approvedBy": "Main, in conversation, on the owner's delegation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 15:46 EET",
-      "note": "A1's second sentence could not be met: every step advances the turn (T-011's A2), so 'byte-identical to the one before it' is impossible and the test was stripping the turn before comparing (O-13). Main asked the owner to confirm a replacement and the owner delegated the wording to the engineer ('\u0627\u0633\u0623\u0644 \u0627\u0644\u0645\u0647\u0646\u062f\u0633') at 15:46. Main's instruction is to decide the clause, land it, and record the decision with the delegation attributed. The clause now reads 'the command is refused, nothing is placed, and the drawn screen is unchanged apart from the turn the step advances'. D-007 records the wording, the delegation and the reason. The A1 box is left unticked for the reviewer, whose act a tick is."
+      "note": "A1's second sentence could not be met: every step advances the turn (T-011's A2), so 'byte-identical to the one before it' is impossible and the test was stripping the turn before comparing (O-13). Main asked the owner to confirm a replacement and the owner delegated the wording to the engineer ('اسأل المهندس') at 15:46. Main's instruction is to decide the clause, land it, and record the decision with the delegation attributed. The clause now reads 'the command is refused, nothing is placed, and the drawn screen is unchanged apart from the turn the step advances'. D-007 records the wording, the delegation and the reason. The A1 box is left unticked for the reviewer, whose act a tick is."
     },
     {
       "id": "A-018",
@@ -1449,6 +1449,21 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 04:37 EET",
       "note": "Main at 04:37 EET on 2026-12-08, choosing the structural fix over resolving T-017b to DONE: a live REVIEW task blocks every later task, because activeTask returned the lowest-sorted live task and `turn` took no task, so T-025 could not open while T-017b waited on the acceptance box T-025 lands. The change is loop/ only - this is the board's machinery and nothing in src, tests or demo: `turn <role> [--task <id>]`, and activeTask picks the lowest-sorted live task whose state the asking role owns. Out of order means the right role on the right task: an explicit task is honoured only when that role owns its state, which the regression test asserts. The regression test reproduces the 2026-12-08 board (T-017b REVIEW sorted ahead of T-025 PLAN) and lives at loop/orchestrator-turn.test.mjs, inside the loop/ limit. Limits: no tag, no release, no publish, no version bump comes of this."
+    },
+    {
+      "id": "A-100",
+      "kind": "repository-change",
+      "date": "2026-12-08",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "loop/orchestrator.mjs",
+        "loop/lib/turn-order.mjs",
+        "loop/orchestrator-turn.test.mjs",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 04:39 EET",
+      "note": "Main at 04:39 EET on 2026-12-08, after A-099 landed: `submit` still picked the lowest-sorted live task the role owns, so a plan taken out of order could be written and never handed on - T-025's plan was committed and the submit was refused because T-018, the queue head, has no plan yet. The change is loop/ only and does three things: activeTask prefers the task the role already has a turn open on (read from the board's own history, not the expiring lock) and falls back to the lowest-sorted owned task with `fallback: true`, which the caller prints rather than picking quietly; `submit` and `revise` accept --task <id>, validated exactly as `turn` validates it, so an explicit task is honoured only when that role owns its state; and `turn` runs loop/orchestrator-turn.test.mjs before it takes the lock, because A-099's limit put that file outside the repository gate's tests/** glob and Main's condition was that it must not become a test nobody runs. Guard rails: the open turn changes which task is picked and nothing about whether it may be submitted - a PLAN-stage submit still refuses when plan.md is missing, so no role can submit a plan that was never written, and the regression test asserts that an open turn does not let a role name a task it does not own. Limits: no tag, no release, no publish, no version bump comes of this."
     }
   ]
 }
