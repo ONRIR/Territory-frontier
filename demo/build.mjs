@@ -45,6 +45,8 @@ export const PAGE_MODULES = Object.freeze([
   'ui/format.mjs',
   'ui/snapshot.mjs',
   'ui/layout.mjs',
+  // T-017b round 5: the width model `ui/draw.mjs` uses to keep a refusal inside the toast band. It imports nothing.
+  'ui/text-width.mjs',
   'ui/draw.mjs',
   'ui/screen.mjs',
   // T-017b: the page listens. `ui/input.mjs` imports nothing, and `ui/viewport.mjs` below is the only caller.
