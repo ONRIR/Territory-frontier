@@ -1573,6 +1573,19 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 05:50 EET",
       "note": "Main at 05:50 EET on 2026-12-08: the gold delta is dead code - buildSnapshot destructures goldDelta at snapshot.mjs:228 and no line reads it, so the drawn value and delta are identical before, after another nation's settlement and after the selected nation's, and the two A-106 assertions therefore cannot fail. Main gave two options and required one be chosen and stated: make the bar consume the delta, or take the parameter, its comment and the two assertions out and assert what is true. The second is chosen, because A4 and D-004 define every delta as the engine's per-turn estimate and the acceptance table names nationIncome for gold - a movement reading would contradict the criterion. The parameter, both comments and the balance reading are removed, and the T-016 test asserts the two properties that can fail: the selection decides whose deltas are drawn, and no settlement moves any of them."
+    },
+    {
+      "id": "A-111",
+      "kind": "protected-path change",
+      "date": "2026-12-08",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "loop/config.json",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 07:33 EET",
+      "note": "Main at 07:33 EET on 2026-12-08: add loop/handover/reviewer-*.md to .roles.reviewer.include, as its own commit on the orchestrator side and separate from T-018 so it does not muddy that diff. The reviewer's include list already carries loop/tasks/*/acceptance.md, tests/adversarial/**, loop/tasks/*/reviews/**, loop/tasks/*/objections/**, loop/tasks/*/decisions/**, agents/instinct/** and agents/discussion/**. The reason: a reviewer that cannot record what it verified makes the next reviewer redo the verification, and on 2026-12-08 that cost a reverted handover edit."
     }
   ]
 }

@@ -52,7 +52,8 @@
         "loop/tasks/*/objections/**",
         "loop/tasks/*/decisions/**",
         "agents/instinct/**",
-        "agents/discussion/**"
+        "agents/discussion/**",
+        "loop/handover/reviewer-*.md"
       ],
       "exclude": [
         "src/**",
