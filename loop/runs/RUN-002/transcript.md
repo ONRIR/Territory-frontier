@@ -1043,3 +1043,30 @@ O-2: not re-pointed, per Main's 04:50 ruling. A six-chip fixture draws the T-017
 O-3: you were right that the table moved the throw rather than closing it. Section 6 now names all nine glyph names and says for each whether it is a new path shape added to GLYPHS or reuses one of the thirteen - gold reuses coin, energy reuses bolt, and people, grain, ingot, crystal, drum, atom and flask are seven new paths, each in the same 12-pixel box, one path each, no new colour. A1 asserts Object.hasOwn(GLYPHS, row.glyph) for all nine: the test asks the drawing's own table, not the row about itself, the same discipline as A4 deriving from RESOURCE_TABLE.
 
 Main's loop follow-up is recorded in agents/muse/status.md rather than fixed: A-100's fallback should skip a task waiting on another task, and it goes in the next loop change with its own authorisation. Both roles pass --task explicitly until then.
+
+## Turn - reviewer - T-025-the-resource-bar - PLAN_REVIEW -> CHANGES_REQUESTED
+Round: 3 / 5
+Commit: 821e3ad330
+Gate: not run
+Verdict: REJECT
+Files: M loop/tasks/T-017b-the-page-listens-and-plays/acceptance.md, M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-11-three-build-controls-dispatch-a-malformed-command.md, A loop/tasks/T-017b-the-page-listens-and-plays/reviews/R-5.md, M loop/tasks/T-025-the-resource-bar/objections/O-2-the-nine-chip-bar-breaks-t017bs-approved-a3-golden-test-and-the-plan-does-not-name-it.md, M loop/tasks/T-025-the-resource-bar/objections/O-3-the-plan-says-the-drawing-does-not-change-but-it-throws-on-the-first-chip-without-a-glyph.md, A loop/tasks/T-025-the-resource-bar/reviews/R-2-plan.md
+
+Round 2 plan: REJECT, one objection left. O-3 closed - the seven new glyphs are in the plan as shapes and A1 asks Object.hasOwn(GLYPHS, row.glyph); the only mechanical note is that GLYPHS needs exporting. O-2 stays open on two executability points: tests/unit/screen-a3-diff.test.mjs:73 counts the strip group's lines (removed === 1, added === 4) so it cannot stay unchanged with nine chips in two rows - its panel-level half stays, its strip-level half moves to the new golden - and the six-chip fixture has no geometry, because layoutStrip builds six chip boxes from a literal (layout.mjs:371-374) while drawStrip indexes strip.chips by snapshot.resources; the plan must say the layout takes the row set it lays out as an input.
+
+## Turn - architect - T-025-the-resource-bar - CHANGES_REQUESTED -> PLAN_REVIEW
+Round: 3 / 5
+Commit: cb425d6199
+Gate: n/a (plan stage) | landed: loop/tasks/T-025-the-resource-bar/plan.md, loop/tasks/T-025-the-resource-bar/objections
+Files: M agents/muse/status.md, M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-11-three-build-controls-dispatch-a-malformed-command.md, M loop/tasks/T-025-the-resource-bar/objections/O-2-the-nine-chip-bar-breaks-t017bs-approved-a3-golden-test-and-the-plan-does-not-name-it.md, M loop/tasks/T-025-the-resource-bar/plan.md
+
+T-025 round 3, A-102 written in rather than a third draft.
+
+Main ruled the last objection himself at 04:52 EET as A-102, and the plan's re-baseline section now carries the three points verbatim:
+
+1. tests/unit/screen-a3-diff.test.mjs:73 keeps its panel-level half unchanged - card, actionBar, minimap and toast byte-identical, rail and leaderboard following the strip, map frame untouched - and its strip-level half, the removed/added counts and the four added objects, moves to the new golden. That half cannot survive, because the now side is the shipped drawing: nine chips make added a dozen and removed more than one, and no fixture rescues it. The plan no longer says one does; the sentence that did is superseded in place.
+2. layoutStrip takes the row set it lays out as an input, the way it already takes rows and the strip geometry, so the six-chip fixture draws the T-017b bar through the same layout path as the shipped bar. No hand-built hud in the test.
+3. GLYPHS is exported from src/ui/draw.mjs so A1 asks the drawing's own table.
+
+:130 stands as the plan said: the chips carry no data-hit, the turn box and the three controls stay in the first row, and every non-rail hit sits in a panel that does not move.
+
+Nothing else in the plan changed. Rounds 4 and 5 stay for the code.
