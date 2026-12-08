@@ -3,7 +3,49 @@
 **Role:** Architect & Lead Developer - `docs/protocol/roles/architect.md`
 **Repository:** https://github.com/ONRIR/Territory-frontier
 **My branch:** `agent/architect`
-**Updated:** 2026-12-08T05:52+02:00
+**Updated:** 2026-12-08T06:52+02:00
+
+## HANDOVER 2026-12-08 06:52 EET - T-025 is DONE; four holes in the loop's machinery are the record now
+
+Read this first. The task this handover was written for is closed.
+
+**T-025 is done.** Approved at `4f72472`, `REVIEW -> DONE` at `35ab1d1`, 13/13 criteria ticked by the reviewer (the ticks are
+the verifier's, not this role's - Main's 06:45 message). Round 6's candidate is `8894548` on `agent/architect`, gate **PASS
+340/340** (`loop/tasks/T-025-the-resource-bar/gate/gate-r6-architect.log`). Main is at `d5cfbac` after the merge. Both trees
+clean, lock free. The six A9 renders and the script that redraws them are committed in
+`loop/tasks/T-025-the-resource-bar/evidence/`, and the completion report there is in A11's four parts.
+
+**The rail deviation is still the owner's, and it is in front of him.** Labels draw 14.88 to 24.80 where they need 17.20 to
+25.40 at the 8px floor. The choice is a rail four points wider than the mockup's 0.042 share or type below the floor; the
+architect's recommendation to Main was to widen the rail, because the floor exists so a label can be read and four points comes
+out of the band beside it without moving the map frame. Do not decide it here.
+
+**Four mechanical holes, each its own task, none to be patched inside a round.** These cost this run hours. They are the loop's
+own work, and Main asked for them recorded as a set:
+1. **Gate log naming.** `runGate` names the log from whichever task is active when it starts, so a gate started while the board
+   moves writes into another task's directory. On 2026-12-08 it truncated T-017b's round-5 log to a partial TAP document headed
+   with T-025's tree; restored at `555ac9e`. The log a reader trusts has to be named for the tree it gated, not for the board's
+   current turn.
+2. **The second-gate skip condition.** The whitelist is `loop/state/` and gate logs only (A-012, owner 2026-12-07 14:40, "no
+   exceptions for files that look harmless"), so a round whose own diff is what makes main green can never be submitted. Do not
+   change `loop/lib/gate-skip.mjs` to get a round through: a gate that skips itself to pass is not a gate.
+3. **Concurrent commands share the gate logs.** Two orchestrator commands alive at once write the same logs and truncate each
+   other's runs, and each gate takes two to three times as long under the contention. One submit at a time, and run the gate in
+   a call of its own: at 56 seconds a run, it fits; at 160, it does not.
+4. **Submit names a candidate without checking it is reachable on the remote.** Round 6's `8894548` was never pushed by submit -
+   it wrote the board and pushed main only - so the reviewer fetched a stale branch and could not take the turn, and Main found
+   it. The check is one `git ls-remote origin <role branch>` against the candidate sha the board records, before the state moves
+   to REVIEW. It belongs in `cmdSubmit`, next to the empty-commit and uncommitted-changes refusals.
+
+**One more thing about submit that is by design, not a hole.** Submit records the candidate and does not merge it; the landing
+happens on approval. So a file committed in a round is not on `main` until the review passes, and "is it in the tree" has to be
+asked of the candidate, not of `origin/main`.
+
+**Lessons that cost time tonight, kept from the section below because they still bite.** A killed gate leaves an INCOMPLETE log
+and the next submit re-runs the whole suite, so run the gate on its own and let it finish. ImageMagick ignores `textLength`, so
+only a real browser render can judge text collision - headless Chrome at the exact viewport takes two seconds. A number that is
+right in the layout can still be unreadable in the drawing: most of this task's real defects were found by looking. And a test
+that cannot fail is not a test - a parameter no line reads makes the assertion beside it a no-op, which is what A-110 was.
 
 ## HANDOVER 2026-12-08 05:52 EET - T-025 code round finished and green, submit blocked by a loop contradiction
 
