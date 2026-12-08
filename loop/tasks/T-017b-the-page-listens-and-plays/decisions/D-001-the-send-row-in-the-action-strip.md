@@ -1,69 +1,61 @@
 # D-001 - Where the send control's rectangle comes from, and what it costs the layout
 
-Target: O-3. Round 2, architect.
+Target: O-3. Round 3, architect, recording **Main's decision** - not the requester's, and not mine.
 
-**Status: OPEN. This record does not choose between the three routes.** The reviewer's round-2 arithmetic (R-2) shows the
-route proposed below does not fit the file as written, and the choice is the requester's, not the architect's: every
-route costs something A5 as written forbids. The three routes are priced from the file below, with the reviewer's numbers
-rather than mine.
+## Why this record is Main's to make
 
-## What the reviewer measured, and what the plan had wrong
+The three routes below each cost something A5 as written forbids, so the choice sat with the requester. He answered at
+02:23 on 2026-12-08 with "انجز" - get it done, stop asking - and handed the three open decisions to Main, who decided them
+on the basis he stated: take the option that keeps the mockup's panel proportions and the existing controls usable, and
+do not invent page behaviour the spec does not describe. This record is that decision. If the requester overrules it,
+only this record and the plan's step 4 move.
 
-The plan said one `CONTROL_LIST` entry draws the control. It does not: `controlsFor` (`src/ui/screen.mjs:141-149`)
-builds a control only for an id that already appears in `hud.hits` and skips the rest. And the strip is not a row list
-that grows freely: **`rows` is a number - 1 in landscape, 2 in portrait - and in portrait the strip's height is
-`ROW_H * 2`, not a share of the screen.** So a third row in portrait either grows the strip and takes height from the
-rail, the card and the map, or it shares the existing 60 and `rowH` drops to 20 with the chips left straddling rows.
+## The three routes, priced from the file
 
-## The three routes, priced from the file (the reviewer's numbers, R-2)
+The reviewer computed all three from `src/ui/layout.mjs` rather than accepting this record's earlier prices. His numbers,
+kept as he computed them:
 
-The reviewer computed all three from `src/ui/layout.mjs` rather than accepting this record's prices. Recorded here as he
-computed them, not as this record put them:
-
-1. **A third band in portrait at `rowH` 20.** `controlH = rowH - 10` (`:311`), so the three existing controls shrink from
-   20 pixels to **10**; chip height is `rowH - 8` = **12**, while `chipBoxes` (`:107-119`) draws a 12-pixel glyph at `+5`
-   and a 9-pixel value at `+11`, both outside a 12-pixel chip; and the chips are placed at `panel.y + ROW_H` (`:337`) with
-   `ROW_H` the constant 30 (`:88`), so at `rowH` 20 they straddle the second and third bands - the thing this record
-   claimed the route avoided. A5 does not permit the controls to shrink.
-2. **The send control as a fourth item in the existing row.** The row's widths run out: `turnW` is **0 at 360** and **15
-   at 393**, so the turn indicator goes at 360. A5 does not name that as one of its permitted differences.
-3. **A taller strip.** Every panel share is re-baselined against the mockup, which is the cost this record's "why this
-   one" section was written to avoid.
-
-**None of the three is chosen here.** Route 1 is what the rest of this record describes; it is written up because it was
-the architect's proposal, not because it holds.
+1. **A third band at `rowH` 20.** `controlH = rowH - 10` (`:311`), so the three existing controls shrink from 20 pixels to
+   **10**; chip height is `rowH - 8` = **12**, while `chipBoxes` (`:107-119`) draws a 12-pixel glyph at `+5` and a 9-pixel
+   value at `+11`, both outside a 12-pixel chip; and the chips are placed at `panel.y + ROW_H` (`:337`) with `ROW_H` the
+   constant 30 (`:88`), so at `rowH` 20 they straddle the second and third bands. **Rejected: the existing controls and
+   the chips stop being usable, which is the first thing Main's basis rules out.**
+2. **The send control as a fourth item in the existing row.** The row's widths run out: `turnW` is **0 at 360** and **15 at
+   393**, so the turn indicator goes at 360. **Rejected: the turn counter and the end-turn control stay in the page until
+   the visual stage, and A5 does not name their removal as one of its three permitted differences.**
+3. **A taller strip.** Every existing control and chip keeps the size it has today. **Chosen.**
 
 ## The decision
 
-**This section is the route the architect proposed, and it is not adopted.** The reviewer's arithmetic above is why: at
-`rowH` 20 the chips and the existing controls do not fit the file as it stands. It is kept because the requester's answer
-will be recorded against these three routes, and this is the one the plan was written around.
+**The strip grows by exactly one row, at `rowH` 30 in every band, and the send control gets that row to itself.**
 
-**The strip's height does not change at any size, and the send control is drawn inside it.** (Proposed, not adopted.)
-
-- **Landscape (844x390, one row)**: the send control is **one more item in the single row**. The row splits its width
-  across one more item, so each item is narrower by one item's share; the strip's height and its share of the screen do
-  not change.
-- **Portrait (393x852 and 360x800, `ROW_H * 2`)**: the send control is the **third row**, and the strip keeps its height
-  by setting `rowH` to **20** so three rows fit inside the same 60. The chips do not straddle rows: every row is a
-  `rowH`-tall band, and the third band is the send control's.
-
-## Why this one, and what it rules out
-
-The alternative - growing the strip by a row in portrait - takes height from the rail, the card and the map, which moves
-the **panel shares** that `hud-layout.test.mjs` A1/A2 prove against the mockup. Those assertions are the reason the page
-looks like the design; buying a control with them is the wrong trade. Dropping `rowH` to 20 costs density in portrait and
-nothing else, and density is what the render check in A9 judges.
+- **`rowH` stays 30** in both orientations, so nothing that exists today shrinks: `controlH = rowH - 10` stays **20** for
+  research, diplomacy and more, and the chips keep `rowH - 8` = **22**, which is the height `chipBoxes` needs (a 12-pixel
+  glyph at `+5` and a 9-pixel value at `+11` bottom out at 20).
+- **Portrait**: the strip's height goes from `ROW_H * 2` = **60** to `ROW_H * 3` = **90** (`:233`, `:269`), `rows` becomes
+  3, and the third band is the send control's - full width between the panel's padding, so it can carry a label and the
+  count it will send.
+- **Landscape**: the strip is a share today, `px(SHARES.strip * vh)` with `strip = 0.077` (`:43`, `:122`), which is 30
+  pixels at 390. Two rows at `rowH` 30 need 60, so the share becomes **0.154**, and the send control takes the second
+  band. One row in landscape becomes two, at the same row height as today.
+- **The cost, stated plainly**: the panels below lose 30 pixels in each orientation - the rail, the card, the leaderboard
+  and the map - so the strip's share assertion is re-baselined from 0.077 to 0.154 in landscape and the portrait
+  arrangement is re-baselined from 60 to 90. That is a note against the mockup in the design document, which is what
+  Main's basis accepts as the price, and not a screen where a control cannot be read.
 
 ## Re-baselines this decision names
 
-- `tests/unit/hud-layout.test.mjs`: the portrait row-height and row-count assertions are **updated to say they now count
-  three rows at `rowH` 20**, and the share assertions (A1/A2) are unchanged because the strip's share is unchanged.
-- The portrait renders at 393x852 and 360x800 are re-taken and inspected by eye, per A9, because 20 px rows are the one
-  thing this decision could make unreadable.
-- The landscape renders are re-taken because the row's items are narrower by one item's share.
+- `tests/unit/hud-layout.test.mjs`: the strip-share assertions (A1/A2) are **updated to the new share** - 0.154 in
+  landscape, `ROW_H * 3` in portrait - and the row-count assertion to three rows in portrait and two in landscape. The
+  assertions that prove every panel keeps its minimum are **not** relaxed: if 30 pixels cannot come from somewhere without
+  breaking a minimum, that is a finding for the reviewer and not something to paper over.
+- The renders at 844x390, 393x852 and 360x800 are re-taken and inspected by eye, per A9, because every panel below the
+  strip is 30 pixels shorter than the mockup says.
+- The goldens in step 3 are re-taken for the same reason, with the send control's elements excluded by id as they already
+  are.
 
 ## What this decision does not do
 
-It does not move the strip, change its share, change any other panel, or touch the palette. It adds one band in portrait
-and one item in landscape, and nothing else.
+It does not move the turn counter, the end-turn control or any time control out of the page. It does not change a chip's
+contents, a control's label or the action bar. It does not touch `src/core` or the engine's rules, and it does not make
+the map smaller than the fitted rectangle allows without saying so in the render check.

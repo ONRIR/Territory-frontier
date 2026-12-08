@@ -1,111 +1,65 @@
 # D-002 - What the send control dispatches, and what the design does and does not define
 
-Target: O-5. Round 2, architect.
+Target: O-5 and O-7. Round 3, architect, recording **Main's decision** - not the requester's, and not mine.
 
-**Status: OPEN. This record does not choose the route either.** Two routes exist and both are priced below with the
-reviewer's round-2 findings (R-2, O-6, O-7). The question - does the send control send on its own press or arm first - is
-the requester's, because it is his criterion A6 against his design document.
+## Why this record is Main's to make
 
-## The gap the reviewer found is real
+Two documents disagreed and both were the requester's: A6 says "a press on it sends ... so the press path is the one A1
+tests", and the design document says expansion happens "by sending a share of your force at neutral land"
+(`docs/design/direction-2026-12-07-the-feel-of-the-two-games.md:19`). At 02:23 on 2026-12-08 the requester answered
+"انجز" and handed the decisions to Main, who ruled: **one press sends, no arming step**, and the count is whatever the
+design describes, or the whole force on the selected tile when it does not say. This record is that decision.
 
-`recruit` is `count,playerId,tile,type,unit` and `move` is `count,from,playerId,to,type,unit` (`src/core/commands.mjs:19-20`),
-so **both need a unit string and an exact count**, and the screen draws one summed army number
-(`src/ui/snapshot.mjs:158`). The page therefore cannot build either command from what it draws today. That is a gap in
-what the page knows, not a detail of the wiring.
+## What the engine can and cannot express
 
-## What the design does define
+- **`expand`** takes `{ playerId, tile }` and charges gold (`src/core/expansion.mjs:44-70`). It moves no force and takes
+  no count, so it cannot carry a share at all, and `action-expand` already exists as its own control
+  (`src/ui/screen.mjs:127-131`).
+- **`move`** takes `{ playerId, from, to, unit, count }` and is checked against **two** tiles (`commands.mjs:57-60`). The
+  screen carries one selected tile (`screen.mjs:219-232`), so a `move` needs a destination the page does not have, and a
+  destination invented in the page would be a second source of truth for something the engine validates.
+- **`recruit`** takes `{ playerId, tile, unit, count }` (`commands.mjs:19,24`): one tile, an exact count, a command the
+  engine already applies and already refuses correctly.
 
-The owner's design direction is not silent, and it does not say "exact count":
+**So the share-at-neutral-land model has no engine expression today.** That is a fact about the engine, not about this
+task: expansion moves money and claims land, and no command moves a share of a stack except `move`, which needs a
+destination. The model waits for the task that owns the feel of the two games, and this task does not pretend to build it.
 
-- `docs/design/direction-2026-12-07-the-feel-of-the-two-games.md:19` - "expansion by sending a **share of your force** at
-  neutral land";
-- `:294` - "The ratio send, already decided";
-- `:277` - the observed reference: Territorial.io's bottom bar carries a **percentage** send control, moved through 30%,
-  20%, 9.4% and 0%.
+## The decision
 
-So the send is a **share of the force**, and `task.md` item 5's phrase "the exact-count `recruit` or `move` command" is
-the wire form the engine takes, not the player's model. The page converts a share to an exact count before it dispatches.
+**One press on the send control dispatches a `recruit` on the selected tile. No mode, no second press, no new page state.**
 
-## What the design does NOT define, and is therefore the owner's to settle
+- **Which troops**: the type with the **most units on the selected tile**, read from the state the page already holds
+  through the engine's own `recordsAt` / `countAt` (`src/core/army.mjs:57-68`), ties broken by `UNIT_TYPE_NAMES` order. No
+  unit-type table in `src/ui`, and no type hard-coded.
+- **How many**: the **whole force of that type on the tile** - the design states no ratio for our game (the reference's
+  30/20/9.4/0% control is the reference, `:277`), and Main's call is that a share of 100% is what a player means by
+  sending a position. On an empty tile the count is **1**, because `recruit` refuses a count below one and a press that
+  sends nothing is not a press that sends.
+- **The literal command line**, which is what A6's test asserts and the engine accepts:
+  `recruit <playerId> <tile.q>,<tile.r> <unit> <count>` - for example `recruit P1 3,4 infantry 12`. That is
+  `commands.mjs:98`'s format string, and `parseCommandLine` reads it in that order at `:128-129` (`parts[2]` the tile,
+  `parts[3]` the unit, `parts[4]` the count). Run at this candidate, the round trip holds:
+  `commandLine({ type: 'recruit', playerId: 'P1', tile: { q: 3, r: 4 }, unit: 'infantry', count: 12 })` gives
+  `recruit P1 3,4 infantry 12`, and `parseCommandLine` of that gives the same command back, equal: true. The test builds
+  the command, serialises it, parses it back and compares the two, so the record and the engine cannot drift apart.
+- **The refusal is shown, not hidden**: the press can be refused (the count can cost more gold than the nation holds), and
+  the page draws the refusal the engine returns. A press that sends an unaffordable count is a refusal the player sees,
+  which is the behaviour the rest of the action bar already has.
 
-It does not say: **which unit type** the share applies to when a tile holds more than one; **which tile** the force is
-sent from; **where** it is sent; or **how the share rounds**. Those are questions about what the game does, so this record
-proposes the smallest contract the screen can honour and asks, rather than assuming.
+## The assumption recorded for the requester to overrule
 
-## Correction to the first draft of this record
+**100% of the strongest stack, raised on the same tile, is the closest thing the engine has to "send the whole force on
+the selected tile".** It is a `recruit`, so it raises units rather than moving them, and it spends gold. If the requester
+wants a real share moved at neutral land, the engine needs a command that takes a share and a destination, and that is a
+task of its own. Recorded here so the assumption is visible rather than buried in a plan sentence.
 
-The first draft said the destination is "the selected target tile". **There is no selected target: the screen carries
-one selected tile** (`src/ui/screen.mjs:219-232` - one `selectedId` and one `selectedTile`). A `move` is checked against
-two tiles, `from` and `to` (`commands.mjs:57-60`), so the destination is the one thing the screen genuinely cannot
-supply today, and the record says so instead of assuming it.
+## The route this rules out
 
-What the screen **can** supply, from the state it already holds, is the per-type force on the selected tile: `state.units`
-with the engine's own `recordsAt` / `countAt` (`army.mjs:57-68`). So the unit type is not invented - it is read through
-the engine's functions from the state the page already has.
+**Arm, then press a tile to set the destination.** It matches the design's model and uses `move`, which the engine already
+has, and it is rejected because A6 says a press on the control sends and the spec describes no arming step anywhere. The
+reviewer's O-7 raised the same conflict from the other side: under the armed route the sending press is not on the control
+and not on a hit rectangle at all, because the hits come from the panels (`src/ui/layout.mjs:590-611`).
 
-## The proposed contract, and the literal command it dispatches
-
-- **Source**: the force on the **selected tile** - the tile the card already describes.
-- **Unit type**: the type with the **most units on that tile**, ties broken by `UNIT_TYPE_NAMES` order, so the choice is
-  deterministic and needs nothing the screen does not have.
-- **Count**: `max(1, floor(share * countAt(units, playerId, fromTile, type)))` for a non-zero share, and **no command at
-  all** at 0% - the reference's control reaches 0% and a 0% send is not an order.
-- **Destination (route B only - see "The two routes" below)**: **a target the press supplies**. With the send control
-  armed, a press on a tile makes it the destination of the selected tile's force. That is one control with one modal
-  behaviour, not a new panel, and it is the only route that matches the design's "sending a share of your force at neutral
-  land" using a command the engine already has. **The reviewer rejected it in round 2 (O-7) because it contradicts A6's "a
-  press on it sends"**, so it is recorded here as one of two routes rather than as this record's answer.
-- **The literal command line**, which is what the test asserts and the engine accepts or refuses:
-
-  `move <playerId> <from.q>,<from.r> <to.q>,<to.r> <unit> <count>` - for example `move P1 3,4 5,6 infantry 12`.
-
-  That is `commands.mjs:100`'s own format string, `move ${playerId} ${from} ${to.q},${to.r} ${unit} ${count}`, in the
-  order `parseCommandLine` reads it at `:131` - `parts[2]` is `from`, `parts[3]` is `to`, `parts[4]` is `unit`, `parts[5]`
-  is `count`. **The first version of this record had the player last and the count first, which the parser refuses**
-  (O-6): `parseCommandLine('move 12 3,4 5,6 infantry P1')` throws "a move needs a positive integer count, got null",
-  because it reads the player as `12` and the count as `Number('P1')`. The test therefore builds the command, serialises it
-  through `commandLine`, parses it back through `parseCommandLine` and compares the two - build, serialise, parse, compare -
-  so the record and the engine cannot drift apart again.
-
-## The two routes, and the question for the requester (reviewer's findings, R-2)
-
-**Route A - one press, a `recruit` on the selected tile.** `recruit` takes one tile, not two
-(`recruit: 'count,playerId,tile,type,unit'`, `commands.mjs:19,24`), so a single press on the control can send the
-majority type's count on the selected tile with no mode and no new page state, and the sending press is on the press path
-A1 tests. **Cost:** it does not send a share of a force at neutral land, which is the design's model
-(`direction-2026-12-07-the-feel-of-the-two-games.md:19`), so that idea waits for the task that owns the feel of the two
-games.
-
-**Route B - arm, then a press on a tile.** Matches the design's model and uses `move`, which the engine already has.
-**Cost:** A6 says "a press on it sends ... so the press path is the one A1 tests". Under route B the sending press is not
-on the control, and it is not on a hit rectangle at all, because the hits come from the panels
-(`src/ui/layout.mjs:590-611`). So A6 would have to be amended, and the amended criterion would have to say which press A1
-tests.
-
-**Neither route is chosen here.** The two documents that disagree are both the requester's - his criterion A6 and his
-design document - so the question is his.
-
-## What this record is NOT
-
-**It is not a change to the engine's command line.** D-002 answers what the page dispatches; the format stays
-`commands.mjs`'s, exactly as `:100` writes it and `:131` parses it. The share is the player's model and the page converts
-it to the exact count the wire form takes - the engine never learns what a "share" is.
-
-## The alternative this rules out
-
-A **single "send everything" control** - one button, no share, dispatching the whole stack. It is simpler, and it is not
-what the owner decided: `:294` says the ratio send is already decided, and a share of 100% would be a different control
-wearing the same name. A **per-type send panel** - eight buttons, one per `UNIT_TYPES` row - is also ruled out: it is a
-bigger change than A5 permits and it needs a panel the design has not drawn.
-
-## What happens next
-
-This contract is **proposed, not assumed**. If the owner says the share is of the nation's whole force rather than the
-selected tile's, or that the control should send every type rather than the largest, that changes this record and not the
-rest of the plan.
-
-**Round 3 does not start until he answers the two questions above** - which strip route A5 allows (O-3, three routes
-priced in D-001) and whether the send control sends on its own press or arms first (O-7). Both records stay open, and the
-round cap is not spent on a guess. This record and D-001 are where his answers get written down, one line each, against the
-route he chose. The record carries the literal command line either way, because the test asserts it and the engine's
-answer is what proves the wiring.
+**A single "send everything" control with no count** is also ruled out: A6 requires the exact count the engine takes, and
+a control that sends without a count is a different control wearing the same name.

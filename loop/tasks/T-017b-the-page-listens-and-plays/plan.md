@@ -1,31 +1,40 @@
 # T-017b plan - the page listens and plays
 
-Round 0, architect. Written against `origin/main` at `7767f83`. Revised for round 2 - see below for what round 1
-changed and where each change is recorded.
+Round 0, architect. Written against `origin/main` at `7767f83`. Revised for round 2, and for round 3 when the three
+open decisions were made - see below for what each round changed and where the change is recorded.
 
 ## What round 1 changed in this plan
 
-The reviewer raised five objections. Three are resolved and left the plan's shape alone; two changed it, and each change
-lives in a decision record rather than in a sentence here, so the reasoning can be read and argued with on its own.
+The reviewer raised seven objections across rounds 1 and 2. Four are resolved and left the plan's shape alone; three
+changed it, and each change lives in a decision record rather than in a sentence here, so the reasoning can be read and
+argued with on its own. The three that were still open at the end of round 2 are marked below as decided, with the
+decision record that carries the call.
 
 - **O-1 (A7 has no owner inside this task)** - resolved. A7 stays in T-017b's acceptance and is verified against T-025's
   tests at build time; T-017b does not implement it and never absorbs it.
 - **O-2 (the byte-identity test compares the new code to itself)** - resolved. The test compares against the tree as it
   stands before the change, not against the change's own output.
-- **O-3 (the send control has no rectangle to be drawn in)** - **open, and now the requester's.** D-001 records the three
-  routes with the reviewer's own arithmetic: a third band at `rowH` 20 (controls fall to 10 px, chips to 12 px with
-  contents that need 20, chips straddling bands), a fourth item in the existing row (`turnW` 0 at 360, so the turn
-  indicator goes), or a taller strip (every panel share re-baselined). The record does not choose.
+- **O-3 (the send control has no rectangle to be drawn in)** - **decided: the taller strip** (D-001, Main's call at 02:23
+  on 2026-12-08 under the requester's "انجز"). The strip grows by one row at `rowH` 30, so research, diplomacy, more and
+  the six chips keep the size they have; the third band in portrait and the second in landscape is the send control's, and
+  the panels below lose 30 pixels with the share assertions re-baselined to 0.154 in landscape and `ROW_H * 3` in
+  portrait. The other two routes were rejected on the reviewer's own arithmetic: a third band at `rowH` 20 leaves the
+  controls at 10 pixels against contents that need 20, and a fourth item in the existing row clamps `turnW` to 0 at 360,
+  which takes the turn indicator out of the page.
 - **O-4 (the press test has no way to reach the handler)** - resolved. `tests/helpers/dom.mjs` is the new piece that lets
   a press reach a listener without calling it, and the test fails when the handler is removed.
-- **O-5 (the send command needs a unit type and a second tile)** - **the unit type is answered, the route is not.** D-002
-  reads the type from the state through the engine's own `recordsAt`/`countAt`, and records two routes rather than
-  choosing: one press dispatching a `recruit` on the selected tile, or arm-then-press dispatching a `move`.
-- **O-6 (the literal command line is in an order the parser refuses)** - **fixed.** The line is
-  `move <playerId> <from.q>,<from.r> <to.q>,<to.r> <unit> <count>`, e.g. `move P1 3,4 5,6 infantry 12`, and the test
-  builds, serialises, parses and compares rather than asserting a hand-written string.
-- **O-7 (the armed press contradicts A6)** - **open, and the requester's.** Route B needs A6 amended and needs the amended
-  criterion to say which press A1 tests; route A keeps A6 as written and gives up the share-at-neutral-land model.
+- **O-5 (the send command needs a unit type and a second tile)** - **decided: a `recruit` on the selected tile** (D-002).
+  The type is the one with the most units there, read through the engine's own `recordsAt`/`countAt`, and the count is
+  that type's whole count on the tile, so the press sends an exact count the engine already takes and already refuses
+  correctly. No unit-type table in `src/ui`, no hard-coded type, no second tile.
+- **O-6 (the literal command line is in an order the parser refuses)** - **fixed.** The `move` line that stood here is
+  `move <playerId> <from.q>,<from.r> <to.q>,<to.r> <unit> <count>`, e.g. `move P1 3,4 5,6 infantry 12`, and the line this
+  task now dispatches is the `recruit` one in step 4; both are in the parser's order, and the test builds, serialises,
+  parses and compares rather than asserting a hand-written string.
+- **O-7 (the armed press contradicts A6)** - **decided: one press sends, no arming** (D-002, Main's call). A6 stands as
+  written, the sending press is on the control and on the path A1 tests, and the share-at-neutral-land model is recorded
+  as having no engine expression today: `expand` moves money and claims land without carrying force, and `move` needs a
+  destination the screen does not have. It waits for the task that owns the feel of the two games.
 
 ## What already exists, so the plan does not rebuild it
 
@@ -84,32 +93,30 @@ labels the provisional palette.
 
 **4. The send control, and the layout change that draws it.** An entry in `CONTROL_LIST` alone draws nothing:
 `controlsFor` (`src/ui/screen.mjs:141-149`) builds a control only for an id that already appears in `hud.hits`, and skips
-the rest. So this task makes **one layout change**, and it is the only one A5 permits: the strip must emit a hit rectangle with the
-id `action-send`, aggregated into `hud.hits` at `:590-611`. There is no row list to add a row to - `rows` is a number, 1
-in landscape and 2 in portrait, and in portrait the strip's height is `ROW_H * 2` - so the change is one of three routes,
-and **which one is the requester's to choose** (O-3). D-001 records all three with the reviewer's arithmetic and chooses
-none. The route the plan was written around, kept only because the answer will be recorded against these three:
-in landscape it is **one more item in the single row**, so the row's items are narrower by one item's share; in portrait
-it is the **third row**, and the strip keeps its height by setting `rowH` to 20 so three rows fit inside the same 60.
-The strip's share of the screen therefore does not change at any size, which is what keeps `hud-layout.test.mjs`'s A1/A2
-share assertions meaning what they mean; the portrait row-height and row-count assertions are re-baselined to say they now
-count three rows at `rowH` 20, and the portrait renders are re-taken because 20 px rows are the one thing this could make
-unreadable. Then `CONTROL_LIST` gains `{ id: 'action-send', command }` and D-001's test covers it automatically. **Decision D-002** settles what it dispatches, and the gap the reviewer found is real: both `recruit` and `move` need a
-unit string and an exact count, and the screen draws one summed army number. The design defines the model - a **share of
-your force** (`direction-2026-12-07-the-feel-of-the-two-games.md:19`), "the ratio send, already decided" (`:294`), the
-reference's percentage control at 30/20/9.4/0% (`:277`) - and does not define the unit type, the source tile, the
-destination or the rounding. D-002 proposes the smallest contract the screen can honour (the force on the selected tile
-read through the engine's own `recordsAt`/`countAt`, the type with the most units there with ties broken by
-`UNIT_TYPE_NAMES` order, `max(1, floor(share * count))` and no command at 0%) and it says out loud the one thing the screen
-cannot supply: **a destination**. The screen carries one selected tile, so the send control supplies the second one
-itself - armed, a press on a tile makes it the destination of the selected tile's force - and D-002 records that as the
-addition it is rather than hiding it inside "no layout change". D-002 names the literal line the test asserts and the
-engine reads:
-**`move <playerId> <from.q>,<from.r> <to.q>,<to.r> <unit> <count>`**, for example `move P1 3,4 5,6 infantry 12` - the
-parser's order (`commands.mjs:131` reads `parts[2]` as `from` and `parts[5]` as `count`), after O-6 caught the first
-version of this line in the order the engine refuses. The
-proposal is put to the owner, because the unit type, source, rounding and the target selection are questions about what
-the game does; the record carries the alternative it rules out so the answer can move it without moving the plan's shape.
+the rest. So this task makes **one layout change**, and it is the only one A5 permits: the strip emits a hit rectangle with
+the id `action-send`, aggregated into `hud.hits` at `:590-611`.
+
+**The route is D-001's, and it is the taller strip.** There is no row list to add a row to: `rows` is a number, and in
+portrait the strip's height is `ROW_H * 2` while in landscape it is the share `px(SHARES.strip * vh)` with `strip` 0.077.
+So the strip grows by exactly one row at **`rowH` 30 in every band**, and the send control gets that row to itself: in
+portrait `rows` becomes 3 and the strip's height `ROW_H * 3` = 90, in landscape the share becomes **0.154** so two rows of
+30 fit, and the second band is the send control's. Nothing that exists today shrinks - `controlH` stays 20 for research,
+diplomacy and more, and the chips keep their 22 pixels, which is what `chipBoxes` needs - and the price is 30 pixels taken
+from the panels below in each orientation, with the share assertions re-baselined and the renders re-taken. Then
+`CONTROL_LIST` gains `{ id: 'action-send', command }` and D-001's test covers it automatically.
+
+**What the press dispatches is D-002's: one `recruit` on the selected tile, on the same press.** No mode and no second
+press, because A6 says a press on the control sends and the spec describes no arming step. The unit is the type with the
+most units on the selected tile, read from the state through the engine's own `recordsAt`/`countAt`, ties broken by
+`UNIT_TYPE_NAMES` order; the count is that type's whole count on the tile, 1 on an empty one, because the design states no
+ratio for our game and 100% is what a player means by sending a position. The literal line the test asserts and the engine
+reads is **`recruit <playerId> <tile.q>,<tile.r> <unit> <count>`** - for example `recruit P1 3,4 infantry 12` - which is
+`commands.mjs:98`'s format in the order `parseCommandLine` reads it at `:128-129`; the test builds the command, serialises it
+through `commandLine`, parses it back and compares the two, after O-6 caught the first version of this line in an order the
+engine refuses. **The design's share-at-neutral-land model is recorded as having no engine expression today** - `expand`
+takes no count and moves no force, `move` needs a destination the screen does not have - and it waits for the task that
+owns the feel of the two games rather than being faked here. D-002 records the 100% assumption in the open, so the
+requester can overrule it without the plan's shape moving.
 
 ## The tests, and what each one would fail on
 
@@ -126,11 +133,11 @@ the game does; the record carries the alternative it rules out so the answer can
    check and fails the second, which is why both exist.
 5. **The press geometry is the drawn geometry**: at 844x390, 393x852 and 360x800, a press at each control's centre hits
    that control and no other - asserted against `controls` rather than a table in the test.
-6. **The send control is in the list** and its command passes `validateCommand`; a press dispatches the exact count the
-   criterion describes - **one press, one command, the state changed as the engine says it does** - which is A6's wording
-   and the reason route B needs A6 amended rather than the plan quietly growing a mode. The test builds the command,
+6. **The send control is in the list** and its command passes `validateCommand`; **one press dispatches one `recruit`**
+   carrying the exact count D-002 fixes, and the state changes as the engine says it does. The test builds the command,
    serialises it through `commandLine`, parses it back through `parseCommandLine` and compares the two, so the literal
-   line cannot drift from the engine again.
+   line cannot drift from the engine. It also presses on an unaffordable count and asserts the refusal the engine returns
+   is drawn, because a control that sends an exact count can be refused and the page has to show it.
 
 ## How the evidence is run
 
