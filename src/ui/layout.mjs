@@ -33,8 +33,6 @@
 
 import { mapBounds } from '../render/layout.mjs';
 import { ACTION_ENTRIES, BUILD_BUTTONS, RAIL_BUTTONS } from './snapshot.mjs';
-import { widthOf } from './text-width.mjs';
-import { UNIT_TYPE_NAMES } from '../core/army.mjs';
 
 export const PAD = 6;
 export const GAP = 6;
@@ -88,16 +86,6 @@ export const LEADERBOARD = Object.freeze({ pad: 4, title: 12, gap: 2, row: 27, m
  */
 export const CONTENT_MINIMUMS = Object.freeze({ toast: 6 + 12 + 2 + 14 + 6 });
 
-/**
- * The card's army row (T-025's A8, Main's ruling of 05:10 on 2026-12-08): the card grows by exactly this much so it can
- * carry the army's own gold and the count per unit type, and the rail - which is derived from the card's top edge -
- * gives up exactly the same 14 pixels. The map frame does not move: in landscape the camera is fitted to the whole
- * viewport and the panels are drawn over it, so the card's height never reaches the frame. Both numbers are asserted in
- * `tests/unit/hud-layout.test.mjs`, and the map frame is asserted byte-identical, so this cannot drift into "the frame
- * may change".
- */
-export const CARD_ARMY_ROW = 14;
-
 /** One strip row: 30 pixels is 7.7% of 390, and two rows are what portrait gives the strip. */
 const ROW_H = 30;
 
@@ -116,10 +104,8 @@ const ROW_H = 30;
  */
 export const STRIP = Object.freeze({
   rowH: ROW_H,
-  // T-025: the bar carries nine rows, so the strip gains a second chip row - 90 pixels at 844x390, 90/390 = 0.2308,
-  // and four rows at 393x852, 120/852 = 0.1408. The send control keeps the last row it owns at both viewports.
-  landscape: Object.freeze({ share: 0.2308, rows: 3 }),
-  portrait: Object.freeze({ rows: 4 }),
+  landscape: Object.freeze({ share: 0.154, rows: 2 }),
+  portrait: Object.freeze({ rows: 3 }),
   base: Object.freeze({
     rowH: ROW_H,
     landscape: Object.freeze({ share: 0.077, rows: 1 }),
@@ -168,10 +154,7 @@ function landscapePanels(vw, vh, geometry = STRIP) {
   const miniW = px(SHARES.minimap[0] * vw);
   const miniH = px(SHARES.minimap[1] * vh);
   const cardW = px(SHARES.card[0] * vw);
-  // T-025 A8: the army row's 14 pixels are on top of the share, and the rail below pays them (its height is
-  // `card.y - GAP - (stripH + GAP)`). The base geometry is the base commit's drawing, so it keeps the card it had: A3's
-  // golden is compared byte for byte against it, and a row that never existed at that commit cannot appear in it.
-  const cardH = px(SHARES.card[1] * vh) + (geometry === STRIP.base ? 0 : CARD_ARMY_ROW);
+  const cardH = px(SHARES.card[1] * vh);
   const toastW = px(SHARES.toast[0] * vw);
   const toastH = px(SHARES.toast[1] * vh);
 
@@ -281,7 +264,7 @@ function portraitPanels(vw, vh, geometry = STRIP) {
   const miniW = Math.max(px(SHARES.minimap[0] * vw), MINIMUMS.minimap[0]);
   const miniH = Math.max(px(SHARES.minimap[1] * vh), MINIMUMS.minimap[1]);
   const cardW = Math.max(px(SHARES.card[0] * vw), MINIMUMS.card[0]);
-  const cardH = Math.max(px(SHARES.card[1] * vh), MINIMUMS.card[1]) + (geometry === STRIP.base ? 0 : CARD_ARMY_ROW);
+  const cardH = Math.max(px(SHARES.card[1] * vh), MINIMUMS.card[1]);
   const toastW = Math.max(px(SHARES.toast[0] * vw), MINIMUMS.toast[0]);
   const toastH = Math.max(px(SHARES.toast[1] * vh), MINIMUMS.toast[1]);
 
@@ -353,7 +336,7 @@ function bandedPortraitPanels({ vw, vh, mapRect, rows, geometry = STRIP }) {
  * it laid out before.
  */
 function layoutStrip({
-  panel, orientation, rows, send = false, resources = [],
+  panel, orientation, rows, send = false,
 }) {
   const rowH = panel.h / rows;
   const controlsW = CONTROL_W * 3 + CONTROL_GAP * 2;
@@ -382,23 +365,13 @@ function layoutStrip({
     box: box(controlsX + index * (CONTROL_W + CONTROL_GAP), controlY, CONTROL_W, controlH),
   }));
 
-  // T-025 (A-102 point 2): the row set is an input, exactly as `rows` and the strip geometry are. The layout lays out
-  // the chips it is given and never decides how many there are, so the six-chip fixture that reproduces T-017b's golden
-  // draws through this same path as the shipped nine-row bar. The chip rows come from the geometry's own rows: the
-  // strip's rows less the send control's row and, in portrait, less the title/turn row.
-  const chipRows = Math.max(1, rows - (send ? 1 : 0) - (orientation === 'portrait' ? 1 : 0));
-  const perRow = Math.max(1, Math.ceil(resources.length / chipRows));
-  const firstRowY = orientation === 'landscape' ? panel.y : panel.y + ROW_H;
+  const chipsRowY = orientation === 'landscape' ? panel.y : panel.y + ROW_H;
+  const chipsX = orientation === 'landscape' ? turnX + turnW + GAP : panel.x + PAD;
+  const chipsRight = orientation === 'landscape' ? controlsX - GAP : panel.x + panel.w - PAD;
+  const chipW = Math.floor((chipsRight - chipsX - CHIP_GAP * 5) / 6);
   const chips = [];
-  for (let index = 0; index < resources.length; index += 1) {
-    const rowIndex = Math.floor(index / perRow);
-    const column = index % perRow;
-    const inThisRow = Math.min(perRow, resources.length - rowIndex * perRow);
-    const besideControls = orientation === 'landscape' && rowIndex === 0;
-    const left = besideControls ? turnX + turnW + GAP : panel.x + PAD;
-    const right = besideControls ? controlsX - GAP : panel.x + panel.w - PAD;
-    const chipW = Math.floor((right - left - CHIP_GAP * (inThisRow - 1)) / inThisRow);
-    const chip = box(left + column * (chipW + CHIP_GAP), firstRowY + rowIndex * ROW_H + 4, chipW, rowH - 8);
+  for (let index = 0; index < 6; index += 1) {
+    const chip = box(chipsX + index * (chipW + CHIP_GAP), chipsRowY + 4, chipW, rowH - 8);
     chips.push({ ...chip, ...chipBoxes(chip) });
   }
 
@@ -425,33 +398,12 @@ function layoutStrip({
   };
 }
 
-/**
- * The nation card: a swatch and a name, four fields, the army row and five build buttons (A6, D-008, T-025's A8).
- *
- * The army row is one 12-pixel band that carries the gold the army alone costs (`armyUpkeep`) and one count per unit
- * type. Its labels are the type's own first three letters, upper-cased, because the type names are the engine's and this
- * file must not spell any of them out (A2).
- */
-function layoutCard({ panel, orientation, armyRow = true }) {
+/** The nation card: a swatch and a name, four fields, five build buttons (A6, D-008). */
+function layoutCard({ panel, orientation }) {
   const inner = box(panel.x + PAD, panel.y + PAD, panel.w - PAD * 2, panel.h - PAD * 2);
   const ids = ['population', 'incomePerTurn', 'army', 'upkeep'];
   const fields = [];
   const buttons = [];
-  // The engine names eight unit types. Eight cells in this band are ten pixels each and unreadable, so the band holds
-  // four: the drawing fills them with the types the nation actually has, in the engine's order, and the last one carries
-  // `+N` when there are more. The layout stays independent of the army - four boxes, whatever the state - so the
-  // geometry a test measures does not move when a unit is recruited.
-  const ARMY_CELLS = 4;
-  const typeLabel = (type) => String(type).toUpperCase().slice(0, 3);
-  const armyCells = (x, y, w) => Array.from({ length: ARMY_CELLS }, (_, index) => {
-    const cellW = Math.floor(w / ARMY_CELLS);
-    const cellX = x + index * cellW;
-    return {
-      slot: index,
-      labelBox: textBox(box(cellX, y, Math.max(0, cellW - 8), 12), 8),
-      valueBox: textBox(box(cellX + cellW - 8, y, 8, 12), 8),
-    };
-  });
 
   if (orientation === 'landscape') {
     const swatch = box(inner.x, inner.y + 2, 8, 8);
@@ -468,21 +420,15 @@ function layoutCard({ panel, orientation, armyRow = true }) {
     });
     const rowOne = Math.floor((inner.w - GAP * 2) / 3);
     const rowTwo = Math.floor((inner.w - GAP) / 2);
-    // The army band sits in the row T-025 bought, and the buttons move down by exactly that row.
-    const armyY = inner.y + 46;
-    const army = armyRow ? {
-      cost: { label: textBox(box(inner.x, armyY, 52, 12), 8), value: textBox(box(inner.x + 54, armyY, 30, 12), 9) },
-      types: armyCells(inner.x + 88, armyY, inner.w - 88),
-    } : null;
-    const yOne = inner.y + (armyRow ? 60 : 46);
-    const yTwo = inner.y + (armyRow ? 82 : 68);
+    const yOne = inner.y + 46;
+    const yTwo = inner.y + 68;
     for (let index = 0; index < 3; index += 1) {
       buttons.push({ slot: index, box: box(inner.x + index * (rowOne + GAP), yOne, rowOne, 18) });
     }
     for (let index = 0; index < 2; index += 1) {
       buttons.push({ slot: index + 3, box: box(inner.x + index * (rowTwo + GAP), yTwo, rowTwo, 18) });
     }
-    return { ...panel, swatch, title, fields, buttons, army, hits: [] };
+    return { ...panel, swatch, title, fields, buttons, hits: [] };
   }
 
   const swatch = box(inner.x, inner.y + 3, 10, 10);
@@ -496,20 +442,8 @@ function layoutCard({ panel, orientation, armyRow = true }) {
   const yTwo = inner.y + inner.h - 20;
   const yOne = yTwo - GAP - 20;
   const firstField = inner.y + 16;
-  // The army band keeps its own 12 pixels above the buttons, so the fields spread into what is left of the card.
-  const armyY = yOne - GAP - 12;
-  // Portrait's card is narrower than landscape's, so the cost pair gives up 14 pixels to the cells: at 52+30 the four
-  // cells were seven pixels each and a three-letter label could not be read. At 44+22 they are twenty.
-  const army = armyRow ? {
-    cost: { label: textBox(box(inner.x, armyY, 44, 12), 8), value: textBox(box(inner.x + 46, armyY, 22, 12), 9) },
-    types: armyCells(inner.x + 68, armyY, inner.w - 68),
-  } : null;
-  const lastField = (armyRow ? armyY : yOne - GAP) - GAP - 14;
-  // T-025 A8: the floor is one row - 14 - rather than D-006's 24, because the army band now takes 12 pixels and a gap out
-  // of the same column. A banded card has 19.2 pixels a row at 390x844 and 16.8 at 360x800; at the old floor the last
-  // field ran under the band at both. Rows of 8-pixel type at 14 are legible and never overlap, and `contentsFit` still
-  // declines a card that cannot hold them at all.
-  const fieldStep = Math.max(14, (lastField - firstField) / (ids.length - 1));
+  const lastField = yOne - GAP - 14;
+  const fieldStep = Math.max(24, (lastField - firstField) / (ids.length - 1));
   ids.forEach((id, index) => {
     const y = Math.round(firstField + fieldStep * index);
     fields.push({
@@ -524,7 +458,7 @@ function layoutCard({ panel, orientation, armyRow = true }) {
   for (let index = 0; index < 2; index += 1) {
     buttons.push({ slot: index + 3, box: box(inner.x + index * (rowTwo + GAP), yTwo, rowTwo, 20) });
   }
-  return { ...panel, swatch, title, fields, buttons, army, hits: [] };
+  return { ...panel, swatch, title, fields, buttons, hits: [] };
 }
 
 /** The leaderboard: a title and one row box per row it will draw, up to eight (A5, D-001). */
@@ -593,40 +527,16 @@ function layoutRail({ panel, orientation }) {
     // T-017b: the rail is 30 pixels shorter than it was, so a button that is short enough for its glyph to run into
     // its own label gives the glyph the room the label leaves. Above that height the numbers are the base commit's,
     // which is what keeps the A3 golden identical.
-    // T-025's D-001: the taller strip leaves the rail five rows that are too short for a glyph above a label at
-    // 360x800, and the old numbers put the two in the same pixels. When the button is shorter than a stacked glyph and
-    // label need, the glyph moves beside the label instead of above it - the same arrangement the card's build buttons
-    // use - so nothing overlaps at any height. At the heights the base geometry draws, the numbers are unchanged, which
-    // is what keeps T-017b's A3 golden byte-identical.
-    const stacked = h >= (landscape ? 26 : 30);
     const glyphY = b.y + (landscape ? 6 : 8);
     const labelY = b.y + Math.min(landscape ? 24 : 29, h - (landscape ? 9 : 10));
     const glyphSize = Math.max(8, Math.min(glyph, labelY - glyphY));
-    const sideGlyph = Math.max(8, Math.min(10, h - 2));
-    // A-107 (Main, 2026-12-08, after the reviewer read the render): a glyph beside the label is only honest while the
-    // label still gets its own measured width. At 393x852 this arrangement left MAP, ARMY, NAVY, BUILD and STATS at
-    // textLength 3.00 - five words squeezed into three pixels - and no assertion saw it, because the box was a number
-    // and nobody had looked at what was drawn in it. The rule: if the label cannot have its measured width beside the
-    // glyph, the glyph is dropped and the label takes the button's full inner width. Degrading to the label is honest;
-    // squeezing the word to fit the picture is not.
-    const labelW = widthOf(RAIL_BUTTONS[index].label, 8);
-    const sideLabelW = Math.max(0, inner.w - (9 + sideGlyph));
-    const beside = !stacked && sideLabelW >= labelW;
     buttons.push({
       slot: index,
       box: b,
-      glyph: stacked
-        ? box(b.x + Math.floor((inner.w - glyphSize) / 2), glyphY, glyphSize, glyphSize)
-        : beside
-          ? box(b.x + 3, b.y + Math.floor((h - sideGlyph) / 2), sideGlyph, sideGlyph)
-          : null,
+      glyph: box(b.x + Math.floor((inner.w - glyphSize) / 2), glyphY, glyphSize, glyphSize),
       // The label sits at 29 portrait / 24 landscape, and is pulled up when the button is shorter than that:
       // at 30 it hung out of its own button at 390x844 and at 360x800, which nothing checked until now.
-      label: stacked
-        ? textBox(box(b.x, labelY, inner.w, landscape ? 9 : 10), 8)
-        : beside
-          ? textBox(box(b.x + 6 + sideGlyph, b.y, sideLabelW, h), 8)
-          : textBox(box(b.x + 1, b.y, Math.max(0, inner.w - 2), h), 8),
+    label: textBox(box(b.x, labelY, inner.w, landscape ? 9 : 10), 8),
     });
   }
   return { ...panel, buttons };
@@ -656,13 +566,13 @@ function layoutToast({ panel, orientation }) {
 
 /** One pass over the seven panels, from the rectangles to every box inside them. */
 function layoutPanels({
-  panels, orientation, rows, stripRows, send, resources, armyRow = true,
+  panels, orientation, rows, stripRows, send,
 }) {
   return {
     strip: layoutStrip({
-      panel: panels.strip, orientation, rows: stripRows, send, resources,
+      panel: panels.strip, orientation, rows: stripRows, send,
     }),
-    card: layoutCard({ panel: panels.card, orientation, armyRow }),
+    card: layoutCard({ panel: panels.card, orientation }),
     leaderboard: layoutLeaderboard({ panel: panels.leaderboard, orientation, rows }),
     actionBar: layoutActionBar({ panel: panels.actionBar, orientation }),
     rail: layoutRail({ panel: panels.rail, orientation }),
@@ -686,7 +596,7 @@ function layoutPanels({
  * `hud.strip.chips[2].value` without walking through `panels`.
  */
 export function layoutHud({
-  viewport, rows, mapRect, strip: stripGeometry = STRIP, resources = [],
+  viewport, rows, mapRect, strip: stripGeometry = STRIP,
 } = {}) {
   if (!viewport || !(viewport.width > 0) || !(viewport.height > 0)) {
     throw new Error(`a layout needs a viewport with positive width and height, got ${JSON.stringify(viewport)}`);
@@ -704,12 +614,9 @@ export function layoutHud({
   const stripRows = orientation === 'landscape' ? geometry.landscape.rows : geometry.portrait.rows;
   // The send row exists exactly when this geometry has the row the base commit did not have (T-017b's D-001).
   const send = geometry.landscape.rows !== STRIP.base.landscape.rows;
-  // T-025 A8: the card's army row is part of the shipped card. The base geometry is the base commit's drawing, and A3's
-  // golden is compared against it byte for byte, so that drawing keeps the card it had.
-  const armyRow = geometry !== STRIP.base;
   let panels = orientation === 'landscape' ? landscapePanels(vw, vh, geometry) : portraitPanels(vw, vh, geometry);
   let laid = layoutPanels({
-    panels, orientation, rows: LEADERBOARD.maxRows, stripRows, send, resources, armyRow,
+    panels, orientation, rows: LEADERBOARD.maxRows, stripRows, send,
   });
   let banded = false;
   if (orientation === 'portrait' && mapRect !== undefined && mapRect !== null) {
@@ -717,15 +624,9 @@ export function layoutHud({
       vw, vh, mapRect, rows: count, geometry,
     });
     const candidateLaid = layoutPanels({
-      panels: candidate, orientation, rows: count, stripRows, send, resources, armyRow,
+      panels: candidate, orientation, rows: count, stripRows, send,
     });
-    // T-025's D-001: the four-row strip takes 30 pixels out of this band, and a banded arrangement that cannot give the
-    // leaderboard its rows at LEADERBOARD.row is not a fit however cleanly its boxes sit inside their panels - eight
-    // nations in sixteen-pixel rows is a number drawn over a legible one. Where it cannot, the arrangement declines and
-    // the page takes T-003's composition, which has the room. Main's condition: the decline is asserted at the height
-    // where it happens, and a threshold that moves fails a test rather than changing what the owner sees.
-    const leaderboardHolds = candidate.leaderboard.h >= leaderboardContent(count) - 1e-6;
-    if (contentsFit(candidate, candidateLaid) && leaderboardHolds) {
+    if (contentsFit(candidate, candidateLaid)) {
       panels = candidate;
       laid = candidateLaid;
       banded = true;
@@ -761,10 +662,6 @@ export function layoutHud({
   return {
     viewport: { width: vw, height: vh },
     orientation,
-    // T-025's D-001: which composition this hud is. `banded` is the portrait arrangement built around the fitted map's
-    // bands, `t003` is the composition the screen falls back to when a band cannot hold its contents. Named here so a
-    // test can assert the decline where it happens instead of inferring it from a height.
-    arrangement: banded ? 'banded' : 't003',
     mapArea: { x: 0, y: 0, width: vw, height: vh },
     mapFrame,
     mapOffset,

@@ -79,7 +79,7 @@ function panel(box, name) {
 
 const at = (b, fx, fy) => `${formatNumber(b.x + b.w * fx)},${formatNumber(b.y + b.h * fy)}`;
 
-export const GLYPHS = {
+const GLYPHS = {
   /** A ring: two concentric circles, the inner one cut out. */
   ring: (b) => `M ${at(b, 0.5, 0)} A 0.5 0.5 0 1 0 ${at(b, 0.5, 1)} A 0.5 0.5 0 1 0 ${at(b, 0.5, 0)} Z `
     + `M ${at(b, 0.5, 0.3)} A 0.2 0.2 0 1 1 ${at(b, 0.5, 0.7)} A 0.2 0.2 0 1 1 ${at(b, 0.5, 0.3)} Z`,
@@ -121,38 +121,6 @@ export const GLYPHS = {
   city: (b) => `M ${at(b, 0.05, 0.35)} L ${at(b, 0.28, 0.35)} L ${at(b, 0.28, 0.2)} L ${at(b, 0.44, 0.2)} `
     + `L ${at(b, 0.44, 0.35)} L ${at(b, 0.62, 0.35)} L ${at(b, 0.62, 0.12)} L ${at(b, 0.95, 0.12)} `
     + `L ${at(b, 0.95, 1)} L ${at(b, 0.05, 1)} Z`,
-  /* T-025: the seven shapes the bar's rows needed and the strip did not have. Same box, one path each, no new colour. */
-  /** Two heads over a shoulder line: population. */
-  people: (b) => `M ${at(b, 0.22, 0.34)} A 0.16 0.16 0 1 0 ${at(b, 0.22, 0.66)} A 0.16 0.16 0 1 0 ${at(b, 0.22, 0.34)} Z `
-    + `M ${at(b, 0.58, 0.26)} A 0.13 0.13 0 1 0 ${at(b, 0.58, 0.52)} A 0.13 0.13 0 1 0 ${at(b, 0.58, 0.26)} Z `
-    + `M ${at(b, 0.02, 1)} L ${at(b, 0.02, 0.84)} L ${at(b, 0.42, 0.84)} L ${at(b, 0.42, 1)} Z `
-    + `M ${at(b, 0.44, 1)} L ${at(b, 0.44, 0.7)} L ${at(b, 0.74, 0.7)} L ${at(b, 0.74, 1)} Z`,
-  /** An ear of wheat on a stalk: food. */
-  grain: (b) => `M ${at(b, 0.48, 0.1)} L ${at(b, 0.56, 0.1)} L ${at(b, 0.56, 1)} L ${at(b, 0.48, 1)} Z `
-    + `M ${at(b, 0.5, 0.2)} L ${at(b, 0.08, 0.36)} L ${at(b, 0.5, 0.5)} Z `
-    + `M ${at(b, 0.54, 0.2)} L ${at(b, 0.96, 0.36)} L ${at(b, 0.54, 0.5)} Z `
-    + `M ${at(b, 0.5, 0.52)} L ${at(b, 0.14, 0.66)} L ${at(b, 0.5, 0.78)} Z `
-    + `M ${at(b, 0.54, 0.52)} L ${at(b, 0.9, 0.66)} L ${at(b, 0.54, 0.78)} Z`,
-  /** A trapezoid ingot in three-quarter view: iron. */
-  ingot: (b) => `M ${at(b, 0.16, 0.42)} L ${at(b, 0.84, 0.42)} L ${at(b, 1, 0.78)} L ${at(b, 0, 0.78)} Z `
-    + `M ${at(b, 0.16, 0.42)} L ${at(b, 0.3, 0.18)} L ${at(b, 0.9, 0.18)} L ${at(b, 0.84, 0.42)} Z`,
-  /** A faceted shard: minerals. */
-  crystal: (b) => `M ${at(b, 0.5, 0)} L ${at(b, 0.92, 0.42)} L ${at(b, 0.62, 1)} L ${at(b, 0.38, 1)} L ${at(b, 0.08, 0.42)} Z `
-    + `M ${at(b, 0.5, 0)} L ${at(b, 0.5, 1)}`,
-  /** A barrel with two hoops: oil. */
-  drum: (b) => `M ${at(b, 0.16, 0.06)} L ${at(b, 0.84, 0.06)} L ${at(b, 0.84, 0.94)} L ${at(b, 0.16, 0.94)} Z `
-    + `M ${at(b, 0.16, 0.32)} L ${at(b, 0.84, 0.32)} L ${at(b, 0.84, 0.42)} L ${at(b, 0.16, 0.42)} Z `
-    + `M ${at(b, 0.16, 0.6)} L ${at(b, 0.84, 0.6)} L ${at(b, 0.84, 0.7)} L ${at(b, 0.16, 0.7)} Z`,
-  /** A trefoil: a nucleus with three petals around it, filled, so it reads at 12 pixels - uranium. The first version
-   * drew two orbit rings as filled ellipses covering the box, and evenodd cancelled them into each other, leaving a
-   * nucleus 1.2 pixels wide that read as a speck in the browser render at both sizes. */
-  atom: (b) => `M ${at(b, 0.5, 0.36)} A 0.14 0.14 0 1 0 ${at(b, 0.5, 0.64)} A 0.14 0.14 0 1 0 ${at(b, 0.5, 0.36)} Z `
-    + `M ${at(b, 0.5, 0)} L ${at(b, 0.35, 0.24)} L ${at(b, 0.65, 0.24)} Z `
-    + `M ${at(b, 0.933, 0.75)} L ${at(b, 0.8, 0.5)} L ${at(b, 0.65, 0.76)} Z `
-    + `M ${at(b, 0.067, 0.75)} L ${at(b, 0.35, 0.76)} L ${at(b, 0.2, 0.5)} Z`,
-  /** A conical flask with a neck: research. */
-  flask: (b) => `M ${at(b, 0.38, 0)} L ${at(b, 0.62, 0)} L ${at(b, 0.62, 0.36)} L ${at(b, 0.95, 0.9)} `
-    + `L ${at(b, 0.95, 1)} L ${at(b, 0.05, 1)} L ${at(b, 0.05, 0.9)} L ${at(b, 0.38, 0.36)} Z`,
 };
 
 /** A chevron, drawn as a stroked polyline because that is what it is. */
@@ -181,21 +149,15 @@ function drawStrip({ hud, snapshot }) {
   strip.turn.nextTurn.forEach((b, index) => {
     out.push(chevron(b, index === 0 ? 'left' : 'right'));
   });
-  // T-025's A-103: the glyph travels with the row. There is no lookup by id here, because one id can draw two glyphs -
-  // the shipped population row carries `people` while T-017b's golden carries `ring` - and a table keyed by id cannot
-  // hold both.
+  const chipGlyphs = { population: 'ring', money: 'coin', power: 'bolt', tanks: 'hull', ships: 'sail', planes: 'wing' };
   snapshot.resources.forEach((resource, index) => {
     const chip = strip.chips[index];
     if (!chip) throw new Error(`the strip has no box for resource ${resource.id}`);
     out.push(rect(chip, '#16232d', { stroke: PANEL_STROKE, rx: 2 }));
-    out.push(glyph(resource.glyph, chip.glyph));
+    out.push(glyph(chipGlyphs[resource.id], chip.glyph));
     out.push(text(resource.label, chip.label, { size: chip.label.size, fill: DIM, attrs: `data-resource="${esc(resource.id)}" data-part="label"` }));
     out.push(text(formatValue(resource.value), chip.value, { size: chip.value.size, weight: 700, attrs: `data-resource="${esc(resource.id)}" data-part="value"` }));
-    // T-025's A4: the one stock carries no delta, so no delta is drawn for it. `formatDelta` refuses null, and a
-    // rendered `0` would say the population produces nothing each turn rather than that it produces nothing to measure.
-    if (resource.delta !== null && resource.delta !== undefined) {
-      out.push(text(formatDelta(resource.delta), chip.delta, { size: chip.delta.size, fill: resource.delta < 0 ? '#e2827a' : ACCENT, attrs: `data-resource="${esc(resource.id)}" data-part="delta"` }));
-    }
+    out.push(text(formatDelta(resource.delta), chip.delta, { size: chip.delta.size, fill: resource.delta < 0 ? '#e2827a' : ACCENT, attrs: `data-resource="${esc(resource.id)}" data-part="delta"` }));
   });
   const controlGlyphs = { research: 'chart', diplomacy: 'pennant', more: 'gear' };
   const controlLabels = { research: 'RESEARCH', diplomacy: 'DIPLOMACY', more: 'MORE' };
@@ -259,28 +221,6 @@ function drawCard({ hud, snapshot }) {
     army: formatValue(selected.army),
     upkeep: formatValue(selected.upkeep),
   };
-  // T-025's A8: the army's own gold, from `armyUpkeep`, and the count per unit type - not `nationUpkeep`, which
-  // returns one combined number with no split. Drawn from the card's own boxes so the band cannot leave the panel.
-  // The base geometry is the base commit's card and has no army row (`layoutCard`'s `armyRow`), so the drawing asks.
-  if (card.army) {
-  out.push(text('ARMY COST', card.army.cost.label, { size: 8, fill: DIM, attrs: 'data-field="armyCost"' }));
-  out.push(text(formatValue(selected.armyUpkeep), card.army.cost.value, { size: 9, weight: 700, attrs: 'data-value-for="armyCost"' }));
-  // The band lists the types the nation actually has, in the engine's order, and says how many it left out rather than
-  // drawing four zeroes. `selected.armyByType` is the whole army by type, from the same records the ARMY total sums.
-  const held = selected.armyByType.filter((entry) => entry.count > 0);
-  const shown = held.slice(0, card.army.types.length);
-  const rest = held.length - shown.length;
-  card.army.types.forEach((cell, index) => {
-    const entry = shown[index];
-    if (index === card.army.types.length - 1 && rest > 0) {
-      out.push(text(`+${rest}`, { ...cell.labelBox, x: cell.labelBox.x, w: cell.labelBox.w + 8 }, { size: 8, fill: DIM, attrs: 'data-army-more="1"' }));
-      return;
-    }
-    if (!entry) return;
-    out.push(text(String(entry.type).toUpperCase().slice(0, 3), cell.labelBox, { size: 8, fill: DIM, attrs: `data-army-label="${esc(entry.type)}"` }));
-    out.push(text(formatValue(entry.count), cell.valueBox, { size: 8, weight: 700, attrs: `data-army-type="${esc(entry.type)}"` }));
-  });
-  }
   card.fields.forEach((field) => {
     out.push(text(labels[field.id], field.label, { size: field.label.size, fill: DIM, attrs: `data-field="${esc(field.id)}"` }));
     out.push(text(values[field.id], field.value, { size: field.value.size, weight: 700, attrs: `data-value-for="${esc(field.id)}"` }));
@@ -316,7 +256,7 @@ function drawRail({ hud }) {
   rail.buttons.forEach((button, index) => {
     const item = RAIL_BUTTONS[index];
     out.push(rect(button.box, '#16232d', { stroke: PANEL_STROKE, rx: 2 }));
-    if (button.glyph) out.push(glyph(railGlyphs[index], button.glyph));
+    out.push(glyph(railGlyphs[index], button.glyph));
     out.push(text(item.label, button.label, { size: button.label.size, weight: 600, attrs: `data-rail="${esc(item.id)}"` }));
   });
   return out.join('\n');

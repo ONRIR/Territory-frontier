@@ -210,7 +210,6 @@ export function demoScreen({
   viewport = DEMO.viewport,
   result = null,
   strip = undefined,
-  resources = null,
 } = {}) {
   const legacy = state === undefined || state === null;
   if (legacy) {
@@ -235,7 +234,7 @@ export function demoScreen({
   }
   if (legacy) {
     const { svg } = drawState({
-      state: drawn, selected, viewport, result: null, strip, resources,
+      state: drawn, selected, viewport, result: null, strip,
     });
     return svg;
   }
@@ -247,12 +246,7 @@ export function demoScreen({
   // movement, including a settlement that nets exactly zero; the nation's forecast stands in only when no
   // settlement ran at all (a refused command, or no command). `movement === 0 ? null : movement` could not tell a
   // refused build from a step that legitimately netted nothing, and printed the forecast where the truth was 0.
-  // A-106 (Main, 2026-12-08): the settlement that decides this is the *selected nation's own*. Before that, any
-  // nation settling replaced the selected nation's forecast with that nation's movement of zero, so a bar headed
-  // with one nation's name reported nothing moving because somebody else had settled. The chip is about the nation
-  // the screen describes; another nation's turn is not its movement.
-  const settled = outcomes.some((outcome) => outcome.ok && outcome.type === 'end-step'
-    && String(outcome.playerId) === String(deltaPlayer));
+  const settled = outcomes.some((outcome) => outcome.ok && outcome.type === 'end-step');
   const goldDelta = settled ? drawn.ledger.balanceOf(deltaPlayer) - goldBefore : null;
   // T-017b's O-10: the step's own refusal is drawn. `press` already returned it, and the plan's item 6 asks the page
   // to show it - a control that sends an exact count can be refused, and a page that only advances the turn teaches
@@ -261,7 +255,7 @@ export function demoScreen({
     ? { title: 'REFUSED', detail: String(refused[0].reason ?? 'the rules refused that') }
     : null;
   const drawnScreen = drawState({
-    state: drawn, selected, viewport, result, goldDelta, strip, notice, resources,
+    state: drawn, selected, viewport, result, goldDelta, strip, notice,
   });
   const { svg, hud } = drawnScreen;
   const playerId = selectedPlayerId(drawn, selected);
@@ -302,27 +296,23 @@ function selectedTile(state, playerId, selected) {
  * bytes instead of argued.
  */
 export function drawState({
-  state, selected, viewport, result, goldDelta = null, strip = undefined, notice = null, resources = null,
+  state, selected, viewport, result, goldDelta = null, strip = undefined, notice = null,
 }) {
   const map = state.map;
   const ownership = state.ownership;
   const playerId = selectedPlayerId(state, selected);
   const playerIds = [...new Set(ownership.entries().map(([, owner]) => owner))].sort();
   const tile = selectedTile(state, playerId, selected);
-  const built = buildSnapshot({
+  const snapshot = buildSnapshot({
     state, selectedId: playerId, selectedTile: tile, goldDelta, notice,
   });
-  // T-025 (A-102 point 2): a caller may hand the drawing its own row set, which is how the six-chip fixture that
-  // reproduces T-017b's golden draws the T-017b bar through this same code path. The shipped page passes nothing and
-  // draws the snapshot's own nine rows.
-  const snapshot = resources ? { ...built, resources } : built;
   // T-007 (O-1): the camera is fitted once, the rectangle the map is drawn at is derived from it,
   // and both the scene and the layout are given it. Before this the layout ran one line before
   // `fitCamera` and could not see the bands the fit leaves.
   const camera = fitCamera(map, viewport, DEMO.padding);
   const mapRect = fittedMapRect({ map, camera, viewport });
   const hud = layoutHud({
-    viewport, rows: snapshot.nations.length, mapRect, strip, resources: snapshot.resources,
+    viewport, rows: snapshot.nations.length, mapRect, strip,
   });
   const mapScene = buildScene({ map, ownership, camera, viewport, playerIds });
   // T-004: the overlay is built from the same camera and viewport as the scene, and drawn inside
