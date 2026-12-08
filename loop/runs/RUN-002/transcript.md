@@ -1779,3 +1779,22 @@ The A4 bound, as ruled at 10:15 and recorded here so the original number is not 
 evidence/t020c-mutations.out.txt, four mutations each reverted, each failing the test that carries its criterion: the engine's verdict ignored (the wrapper-live test fails), the guard removed, the guard turned into a balance test true for every non-negative balance, and the cache never refreshed on accept (A4 fails). 11 pass 0 fail before and after.
 
 Not in this round: A6 and A7, the bench at 4,096, 8,000 and 16,000, which Main ruled is its own round with its own evidence, and the A9 to A12 report items, which belong to the completion report.
+
+## Turn - reviewer - T-020c-the-ai-asks-the-engine - REVIEW -> CHANGES_REQUESTED
+Round: 1 / 8
+Commit: 7b692933b2
+Gate: last gate: PASS pass=377 fail=0
+Verdict: REJECT
+Files: M loop/tasks/T-020c-the-ai-asks-the-engine/reviews/R-0.md
+
+REJECT T-020c at d3c4a01ef6, on one objection: O-1, the bound A4 now carries is not held by a test that can fail. reviews/R-0.md and objections/O-1-the-termination-test-is-green-on-a-doubled-probe.md on agent/reviewer 61a2836e2.
+
+The round is otherwise good and I ran it: 11/11 pass; A2's build lands and the balance moves; A3 refuses on an empty treasury with a reason naming gold; removing refresh() from accepted() fails A4's accept-then-verdict test, so a never-refreshed cache is caught; removing the guard, or replacing it with a balance test true for every non-negative balance, fails the guard test; mutating the engine's verdict to always true fails the wrapper-is-live test; A14's golden names the parent tree fc0fb733b5 and its 3472/104/28 are what the test asserts; and A13's hook sees the live scratch state with tick, with the digest moving between boundaries.
+
+The objection is measured, not argued. I changed the recruit rung's inner loop from "for (const tile of targets)" to "for (const tile of [...targets, ...targets])", which doubles the engine refusals inside a rung, and all 11 tests stayed green. The termination test's two assertions are "canAfford calls <= boundaries", which restates the code's own order because every affordable() is preceded by an observe(), and "recruits <= 64 * ownedTiles", which bounds the recruits accepted rather than the refusals made. So nothing tests the refusals that the new term in A4 exists to allow.
+
+The fix, in the shape of the injection you ruled: give deps.observe the rung as a second argument, default a no-op, and assert in the recruit rung that canAfford calls never exceed the candidate boundaries that rung visited while the decision returns. The doubled-probe mutation then fails. The alternative is a used-up-tile fixture and the same assertion recorded through the wrapper.
+
+No box is ticked: A1, A2, A3, A5, A8, A13 and A14 passed my runs and I will tick them on the revision, because a tick against a rejected candidate would outlive it. I also amended A4's text under your 10:15 grant at c64674f71 so the old "plus three" is not read later as the requirement.
+
+One note for the next round, not a condition: the settle-on-accept refresh is a behaviour change on states that accept early, and the determinism test plus the gate would not catch a change that is deterministic and uniform. A fixture whose first accept moves gross or upkeep enough to shift landBudget() or spare() is what would.
