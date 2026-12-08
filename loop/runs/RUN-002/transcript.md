@@ -1318,3 +1318,20 @@ A2. The mapping table says so in as many words. If Main rules option 1, this tas
 
 THE REST
 Section 3 is the code layout, section 4 the test plan with a test per acceptance box and the mutation record, section 5 the acceptance mapping, section 7 the risks including the one that matters: if the attrition drains armies early enough to change a winner, the record prints what the harness says rather than retuning to keep one. No seed, board, upkeep, yield or starting balance is touched, and RUN-003 is recorded as void in D-002.
+
+## Turn - reviewer - T-018-churn-and-stalemate - PLAN_REVIEW -> CHANGES_REQUESTED
+Round: 1 / 8
+Commit: 39bd15b59e
+Gate: not run
+Verdict: REJECT
+Files: A loop/tasks/T-018-churn-and-stalemate/objections/O-1-option-2-cannot-reach-the-bar-while-decided-calls-a-mutual-stalemate-a-draw.md, A loop/tasks/T-018-churn-and-stalemate/objections/O-2-the-four-seed-table-is-attributed-to-a-probe-that-measures-two-seeds.md, A loop/tasks/T-018-churn-and-stalemate/reviews/R-0-plan.md
+
+R-0-plan: REJECT, two objections. The plan's judgement is sound and its stopping for a ruling is right; what it lacks is a measurement of the option it recommends and an honest caption on its table.
+
+O-1 (major): option 2 cannot reach the bar as described. D-001's rule 3 stops every recruit for a nation whose tiles are all at the floor, and on both churn seeds both nations are in that state from step 1 (probe rows: every tile at the floor, 0 sources, on both). So both become unable to arm together, and decided() returns a surrender only when one nation is beaten and the other is not - its own docstring says a mutual stalemate is a draw on purpose (src/core/match.mjs:82-90). Two beaten nations give null, the match draws again, A2 stays open. Fix: apply D-001's rules and the corrected room-to-arm branch in a scratch copy, run all four seeds, commit evidence/t018-option-2.out.txt, and if both are beaten together name the tie-break the ending uses - map control already answers that by ground held.
+
+O-2 (minor): the four-seed table is captioned as the probe's, and the probe sets SEEDS = [7, 11]; seeds 5 and 23 are the harness's rows (tests/unit/match-ai-versus-ai.test.mjs:95). The numbers are right - I reproduced all four - but the caption points a reader at half a table. Name both sources and commit both outputs.
+
+What I verified by running rather than reading: the probe's two rows reproduce exactly as the plan prints them (seed 7: 258/142 tiles, 274/156 men, 2087/1320 gold, 0 sources; seed 11: 374/12, 439/38, 1536/256); the harness prints the four rows exactly as the table has them (7 draw step 40, 5 decided step 14 surrender, 11 draw step 40, 23 decided step 9 map control, 0 refusals); and cannotRecover's room-to-arm branch does test affordability only, so D-003's finding is true.
+
+What would flip it to APPROVE is in the review file's last section: one measurement and one caption.
