@@ -1580,9 +1580,23 @@
           "round": 0,
           "state": "REVIEW",
           "branchHead": "b52c27fa9370164be914fefea0c62419d500d7a8"
+        },
+        {
+          "at": "2026-12-08T07:33:42.624Z",
+          "event": "review-base",
+          "base": "3c80ea040e66b61cf271d7d4cae24f6e1a174b4c",
+          "candidate": "b52c27fa9370164be914fefea0c62419d500d7a8"
+        },
+        {
+          "at": "2026-12-08T07:33:42.625Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 0,
+          "branchHead": "3c80ea040e66b61cf271d7d4cae24f6e1a174b4c"
         }
       ],
-      "reviewBase": null
+      "reviewBase": "3c80ea040e66b61cf271d7d4cae24f6e1a174b4c"
     },
     "T-017b-the-page-listens-and-plays": {
       "id": "T-017b-the-page-listens-and-plays",
