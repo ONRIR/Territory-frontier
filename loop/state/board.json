@@ -2650,6 +2650,14 @@
           "round": 0,
           "state": "IMPLEMENTING",
           "branchHead": "be44d68e5e77f7f1f26b658ccd96b47c0a59ba97"
+        },
+        {
+          "at": "2026-12-08T08:24:02.284Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 0,
+          "state": "REVIEW",
+          "branchHead": "d3c4a01ef6cb1751f8d58043c1e695aeb1df9dc3"
         }
       ],
       "candidate": "d3c4a01ef6cb1751f8d58043c1e695aeb1df9dc3",
