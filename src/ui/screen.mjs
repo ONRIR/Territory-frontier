@@ -210,6 +210,7 @@ export function demoScreen({
   viewport = DEMO.viewport,
   result = null,
   strip = undefined,
+  resources = null,
 } = {}) {
   const legacy = state === undefined || state === null;
   if (legacy) {
@@ -234,7 +235,7 @@ export function demoScreen({
   }
   if (legacy) {
     const { svg } = drawState({
-      state: drawn, selected, viewport, result: null, strip,
+      state: drawn, selected, viewport, result: null, strip, resources,
     });
     return svg;
   }
@@ -255,7 +256,7 @@ export function demoScreen({
     ? { title: 'REFUSED', detail: String(refused[0].reason ?? 'the rules refused that') }
     : null;
   const drawnScreen = drawState({
-    state: drawn, selected, viewport, result, goldDelta, strip, notice,
+    state: drawn, selected, viewport, result, goldDelta, strip, notice, resources,
   });
   const { svg, hud } = drawnScreen;
   const playerId = selectedPlayerId(drawn, selected);
@@ -296,16 +297,20 @@ function selectedTile(state, playerId, selected) {
  * bytes instead of argued.
  */
 export function drawState({
-  state, selected, viewport, result, goldDelta = null, strip = undefined, notice = null,
+  state, selected, viewport, result, goldDelta = null, strip = undefined, notice = null, resources = null,
 }) {
   const map = state.map;
   const ownership = state.ownership;
   const playerId = selectedPlayerId(state, selected);
   const playerIds = [...new Set(ownership.entries().map(([, owner]) => owner))].sort();
   const tile = selectedTile(state, playerId, selected);
-  const snapshot = buildSnapshot({
+  const built = buildSnapshot({
     state, selectedId: playerId, selectedTile: tile, goldDelta, notice,
   });
+  // T-025 (A-102 point 2): a caller may hand the drawing its own row set, which is how the six-chip fixture that
+  // reproduces T-017b's golden draws the T-017b bar through this same code path. The shipped page passes nothing and
+  // draws the snapshot's own nine rows.
+  const snapshot = resources ? { ...built, resources } : built;
   // T-007 (O-1): the camera is fitted once, the rectangle the map is drawn at is derived from it,
   // and both the scene and the layout are given it. Before this the layout ran one line before
   // `fitCamera` and could not see the bands the fit leaves.

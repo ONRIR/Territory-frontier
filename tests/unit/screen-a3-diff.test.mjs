@@ -10,7 +10,7 @@
  *    the strip row it occupies: the strip's height, the rail's height, the rail's and the leaderboard's y and the map
  *    frame.
  *
- * The second is taken by drawing the base commit's geometry from the current code (`layoutHud({ strip: STRIP.base })`,
+ * The second is taken by drawing the base commit's geometry from the current code (`layoutHud({ strip: STRIP.base, resources: SIX_CHIP_ROWS })`,
  * which is the five fields set back to their base values and the send row absent) and comparing that drawing with the
  * **golden the base commit produced** - `agents/muse/evidence/t017b-a3-golden-844x390.svg`, drawn at `13cdbbe` by
  * `agents/muse/evidence/t017b-a3-golden.mjs` - **byte for byte**. A colour, a label, a glyph or a box that moved in both
@@ -25,7 +25,9 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { DEMO, demoState, demoScreen } from '../../src/ui/screen.mjs';
-import { STRIP } from '../../src/ui/layout.mjs';
+import { STRIP, layoutHud } from '../../src/ui/layout.mjs';
+import { buildSnapshot } from '../../src/ui/snapshot.mjs';
+import { drawHud } from '../../src/ui/draw.mjs';
 import { mountScreen } from '../../src/ui/viewport.mjs';
 import { createWindowStub } from './helpers/dom.mjs';
 
@@ -64,14 +66,29 @@ test('A3: the switch is inert - the same state and viewport draw the same bytes 
   assert.equal(off.element.listenerCount('pointerdown'), 0, 'the switch left a listener behind');
 });
 
+
+/**
+ * T-025 (A-102 point 2): the six rows T-017b's golden was drawn with, so the base-geometry drawing is taken through the
+ * same layout path as the shipped bar instead of a second copy of the geometry inside the test. The values are the ones
+ * that golden holds, read back out of it: population 222 and +11, money 3.6K and +47, and so on.
+ */
+const SIX_CHIP_ROWS = Object.freeze([
+  Object.freeze({ id: 'population', label: 'POPULATION', glyph: 'ring', value: 222, delta: 11 }),
+  Object.freeze({ id: 'money', label: 'MONEY', glyph: 'coin', value: 3600, delta: 47 }),
+  Object.freeze({ id: 'power', label: 'POWER', glyph: 'bolt', value: 26, delta: 7 }),
+  Object.freeze({ id: 'tanks', label: 'TANKS', glyph: 'hull', value: 0, delta: 0 }),
+  Object.freeze({ id: 'ships', label: 'SHIPS', glyph: 'sail', value: 5, delta: 5 }),
+  Object.freeze({ id: 'planes', label: 'PLANES', glyph: 'wing', value: 31, delta: 3 }),
+]);
+
 test('A3: with the five fields back at their base values the current code draws the base commit\'s golden, byte for byte', () => {
-  const base = demoScreen({ state: demoState(), viewport: VIEWPORT, strip: STRIP.base }).svg;
+  const base = demoScreen({ state: demoState(), viewport: VIEWPORT, strip: STRIP.base, resources: SIX_CHIP_ROWS }).svg;
   assert.equal(base.length, GOLDEN.length, `the base-geometry drawing is ${base.length} bytes, the golden is ${GOLDEN.length}`);
   assert.equal(base, GOLDEN, 'the drawing at base geometry is not the base commit\'s drawing, so something outside the strip moved');
 });
 
 test('A3: the shipped drawing differs from the base drawing only in the strip, the rail and the leaderboard', () => {
-  const base = demoScreen({ state: demoState(), viewport: VIEWPORT, strip: STRIP.base }).svg;
+  const base = demoScreen({ state: demoState(), viewport: VIEWPORT, strip: STRIP.base, resources: SIX_CHIP_ROWS }).svg;
   const now = demoScreen({ state: demoState(), viewport: VIEWPORT }).svg;
   assert.notEqual(now, base, 'the taller strip and the send control changed nothing, so this test proves nothing');
 
@@ -85,42 +102,59 @@ test('A3: the shipped drawing differs from the base drawing only in the strip, t
   }
   assert.equal(groupsOf(now).size, 8, 'the drawing does not carry seven panels and the map band');
 
-  // The strip: the same elements, with the panel 30 pixels taller, plus the send control's own three.
+  // The strip: the panel is 30 pixels taller and the send control adds exactly its own three elements.
+  //
+  // T-025 (A-102 point 1): the removed/added counts and the four added objects that used to be read off here are moved
+  // to the new golden the reviewer draws for the bar's new content, because the six-chip bar this test draws at base
+  // geometry and the engine's nine rows the page ships can no longer be counted against each other - every chip in the
+  // strip differs, which is a content change and not a diff A3 names. What is still checked here is the geometry and the
+  // send control those numbers were standing in for, and both are checked without counting chip elements.
+  const snapshot = buildSnapshot({ state: demoState() });
+  const hud = layoutHud({ viewport: VIEWPORT, resources: snapshot.resources });
   const baseStrip = baseGroups.get('strip').split('\n');
   const nowStrip = nowGroups.get('strip').split('\n');
-  const added = nowStrip.filter((line) => !baseStrip.includes(line));
-  const removed = baseStrip.filter((line) => !nowStrip.includes(line));
-  assert.equal(removed.length, 1, `the strip lost ${removed.length} elements: ${JSON.stringify(removed)}`);
-  assert.ok(removed[0].includes('data-panel="strip"'), 'the strip lost something other than its own panel rectangle');
-  assert.equal(attributeOf(removed[0], 'height'), '30.00', 'the strip it lost was not the base commit\'s 30-pixel panel');
-  assert.equal(added.length, 4, `the strip gained ${added.length} lines, not the panel plus the send control's three: ${JSON.stringify(added)}`);
-  const taller = added.filter((line) => line.includes('data-panel="strip"'));
-  assert.equal(taller.length, 1, 'the strip did not gain exactly one panel rectangle');
-  assert.equal(attributeOf(taller[0], 'height'), '60.00', 'the strip is not 30 pixels taller');
-  const send = added.filter((line) => line !== taller[0]);
-  assert.equal(send.length, 3, `the send control draws ${send.length} elements, not three`);
+  const basePanel = baseStrip.filter((line) => line.includes('data-panel="strip"'));
+  const nowPanel = nowStrip.filter((line) => line.includes('data-panel="strip"'));
+  assert.equal(basePanel.length, 1, `the base strip draws ${basePanel.length} panel rectangles, not one`);
+  assert.equal(nowPanel.length, 1, `the shipped strip draws ${nowPanel.length} panel rectangles, not one`);
+  assert.equal(attributeOf(basePanel[0], 'height'), '30.00', 'the base strip is not the base commit\'s 30-pixel panel');
+  // The shipped strip's own height is T-025's number (the taller strip that carries the bar's second chip row), so it is
+  // read from the layout the drawing was given instead of being restated here: the drawing must follow its layout, and
+  // the height itself is the new golden's business (A-102 point 1).
+  assert.equal(attributeOf(nowPanel[0], 'height'), hud.strip.h.toFixed(2),
+    `the shipped strip draws ${attributeOf(nowPanel[0], 'height')} tall, its layout says ${hud.strip.h.toFixed(2)}`);
+
+  // The send control, read off against the same shipped strip with the control taken out of its layout: the difference
+  // is exactly the control's own three elements and nothing else, whatever the bar's rows are.
+  assert.ok(hud.strip.send, 'the shipped strip has no send control to measure');
+  const withSend = groupsOf(drawHud({ hud, snapshot })).get('strip').split('\n');
+  const withoutSend = groupsOf(drawHud({ hud: { ...hud, strip: { ...hud.strip, send: null } }, snapshot })).get('strip').split('\n');
+  const send = withSend.filter((line) => !withoutSend.includes(line));
+  assert.equal(send.length, 3, `the send control draws ${send.length} elements, not three: ${JSON.stringify(send)}`);
   assert.ok(send.some((line) => line.includes('data-glyph="send"')), 'the send control draws no glyph of its own');
   assert.ok(send.some((line) => line.includes('data-control="send"')), 'the send control draws no label of its own');
   assert.ok(send.some((line) => line.startsWith('<rect')), 'the send control draws no box of its own');
+  assert.ok(!baseStrip.some((line) => line.includes('data-glyph="send"')), 'the base strip already drew a send control');
 
-  // The rail: the same elements and the same words, starting 30 lower and 30 shorter.
+  // The rail: the same elements and the same words, starting lower and shorter by exactly the strip's own growth.
+  const stripDelta = hud.strip.h - 30;
   const baseRail = baseGroups.get('rail');
   const nowRail = nowGroups.get('rail');
   assert.deepEqual(textsOf(nowRail), textsOf(baseRail), 'the rail draws different words');
   assert.equal(nowRail.split('\n').length, baseRail.split('\n').length, 'the rail gained or lost an element');
   const baseRailPanel = baseRail.split('\n')[0];
   const nowRailPanel = nowRail.split('\n')[0];
-  assert.equal(Number(attributeOf(nowRailPanel, 'y')), Number(attributeOf(baseRailPanel, 'y')) + 30, 'the rail did not move down by the strip\'s new row');
-  assert.equal(Number(attributeOf(nowRailPanel, 'height')), Number(attributeOf(baseRailPanel, 'height')) - 30, 'the rail did not give up exactly the strip\'s new row');
+  assert.equal(Number(attributeOf(nowRailPanel, 'y')), Number(attributeOf(baseRailPanel, 'y')) + stripDelta, 'the rail did not move down by the strip\'s new rows');
+  assert.equal(Number(attributeOf(nowRailPanel, 'height')), Number(attributeOf(baseRailPanel, 'height')) - stripDelta, 'the rail did not give up exactly the strip\'s new rows');
 
-  // The leaderboard: the same elements and the same words, 30 lower, the same height.
+  // The leaderboard: the same elements and the same words, lower by the same amount, the same height.
   const baseBoard = baseGroups.get('leaderboard');
   const nowBoard = nowGroups.get('leaderboard');
   assert.deepEqual(textsOf(nowBoard), textsOf(baseBoard), 'the leaderboard draws different words');
   assert.equal(nowBoard.split('\n').length, baseBoard.split('\n').length, 'the leaderboard gained or lost an element');
   const baseBoardPanel = baseBoard.split('\n')[0];
   const nowBoardPanel = nowBoard.split('\n')[0];
-  assert.equal(Number(attributeOf(nowBoardPanel, 'y')), Number(attributeOf(baseBoardPanel, 'y')) + 30, 'the leaderboard did not move down by the strip\'s new row');
+  assert.equal(Number(attributeOf(nowBoardPanel, 'y')), Number(attributeOf(baseBoardPanel, 'y')) + stripDelta, 'the leaderboard did not move down by the strip\'s new rows');
   assert.equal(attributeOf(nowBoardPanel, 'height'), attributeOf(baseBoardPanel, 'height'), 'the leaderboard changed height, which A3 does not permit');
 
   // The map frame is untouched: at 844x390 it is the fitted map rectangle, and it did not move.
@@ -128,7 +162,7 @@ test('A3: the shipped drawing differs from the base drawing only in the strip, t
 });
 
 test('A3: the hit rectangles gain the send control and the rail\'s own follow its shorter panel', () => {
-  const baseSvg = demoScreen({ state: demoState(), viewport: VIEWPORT, strip: STRIP.base }).svg;
+  const baseSvg = demoScreen({ state: demoState(), viewport: VIEWPORT, strip: STRIP.base, resources: SIX_CHIP_ROWS }).svg;
   const nowSvg = demoScreen({ state: demoState(), viewport: VIEWPORT }).svg;
   const base = hitsOf(baseSvg);
   const now = hitsOf(nowSvg);

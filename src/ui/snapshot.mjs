@@ -18,9 +18,7 @@ import { key, neighborsOnGrid } from '../core/hex.mjs';
 import { playerColor } from '../render/palette.mjs';
 import { createLedger } from '../core/ledger.mjs';
 import { createBuildings } from '../core/buildings.mjs';
-import {
-  RESOURCES, RESOURCE_TABLE, UPKEEP, createTreasury, nationIncome, nationUpkeep, nationYield, stocksOf,
-} from '../core/economy.mjs';
+import { RESOURCES, RESOURCE_TABLE, UPKEEP, createTreasury, nationIncome, nationUpkeep, nationYield, stocksOf } from '../core/economy.mjs';
 import { UNIT_TYPE_NAMES, armyUpkeep, countAt, recordsOf } from '../core/army.mjs';
 
 /**
