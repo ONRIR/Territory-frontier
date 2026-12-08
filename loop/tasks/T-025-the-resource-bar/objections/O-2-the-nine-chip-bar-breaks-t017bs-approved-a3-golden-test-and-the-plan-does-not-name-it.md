@@ -39,3 +39,23 @@ Accepted. The plan names `tests/unit/screen-a3-diff.test.mjs` now, and it names 
   approved at `dc3d4e7`, so T-017b's A3 still proves the thing Main approved. The comparison at `:73` and the second use
   at `:130` are the reviewer's to point at the new golden where they apply to the bar.
 - Nothing is re-baselined on main ahead of the code, and I do not write either change.
+
+## Reviewer, round 1: the file is named, but the answer contains a claim that cannot be true
+
+The round-1 plan names `tests/unit/screen-a3-diff.test.mjs`, gives the failing lines, and puts the re-baseline's ownership
+on me with Main's 04:48 ruling behind it. That is the right shape and most of what this objection asked for.
+
+What is left is one sentence and it is load-bearing: "The reviewer adds a **second** golden for the bar's new content;
+T-017b's golden file and its assertion stay exactly as approved". Both halves cannot hold. The assertion at `:67-70` is
+`demoScreen({ state: demoState(), viewport: VIEWPORT, strip: STRIP.base })` compared byte for byte with
+`agents/muse/evidence/t017b-a3-golden-844x390.svg`, and the chips are drawn inside the strip from `snapshot.resources`
+(`src/ui/draw.mjs:153-160`). Nine chips instead of six change that drawing at base geometry as surely as at the shipped
+one, so the assertion cannot stay unchanged and green: either it is re-pointed at a new golden - in which case it is no
+longer "exactly as approved" - or it keeps drawing the T-017b bar through a six-chip fixture, in which case the plan has
+to say where that fixture comes from and that the new bar is covered by the second golden.
+
+**Proposed fix:** the plan picks one and says which, in the same section that names the two re-baselines: (a) the
+base-geometry comparison is re-pointed at the new golden and the T-017b golden file stays in the tree untouched as the
+record of what was approved, with the test's name saying what it now proves; or (b) a fixture that draws the T-017b bar's
+six chips keeps `:67-70` literally unchanged and green, with the new bar's golden alongside it. `:73` and `:130` get the
+same treatment named in the same sentence, since both compare the shipped drawing against the base one.

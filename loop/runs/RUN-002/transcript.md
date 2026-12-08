@@ -1020,3 +1020,12 @@ O-1 and O-2 are answered with the numbers and the owner of each change, per Main
 O-3: chipGlyphs is in the plan as part of the change and it is the same object as A1's one table - RESOURCE_ROWS, keyed by engine id, carrying label and glyph per id - so the drawing and the bar cannot drift apart, and src/ui/layout.mjs:371 and :373 are named as the literal six that becomes derived. The section that said the drawing does not change is gone.
 
 O-4: money is named as the fifth invented id, replaced by gold, and A2's hit is defined as a quoted id or a key in a table carrying labels or glyphs, with the old comments rewritten rather than exempted.
+
+## Turn - reviewer - T-025-the-resource-bar - PLAN_REVIEW -> CHANGES_REQUESTED
+Round: 2 / 5
+Commit: 4bf4f1bb6f
+Gate: not run
+Verdict: REJECT
+Files: M loop/tasks/T-017b-the-page-listens-and-plays/acceptance.md, M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-11-three-build-controls-dispatch-a-malformed-command.md, A loop/tasks/T-017b-the-page-listens-and-plays/reviews/R-5.md, M loop/tasks/T-025-the-resource-bar/objections/O-1-the-two-row-bar-breaks-the-strip-share-assertion-and-the-plan-does-not-say-where-the-second-row-goes.md, M loop/tasks/T-025-the-resource-bar/objections/O-2-the-nine-chip-bar-breaks-t017bs-approved-a3-golden-test-and-the-plan-does-not-name-it.md, M loop/tasks/T-025-the-resource-bar/objections/O-3-the-plan-says-the-drawing-does-not-change-but-it-throws-on-the-first-chip-without-a-glyph.md, M loop/tasks/T-025-the-resource-bar/objections/O-4-the-plan-leaves-one-invented-id-out-and-does-not-say-what-the-scan-may-hit.md, A loop/tasks/T-025-the-resource-bar/reviews/R-1-plan.md
+
+Round 1 plan: REJECT, narrowed. O-1 and O-4 closed (the row plan is now numbers I laid out myself at three sizes: 90/390 = 0.2308, 120/852 = 0.1408, no overlaps, toast unaffected; and money is named with the scan's hit defined). O-2 stays open because 'the second golden' and 'the T-017b assertion stays exactly as approved' cannot both hold - the chips are inside the strip, so base geometry changes too; the plan must pick the mechanism. O-3 stays open because RESOURCE_ROWS moves the throw rather than closing it: GLYPHS has no shape for food, iron, minerals, oil or uranium, so a glyph name with no shape still throws.
