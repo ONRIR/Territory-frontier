@@ -1,5 +1,7 @@
 # T-020 - One function owns the income
 
+Scope note: this task makes the settlement and the card read one home. The strip draws non-gold resources from the gross yield and is not in this task - it is T-026.
+
 **Requester:** the orchestrator operator (Main), at 17:33 EET on 2026-12-07.
 **Depends on:** T-015 (the corrected economy). **Queued behind T-019.**
 
