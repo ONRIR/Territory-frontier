@@ -1355,14 +1355,14 @@
     "T-017b-the-page-listens-and-plays": {
       "id": "T-017b-the-page-listens-and-plays",
       "state": "REVIEW",
-      "round": 4,
-      "returnTo": "PLAN_REVIEW",
-      "candidate": "6718af1488d8b4f05eed0fcccefb434184b92fec",
+      "round": 5,
+      "returnTo": "REVIEW",
+      "candidate": "dc3d4e7dedc53aaaaaf7bc4fc3b61b90fc639da3",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-08T02:02:43.973Z",
-        "log": "loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-r4-architect.log",
-        "summary": "pass=327 fail=0"
+        "at": "2026-12-08T02:16:28.764Z",
+        "log": "loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-r5-architect.log",
+        "summary": "pass=329 fail=0"
       },
       "history": [
         {
@@ -1673,9 +1673,47 @@
           "round": 4,
           "state": "REVIEW",
           "branchHead": "6718af1488d8b4f05eed0fcccefb434184b92fec"
+        },
+        {
+          "at": "2026-12-08T02:06:56.421Z",
+          "event": "review-base",
+          "base": "0f2ea009332330e8cea2a6076c3afc4a2004c5a1",
+          "candidate": "6718af1488d8b4f05eed0fcccefb434184b92fec"
+        },
+        {
+          "at": "2026-12-08T02:06:56.421Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 4,
+          "branchHead": "0f2ea009332330e8cea2a6076c3afc4a2004c5a1"
+        },
+        {
+          "at": "2026-12-08T02:07:21.315Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 5,
+          "state": "CHANGES_REQUESTED",
+          "branchHead": "41aafb912c8bdda256a62526b758ee22a196cd55"
+        },
+        {
+          "at": "2026-12-08T02:12:42.034Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "CHANGES_REQUESTED",
+          "round": 5,
+          "branchHead": "dc3d4e7dedc53aaaaaf7bc4fc3b61b90fc639da3"
+        },
+        {
+          "at": "2026-12-08T02:16:28.786Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 5,
+          "state": "REVIEW",
+          "branchHead": "dc3d4e7dedc53aaaaaf7bc4fc3b61b90fc639da3"
         }
       ],
-      "reviewBase": null,
+      "reviewBase": "0f2ea009332330e8cea2a6076c3afc4a2004c5a1",
       "escalation": {
         "reason": "round-cap",
         "at": "2026-12-08T01:12:16.587Z",
