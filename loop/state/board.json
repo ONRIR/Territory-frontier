@@ -2084,10 +2084,10 @@
     },
     "T-020b-the-mutation-recipe-names-its-failure": {
       "id": "T-020b-the-mutation-recipe-names-its-failure",
-      "state": "PLAN",
+      "state": "PLAN_REVIEW",
       "round": 0,
       "returnTo": null,
-      "candidate": null,
+      "candidate": "84e5b6194bcf30fd75eb347a2a37f9eafbfa0f7b",
       "gate": null,
       "history": [
         {
