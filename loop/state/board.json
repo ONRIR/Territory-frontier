@@ -1359,10 +1359,10 @@
       "returnTo": "REVIEW",
       "candidate": "dc3d4e7dedc53aaaaaf7bc4fc3b61b90fc639da3",
       "gate": {
-        "status": "PASS",
-        "at": "2026-12-08T03:18:21.135Z",
-        "log": "loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-manual-2026-12-08T03-16-38-980Z.log",
-        "summary": "pass=329 fail=0"
+        "status": "FAIL",
+        "at": "2026-12-08T03:23:02.912Z",
+        "log": "loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-r5-architect.log",
+        "summary": "pass=335 fail=4"
       },
       "history": [
         {
