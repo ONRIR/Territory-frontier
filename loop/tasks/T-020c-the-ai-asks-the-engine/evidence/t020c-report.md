@@ -51,7 +51,7 @@ performance number taken on a broken build.
 
 The golden was computed at the parent commit, in this worktree, before any edit, and committed in the evidence directory
 rather than regenerated afterwards. Every mutation in the log is quoted with its failing test and its numbers, including the
-one that stayed green. The bench harness is committed (`scripts/bench/bench-t020c.mjs`), so every row can be re-run; the
+one that stayed green. The bench harness is committed (`loop/tasks/T-020c-the-ai-asks-the-engine/evidence/bench-t020c.mjs`), so every row can be re-run; the
 raw per-rep lines are committed beside it. The machine and its speed relative to the box the 2026-12-07 baseline was taken on
 are stated, and the recorded numbers are never folded into a same-box ratio.
 

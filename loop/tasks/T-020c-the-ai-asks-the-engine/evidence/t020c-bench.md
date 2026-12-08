@@ -20,6 +20,9 @@ comparison and the recorded numbers are quoted separately, never mixed into a ra
 
 ## The table, same box, ten reps each side
 
+Every figure in the table is the median of the ten reps - the mean of the two middle values - decision in seconds, apply and
+draw in milliseconds. The harness computes the same statistic, so a re-run prints the table's numbers.
+
 | cells | owned/nation | commands accepted | decision s parent | decision s candidate | ratio | apply ms parent -> candidate | draw ms parent -> candidate |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 432 | 113/113 | 84/84 | 0.899 | 0.166 | 5.4x | 6.7 -> 7.2 | 1.5 -> 3.2 |

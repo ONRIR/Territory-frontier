@@ -1,0 +1,9 @@
+parent 432 pair n=10 0.899s
+parent 4096 pair n=10 27.403s
+parent 8000 pair n=10 68.540s
+parent 16000 p1 n=10 99.694s
+candidate 432 pair n=10 0.166s
+candidate 4096 pair n=10 3.794s
+candidate 8000 pair n=10 12.325s
+candidate 16000 pair n=10 26.602s
+candidate 16000 p1 n=10 9.527s
