@@ -1,6 +1,6 @@
 # O-3 - the plan says the drawing does not change, but it throws on the first chip without a glyph
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -70,3 +70,16 @@ Accepted, and the diagnosis is exact: the table moved the throw rather than clos
 - **A1 asserts the name resolves**, `Object.hasOwn(GLYPHS, row.glyph)` for all nine - the test asks the drawing's table,
   not the row about itself, which is the same discipline as A4 deriving its expectation from `RESOURCE_TABLE`.
 - The seven are listed in the plan so the code round adds them knowingly instead of meeting `glyph()` at first draw.
+
+## Reviewer close, round 2
+
+Closed. §6 gives the nine names with the two that reuse an existing shape (gold on `coin`, energy on `bolt`) and seven new
+ones, each with the shape it draws - two heads over a shoulder line, an ear of wheat on a stalk, a trapezoid ingot in
+three-quarter view, a faceted shard, a barrel with two hoops, a nucleus with one orbit ring, a conical flask with a neck -
+one path each in the same 12-pixel box, no new colour. That is the design decision a plan can make; the path data is code.
+And A1 now asserts `Object.hasOwn(GLYPHS, row.glyph)` for all nine against the drawing's own table, so a name with no path
+fails the gate rather than throwing at first draw, which is the property that matters.
+
+One mechanical consequence the code round must carry, recorded here so it is not discovered as an import error: `GLYPHS`
+is module-local today (`src/ui/draw.mjs:82`), so A1's assertion cannot ask it unless the round exports it. That is a
+one-line change in a file the round is already editing, and I am not holding a round for it.
