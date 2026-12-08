@@ -238,7 +238,7 @@
       "commit": "the commit that carries this entry",
       "approvedBy": "Main, in conversation, on the owner's delegation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 15:46 EET",
-      "note": "A1's second sentence could not be met: every step advances the turn (T-011's A2), so 'byte-identical to the one before it' is impossible and the test was stripping the turn before comparing (O-13). Main asked the owner to confirm a replacement and the owner delegated the wording to the engineer ('اسأل المهندس') at 15:46. Main's instruction is to decide the clause, land it, and record the decision with the delegation attributed. The clause now reads 'the command is refused, nothing is placed, and the drawn screen is unchanged apart from the turn the step advances'. D-007 records the wording, the delegation and the reason. The A1 box is left unticked for the reviewer, whose act a tick is."
+      "note": "A1's second sentence could not be met: every step advances the turn (T-011's A2), so 'byte-identical to the one before it' is impossible and the test was stripping the turn before comparing (O-13). Main asked the owner to confirm a replacement and the owner delegated the wording to the engineer ('\u0627\u0633\u0623\u0644 \u0627\u0644\u0645\u0647\u0646\u062f\u0633') at 15:46. Main's instruction is to decide the clause, land it, and record the decision with the delegation attributed. The clause now reads 'the command is refused, nothing is placed, and the drawn screen is unchanged apart from the turn the step advances'. D-007 records the wording, the delegation and the reason. The A1 box is left unticked for the reviewer, whose act a tick is."
     },
     {
       "id": "A-018",
@@ -1362,6 +1362,19 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 02:43 EET",
       "note": "Main at 02:43 EET on 2026-12-08: land the reviewer's one-line re-baseline of tests/adversarial/hud-screen.test.mjs on main under his authority, as a cherry-pick of the reviewer's own commit a16bd6f on agent/reviewer, not as a merge of that branch. The change is the reviewer's, not the architect's: the MOCKUP table in that file types the strip's height share from task.md as the mockup's 7.7%, and D-001's taller strip makes the strip 60 pixels at 844x390 - 0.1538 - so the assertion, which allows three points of slack, could not pass at the tip the code round submits. A5 as amended at A-093 permits the send control's row in the action strip and the space it takes from the rail and the map frame, so the mockup's 7.7% predates the criterion that now governs; the reviewer re-baselined that one entry to 0.1538 with the tolerance unchanged and every other share untouched (the rail is width-only, and the leaderboard, card, minimap, toast and action bar do not move), and recorded the change and its reason in reviews/R-4-plan.md, which travels in this commit with it. Landed by cherry-pick rather than by merging agent/reviewer so that tests/adversarial does not enter the architect's candidate diff, which the path gate would refuse. The architect did not author and did not edit that file. Main's window: main is red on that single assertion between this commit and the architect's strip landing, and the architect's gate run at its tip is the one that counts - it must be green with the strip at 60 pixels, and the re-baselined assertion must still fail if the strip grows for any reason other than the send control's row."
+    },
+    {
+      "id": "A-095",
+      "kind": "repository-change",
+      "date": "2026-12-08",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "loop/config.json",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 03:12 EET",
+      "note": "Main at 03:12 EET on 2026-12-08, deciding the T-017b round-4 escalation: send the task back to CHANGES_REQUESTED with an O-10-only instruction and raise the run's round cap from 4 to 5 so round 5 can run. Raised here as a repository change under his authority, in its own orchestrator commit, with no src/ or tests/ in it."
     }
   ]
 }

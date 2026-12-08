@@ -1354,15 +1354,15 @@
     },
     "T-017b-the-page-listens-and-plays": {
       "id": "T-017b-the-page-listens-and-plays",
-      "state": "IMPLEMENTING",
+      "state": "CHANGES_REQUESTED",
       "round": 4,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "84f7b993d7abfee3bef46a074e3a2b852164daed",
+      "candidate": "44f3dba11dfced01b7316bc259d8ca6794f274f7",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T20:32:11.746Z",
-        "log": "loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-r0-architect.log",
-        "summary": "pass=297 fail=0"
+        "at": "2026-12-08T01:04:35.062Z",
+        "log": "loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-r4-architect.log",
+        "summary": "pass=317 fail=0"
       },
       "history": [
         {
@@ -1567,9 +1567,42 @@
           "state": "IMPLEMENTING",
           "round": 4,
           "branchHead": "f3ebb9612cbc7523d48a9055ad5c14fb7e9139a8"
+        },
+        {
+          "at": "2026-12-08T01:04:35.080Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 4,
+          "state": "REVIEW",
+          "branchHead": "44f3dba11dfced01b7316bc259d8ca6794f274f7"
+        },
+        {
+          "at": "2026-12-08T01:08:11.343Z",
+          "event": "review-base",
+          "base": "9023a22c7a3df114d52910cffef546382fa15147",
+          "candidate": "44f3dba11dfced01b7316bc259d8ca6794f274f7"
+        },
+        {
+          "at": "2026-12-08T01:08:11.348Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 4,
+          "branchHead": "9023a22c7a3df114d52910cffef546382fa15147"
+        },
+        {
+          "at": "2026-12-08T01:12:55.701Z",
+          "event": "human-resolve",
+          "decision": "CHANGES_REQUESTED",
+          "note": "O-10 only: carry the refused outcome from viewport.mjs press() into the toast band and assert it from a dispatched press through the listener, not by calling screen.press directly. Nothing else changes; A3's golden must stay byte-identical. A2, A6 and A7 are out of scope for this round."
         }
       ],
-      "reviewBase": null
+      "reviewBase": "9023a22c7a3df114d52910cffef546382fa15147",
+      "escalation": {
+        "reason": "round-cap",
+        "at": "2026-12-08T01:12:16.587Z",
+        "round": 4
+      }
     },
     "T-021-the-feel-of-the-two-games": {
       "id": "T-021-the-feel-of-the-two-games",
