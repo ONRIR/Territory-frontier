@@ -1354,7 +1354,7 @@
     },
     "T-017b-the-page-listens-and-plays": {
       "id": "T-017b-the-page-listens-and-plays",
-      "state": "REVIEW",
+      "state": "ESCALATED",
       "round": 4,
       "returnTo": "PLAN_REVIEW",
       "candidate": "44f3dba11dfced01b7316bc259d8ca6794f274f7",
@@ -1591,7 +1591,12 @@
           "branchHead": "9023a22c7a3df114d52910cffef546382fa15147"
         }
       ],
-      "reviewBase": "9023a22c7a3df114d52910cffef546382fa15147"
+      "reviewBase": "9023a22c7a3df114d52910cffef546382fa15147",
+      "escalation": {
+        "reason": "round-cap",
+        "at": "2026-12-08T01:12:16.587Z",
+        "round": 4
+      }
     },
     "T-021-the-feel-of-the-two-games": {
       "id": "T-021-the-feel-of-the-two-games",

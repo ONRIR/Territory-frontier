@@ -899,3 +899,9 @@ strip-share re-baseline reached main under Main's authority at A-094, and this b
 Not done, and named rather than implied: the renders. `agents/muse/evidence/t017a-renders.sh` needs a headless Chrome and
 I have not run it for this round, so there are no before-and-after pictures of a press at the three sizes yet. Everything
 else the plan promised as evidence is in the tree.
+
+## Turn - reviewer - T-017b-the-page-listens-and-plays - round 4 -> ESCALATED
+Round cap reached. Open objections:
+- loop/tasks/T-017b-the-page-listens-and-plays/objections/O-10-the-refusal-is-never-drawn.md: the approved plan's item 6 says the round "presses on an unaffordable count and asserts the refusal the engine returns is drawn, because a control that sends an exact count can be refused and the page has to show it", and A2 and A6 both require a refused command to report the refusal; the page draws nothing for it, so the only way the round's tests reach the refusal is by calling `screen.press(command)` directly, which is the pattern this round's own plan forbids.
+
+Escalated to the human. Nothing merged.
