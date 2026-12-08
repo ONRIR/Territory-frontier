@@ -1595,6 +1595,14 @@
           "event": "human-resolve",
           "decision": "CHANGES_REQUESTED",
           "note": "O-10 only: carry the refused outcome from viewport.mjs press() into the toast band and assert it from a dispatched press through the listener, not by calling screen.press directly. Nothing else changes; A3's golden must stay byte-identical. A2, A6 and A7 are out of scope for this round."
+        },
+        {
+          "at": "2026-12-08T01:13:27.443Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "CHANGES_REQUESTED",
+          "round": 4,
+          "branchHead": "55dde4af5768c961eb04922b99e103d20330451f"
         }
       ],
       "reviewBase": "9023a22c7a3df114d52910cffef546382fa15147",
