@@ -1354,15 +1354,15 @@
     },
     "T-017b-the-page-listens-and-plays": {
       "id": "T-017b-the-page-listens-and-plays",
-      "state": "IMPLEMENTING",
-      "round": 4,
-      "returnTo": "PLAN_REVIEW",
-      "candidate": "7e2995ec392a3ab0233d1bac1d0b56abb0cac71c",
+      "state": "CHANGES_REQUESTED",
+      "round": 5,
+      "returnTo": "REVIEW",
+      "candidate": "6718af1488d8b4f05eed0fcccefb434184b92fec",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-08T01:04:35.062Z",
+        "at": "2026-12-08T02:02:43.973Z",
         "log": "loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-r4-architect.log",
-        "summary": "pass=317 fail=0"
+        "summary": "pass=327 fail=0"
       },
       "history": [
         {
@@ -1657,9 +1657,47 @@
           "state": "IMPLEMENTING",
           "round": 4,
           "branchHead": "0b2799f804d802fd5ac6dab9b5c97c9f34a51d1b"
+        },
+        {
+          "at": "2026-12-08T01:59:04.257Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "IMPLEMENTING",
+          "round": 4,
+          "branchHead": "6718af1488d8b4f05eed0fcccefb434184b92fec"
+        },
+        {
+          "at": "2026-12-08T02:02:43.995Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 4,
+          "state": "REVIEW",
+          "branchHead": "6718af1488d8b4f05eed0fcccefb434184b92fec"
+        },
+        {
+          "at": "2026-12-08T02:06:56.421Z",
+          "event": "review-base",
+          "base": "0f2ea009332330e8cea2a6076c3afc4a2004c5a1",
+          "candidate": "6718af1488d8b4f05eed0fcccefb434184b92fec"
+        },
+        {
+          "at": "2026-12-08T02:06:56.421Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 4,
+          "branchHead": "0f2ea009332330e8cea2a6076c3afc4a2004c5a1"
+        },
+        {
+          "at": "2026-12-08T02:07:21.315Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 5,
+          "state": "CHANGES_REQUESTED",
+          "branchHead": "41aafb912c8bdda256a62526b758ee22a196cd55"
         }
       ],
-      "reviewBase": null,
+      "reviewBase": "0f2ea009332330e8cea2a6076c3afc4a2004c5a1",
       "escalation": {
         "reason": "round-cap",
         "at": "2026-12-08T01:12:16.587Z",

@@ -934,3 +934,30 @@ Verdict: APPROVE
 Files: M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-10-the-refusal-is-never-drawn.md, A loop/tasks/T-017b-the-page-listens-and-plays/reviews/R-4b-plan.md, A tests/adversarial/t017b-press-parity.test.mjs
 
 APPROVE the round-5 plan for O-10 at 7e2995e. The fix is in the toast band, the assertions are dispatched presses that read the SVG and take the reason from the engine first, the band must not stick, and the one rewritten T-016 assertion keeps the strong form (byte-identical outside the toast, exactly one printed turn fewer, that one the toast's own). Verified myself: gate 318 pass 0 fail at the candidate; a press on an unaffordable build draws REFUSED and the engine's reason inside the toast box at 844x390 and 360x800, rendered and inspected; removing the listener turns 8 of 11 press tests red; the panel hex to magenta turns the A3 golden red and leaves palette.test.mjs green. My own adversarial refusal test fired on the new behaviour as it should, so I re-baselined it to describe the drawn refusal - green at the candidate, red with the notice removed. O-10 is closed. Code round's bar unchanged: the gate at the submitted tip, the golden from 13cdbbe's own source, both mutations red, the five fields and nothing else at three sizes, A7 still empty.
+
+## Turn - architect - T-017b-the-page-listens-and-plays - IMPLEMENTING -> REVIEW
+Round: 4 / 5
+Commit: 6718af1488
+Gate: PASS pass=327 fail=0 (loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-r4-architect.log)
+Files: A agents/muse/evidence/t017b-toast-fit.mjs, A agents/muse/evidence/t017b-toast-fit.out.txt, M demo/build.mjs, M demo/index.html, M src/ui/draw.mjs, A src/ui/text-width.mjs, M tests/unit/screen-press.test.mjs, A tests/unit/text-width.test.mjs
+
+Round 5 carries the O-10 fix the reviewer approved plus the one thing Main asked for after measuring it.
+
+The measurement first, because it decided the work: the toast's detail box at 360x800 is 168 pixels wide at size 8 (panel 180, 6px padding, read from layoutHud), and five of the engine's own page-reachable refusal strings are wider than that - the widest, the settlement shortfall "p1 cannot pay 3 more gold, 2 more food, 1 more wood", measures 219.22px by Chrome's own text metrics. The SVG does not clip, so those lines drew out of the panel and over the minimap's edge.
+
+The fix, as Main decided: a line that does not fit is cut at a word boundary with an ellipsis, using a measured width model and not a character count. src/ui/text-width.mjs carries the advance width of every printable ASCII character, measured by Chrome at 8 pixels in the page's own font stack, and widthOf/fitText on top of it; draw.mjs routes the toast's two lines through fitText. A line that already fits is returned identical, not rebuilt, so A3's golden is byte-for-byte what it was (170671 bytes, fnv c2cda733749c2b83, base geometry identical, toast group identical) and the toast's own TURN line is untouched. The engine's reason is never changed: only the drawn line is cut, and refused[0].reason still carries the whole string.
+
+Evidence in agents/muse/evidence/t017b-toast-fit.mjs and .out.txt: 5 of 10 reasons were wider than the box before the cut, 0 are wider after, 0 lines that already fitted were changed, and Chrome's own measurement of the five drawn lines is 138.53 to 155.62 pixels inside the 168-pixel box. The widest now reads "p1 cannot pay 3 more gold, 2 more...".
+
+Gate at this tip: 327 tests, 327 pass, 0 fail. The five new tests are tests/unit/text-width.test.mjs and the drawn-refusal case in tests/unit/screen-press.test.mjs.
+
+Also in the round: the demo page rebuild now inlines ui/text-width.mjs (demo/build.mjs), which the page tests caught when it was missing. O-10 is RESOLVED in its own file by the reviewer. A7 is untouched and belongs to T-025.
+
+## Turn - reviewer - T-017b-the-page-listens-and-plays - REVIEW -> CHANGES_REQUESTED
+Round: 5 / 5
+Commit: 41aafb912c
+Gate: last gate: PASS pass=327 fail=0
+Verdict: REJECT
+Files: M loop/tasks/T-017b-the-page-listens-and-plays/acceptance.md, A loop/tasks/T-017b-the-page-listens-and-plays/reviews/R-4c.md
+
+REJECT at round 4 on O-11 only. The candidate's tree is ecda2e9's: gate 327 pass 0 fail, the A3 golden still the base commit's own drawing (170671 bytes, drawn from 13cdbbe), the five fields and nothing else at three sizes, both mutations red, and O-10 verified closed - a refused press draws REFUSED and the engine's own reason inside the toast box at 844x390 and 360x800, rendered and inspected, and Main's 03:54 truncation keeps the widest reason inside the band. O-11 open: build-port, build-defense-post and build-missile-silo dispatch building names the engine does not have, so pressing PORT draws malformed: port is not one of the twelve building types at the player, and the CONTROL_LIST docstring's claim that D-001's test covers every control's validateCommand is false - no such test exists. Main has ruled: PORT builds a harbour, the other two go inert, and the missing test lands with the fix. A1, A3, A4, A5 and A6 ticked; A2 short on its build clause only; A7 still blocked on T-025 at PLAN.
