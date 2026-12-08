@@ -2618,7 +2618,7 @@
     },
     "T-020c-the-ai-asks-the-engine": {
       "id": "T-020c-the-ai-asks-the-engine",
-      "state": "IMPLEMENTING",
+      "state": "REVIEW",
       "round": 0,
       "returnTo": null,
       "history": [
@@ -2652,8 +2652,14 @@
           "branchHead": "be44d68e5e77f7f1f26b658ccd96b47c0a59ba97"
         }
       ],
-      "candidate": "7243e338798348a4218d66de3fef16adf62f7048",
-      "reviewBase": null
+      "candidate": "d3c4a01ef6cb1751f8d58043c1e695aeb1df9dc3",
+      "reviewBase": null,
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-08T08:24:02.248Z",
+        "log": "loop/tasks/T-020c-the-ai-asks-the-engine/gate/gate-r0-architect.log",
+        "summary": "pass=377 fail=0"
+      }
     },
     "T-026-the-strip-draws-its-income": {
       "id": "T-026-the-strip-draws-its-income",
