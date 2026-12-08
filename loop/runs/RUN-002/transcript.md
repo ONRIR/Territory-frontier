@@ -1930,3 +1930,22 @@ Fixed since the pre-read: the four timings are the committed run's own numbers -
 Measured today, and the drift from the design document's revision 3 is stated in the plan: 34 source modules, 76 test files, 43 importing a touched module, 33 that must pass unchanged, 8 files referencing the tick or the settlement, 14 criteria re-baselined of 45 in the 8 files that own them, 11 modules touched (9 existing, 2 new) plus demo/build.mjs. The match: 1970 orders, 49.25 a step, 1190 stack observations, largest stack 95. The shares: 591 of 1190 stacks would send nothing at 25% without the floor of one. The clock: 372.08 gold a step, 12.40 a second, 21.1 gold (4.3%) lost if the remainder is dropped. The drawing: 201,333 bytes at 393x852.
 
 The plan asks for two things and no more: Main's word in the record, and the owner's sight of the cost in section 5. Nothing under src/ moves until both are there.
+
+## Turn - reviewer - T-021-the-feel-of-the-two-games - PLAN_REVIEW -> IMPLEMENTING
+Round: 0 / 8
+Commit: 5af862abb4
+Gate: n/a (plan stage)
+Verdict: APPROVE
+Files: M loop/handover/reviewer-2026-12-08.md, M loop/tasks/T-021-the-feel-of-the-two-games/acceptance.md, A loop/tasks/T-021-the-feel-of-the-two-games/reviews/R-0-plan.md
+
+APPROVE T-021's plan at 0ba7fd2550. 5/5 ticked. reviews/R-0-plan.md at 5af862abb4.
+
+Approval of the plan is not approval to build: no src or tests file moves in this round, the plan asks for Main's word in the record and the owner's sight of the cost before any source file moves, and that is how I read it. My approval is of the document.
+
+Every count in section 3 re-run at this tree: 34 source modules, 2745 lines in src/core, 6429 in all of src, 76 test files, 43 that import a touched module, 8 that reference the tick or the step, and the criteria script's 14 of 45 in 8 files with the same fourteen names the plan lists, task by task and letter by letter. The script fails if a name is missing from its file, so the names exist rather than merely agreeing.
+
+Seven call sites checked line by line and all right: simulation.mjs:112 is export function step, :82 the end-step branch, army.mjs:149 move, snapshot.mjs:199 the army total, commands.mjs:64-71 the count validation, match.mjs:104 the harness loop with STEP_LIMIT at :20, ai.mjs:135 decide. Two were wrong when the plan first reached me and were corrected before submission, which is recorded in the review.
+
+The demonstration is real and I ran it: 1970 orders, 29/49.25/94 a step, 2 settlements a step, 1190 stack observations with the largest 95, 400 land tiles with 150/250 at the end, a 201,333 byte SVG at 393x852 and 201,277 at 844x390, 77 text elements, p1's 83 men in 20 stacks at tick 12 and none of them drawn. The share table is the script's own output. The four timings are the committed run's and the plan says so; my own slower run of the same script is named beside them and changes none of the conclusions.
+
+The plan keeps interception out of this arc, leaves terrain from march speed out, leaves the server question open with both sides, and puts the phone's performance and the feel where they belong - stage 6 and the owner's eyes. Nothing in it claims more than it measured.
