@@ -202,6 +202,14 @@ function selectedFor({ map, ownership, playerId, playerIds, totals, ledger, buil
     // show the army's share of it from there.
     armyUpkeep: armyUpkeep(units, playerId),
     armyHere: UNIT_TYPE_NAMES.map((type) => ({ type, count: tile ? countAt(units, playerId, tile, type) : 0 })),
+    // T-025's A8: the nation's army by type, from `recordsOf` - the same records the total above sums, split by type, so
+    // the card cannot print a total its own breakdown contradicts. `armyHere` above is the same question asked of the
+    // selected tile; the card draws the nation's own army, because a card that shows zeroes whenever no tile is
+    // selected is a card that reports nothing.
+    armyByType: UNIT_TYPE_NAMES.map((type) => ({
+      type,
+      count: recordsOf(units, playerId).filter((record) => record.type === type).reduce((sum, record) => sum + record.count, 0),
+    })),
     upkeep: goldUpkeep,
     treasury: ledger.balanceOf(playerId),
     // T-014's A1: the card names the building standing on the selected tile, when there is one, so a build

@@ -25,8 +25,9 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { DEMO, demoState, demoScreen } from '../../src/ui/screen.mjs';
-import { STRIP, layoutHud } from '../../src/ui/layout.mjs';
+import { CARD_ARMY_ROW, STRIP, layoutHud } from '../../src/ui/layout.mjs';
 import { buildSnapshot } from '../../src/ui/snapshot.mjs';
+import { formatValue } from '../../src/ui/format.mjs';
 import { drawHud } from '../../src/ui/draw.mjs';
 import { mountScreen } from '../../src/ui/viewport.mjs';
 import { createWindowStub } from './helpers/dom.mjs';
@@ -87,7 +88,7 @@ test('A3: with the five fields back at their base values the current code draws 
   assert.equal(base, GOLDEN, 'the drawing at base geometry is not the base commit\'s drawing, so something outside the strip moved');
 });
 
-test('A3: the shipped drawing differs from the base drawing only in the strip, the rail and the leaderboard', () => {
+test('A3: the shipped drawing differs from the base drawing only in the strip, the rail, the leaderboard and the card\'s army row', () => {
   const base = demoScreen({ state: demoState(), viewport: VIEWPORT, strip: STRIP.base, resources: SIX_CHIP_ROWS }).svg;
   const now = demoScreen({ state: demoState(), viewport: VIEWPORT }).svg;
   assert.notEqual(now, base, 'the taller strip and the send control changed nothing, so this test proves nothing');
@@ -96,10 +97,31 @@ test('A3: the shipped drawing differs from the base drawing only in the strip, t
   const nowGroups = groupsOf(now);
   assert.deepEqual([...nowGroups.keys()], [...baseGroups.keys()], 'the drawing gained or lost a panel');
 
-  // Everything A3 does not name is byte-identical: the card, the action bar, the minimap, the toast and the map.
-  for (const name of ['card', 'actionBar', 'minimap', 'toast']) {
+  // Everything A3 does not name is byte-identical: the action bar, the minimap, the toast and the map.
+  for (const name of ['actionBar', 'minimap', 'toast']) {
     assert.equal(nowGroups.get(name), baseGroups.get(name), `the ${name} panel moved or changed`);
   }
+
+  // T-025 A8 (Main's 05:10 ruling on 2026-12-08, Option 1a): the card gains exactly one 14-pixel row for the army's own
+  // gold and the count per unit type, growing upward from the bottom edge, and the rail below it pays the row. The card's
+  // buttons therefore move down by exactly that row, which is why this is asserted by number and by text rather than
+  // byte for byte: the panel's own two numbers, and the two strings the row adds and nothing else.
+  const baseCard = baseGroups.get('card').split('\n');
+  const nowCard = nowGroups.get('card').split('\n');
+  assert.equal(Number(attributeOf(nowCard[0], 'height')), Number(attributeOf(baseCard[0], 'height')) + CARD_ARMY_ROW,
+    'the card did not grow by exactly the army row');
+  assert.equal(Number(attributeOf(nowCard[0], 'y')), Number(attributeOf(baseCard[0], 'y')) - CARD_ARMY_ROW,
+    'the card did not grow upward from the bottom edge');
+  const demoSnapshot = buildSnapshot({ state: demoState() });
+  const addedTexts = textsOf(nowGroups.get('card')).filter((content) => !textsOf(baseGroups.get('card')).includes(content));
+  assert.deepEqual(addedTexts, ['ARMY COST'],
+    `the card gained ${JSON.stringify(addedTexts)}, not just the army row's label`);
+  const armyCost = nowCard.filter((line) => line.includes('data-value-for="armyCost"'));
+  assert.equal(armyCost.length, 1, `the card draws ${armyCost.length} army-cost values, not one`);
+  assert.ok(armyCost[0].includes(`>${formatValue(demoSnapshot.selected.armyUpkeep)}<`),
+    'the card\'s army cost is not the army\'s own gold');
+  assert.ok(!nowCard.some((line) => line.includes('data-army-type=')),
+    'the demo state has no units, so the card drew a per-type count that is not there');
   assert.equal(groupsOf(now).size, 8, 'the drawing does not carry seven panels and the map band');
 
   // The strip: the panel is 30 pixels taller and the send control adds exactly its own three elements.
@@ -145,7 +167,10 @@ test('A3: the shipped drawing differs from the base drawing only in the strip, t
   const baseRailPanel = baseRail.split('\n')[0];
   const nowRailPanel = nowRail.split('\n')[0];
   assert.equal(Number(attributeOf(nowRailPanel, 'y')), Number(attributeOf(baseRailPanel, 'y')) + stripDelta, 'the rail did not move down by the strip\'s new rows');
-  assert.equal(Number(attributeOf(nowRailPanel, 'height')), Number(attributeOf(baseRailPanel, 'height')) - stripDelta, 'the rail did not give up exactly the strip\'s new rows');
+  // T-025 A8: the rail hangs from the strip and ends at the card's top edge, so it gives up the strip's growth and the
+  // card's army row - and nothing else.
+  assert.equal(Number(attributeOf(nowRailPanel, 'height')), Number(attributeOf(baseRailPanel, 'height')) - stripDelta - CARD_ARMY_ROW,
+    'the rail did not give up exactly the strip\'s new rows and the card\'s army row');
 
   // The leaderboard: the same elements and the same words, lower by the same amount, the same height.
   const baseBoard = baseGroups.get('leaderboard');

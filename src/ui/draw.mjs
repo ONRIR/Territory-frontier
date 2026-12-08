@@ -256,6 +256,28 @@ function drawCard({ hud, snapshot }) {
     army: formatValue(selected.army),
     upkeep: formatValue(selected.upkeep),
   };
+  // T-025's A8: the army's own gold, from `armyUpkeep`, and the count per unit type - not `nationUpkeep`, which
+  // returns one combined number with no split. Drawn from the card's own boxes so the band cannot leave the panel.
+  // The base geometry is the base commit's card and has no army row (`layoutCard`'s `armyRow`), so the drawing asks.
+  if (card.army) {
+  out.push(text('ARMY COST', card.army.cost.label, { size: 8, fill: DIM, attrs: 'data-field="armyCost"' }));
+  out.push(text(formatValue(selected.armyUpkeep), card.army.cost.value, { size: 9, weight: 700, attrs: 'data-value-for="armyCost"' }));
+  // The band lists the types the nation actually has, in the engine's order, and says how many it left out rather than
+  // drawing four zeroes. `selected.armyByType` is the whole army by type, from the same records the ARMY total sums.
+  const held = selected.armyByType.filter((entry) => entry.count > 0);
+  const shown = held.slice(0, card.army.types.length);
+  const rest = held.length - shown.length;
+  card.army.types.forEach((cell, index) => {
+    const entry = shown[index];
+    if (index === card.army.types.length - 1 && rest > 0) {
+      out.push(text(`+${rest}`, { ...cell.labelBox, x: cell.labelBox.x, w: cell.labelBox.w + 8 }, { size: 8, fill: DIM, attrs: 'data-army-more="1"' }));
+      return;
+    }
+    if (!entry) return;
+    out.push(text(String(entry.type).toUpperCase().slice(0, 3), cell.labelBox, { size: 8, fill: DIM, attrs: `data-army-label="${esc(entry.type)}"` }));
+    out.push(text(formatValue(entry.count), cell.valueBox, { size: 8, weight: 700, attrs: `data-army-type="${esc(entry.type)}"` }));
+  });
+  }
   card.fields.forEach((field) => {
     out.push(text(labels[field.id], field.label, { size: field.label.size, fill: DIM, attrs: `data-field="${esc(field.id)}"` }));
     out.push(text(values[field.id], field.value, { size: field.value.size, weight: 700, attrs: `data-value-for="${esc(field.id)}"` }));

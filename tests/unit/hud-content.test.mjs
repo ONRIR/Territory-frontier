@@ -17,7 +17,7 @@ import { formatDelta, formatValue } from '../../src/ui/format.mjs';
 import {
   ACTION_ENTRIES, BUILD_BUTTONS, RAIL_BUTTONS, RESOURCE_ROWS, buildSnapshot,
 } from '../../src/ui/snapshot.mjs';
-import { DEMO, demoWorld, demoScreen } from '../../src/ui/screen.mjs';
+import { DEMO, demoState, demoWorld, demoScreen } from '../../src/ui/screen.mjs';
 
 const VIEWPORT = { width: 844, height: 390 };
 
@@ -205,4 +205,23 @@ test('A6: the card shows its four value fields and its five build buttons as dra
   assert.notEqual(withoutArmy, svg, 'the negative case did not remove anything');
   assert.throws(() => textFor(withoutArmy, (t) => t.attrs.includes('data-value-for="army"')),
     'a card drawn without its army value passed the check');
+});
+
+test('A8: the card draws the army\'s own gold and the count per unit type, both from the engine', () => {
+  // T-025 A8: the army's gold is `armyUpkeep(units, playerId)`, not `nationUpkeep`, which returns one combined number
+  // with no split; the counts are the nation's army by type. The fixture carries two types, so a panel that prints one
+  // total and calls it the breakdown cannot pass.
+  const state = demoState();
+  state.units.push({ playerId: 'p1', type: 'infantry', count: 3 }, { playerId: 'p1', type: 'tanks', count: 2 });
+  const snapshot = buildSnapshot({ state });
+  const hud = layoutHud({ viewport: VIEWPORT, resources: snapshot.resources });
+  const svg = drawHud({ hud, snapshot });
+
+  assert.equal(textFor(svg, (t) => t.attrs.includes('data-value-for="armyCost"')), formatValue(snapshot.selected.armyUpkeep),
+    'the card does not draw the army\'s own gold from armyUpkeep');
+  const drawn = [...svg.matchAll(/data-army-type="([a-z-]+)"[^>]*>([^<]*)</g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(drawn.sort(), [['infantry', '3'], ['tanks', '2']].sort(),
+    `the card draws ${JSON.stringify(drawn)} as the army by type`);
+  assert.notEqual(snapshot.selected.armyUpkeep, snapshot.selected.upkeep,
+    'the army\'s own gold and the nation\'s upkeep are the same number here, so this test proves nothing');
 });

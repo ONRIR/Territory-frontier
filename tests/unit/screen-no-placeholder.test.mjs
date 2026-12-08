@@ -16,7 +16,7 @@ import { key, neighborsOnGrid } from '../../src/core/hex.mjs';
 import {
   RESOURCES, RESOURCE_TABLE, UPKEEP, nationIncome, nationUpkeep, nationYield, stocksOf,
 } from '../../src/core/economy.mjs';
-import { recordsOf } from '../../src/core/army.mjs';
+import { armyUpkeep, recordsOf } from '../../src/core/army.mjs';
 
 const VIEWPORT = { width: 844, height: 390 };
 const texts = (svg) => [...svg.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)].map((m) => ({ attrs: m[1], content: m[2] }));
@@ -52,6 +52,7 @@ function sources(state, playerId) {
     goldIncome: income.ok ? income.income.gold : 0,
     goldUpkeep: upkeep.ok ? upkeep.upkeep.gold : 0,
     army: recordsOf(state.units, playerId).reduce((total, record) => total + record.count, 0),
+    armyUpkeep: armyUpkeep(state.units, playerId),
     turn: state.tick,
   };
 }
@@ -102,6 +103,8 @@ test('A3: every number the card and the strip draw is a value of the state the s
     ['data-value-for="incomePerTurn"', formatDelta(s.goldIncome)],
     ['data-value-for="army"', formatValue(s.army)],
     ['data-value-for="upkeep"', formatValue(s.goldUpkeep)],
+    // T-025 A8: the army's own gold, from `armyUpkeep` - not `nationUpkeep`, which is the UPKEEP field above.
+    ['data-value-for="armyCost"', formatValue(s.armyUpkeep)],
   ];
 
   // The strip's nine rows: a value each, and a delta for every row the engine does not call a stock.
@@ -111,7 +114,7 @@ test('A3: every number the card and the strip draw is a value of the state the s
     if (delta !== null) expected.push([`data-resource="${id}" data-part="delta"`, formatDelta(delta)]);
   }
 
-  assert.equal(expected.length, 22, 'the enumeration does not cover the twenty-two drawn numbers');
+  assert.equal(expected.length, 23, 'the enumeration does not cover the twenty-three drawn numbers');
   for (const [needle, value] of expected) {
     assert.equal(one(svg, needle), value, `the drawn number at ${needle} is not the state's ${value}`);
   }
@@ -123,5 +126,5 @@ test('A3: every number the card and the strip draw is a value of the state the s
     .filter((entry) => (entry.attrs.includes('data-resource=') && (entry.attrs.includes('data-part="value"') || entry.attrs.includes('data-part="delta"')))
       || entry.attrs.includes('data-value-for='))
     .map((entry) => entry.attrs.replace(/.*?(data-resource="[^"]+" data-part="(value|delta)"|data-value-for="[^"]+").*/, '$1'));
-  assert.equal(valueAttrs.length, 21, `the card and the strip draw ${valueAttrs.length} numbers, not 21`);
+  assert.equal(valueAttrs.length, 22, `the card and the strip draw ${valueAttrs.length} numbers, not 22`);
 });

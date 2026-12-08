@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
-  CONTENT_MINIMUMS, GAP, LEADERBOARD, MINIMUMS, MIN_TYPE, PAD, SHARES, leaderboardContent,
+  CARD_ARMY_ROW, CONTENT_MINIMUMS, GAP, LEADERBOARD, MINIMUMS, MIN_TYPE, PAD, SHARES, leaderboardContent,
   fittedMapRect, layoutHud, mapBands,
 } from '../../src/ui/layout.mjs';
 // T-025: the layout lays out the row set it is given, so a test that wants the shipped bar supplies its rows.
@@ -116,7 +116,10 @@ test('A2: every panel is within three percentage points of the mockup\'s share a
   assert.equal(bottom(panels.minimap), vh, 'the minimap is not anchored to the bottom');
 
   close(share(panels.card.w, vw), SHARES.card[0], 'the card width');
-  close(share(panels.card.h, vh), SHARES.card[1], 'the card height');
+  // T-025 A8: the card is its share plus the one 14-pixel row the army's figures need, and the rail below it gives the row
+  // up. The mockup's share is named as the thing this deviates from, with its reason, so the number cannot drift unseen.
+  assert.equal(panels.card.h, Math.round(SHARES.card[1] * vh) + CARD_ARMY_ROW,
+    `the card is ${panels.card.h} tall, not its ${Math.round(SHARES.card[1] * vh)}-pixel share plus the ${CARD_ARMY_ROW}-pixel army row`);
   assert.equal(panels.card.x, 0, 'the card is not anchored to the left edge');
   assert.equal(bottom(panels.card), vh, 'the card is not anchored to the bottom');
 
@@ -233,11 +236,12 @@ const T003_LANDSCAPE = {
   // T-025 adds the bar's second chip row, so the strip is 90 at 844x390, the rail and the leaderboard start 30 lower,
   // and the rail is 30 shorter. Everything else here is still T-003's own number.
   strip: { x: 0, y: 0, w: 844, h: 90 },
-  rail: { x: 0, y: 96, w: 35, h: 190 },
+  // T-025 A8: the card's army row is 14 pixels, taken from the rail's foot (Main's 05:10 ruling, Option 1a).
+  rail: { x: 0, y: 96, w: 35, h: 176 },
   leaderboard: { x: 744, y: 96, w: 100, h: 117 },
   actionBar: { x: 275, y: 356, w: 295, h: 34 },
   minimap: { x: 738, y: 337, w: 106, h: 53 },
-  card: { x: 0, y: 292, w: 186, h: 98 },
+  card: { x: 0, y: 278, w: 186, h: 112 },
   toast: { x: 675, y: 308, w: 169, h: 23 },
 };
 
@@ -249,11 +253,12 @@ const T003_PORTRAIT = {
   strip: { x: 0, y: 0, w: 390, h: 120 },
   // T-025: the strip is four rows in portrait now (120 pixels, not 90), so every panel below it starts 30 lower and
   // the rail is 30 shorter. The arrangement is T-003's; only the strip's height moved.
-  rail: { x: 0, y: 126, w: 28, h: 422 },
+  // T-025 A8: the same 14 pixels the card gains come off the rail's foot in portrait too.
+  rail: { x: 0, y: 126, w: 28, h: 408 },
   leaderboard: { x: 262, y: 126, w: 128, h: 253 },
   actionBar: { x: 35, y: 771, w: 320, h: 73 },
   minimap: { x: 250, y: 650, w: 140, h: 115 },
-  card: { x: 0, y: 554, w: 160, h: 211 },
+  card: { x: 0, y: 540, w: 160, h: 225 },
   toast: { x: 210, y: 593, w: 180, h: 51 },
 };
 
@@ -538,4 +543,23 @@ test('T-025 D-001: the banded portrait arrangement declines where it cannot hold
 
   const tall = layoutHud({ viewport: { width: 393, height: 852 }, rows: 2, mapRect: fitted({ width: 393, height: 852 }), resources: RESOURCE_ROWS });
   assert.equal(tall.arrangement, 'banded', 'at 393x852 with two nations the banded arrangement declined when it still fits');
+});
+
+test('T-025 A8: the card gains exactly the army row and the rail pays exactly it, so the map frame cannot move', () => {
+  // Main's ruling at 05:10 EET on 2026-12-08 (Option 1a): the card grows by exactly 14, the rail shrinks by exactly 14,
+  // and the map frame stays byte-identical. The three numbers are asserted here rather than described, so a later change
+  // that pays the row from somewhere else fails instead of drifting.
+  const viewport = { width: 844, height: 390 };
+  const hud = layoutHud({ viewport, resources: RESOURCE_ROWS });
+  const shareH = Math.round(SHARES.card[1] * viewport.height);
+  const railWithoutRow = (viewport.height - shareH) - GAP - (hud.strip.h + GAP);
+
+  assert.equal(hud.card.h - shareH, CARD_ARMY_ROW,
+    `the card is ${hud.card.h - shareH} pixels taller than its share, not the ${CARD_ARMY_ROW} the army row costs`);
+  assert.equal(hud.card.y + hud.card.h, viewport.height, 'the card is no longer anchored to the bottom edge');
+  assert.equal(hud.rail.y, hud.strip.h + GAP, 'the rail moved off the strip, so the row was not paid from its foot');
+  assert.equal(railWithoutRow - hud.rail.h, CARD_ARMY_ROW,
+    `the rail gave up ${railWithoutRow - hud.rail.h} pixels, not the ${CARD_ARMY_ROW} the card gained`);
+  assert.equal(hud.card.h + hud.rail.h, shareH + railWithoutRow,
+    'the card and the rail no longer share the column between them, so something else changed height as well');
 });
