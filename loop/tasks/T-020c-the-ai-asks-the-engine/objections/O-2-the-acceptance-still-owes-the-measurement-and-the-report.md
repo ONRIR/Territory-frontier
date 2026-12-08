@@ -1,10 +1,11 @@
 # O-2 - The task's own acceptance still owes the measurement and the report
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: acceptance
 Severity: major
+Closed: all six boxes it named are ticked at 809e5dcc42 - A6 and A7 on the recomputed bench in R-2, A9 on the reproduction in R-3, A10 and A11 on the task diff being ai.mjs plus its own test with no persisted format touched, A12 on A2 and A3 ticked at cc887c3ed before any report existed.
 
 Reason: the code round is complete and I have accepted it. A1, A2, A3, A4, A5, A8, A13 and A14 are ticked at
 `287a73f8e8`, each with the test or the mutation that holds it named in `reviews/R-1.md`, and O-1 is closed on my own

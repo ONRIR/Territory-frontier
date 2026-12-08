@@ -1,0 +1,12 @@
+T-020c A14: the three numbers the AI's settlement() budgets with, taken at the parent commit BEFORE any edit.
+Tree: fc0fb733b5 on agent/architect. Fixture: demoState, two infantry on p1's first owned tile, a factory on the second, taxLevels.p1 = 'high'.
+Command: node golden-tmp.mjs
+
+{
+  "balance": 3472,
+  "gross": 104,
+  "upkeep": 28,
+  "taxLevel": "high",
+  "units": "2 infantry",
+  "buildings": "1 factory"
+}
