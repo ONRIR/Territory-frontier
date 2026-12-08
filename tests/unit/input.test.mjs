@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import { createInput, hitTest, toViewportPoint } from '../../src/ui/input.mjs';
 import {
   centreOf, createElementStub, createListenerRegistry, pressAt,
-} from '../helpers/dom.mjs';
+} from './helpers/dom.mjs';
 
 const VIEWPORT = { width: 844, height: 390 };
 const RECT = {

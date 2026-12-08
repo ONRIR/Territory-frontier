@@ -27,7 +27,7 @@ import { fileURLToPath } from 'node:url';
 import { DEMO, demoState, demoScreen } from '../../src/ui/screen.mjs';
 import { STRIP } from '../../src/ui/layout.mjs';
 import { mountScreen } from '../../src/ui/viewport.mjs';
-import { createWindowStub } from '../helpers/dom.mjs';
+import { createWindowStub } from './helpers/dom.mjs';
 
 const GOLDEN = readFileSync(fileURLToPath(new URL('../../agents/muse/evidence/t017b-a3-golden-844x390.svg', import.meta.url)), 'utf8');
 const VIEWPORT = DEMO.viewport;

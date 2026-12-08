@@ -24,7 +24,7 @@ import { commandLine, parseCommandLine, validateCommand } from '../../src/core/c
 import { countAt } from '../../src/core/army.mjs';
 import { createLedger } from '../../src/core/ledger.mjs';
 import { tileAt } from '../../src/core/map.mjs';
-import { centreOf, createWindowStub, pressAt } from '../helpers/dom.mjs';
+import { centreOf, createWindowStub, pressAt } from './helpers/dom.mjs';
 
 const SIZES = Object.freeze([
   { width: 844, height: 390 },
