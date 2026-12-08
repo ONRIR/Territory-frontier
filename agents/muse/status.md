@@ -3,7 +3,111 @@
 **Role:** Architect & Lead Developer - `docs/protocol/roles/architect.md`
 **Repository:** https://github.com/ONRIR/Territory-frontier
 **My branch:** `agent/architect`
-**Updated:** 2026-12-07T22:15Z
+**Updated:** 2026-12-08T05:52+02:00
+
+## HANDOVER 2026-12-08 05:52 EET - T-025 code round finished and green, submit blocked by a loop contradiction
+
+Read this before touching T-025. The round is done; the machinery will not let it land.
+
+**Where everything is.** Branch `agent/architect` tip `777b550`, pushed. Candidate gate **PASS 340/340** on that tree
+(`loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-r5-architect.log`; `gate <role>` writes the log under the active task's
+folder, which is T-017b, not T-025 - a known annoyance, the log is the right one for the tree in its header). Main `416a559`,
+pushed. Board: T-025 `IMPLEMENTING`, round 4/8, candidate `c013b6d5`. Lock: architect until 07:16 EET.
+
+**What the round changed** (all in `777b550`): the nine rows from `RESOURCES`/`RESOURCE_TABLE` with the glyph on the row; the
+card's army row from `armyUpkeep` plus per-type counts, with `CARD_ARMY_ROW = 14` (card +14, rail -14, map frame unmoved);
+`RESOURCE_ROWS` as the one table; the uranium glyph replaced by a trefoil that reads at 12px; the rail dropping its glyph
+rather than squeezing the label; and the gold chip printing the selected nation's own movement instead of any nation's.
+
+**The three things found by looking, not by a test** - all three were invisible to every assertion and obvious in a render:
+1. The uranium glyph was a 1.2px nucleus: two filled ellipses cancelled by evenodd. Now a trefoil.
+2. At 393x852 the rail drew MAP, ARMY, NAVY, BUILD, STATS at `textLength 3.00`. Rule now: the glyph sits beside the label only
+   while the label keeps its own measured width, otherwise the glyph is dropped and the label takes the full inner width.
+3. The gold chip showed another nation's movement: the override fired for any accepted `end-step`, so p2 settling replaced p1's
+   forecast with p2's zero. It now fires only for the selected nation's own settlement.
+
+**Why it has not landed.** `submit` runs the gate twice: the worktree, then main. Main is red at 327/3 on exactly the tests
+whose code lives only in the candidate (`hud-screen` card share, and the two `t016` chip tests). A-012 (the owner, 2026-12-07
+14:40) makes the second gate skippable only when every differing path is under `loop/state/` or a gate log, "with no exceptions
+for files that look harmless" - so it always runs, and it always sees a red main. The loop can only land code through a submit
+that refuses on a red main: that is the contradiction.
+
+Main authorised A-108 at 05:46 to land the candidate's `src/` diff on main directly, A-094 style. Tried: `fbaba2a`, main's own
+gate came back **310/16**, because the candidate's diff is not only `src/` - it also carries this role's `tests/unit` changes,
+which are the assertions that encode the new geometry, and new code against old assertions is 16 failures. Reverted in the same
+run at `416a559` as A-108's constraint required. The open question put to Main: may that landing include `tests/unit` (the
+architect's own tests, none of the reviewer's)? With a yes the round closes in one run.
+
+**Next run, in order.** 1. Read Main's answer on `tests/unit`. 2. If yes: on main, `git checkout agent/architect -- src/ tests/unit demo/index.html`,
+record an approvals entry naming those paths, commit as `orchestrator:`, push, run main's gate and require 340/340, revert if it
+is not. 3. Then `node loop/orchestrator.mjs submit architect --task T-025-the-resource-bar --message "$(cat /tmp/submit-msg.txt)"`
+- both gates then reuse their logs and it returns in seconds. 4. Push main and the branch, and hand the landing's sha to the
+reviewer for line-by-line verification of A-105, A-106 and A-107.
+
+**A task of its own, not this round's escape hatch (Main's instruction):** the second-gate skip condition is a whitelist of
+`loop/state/` and gate logs, so a round whose own diff makes main green can never be submitted. It needs a task, with the
+reviewer on it. Do not change `loop/lib/gate-skip.mjs` to get a round through - a gate that skips itself to pass is not a gate.
+
+**One open deviation for the owner, not the loop:** rail labels are drawn 14.88 to 24.80 against measured needs of 17.20 to
+25.40 at the 8px floor, so some are compressed by about a tenth - in landscape too, which reads fine by eye. Making it exact
+needs a rail four points wider than the mockup's 0.042 share, or type below the floor. The enforced rule is A-107's class floor
+(no drawn text under six pixels wide). The rail's width is the owner's call.
+
+**Lessons that cost time tonight.** `submit` refuses if this checkout's main holds loop-state commits origin lacks: push main
+first, and a non-fast-forward there is a fetch and merge. A killed gate leaves an INCOMPLETE log and the next submit re-runs the
+whole suite, so run `gate <role>` on its own and let it finish before submitting. ImageMagick ignores `textLength`, so only a
+real browser render can judge text collision - headless Chrome at the exact viewport works and takes two seconds. And a number
+that is right in the layout can still be unreadable in the drawing: three of tonight's four real defects were found by looking.
+
+## HANDOVER 2026-12-08 05:18 EET - T-025 mid-code-round
+
+Written because this architect expires at 06:15 and Main put a successor on the role. Read this before touching T-025.
+
+**Branch:** `agent/architect`, tip `7aabec5`, pushed. Main checkout `/tmp/tf`, worktree `/tmp/tf/.worktrees/architect`.
+**Gate on that tip:** PASS 329/329, log `loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-manual-2026-12-08T03-16-06-923Z.log`.
+**The round is NOT submitted.** The submit was refused at 05:18 because this checkout's `main` carries two loop-state
+commits that `origin/main` does not (`a0b5d6c` manual gate PASS, `ba700b4` architect took the turn) and `origin/main` has
+moved past them, so `git push origin main` is a non-fast-forward. Fix: `git fetch origin`, merge `origin/main` into `main`
+in `/tmp/tf`, push `main`, then submit with the message already written and reviewed in
+`loop/tasks/T-025-the-resource-bar/evidence/submit-message-draft.md` (its header says exactly how to run it).
+
+**What is done in the code round** (all on `7aabec5`, tests/unit 278/278 before the last two fixes and 25/25 on the three
+suites touched by them):
+- `RESOURCE_ROWS` in `src/ui/snapshot.mjs`: the engine's nine ids, labels and glyphs on the row, values and deltas from
+  `stocksOf`/`nationIncome`/`nationYield`/`RESOURCE_TABLE` only. The invented arithmetic is gone. `GLYPHS` exported with
+  the seven new shapes. Nine rows, three chip rows in landscape (strip 90), four in portrait (120).
+- A8's army row in the card: `armyUpkeep` for the army's own gold and the per-type counts from the same records the ARMY
+  total sums. The engine names eight unit types, so the band holds four and lists the types the nation has, with `+N` for
+  the rest. Main's 05:10 ruling (Option 1a) is written as `CARD_ARMY_ROW = 14`: the card grows by exactly 14, the rail
+  gives up exactly 14, the map frame does not move, and `hud-layout` asserts all three numbers.
+- `tests/unit/resource-bar.test.mjs`: A1-A5 and A10, all from the acceptance table's own calls.
+- A6's mutation record: `loop/tasks/T-025-the-resource-bar/evidence/a6-the-bar-follows-the-engine.out.txt`.
+- The `syncFromOrigin` anchor fix (A-101's rule) is folded into `landing-guard` under this round's authorisation, as Main
+  directed at 04:46.
+
+**What is left of T-025:**
+1. Merge `origin/main` into `main`, push, submit, push `main` and the branch by hand.
+2. The reviewer's half of A-102 point 1: the new golden for the bar's new content. The T-017b golden stays byte-identical
+   and is still asserted; what moved out of `screen-a3-diff` is the strip-level removed/added counts, which cannot be
+   compared between a six-chip base and a nine-row bar.
+3. A faithful visual check of A9. The renders at 844x390 and 393x852 were drawn and looked at, but they are ImageMagick
+   PNGs and ImageMagick ignores `textLength`, so the title and the turn number collide in the PNG while the SVG puts them
+   6 pixels apart. A browser screenshot is still owed before A9 is claimed.
+4. The reviewer may want the portrait field step's floor revisited: it is one row (14), not D-006's 24, because the army
+   band takes 12 pixels and a gap out of the same column.
+
+**Things learned tonight that are not in the repo:**
+- `submit` refuses if this checkout's `main` holds loop-state commits origin lacks. Push `main` first; a non-fast-forward
+  means fetch and merge, and that is a merge, not a commit.
+- `node loop/orchestrator.mjs gate` writes the log the following `submit` reuses, so the 110-second run happens once.
+- `demo/build.mjs`'s inliner strips single-line imports only. A wrapped import breaks the built page with "could not strip
+  an import"; keep imports to one line in every module in `PAGE_MODULES`.
+- ImageMagick ignores `textLength`/`lengthAdjust`, so its SVG renders are useless for judging text collision.
+- The portrait height list, from the real fitted map rect: at 393 wide the banded arrangement holds from 755 tall with two
+  nations, 813 with three, 1103 with eight; at 360 wide, 734 and 1082. An earlier list of mine measured this with `rows`
+  left at its default of eight and wrongly said banded was unreachable on a phone. Main was told.
+- `tests/adversarial/**` and the gate stay the reviewer's; A7's SHIPS/PLANES box is empty until T-025 lands and must not be
+  ticked to get a gate through.
 
 ## Right now
 
@@ -1260,3 +1364,11 @@ about 1,785 times, which is why the organic border is the shape of a pixel-scale
 a 432-cell lattice. What we take now, what we do not take now, and the caveat that the write-up's balance numbers are
 an AI summary of fan wikis are all recorded. Annexation is filed in the new docs/design/ideas-2026-12-07-the-backlog.md
 as an idea with no task and no criteria, and the not-taken list is written down there so the decision stays visible.
+
+## Loop follow-ups to fix in the next loop change (not tonight)
+
+- **A-100's fallback should skip a task that is waiting on another task.** As landed, `pickTaskForRole` falls back to the
+  lowest-sorted live task the role owns, and on 2026-12-08 that is T-017b - which is blocked and waiting on T-025 - so a
+  `turn` with no task id sends a role to a task it cannot progress. The fallback is meant to name the next piece of real
+  work, not the head of a queue that is stuck. Main's instruction at 04:50 EET: note it here, fix it in the next loop
+  change with its own authorisation, do not patch it tonight. Until then both roles pass `--task <id>` explicitly.
