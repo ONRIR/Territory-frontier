@@ -2618,7 +2618,7 @@
     },
     "T-020c-the-ai-asks-the-engine": {
       "id": "T-020c-the-ai-asks-the-engine",
-      "state": "CHANGES_REQUESTED",
+      "state": "REVIEW",
       "round": 2,
       "returnTo": "REVIEW",
       "history": [
@@ -2748,12 +2748,12 @@
           "branchHead": "36546e7551ebf7543be1115d1340cbd7af6ca65e"
         }
       ],
-      "candidate": "287a73f8e8cac9d3e22ff31bbfb6ba001fc4c0fa",
+      "candidate": "2e01cd0d242603529e350df4c094f29494aa6d41",
       "reviewBase": "6f6afd5382497d8d9bd07b3f041879b9f91f5b63",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-08T08:33:29.416Z",
-        "log": "loop/tasks/T-020c-the-ai-asks-the-engine/gate/gate-r1-architect.log",
+        "at": "2026-12-08T09:32:14.907Z",
+        "log": "loop/tasks/T-020c-the-ai-asks-the-engine/gate/gate-r2-architect.log",
         "summary": "pass=377 fail=0"
       }
     },

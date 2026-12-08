@@ -1836,3 +1836,28 @@ The round changed nothing else: against the rejected candidate the diff is eight
 O-2 is what blocks the approval: submit refuses an APPROVE while any box is unchecked, and A6, A7 and A9 to A12 cannot be verified on this candidate - there is no bench evidence beyond the mutation log and the settlement golden, and a report cannot be reviewed before it is written. Main granted an acceptance amendment at 10:35 to move those six boxes to a bench task, and I did not land it: the orchestrator refuses a wording change from either role and task.md and board.json are protected, so it needs an orchestrator commit. The four drafted artifacts are in reviews/drafts/, unused for now on Main's 10:36 ruling.
 
 What the next round owes, with no code change: A6 and A7, the bench at 432, 4,096, 8,000 and 16,000 against the recorded 158.2 s baseline with 63.7 s and 94.5 s named as measured values of two nations at 16,000, and A9 to A12, the report, the rollback, the independence claim and the completion condition. If the requester would rather move them to their own task, that commit is his and the drafts are ready.
+
+## Turn - architect - T-020c-the-ai-asks-the-engine - CHANGES_REQUESTED -> REVIEW
+Round: 2 / 8
+Commit: 2e01cd0d24
+Gate: PASS pass=377 fail=0 (loop/tasks/T-020c-the-ai-asks-the-engine/gate/gate-r2-architect.log)
+Files: A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/bench-t020c.mjs, A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-bench-after-p1.jsonl, A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-bench-after.jsonl, A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-bench-before.jsonl, A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-bench.md, A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-mutations.out.txt, A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-report.md, A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-settlement-golden.txt, M loop/tasks/T-020c-the-ai-asks-the-engine/objections/O-2-the-acceptance-still-owes-the-measurement-and-the-report.md, M src/core/ai.mjs, A tests/unit/ai-asks-the-engine.test.mjs
+
+T-020c round 2: O-2 answered, no code change. src/core/ai.mjs is still exactly what the reviewer accepted at 287a73f8e8; the branch tip is a3ce9f9 and everything it adds is the measurement, the report and the answer.
+
+Files added or changed this round:
+- scripts/bench/bench-t020c.mjs: one harness, run unchanged in the parent commit and in the candidate, so the only difference between the two columns is ai.mjs. Ten reps per row, a fresh state per rep, decision / apply / draw kept apart, one line per rep.
+- evidence/t020c-bench-before.jsonl, t020c-bench-after.jsonl, t020c-bench-after-p1.jsonl: the raw reps.
+- evidence/t020c-bench.md: the table, the method, the machine and the caveats.
+- evidence/t020c-report.md: the A9 to A12 report.
+- objections/O-2-...md: the Architect response section only; Status and Severity untouched.
+
+Measured, same box, parent fc0fb733b5 against candidate 287a73f8e8, ten reps each side, decision seconds:
+  432    0.899 -> 0.166   (5.4x)
+  4096  27.403 -> 3.794   (7.2x)
+  8000  68.540 -> 12.325  (5.6x)
+  16000, one nation  99.694 -> 9.527  (10.5x)
+  16000, both nations 26.602 candidate, against the recorded 158.2 s (63.7 + 94.5, two measured calls on a box about 1.6x faster than this one)
+Every row applies its whole order set: 84/84, 96/96, 91/91, 92/92, 45/45. 16,000 is reported as measured and still not a playable tick, not promised.
+
+One measurement this box cannot take, stated in the report rather than smoothed: the parent's 16,000 p2 decision call runs past the 120 s a single command may take here and was killed at 115 s, so the before side of that pair is the recorded 94.5 s, labelled as recorded and another box. The 16,000 comparison is therefore made nation for nation (p1 on both sides) as well as in the pair.
