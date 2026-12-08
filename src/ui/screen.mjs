@@ -222,11 +222,6 @@ export function demoScreen({
   let drawn = before;
   let refused = [];
   let outcomes = [];
-  // T-014's O-12: `step` advances the state it is given in place, so the balance a step starts from has to be
-  // read before it runs. This is the only reading of the past the screen takes, and it exists so the chip's
-  // delta is the movement the ledger actually made.
-  const deltaPlayer = selectedPlayerId(before, selected);
-  const goldBefore = before.ledger.balanceOf(deltaPlayer);
   if (!legacy && Array.isArray(commands) && commands.length > 0) {
     const stepped = step({ state: before, commands });
     drawn = stepped.state;
@@ -239,21 +234,11 @@ export function demoScreen({
     });
     return svg;
   }
-  // T-014's O-12: the money chip's delta is the movement this step actually made - the balance it ended at less
-  // the balance it started from. The drawn value and the drawn delta therefore describe the same movement, and
-  // since T-015 the settlement's reported net is that same number.
-  //
-  // T-016's O-15: the fallback is decided by what ran, not by the number. An accepted `end-step` prints the
-  // movement, including a settlement that nets exactly zero; the nation's forecast stands in only when no
-  // settlement ran at all (a refused command, or no command). `movement === 0 ? null : movement` could not tell a
-  // refused build from a step that legitimately netted nothing, and printed the forecast where the truth was 0.
-  // A-106 (Main, 2026-12-08): the settlement that decides this is the *selected nation's own*. Before that, any
-  // nation settling replaced the selected nation's forecast with that nation's movement of zero, so a bar headed
-  // with one nation's name reported nothing moving because somebody else had settled. The chip is about the nation
-  // the screen describes; another nation's turn is not its movement.
-  const settled = outcomes.some((outcome) => outcome.ok && outcome.type === 'end-step'
-    && String(outcome.playerId) === String(deltaPlayer));
-  const goldDelta = settled ? drawn.ledger.balanceOf(deltaPlayer) - goldBefore : null;
+  // A-110 (Main, 2026-12-08): there is no movement reading. The money chip's delta used to be the balance a step moved,
+  // and T-016's O-15 decided it by what ran rather than by the number. T-025's A4 and D-004 make every delta a per-turn
+  // estimate, and the parameter that carried the movement was accepted by the snapshot and read by nobody - so the chip
+  // always drew the estimate, and the assertions that claimed a movement reading could not fail. The estimate stands,
+  // and no settlement moves it.
   // T-017b's O-10: the step's own refusal is drawn. `press` already returned it, and the plan's item 6 asks the page
   // to show it - a control that sends an exact count can be refused, and a page that only advances the turn teaches
   // the player that the press did nothing for no reason. The toast band carries it; nothing else on the page moves.
@@ -261,7 +246,7 @@ export function demoScreen({
     ? { title: 'REFUSED', detail: String(refused[0].reason ?? 'the rules refused that') }
     : null;
   const drawnScreen = drawState({
-    state: drawn, selected, viewport, result, goldDelta, strip, notice, resources,
+    state: drawn, selected, viewport, result, strip, notice, resources,
   });
   const { svg, hud } = drawnScreen;
   const playerId = selectedPlayerId(drawn, selected);
@@ -302,7 +287,7 @@ function selectedTile(state, playerId, selected) {
  * bytes instead of argued.
  */
 export function drawState({
-  state, selected, viewport, result, goldDelta = null, strip = undefined, notice = null, resources = null,
+  state, selected, viewport, result, strip = undefined, notice = null, resources = null,
 }) {
   const map = state.map;
   const ownership = state.ownership;
@@ -310,7 +295,7 @@ export function drawState({
   const playerIds = [...new Set(ownership.entries().map(([, owner]) => owner))].sort();
   const tile = selectedTile(state, playerId, selected);
   const built = buildSnapshot({
-    state, selectedId: playerId, selectedTile: tile, goldDelta, notice,
+    state, selectedId: playerId, selectedTile: tile, notice,
   });
   // T-025 (A-102 point 2): a caller may hand the drawing its own row set, which is how the six-chip fixture that
   // reproduces T-017b's golden draws the T-017b bar through this same code path. The shipped page passes nothing and

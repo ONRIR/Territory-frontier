@@ -225,7 +225,7 @@ function selectedFor({ map, ownership, playerId, playerIds, totals, ledger, buil
  * nation yet still gets a card that describes a nation on the map rather than nothing.
  */
 export function buildSnapshot({
-  state, map, ownership, turn = 0, selectedId, selectedTile = null, goldDelta = null, notice = null,
+  state, map, ownership, turn = 0, selectedId, selectedTile = null, notice = null,
 } = {}) {
   // T-014's D-002: the screen is given a state, and everything it draws comes from it. The old
   // `{ map, ownership, turn }` shape still works for the tests that call the snapshot directly; it gets an
@@ -280,9 +280,10 @@ export function buildSnapshot({
 
   return {
     turn: turn_,
-    // T-025's A3: every row is the acceptance table's expression, called. `goldDelta` is still accepted because
-    // `screen.mjs` passes the ledger movement a step actually made, and the card's INCOME/TURN row reads the same
-    // income; the bar itself takes the engine's own net, which is the number the table names.
+    // T-025's A3: every row is the acceptance table's expression, called - the bar takes the engine's own net, which is
+    // the number the table names. A-110 (Main, 2026-12-08): there is no movement parameter. It was accepted here and
+    // read by nobody, so the drawn delta was always the estimate and the assertions that claimed a movement reading
+    // could not fail. The card's INCOME/TURN row reads the same income from the same call.
     resources: resourceRowsFor({
       map: map_,
       ownership: ownership_,
