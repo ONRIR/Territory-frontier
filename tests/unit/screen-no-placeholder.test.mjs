@@ -13,8 +13,10 @@ import assert from 'node:assert/strict';
 import { demoScreen, demoState } from '../../src/ui/screen.mjs';
 import { formatDelta, formatValue } from '../../src/ui/format.mjs';
 import { key, neighborsOnGrid } from '../../src/core/hex.mjs';
-import { nationIncome, nationUpkeep } from '../../src/core/economy.mjs';
-import { recordsOf } from '../../src/core/army.mjs';
+import {
+  RESOURCES, RESOURCE_TABLE, UPKEEP, nationIncome, nationUpkeep, nationYield, stocksOf,
+} from '../../src/core/economy.mjs';
+import { armyUpkeep, recordsOf } from '../../src/core/army.mjs';
 
 const VIEWPORT = { width: 844, height: 390 };
 const texts = (svg) => [...svg.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)].map((m) => ({ attrs: m[1], content: m[2] }));
@@ -50,6 +52,7 @@ function sources(state, playerId) {
     goldIncome: income.ok ? income.income.gold : 0,
     goldUpkeep: upkeep.ok ? upkeep.upkeep.gold : 0,
     army: recordsOf(state.units, playerId).reduce((total, record) => total + record.count, 0),
+    armyUpkeep: armyUpkeep(state.units, playerId),
     turn: state.tick,
   };
 }
@@ -65,20 +68,34 @@ test('A3: every number the card and the strip draw is a value of the state the s
   const s = sources(state, 'p1');
   const floor = Math.floor;
 
+  // T-025 A3: the strip draws the engine's nine rows, so the numbers are computed here from the engine's own functions
+  // and the engine's row table says which rows carry a delta at all. The twelve numbers this block used to enumerate
+  // (population / 20, mountains / 2 and the rest) were the invented arithmetic T-025 deleted; there is nothing left in
+  // the UI to trace them to.
+  const engine = {
+    stocks: stocksOf({
+      map: state.map, ownership: state.ownership, ledger: state.ledger, treasury: state.treasury, playerId: 'p1',
+    }),
+    income: nationIncome({
+      map: state.map, ownership: state.ownership, playerId: 'p1', taxLevel: state.taxLevels.p1,
+      buildings: state.buildings, units: state.units,
+    }),
+    produced: nationYield({
+      map: state.map, ownership: state.ownership, playerId: 'p1', taxLevel: state.taxLevels.p1, buildings: state.buildings,
+    }),
+  };
+  const deltaOf = (id) => {
+    if (RESOURCE_TABLE[id].stock === true) return null;
+    if (id === 'gold') return engine.income.ok ? engine.income.income.gold : 0;
+    if (id === 'food') {
+      return Object.hasOwn(UPKEEP, 'food')
+        ? (engine.income.ok ? engine.income.income.food : 0)
+        : (engine.produced.ok ? engine.produced.yield.food : 0);
+    }
+    return engine.produced.ok ? engine.produced.yield[id] : 0;
+  };
+
   const expected = [
-    // the strip's six chips: value and delta, twelve numbers
-    ['data-resource="population" data-part="value"', formatValue(s.population)],
-    ['data-resource="population" data-part="delta"', formatDelta(floor(s.population / 20))],
-    ['data-resource="money" data-part="value"', formatValue(s.gold)],
-    ['data-resource="money" data-part="delta"', formatDelta(s.goldIncome)],
-    ['data-resource="power" data-part="value"', formatValue(s.power)],
-    ['data-resource="power" data-part="delta"', formatDelta(s.mountains)],
-    ['data-resource="tanks" data-part="value"', formatValue(floor(s.population / 2500))],
-    ['data-resource="tanks" data-part="delta"', formatDelta(floor(s.population / 20000))],
-    ['data-resource="ships" data-part="value"', formatValue(s.ships)],
-    ['data-resource="ships" data-part="delta"', formatDelta(s.ships)],
-    ['data-resource="planes" data-part="value"', formatValue(floor(s.mountainResource / 2))],
-    ['data-resource="planes" data-part="delta"', formatDelta(floor(s.mountains / 2))],
     // the strip's turn
     ['data-field="turn"', `TURN ${s.turn}`],
     // the card's four value fields
@@ -86,9 +103,18 @@ test('A3: every number the card and the strip draw is a value of the state the s
     ['data-value-for="incomePerTurn"', formatDelta(s.goldIncome)],
     ['data-value-for="army"', formatValue(s.army)],
     ['data-value-for="upkeep"', formatValue(s.goldUpkeep)],
+    // T-025 A8: the army's own gold, from `armyUpkeep` - not `nationUpkeep`, which is the UPKEEP field above.
+    ['data-value-for="armyCost"', formatValue(s.armyUpkeep)],
   ];
 
-  assert.equal(expected.length, 17, 'the enumeration does not cover seventeen drawn numbers');
+  // The strip's nine rows: a value each, and a delta for every row the engine does not call a stock.
+  for (const id of RESOURCES) {
+    expected.push([`data-resource="${id}" data-part="value"`, formatValue(engine.stocks[id])]);
+    const delta = deltaOf(id);
+    if (delta !== null) expected.push([`data-resource="${id}" data-part="delta"`, formatDelta(delta)]);
+  }
+
+  assert.equal(expected.length, 23, 'the enumeration does not cover the twenty-three drawn numbers');
   for (const [needle, value] of expected) {
     assert.equal(one(svg, needle), value, `the drawn number at ${needle} is not the state's ${value}`);
   }
@@ -100,5 +126,5 @@ test('A3: every number the card and the strip draw is a value of the state the s
     .filter((entry) => (entry.attrs.includes('data-resource=') && (entry.attrs.includes('data-part="value"') || entry.attrs.includes('data-part="delta"')))
       || entry.attrs.includes('data-value-for='))
     .map((entry) => entry.attrs.replace(/.*?(data-resource="[^"]+" data-part="(value|delta)"|data-value-for="[^"]+").*/, '$1'));
-  assert.equal(valueAttrs.length, 16, `the card and the strip draw ${valueAttrs.length} numbers, not 16`);
+  assert.equal(valueAttrs.length, 22, `the card and the strip draw ${valueAttrs.length} numbers, not 22`);
 });

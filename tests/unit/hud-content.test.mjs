@@ -15,9 +15,9 @@ import { layoutHud } from '../../src/ui/layout.mjs';
 import { drawHud } from '../../src/ui/draw.mjs';
 import { formatDelta, formatValue } from '../../src/ui/format.mjs';
 import {
-  ACTION_ENTRIES, BUILD_BUTTONS, RAIL_BUTTONS, CHIP_RESOURCES, buildSnapshot,
+  ACTION_ENTRIES, BUILD_BUTTONS, RAIL_BUTTONS, RESOURCE_ROWS, buildSnapshot,
 } from '../../src/ui/snapshot.mjs';
-import { DEMO, demoWorld, demoScreen } from '../../src/ui/screen.mjs';
+import { DEMO, demoState, demoWorld, demoScreen } from '../../src/ui/screen.mjs';
 
 const VIEWPORT = { width: 844, height: 390 };
 
@@ -52,41 +52,53 @@ function rows(svg) {
 }
 
 function draw(snapshot, viewport = VIEWPORT) {
-  return drawHud({ hud: layoutHud({ viewport }), snapshot });
+  // T-025: the layout lays out the row set it is given (A-102 point 2), so the hud is built from the snapshot's own
+  // rows - nine for the shipped bar, and whatever a fixture supplies.
+  return drawHud({ hud: layoutHud({ viewport, resources: snapshot.resources }), snapshot });
 }
 
-test('A4: the strip shows six resources with a value and a signed delta formatted with K, M and B', () => {
+test('A4: the strip shows the engine\'s nine resources, each with its value and, where it has one, a signed delta', () => {
   const { map, ownership } = world(2);
   const base = buildSnapshot({ map, ownership, turn: 12 });
+  // The fixture is the shipped row set with chosen numbers, so the ids, the labels and the glyphs are the ones the bar
+  // really carries and only the numbers are the test's.
+  const values = [1_240_000, 3_400_000, 980_000, 12_000, 8_500, 3_400, 1_100_000_000, 42, 999_950];
+  const deltas = [null, -2_500, 1_400, 120, 60, 30, 0, 1, 5];
   const big = {
     ...base,
-    resources: [
-      { id: 'population', label: 'POPULATION', value: 1_240_000, delta: 12_400 },
-      { id: 'money', label: 'MONEY', value: 3_400_000, delta: -2_500 },
-      { id: 'power', label: 'POWER', value: 1_100_000_000, delta: 0 },
-      { id: 'tanks', label: 'TANKS', value: 999_950, delta: 5 },
-      { id: 'ships', label: 'SHIPS', value: 842, delta: 1 },
-      { id: 'planes', label: 'PLANES', value: 12_000, delta: -3 },
-    ],
+    resources: RESOURCE_ROWS.map((row, index) => ({ ...row, value: values[index], delta: deltas[index] })),
   };
   const svg = draw(big);
 
-  assert.deepEqual(CHIP_RESOURCES.map((r) => r.label), ['POPULATION', 'MONEY', 'POWER', 'TANKS', 'SHIPS', 'PLANES']);
-  assert.equal(CHIP_RESOURCES.length, 6, 'the strip does not carry six resources');
+  assert.deepEqual(RESOURCE_ROWS.map((r) => r.id),
+    ['population', 'gold', 'food', 'iron', 'minerals', 'oil', 'energy', 'uranium', 'research'],
+    'the bar is not the engine\'s nine resources in the engine\'s order');
+  assert.deepEqual(RESOURCE_ROWS.map((r) => r.label),
+    ['POPULATION', 'GOLD', 'FOOD', 'IRON', 'MINERALS', 'OIL', 'ENERGY', 'URANIUM', 'RESEARCH']);
 
+  // Hard-coded, not computed with the formatter the drawing uses: a table the code fills in cannot catch a wrong format.
   const expected = [
-    ['population', '1.2M', '+12.4K'],
-    ['money', '3.4M', '-2.5K'],
-    ['power', '1.1B', '0'],
-    ['tanks', '1M', '+5'],
-    ['ships', '842', '+1'],
-    ['planes', '12K', '-3'],
+    ['population', '1.2M', null],
+    ['gold', '3.4M', '-2.5K'],
+    ['food', '980K', '+1.4K'],
+    ['iron', '12K', '+120'],
+    ['minerals', '8.5K', '+60'],
+    ['oil', '3.4K', '+30'],
+    ['energy', '1.1B', '0'],
+    ['uranium', '42', '+1'],
+    ['research', '1M', '+5'],
   ];
   for (const [id, value, delta] of expected) {
     assert.equal(textFor(svg, (t) => t.attrs.includes(`data-resource="${id}"`) && t.attrs.includes('data-part="value"')), value, `${id} drew the wrong value`);
-    assert.equal(textFor(svg, (t) => t.attrs.includes(`data-resource="${id}"`) && t.attrs.includes('data-part="delta"')), delta, `${id} drew the wrong delta`);
-    const label = CHIP_RESOURCES.find((r) => r.id === id).label;
-    assert.equal(textFor(svg, (t) => t.attrs.includes(`data-resource="${id}"`) && t.attrs.includes('data-part="label"')), label);
+    const row = RESOURCE_ROWS.find((r) => r.id === id);
+    assert.equal(textFor(svg, (t) => t.attrs.includes(`data-resource="${id}"`) && t.attrs.includes('data-part="label"')), row.label);
+    if (delta === null) {
+      // T-025's A4: the one stock has no per-turn delta, so no delta is drawn for it - not a zero, which would claim the
+      // population produces nothing each turn rather than that a stock has nothing to measure.
+      assert.ok(!svg.includes(`data-resource="${id}" data-part="delta"`), `${id} drew a delta for a stock`);
+    } else {
+      assert.equal(textFor(svg, (t) => t.attrs.includes(`data-resource="${id}"`) && t.attrs.includes('data-part="delta"')), delta, `${id} drew the wrong delta`);
+    }
   }
 
   // The sign is the part worth pinning: a rise has +, a fall has -, and zero has neither.
@@ -137,7 +149,7 @@ test('A5: the demo screen draws one leaderboard row per player in DEMO', () => {
 test('A6: the card shows its four value fields and its five build buttons as drawn text, and every hit rectangle sits inside its own panel and no two hit rectangles intersect', () => {
   const { map, ownership } = world(2);
   const snapshot = buildSnapshot({ map, ownership, turn: 12 });
-  const hud = layoutHud({ viewport: VIEWPORT });
+  const hud = layoutHud({ viewport: VIEWPORT, resources: snapshot.resources });
   const svg = drawHud({ hud, snapshot });
 
   const fields = [
@@ -193,4 +205,23 @@ test('A6: the card shows its four value fields and its five build buttons as dra
   assert.notEqual(withoutArmy, svg, 'the negative case did not remove anything');
   assert.throws(() => textFor(withoutArmy, (t) => t.attrs.includes('data-value-for="army"')),
     'a card drawn without its army value passed the check');
+});
+
+test('A8: the card draws the army\'s own gold and the count per unit type, both from the engine', () => {
+  // T-025 A8: the army's gold is `armyUpkeep(units, playerId)`, not `nationUpkeep`, which returns one combined number
+  // with no split; the counts are the nation's army by type. The fixture carries two types, so a panel that prints one
+  // total and calls it the breakdown cannot pass.
+  const state = demoState();
+  state.units.push({ playerId: 'p1', type: 'infantry', count: 3 }, { playerId: 'p1', type: 'tanks', count: 2 });
+  const snapshot = buildSnapshot({ state });
+  const hud = layoutHud({ viewport: VIEWPORT, resources: snapshot.resources });
+  const svg = drawHud({ hud, snapshot });
+
+  assert.equal(textFor(svg, (t) => t.attrs.includes('data-value-for="armyCost"')), formatValue(snapshot.selected.armyUpkeep),
+    'the card does not draw the army\'s own gold from armyUpkeep');
+  const drawn = [...svg.matchAll(/data-army-type="([a-z-]+)"[^>]*>([^<]*)</g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(drawn.sort(), [['infantry', '3'], ['tanks', '2']].sort(),
+    `the card draws ${JSON.stringify(drawn)} as the army by type`);
+  assert.notEqual(snapshot.selected.armyUpkeep, snapshot.selected.upkeep,
+    'the army\'s own gold and the nation\'s upkeep are the same number here, so this test proves nothing');
 });
