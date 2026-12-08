@@ -103,8 +103,6 @@ before he has tried it on his own phone.
 `agents/muse/evidence/loop-state-drift-2026-12-08.md` is the architect's round-3 evidence file and it is not on `main`;
 it lives only on the candidate branch. The approval merges this branch, so I have carried that one file into this commit
 rather than let the record lose it. It is the architect's text, unedited.
-<<<<<<< HEAD
-=======
 
 ## The exact-wording fix: declined by Main, on the record
 
@@ -136,4 +134,3 @@ Run at `main` before the layout change it **fails** - `strip height: 7.69% of th
 fails again if the strip grows to 90 pixels (23.08%) for any reason other than the send control's row. It is red on
 `main` from this commit until the taller strip lands, which is the transient Main accepted by asking for it now rather
 than after the architect submits.
->>>>>>> a16bd6f (review(T-017b): re-baseline the adversarial strip share to A5 as amended (0.1538 at 844x390), other shares untouched)
