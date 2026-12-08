@@ -13,7 +13,7 @@
 
 import { createLedger } from '../core/ledger.mjs';
 import { createTreasury } from '../core/economy.mjs';
-import { createBuildings } from '../core/buildings.mjs';
+import { BUILDING_TYPES, createBuildings } from '../core/buildings.mjs';
 import { createState, step } from '../core/simulation.mjs';
 import { generateMap, tilesInOrder } from '../core/map.mjs';
 import { createOwnership } from '../core/ownership.mjs';
@@ -125,9 +125,14 @@ function stateFromWorld({ map, ownership, turn = 0, players = [] }) {
 }
 
 /**
- * The commands the controls issue, from one list (T-014's D-001). A control that is not in this list is drawn
- * and inert: the action bar's FORTIFY, SUPPLY, ATTACK and RETREAT are not command types, so they have no entry
- * here and D-001's test - every control's command is one `validateCommand` accepts - passes on what exists.
+ * The commands the controls issue, from one list (T-014's D-001). A control that is not in this list is drawn and inert.
+ *
+ * Which controls are inert, and why (T-017b round 5, Main's 04:06 call): the action bar's FORTIFY, SUPPLY, ATTACK and
+ * RETREAT are not command types, and the card's DEFENSE POST and MISSILE SILO name no building among the engine's
+ * twelve - those six are drawn and do not press. Every control that *is* in this list dispatches a command
+ * `validateCommand` accepts, and `tests/unit/controls-validate.test.mjs` is the test that holds this list to it: it
+ * validates every command the screen draws, at three sizes and with several selections. This comment used to claim that
+ * test existed before it did, which is how three build buttons dispatched malformed commands through a green gate.
  */
 /**
  * What the send control dispatches (T-017b's D-002, Main's call of 02:23 on 2026-12-08): **one press sends, on the
@@ -160,10 +165,13 @@ const CONTROL_LIST = Object.freeze([
   Object.freeze({ id: 'turn-next', command: ({ playerId }) => ({ type: 'end-step', playerId }) }),
   Object.freeze({ id: 'action-expand', command: ({ playerId, tile }) => ({ type: 'expand', playerId, tile }) }),
   Object.freeze({ id: 'action-send', command: ({ playerId, tile, units }) => sendCommand({ playerId, tile, units }) }),
-  ...BUILD_BUTTONS.map((building) => Object.freeze({
-    id: `build-${building.id}`,
-    command: ({ playerId, tile }) => ({ type: 'build', playerId, tile, building: building.id, level: 1 }),
-  })),
+  ...BUILD_BUTTONS.filter((building) => BUILDING_TYPES.includes(building.builds ?? building.id))
+    .map((building) => Object.freeze({
+      id: `build-${building.id}`,
+      command: ({ playerId, tile }) => ({
+        type: 'build', playerId, tile, building: building.builds ?? building.id, level: 1,
+      }),
+    })),
 ]);
 
 /** The controls for one draw: the rectangle the layout drew, with the command from the one list above. */

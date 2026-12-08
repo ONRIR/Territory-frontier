@@ -16,6 +16,7 @@
  */
 
 import { formatNumber, toSvg } from '../render/svg.mjs';
+import { fitText } from './text-width.mjs';
 import { BACKGROUND } from '../render/scene.mjs';
 import { formatDelta, formatValue } from './format.mjs';
 import { ACTION_ENTRIES, BUILD_BUTTONS, RAIL_BUTTONS } from './snapshot.mjs';
@@ -302,10 +303,15 @@ function drawMinimap({ hud, mapScene }) {
 
 function drawToast({ hud, snapshot }) {
   const { toast } = hud;
+  // T-017b round 5, Main's 03:54 decision: a line that does not fit the box is cut at a word boundary with an ellipsis
+  // rather than drawn out of the panel. Only lines that do not fit are touched - a string that fits comes back
+  // identical, which is why the toast's own `TURN 12` and A3's golden are byte-for-byte what they were.
   return [
     panel(toast, 'toast'),
-    text(snapshot.toast.title, toast.title, { size: toast.title.size, weight: 700, fill: ACCENT }),
-    text(snapshot.toast.detail, toast.detail, { size: toast.detail.size, fill: DIM }),
+    text(fitText(snapshot.toast.title, { width: toast.title.w, size: toast.title.size }), toast.title,
+      { size: toast.title.size, weight: 700, fill: ACCENT }),
+    text(fitText(snapshot.toast.detail, { width: toast.detail.w, size: toast.detail.size }), toast.detail,
+      { size: toast.detail.size, fill: DIM }),
   ].join('\n');
 }
 
