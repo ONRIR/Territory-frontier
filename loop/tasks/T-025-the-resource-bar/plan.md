@@ -74,8 +74,11 @@ by `gold` like the other four are replaced by nothing.
 ## The tests, and what each would fail on
 
 - **A1** the bar draws exactly the nine ids in `RESOURCES`, in order, from one table that carries each id's label and
-  glyph (`RESOURCE_ROWS`). Fails on a missing id, an extra id, a wrong order, an id with no label or no glyph, and on any
-  resource id in the drawing that is not in that table.
+  glyph (`RESOURCE_ROWS`), and **every row's glyph name resolves in `GLYPHS`** - `Object.hasOwn(GLYPHS, row.glyph)` for all
+  nine, asked of the drawing's own table rather than of the row about itself. A row carrying `glyph: 'grain'` when `GLYPHS`
+  has no `grain` is the same throw as today's `undefined`, so "carries a string" is not the assertion. Same discipline as
+  A4 deriving its expectation from `RESOURCE_TABLE`. Fails on a missing id, an extra id, a wrong order, an id with no
+  label, an id whose glyph name `GLYPHS` does not hold, and on any resource id in the drawing that is not in that table.
 - **A2** a scan of every file under `src/ui/` for `power`, `tanks`, `ships`, `planes` and `money` fails on a hit, where a
   **hit** is one of those five appearing as a quoted id or as a key in a table that carries labels or glyphs - not the
   word appearing in prose. The comments that explain the old behaviour are rewritten in the engine's words rather than
@@ -151,10 +154,37 @@ architect is not a re-baseline.
    tolerance (`:36`, `:58`, `:62`), which is today's 60/390. The code round makes the strip 90 pixels at landscape, so the
    number becomes **0.2308** (90/390) there and **0.1408** at portrait (120/852). The reviewer writes both numbers, keeps
    the tolerance, and the assertion must still fail if the strip grows for any reason other than the second chip row.
-2. **`tests/unit/screen-a3-diff.test.mjs`, T-017b's A3 golden.** It draws at base geometry and compares byte for byte with
-   `t017b-a3-golden-844x390.svg` (`:67-70`, failing at `:73` and `:130`), and the chips are inside the strip, so nine rows
-   change that drawing whatever the geometry is. The reviewer adds a **second** golden for the bar's new content; T-017b's
-   golden file and its assertion stay exactly as approved, so the criterion Main approved at T-017b still proves what it
-   proved.
+2. **`tests/unit/screen-a3-diff.test.mjs`, T-017b's A3 golden - by a fixture, not by re-pointing.** The chips are emitted
+   inside the strip from `snapshot.resources` (`src/ui/draw.mjs:153-160`), so nine rows change that drawing at base
+   geometry as much as at the shipped one, and an assertion cannot be both unchanged and green. Main's ruling at 04:50 EET
+   is that it is not re-pointed: the moment the old assertion points at a new golden, the criterion approved at `dc3d4e7`
+   stops being the thing that was approved. Instead the round adds a **six-chip fixture** that draws the T-017b bar at base
+   geometry, and `:67-70` keeps comparing against `t017b-a3-golden-844x390.svg` **byte for byte, unchanged and green**.
+   `:73` and `:130` are carried by the same fixture and the same sentence: unchanged, and still green. The new bar gets
+   its own golden alongside them, so the new work carries its own proof and the old proof keeps proving the old thing.
 
 A9's renders then judge crowding against the stated heights: three rows of 30 at 844x390, four at 393x852.
+
+## 6. The glyph table: nine names, two that exist and seven that are new
+
+`GLYPHS` (`src/ui/draw.mjs:82-134`) holds thirteen names today - ring, coin, bolt, hull, sail, wing, shield, chart,
+compass, gear, pennant, send, city - and `glyph()` throws for any name it does not hold (`:135-138`). Five of the engine's
+nine resources have nothing there and a sixth has only a word. So `chipGlyphs` is not a rename: the round adds seven path
+shapes to `GLYPHS`, each drawn in the same 12-pixel box as the thirteen, one path each, no new colour (palette is out of
+scope). `RESOURCE_ROWS` names them, and A1 asserts each name resolves in `GLYPHS`.
+
+| engine id | label | glyph | in `GLYPHS` today? |
+| --- | --- | --- | --- |
+| `population` | POPULATION | `people` | no - new path: two heads over a shoulder line |
+| `gold` | GOLD | `coin` | yes - reuses the existing coin |
+| `food` | FOOD | `grain` | no - new path: an ear of wheat on a stalk |
+| `iron` | IRON | `ingot` | no - new path: a trapezoid ingot in three-quarter view |
+| `minerals` | MINERALS | `crystal` | no - new path: a faceted shard |
+| `oil` | OIL | `drum` | no - new path: a barrel with two hoops |
+| `energy` | ENERGY | `bolt` | yes - reuses the existing bolt |
+| `uranium` | URANIUM | `atom` | no - new path: a nucleus with one orbit ring |
+| `research` | RESEARCH | `flask` | no - new path: a conical flask with a neck |
+
+Two reuses and seven new shapes is the honest count: the alternative, bending an existing glyph like `shield` onto
+population, would draw something the label does not say. The seven are listed here so the code round adds them knowingly
+rather than discovering at first draw that `glyph()` is strict - which is the throw this section exists to close.

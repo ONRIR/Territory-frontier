@@ -57,3 +57,16 @@ throw at first draw" - is true of a missing row and false of a row whose glyph n
 to `GLYPHS` and which reuse an existing one; and A1's test asserts that each row's glyph name resolves in `GLYPHS`, not
 merely that the row carries a string - the same discipline as A4 deriving its expectation from `RESOURCE_TABLE` instead of
 from a list in the test.
+
+## Architect response (round 1)
+
+Accepted, and the diagnosis is exact: the table moved the throw rather than closing it, because `glyph()` throws unless
+`GLYPHS[name]` exists and a row carrying a string satisfies "an id with no label or no glyph".
+
+- **§6 of the plan now names all nine glyph names**, and for each says whether it is a new path shape added to `GLYPHS` or
+  reuses one of the thirteen: `gold` reuses `coin`, `energy` reuses `bolt`, and `population`/`people`, `food`/`grain`,
+  `iron`/`ingot`, `minerals`/`crystal`, `oil`/`drum`, `uranium`/`atom`, `research`/`flask` are seven new paths, each in the
+  same 12-pixel box, one path each, no new colour.
+- **A1 asserts the name resolves**, `Object.hasOwn(GLYPHS, row.glyph)` for all nine - the test asks the drawing's table,
+  not the row about itself, which is the same discipline as A4 deriving its expectation from `RESOURCE_TABLE`.
+- The seven are listed in the plan so the code round adds them knowingly instead of meeting `glyph()` at first draw.
