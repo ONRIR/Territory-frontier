@@ -567,9 +567,16 @@ function cmdInit() {
 }
 
 function cmdStatus() {
+  // The board a reader sees must be the board origin holds: every landing makes every other checkout stale by
+  // construction, and a worktree that predates a landing reports the previous state (the architect read REVIEW at
+  // 08:45 for a task that landed at 08:09). `syncFromOrigin` is the same call the turn path makes, so `status`
+  // refuses rather than prints when this checkout holds loop state origin does not carry.
+  const synced = syncFromOrigin();
   const board = loadBoard();
   const locks = loadLocks();
   console.log(`Run ${board.run}   integration: ${INTEGRATION}   round cap: ${CFG.maxRounds}`);
+  const boardAt = synced ? revParseOrNull(`refs/remotes/origin/${INTEGRATION}`) : null;
+  console.log(`board read from: ${boardAt ? `origin/${INTEGRATION} @ ${boardAt.slice(0, 10)}` : 'this checkout (no usable origin)'}`);
   console.log('');
   const pad = (s, n) => String(s).padEnd(n);
   console.log(`${pad('TASK', 26)}${pad('STATE', 20)}${pad('ROUND', 8)}${pad('TURN', 12)}CANDIDATE`);
@@ -589,6 +596,9 @@ function cmdStatus() {
 }
 
 function cmdNext() {
+  // Same reason as `cmdStatus`: `next` names the turn, so it must read the board origin holds and not this
+  // checkout's copy of it.
+  syncFromOrigin();
   const board = loadBoard();
   const task = activeTask(board);
   const role = roleOwner(task.state);
