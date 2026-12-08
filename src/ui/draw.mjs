@@ -316,7 +316,7 @@ function drawRail({ hud }) {
   rail.buttons.forEach((button, index) => {
     const item = RAIL_BUTTONS[index];
     out.push(rect(button.box, '#16232d', { stroke: PANEL_STROKE, rx: 2 }));
-    out.push(glyph(railGlyphs[index], button.glyph));
+    if (button.glyph) out.push(glyph(railGlyphs[index], button.glyph));
     out.push(text(item.label, button.label, { size: button.label.size, weight: 600, attrs: `data-rail="${esc(item.id)}"` }));
   });
   return out.join('\n');

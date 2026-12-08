@@ -33,6 +33,7 @@
 
 import { mapBounds } from '../render/layout.mjs';
 import { ACTION_ENTRIES, BUILD_BUTTONS, RAIL_BUTTONS } from './snapshot.mjs';
+import { widthOf } from './text-width.mjs';
 import { UNIT_TYPE_NAMES } from '../core/army.mjs';
 
 export const PAD = 6;
@@ -602,17 +603,30 @@ function layoutRail({ panel, orientation }) {
     const labelY = b.y + Math.min(landscape ? 24 : 29, h - (landscape ? 9 : 10));
     const glyphSize = Math.max(8, Math.min(glyph, labelY - glyphY));
     const sideGlyph = Math.max(8, Math.min(10, h - 2));
+    // A-107 (Main, 2026-12-08, after the reviewer read the render): a glyph beside the label is only honest while the
+    // label still gets its own measured width. At 393x852 this arrangement left MAP, ARMY, NAVY, BUILD and STATS at
+    // textLength 3.00 - five words squeezed into three pixels - and no assertion saw it, because the box was a number
+    // and nobody had looked at what was drawn in it. The rule: if the label cannot have its measured width beside the
+    // glyph, the glyph is dropped and the label takes the button's full inner width. Degrading to the label is honest;
+    // squeezing the word to fit the picture is not.
+    const labelW = widthOf(RAIL_BUTTONS[index].label, 8);
+    const sideLabelW = Math.max(0, inner.w - (9 + sideGlyph));
+    const beside = !stacked && sideLabelW >= labelW;
     buttons.push({
       slot: index,
       box: b,
       glyph: stacked
         ? box(b.x + Math.floor((inner.w - glyphSize) / 2), glyphY, glyphSize, glyphSize)
-        : box(b.x + 3, b.y + Math.floor((h - sideGlyph) / 2), sideGlyph, sideGlyph),
+        : beside
+          ? box(b.x + 3, b.y + Math.floor((h - sideGlyph) / 2), sideGlyph, sideGlyph)
+          : null,
       // The label sits at 29 portrait / 24 landscape, and is pulled up when the button is shorter than that:
       // at 30 it hung out of its own button at 390x844 and at 360x800, which nothing checked until now.
       label: stacked
         ? textBox(box(b.x, labelY, inner.w, landscape ? 9 : 10), 8)
-        : textBox(box(b.x + 6 + sideGlyph, b.y, Math.max(0, inner.w - (9 + sideGlyph)), h), 8),
+        : beside
+          ? textBox(box(b.x + 6 + sideGlyph, b.y, sideLabelW, h), 8)
+          : textBox(box(b.x + 1, b.y, Math.max(0, inner.w - 2), h), 8),
     });
   }
   return { ...panel, buttons };
