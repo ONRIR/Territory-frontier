@@ -395,10 +395,14 @@ export function stepEconomy({ map, ownership, ledger, treasury, buildings, units
   // to be a `ledger.debit(playerId, full.upkeep.gold)` here as well, so gold moved by gross less twice the
   // upkeep while the settlement reported gross less once. The AI had always planned against the one-debit
   // arithmetic (`ai.mjs`: balance - spend + gross - upkeep), which is what the double charge contradicted.
-  const gross = nationYield({ map, ownership, playerId, taxLevel, buildings });
-  if (!gross.ok) return gross;
-  const income = { ...gross.yield };
-  income.gold -= full.upkeep.gold;
-  income.food -= full.upkeep.food;
-  return { ok: true, idle: false, upkeep: full.upkeep, yield: gross.yield, income };
+  //
+  // T-020: the settlement takes its income from `nationIncome` rather than rebuilding it. The three lines that used
+  // to stand here called `nationYield` and then subtracted two charges BY NAME, `gold` and `food`, which is the same
+  // answer as `nationIncome`'s only for as long as `UPKEEP` carries exactly those two keys - they agreed by
+  // coincidence, not by construction, which is how the double charge and the missing army upkeep both survived a
+  // green gate. `nationIncome` subtracts every key the upkeep object carries, so a charge added to `UPKEEP` reaches
+  // the settlement, the card and the ledger without a second edit here. The returned shape is unchanged.
+  const net = nationIncome({ map, ownership, playerId, taxLevel, buildings, units });
+  if (!net.ok) return net;
+  return { ok: true, idle: false, upkeep: net.upkeep, yield: net.yield, income: net.income };
 }

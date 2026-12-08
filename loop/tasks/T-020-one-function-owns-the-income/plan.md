@@ -39,7 +39,9 @@ strip task below, and the sentence should not be softened to save the name.
 
 The strip's third home is drafted as its own task in
 `loop/tasks/T-020-one-function-owns-the-income/evidence/t020-strip-task-draft.md`, for the operator to place on the board. It is
-not part of this round.
+not part of this round. That draft was superseded at 09:21 by the reviewer's own T-026 text, which Main approved and the
+reviewer lands under a named grant - a protected path no role may write, task.md and acceptance.md included. The draft stays
+here as the proposal it was, labelled, because a superseded draft that is labelled is history and one that is deleted is a gap.
 
 ## 2. The change
 
@@ -103,13 +105,14 @@ plus two charges named by hand. It passes, because the two names happen to be th
 that this restates the coincidence rather than measuring it: the fact comes from reading `UPKEEP`, and the run names no
 mechanism. It is recorded as an observation, not presented as a mutation that proves anything.
 
-**M3, the run that measures it - a third charge.** Temporarily add a third row to `UPKEEP` (`iron`, a per-population charge), and
-run the same test twice:
+**M3, the run that measures it - a third charge.** Temporarily add a third row to `UPKEEP` - `research`, one per hundred
+population, chosen because the treasury has to be able to pay it and `applyIncome` debits before it credits, so a charge on a
+resource the nation holds nothing of would fail for the wrong reason - and run the same test twice:
 
 | shape under the third charge | expected | why |
 | --- | --- | --- |
-| the new shape - the settlement calls `nationIncome` | **passes**: the settlement subtracts the iron charge because the income function does, and its report carries the key | the settlement derives its answer from the upkeep object |
-| the pre-T-020 shape - `nationYield` plus two charges by name | **fails**, naming both numbers: the settlement reports iron gross where the income function reports it net | the branch restates the object instead of reading it |
+| the new shape - the settlement calls `nationIncome` | **passes**: the settlement subtracts the research charge because the income function does, and its report carries the key | the settlement derives its answer from the upkeep object |
+| the pre-T-020 shape - `nationYield` plus two charges by name | **fails**, naming both numbers: `research: the settlement says 6, the income function says 3` | the branch restates the object instead of reading it |
 
 **The run asserts the settlement-versus-`nationIncome` pair and the key set, and nothing about the strip** - Main's condition 2,
 and the reason is the ruling in section 1a: the strip draws iron gross whatever the settlement does, so an assertion on that chip
