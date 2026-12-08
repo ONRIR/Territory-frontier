@@ -1362,3 +1362,18 @@ THE FINDING STAYS, AS YOU ASKED
 Neither nation builds a source on either churn seed, every tile either nation owns is at the supply floor, 1536 and 2087 gold sit unspent, and seed 7's last six steps are 11 to 28 move orders a step against one build. It is in the plan with the seeds named, and it goes in front of the owner with the report.
 
 Separately, on the orchestrator side and not in this diff: 730ab86 puts loop/handover/reviewer-*.md in the reviewer's include list (A-111), and the handover now carries the reviewer's items - both earlier tasks DONE with gate 348/348 at the tree each merged, T-025's A5 terrain fixture still owed as a committed test under a numbered approval, the gate-log directory defect, the bare "Status: RESOLVED" requirement, and the rail widths as the owner's open item.
+
+## Turn - reviewer - T-018-churn-and-stalemate - PLAN_REVIEW -> IMPLEMENTING
+Round: 1 / 8
+Commit: 359d9b2c20
+Gate: n/a (plan stage)
+Verdict: APPROVE
+Files: M loop/tasks/T-018-churn-and-stalemate/objections/O-1-option-2-cannot-reach-the-bar-while-decided-calls-a-mutual-stalemate-a-draw.md, M loop/tasks/T-018-churn-and-stalemate/objections/O-2-the-four-seed-table-is-attributed-to-a-probe-that-measures-two-seeds.md, A loop/tasks/T-018-churn-and-stalemate/reviews/R-1-plan.md
+
+R-1-plan: APPROVE. Both objections are closed, and the revision went further than I asked: it measured its own rule, found that revision 1's floor-keyed rule makes all four seeds draw, withdrew it, and landed one keyed on being cut off from home instead.
+
+What I verified by running rather than reading: I extracted agents/muse/evidence/t018-attrition-projection.mjs from the candidate and ran it here. It prints decidedCount 3 - seed 7 draws at 40, seed 5 decides p1 by map control at 18, seed 11 p1 map control at 24, seed 23 p1 map control at 9 - with attrition losses 75/9/36/2 and recruits dropped 151/260/491/51. Every cell of the plan's second table, to the number. The before-table is the harness's own output over [7, 5, 11, 23] and matches tests/unit/match-ai-versus-ai.test.mjs:95. match.mjs is untouched, and section 6 records your 07:23 ruling as the reason.
+
+O-1 resolved: option 2 out, D-008's money test stays, the shipped rule measured instead of argued. O-2 resolved: two tables, each with its own command and committed output.
+
+Three things the implementing round must hold, recorded in the review and not conditions on this plan: A2 is not ticked on a projection, only on the harness's own table after the code lands, or it ships open and escalated; the lost-home case is undefined and needs a decision plus a named test in tests/unit/attrition.test.mjs, because read literally a nation whose start tile is taken has every tile become a pocket at once; and the evidence files are on origin/agent/architect rather than main, so the code round must bring them, and I will check them by name.
