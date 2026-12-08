@@ -312,7 +312,7 @@ export function drawState({
   const camera = fitCamera(map, viewport, DEMO.padding);
   const mapRect = fittedMapRect({ map, camera, viewport });
   const hud = layoutHud({
-    viewport, rows: snapshot.nations.length, mapRect, strip,
+    viewport, rows: snapshot.nations.length, mapRect, strip, resources: snapshot.resources,
   });
   const mapScene = buildScene({ map, ownership, camera, viewport, playerIds });
   // T-004: the overlay is built from the same camera and viewport as the scene, and drawn inside

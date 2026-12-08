@@ -79,7 +79,7 @@ function panel(box, name) {
 
 const at = (b, fx, fy) => `${formatNumber(b.x + b.w * fx)},${formatNumber(b.y + b.h * fy)}`;
 
-const GLYPHS = {
+export const GLYPHS = {
   /** A ring: two concentric circles, the inner one cut out. */
   ring: (b) => `M ${at(b, 0.5, 0)} A 0.5 0.5 0 1 0 ${at(b, 0.5, 1)} A 0.5 0.5 0 1 0 ${at(b, 0.5, 0)} Z `
     + `M ${at(b, 0.5, 0.3)} A 0.2 0.2 0 1 1 ${at(b, 0.5, 0.7)} A 0.2 0.2 0 1 1 ${at(b, 0.5, 0.3)} Z`,
@@ -121,6 +121,35 @@ const GLYPHS = {
   city: (b) => `M ${at(b, 0.05, 0.35)} L ${at(b, 0.28, 0.35)} L ${at(b, 0.28, 0.2)} L ${at(b, 0.44, 0.2)} `
     + `L ${at(b, 0.44, 0.35)} L ${at(b, 0.62, 0.35)} L ${at(b, 0.62, 0.12)} L ${at(b, 0.95, 0.12)} `
     + `L ${at(b, 0.95, 1)} L ${at(b, 0.05, 1)} Z`,
+  /* T-025: the seven shapes the bar's rows needed and the strip did not have. Same box, one path each, no new colour. */
+  /** Two heads over a shoulder line: population. */
+  people: (b) => `M ${at(b, 0.22, 0.34)} A 0.16 0.16 0 1 0 ${at(b, 0.22, 0.66)} A 0.16 0.16 0 1 0 ${at(b, 0.22, 0.34)} Z `
+    + `M ${at(b, 0.58, 0.26)} A 0.13 0.13 0 1 0 ${at(b, 0.58, 0.52)} A 0.13 0.13 0 1 0 ${at(b, 0.58, 0.26)} Z `
+    + `M ${at(b, 0.02, 1)} L ${at(b, 0.02, 0.84)} L ${at(b, 0.42, 0.84)} L ${at(b, 0.42, 1)} Z `
+    + `M ${at(b, 0.44, 1)} L ${at(b, 0.44, 0.7)} L ${at(b, 0.74, 0.7)} L ${at(b, 0.74, 1)} Z`,
+  /** An ear of wheat on a stalk: food. */
+  grain: (b) => `M ${at(b, 0.48, 0.1)} L ${at(b, 0.56, 0.1)} L ${at(b, 0.56, 1)} L ${at(b, 0.48, 1)} Z `
+    + `M ${at(b, 0.5, 0.2)} L ${at(b, 0.08, 0.36)} L ${at(b, 0.5, 0.5)} Z `
+    + `M ${at(b, 0.54, 0.2)} L ${at(b, 0.96, 0.36)} L ${at(b, 0.54, 0.5)} Z `
+    + `M ${at(b, 0.5, 0.52)} L ${at(b, 0.14, 0.66)} L ${at(b, 0.5, 0.78)} Z `
+    + `M ${at(b, 0.54, 0.52)} L ${at(b, 0.9, 0.66)} L ${at(b, 0.54, 0.78)} Z`,
+  /** A trapezoid ingot in three-quarter view: iron. */
+  ingot: (b) => `M ${at(b, 0.16, 0.42)} L ${at(b, 0.84, 0.42)} L ${at(b, 1, 0.78)} L ${at(b, 0, 0.78)} Z `
+    + `M ${at(b, 0.16, 0.42)} L ${at(b, 0.3, 0.18)} L ${at(b, 0.9, 0.18)} L ${at(b, 0.84, 0.42)} Z`,
+  /** A faceted shard: minerals. */
+  crystal: (b) => `M ${at(b, 0.5, 0)} L ${at(b, 0.92, 0.42)} L ${at(b, 0.62, 1)} L ${at(b, 0.38, 1)} L ${at(b, 0.08, 0.42)} Z `
+    + `M ${at(b, 0.5, 0)} L ${at(b, 0.5, 1)}`,
+  /** A barrel with two hoops: oil. */
+  drum: (b) => `M ${at(b, 0.16, 0.06)} L ${at(b, 0.84, 0.06)} L ${at(b, 0.84, 0.94)} L ${at(b, 0.16, 0.94)} Z `
+    + `M ${at(b, 0.16, 0.32)} L ${at(b, 0.84, 0.32)} L ${at(b, 0.84, 0.42)} L ${at(b, 0.16, 0.42)} Z `
+    + `M ${at(b, 0.16, 0.6)} L ${at(b, 0.84, 0.6)} L ${at(b, 0.84, 0.7)} L ${at(b, 0.16, 0.7)} Z`,
+  /** A nucleus with one orbit ring: uranium. */
+  atom: (b) => `M ${at(b, 0.5, 0.4)} A 0.1 0.1 0 1 0 ${at(b, 0.5, 0.6)} A 0.1 0.1 0 1 0 ${at(b, 0.5, 0.4)} Z `
+    + `M ${at(b, 0.5, 0.5)} m -0.5,0 a 0.5 0.2 0 1 0 1,0 a 0.5 0.2 0 1 0 -1,0 Z `
+    + `M ${at(b, 0.5, 0.5)} m -0.5,0 a 0.5 0.2 0 1 0 1,0 a 0.5 0.2 0 1 0 -1,0 Z`,
+  /** A conical flask with a neck: research. */
+  flask: (b) => `M ${at(b, 0.38, 0)} L ${at(b, 0.62, 0)} L ${at(b, 0.62, 0.36)} L ${at(b, 0.95, 0.9)} `
+    + `L ${at(b, 0.95, 1)} L ${at(b, 0.05, 1)} L ${at(b, 0.05, 0.9)} L ${at(b, 0.38, 0.36)} Z`,
 };
 
 /** A chevron, drawn as a stroked polyline because that is what it is. */
@@ -149,12 +178,14 @@ function drawStrip({ hud, snapshot }) {
   strip.turn.nextTurn.forEach((b, index) => {
     out.push(chevron(b, index === 0 ? 'left' : 'right'));
   });
-  const chipGlyphs = { population: 'ring', money: 'coin', power: 'bolt', tanks: 'hull', ships: 'sail', planes: 'wing' };
+  // T-025's A-103: the glyph travels with the row. There is no lookup by id here, because one id can draw two glyphs -
+  // the shipped population row carries `people` while T-017b's golden carries `ring` - and a table keyed by id cannot
+  // hold both.
   snapshot.resources.forEach((resource, index) => {
     const chip = strip.chips[index];
     if (!chip) throw new Error(`the strip has no box for resource ${resource.id}`);
     out.push(rect(chip, '#16232d', { stroke: PANEL_STROKE, rx: 2 }));
-    out.push(glyph(chipGlyphs[resource.id], chip.glyph));
+    out.push(glyph(resource.glyph, chip.glyph));
     out.push(text(resource.label, chip.label, { size: chip.label.size, fill: DIM, attrs: `data-resource="${esc(resource.id)}" data-part="label"` }));
     out.push(text(formatValue(resource.value), chip.value, { size: chip.value.size, weight: 700, attrs: `data-resource="${esc(resource.id)}" data-part="value"` }));
     out.push(text(formatDelta(resource.delta), chip.delta, { size: chip.delta.size, fill: resource.delta < 0 ? '#e2827a' : ACCENT, attrs: `data-resource="${esc(resource.id)}" data-part="delta"` }));

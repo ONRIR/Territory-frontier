@@ -104,8 +104,10 @@ const ROW_H = 30;
  */
 export const STRIP = Object.freeze({
   rowH: ROW_H,
-  landscape: Object.freeze({ share: 0.154, rows: 2 }),
-  portrait: Object.freeze({ rows: 3 }),
+  // T-025: the bar carries nine rows, so the strip gains a second chip row - 90 pixels at 844x390, 90/390 = 0.2308,
+  // and four rows at 393x852, 120/852 = 0.1408. The send control keeps the last row it owns at both viewports.
+  landscape: Object.freeze({ share: 0.2308, rows: 3 }),
+  portrait: Object.freeze({ rows: 4 }),
   base: Object.freeze({
     rowH: ROW_H,
     landscape: Object.freeze({ share: 0.077, rows: 1 }),
@@ -336,7 +338,7 @@ function bandedPortraitPanels({ vw, vh, mapRect, rows, geometry = STRIP }) {
  * it laid out before.
  */
 function layoutStrip({
-  panel, orientation, rows, send = false,
+  panel, orientation, rows, send = false, resources = [],
 }) {
   const rowH = panel.h / rows;
   const controlsW = CONTROL_W * 3 + CONTROL_GAP * 2;
@@ -365,13 +367,23 @@ function layoutStrip({
     box: box(controlsX + index * (CONTROL_W + CONTROL_GAP), controlY, CONTROL_W, controlH),
   }));
 
-  const chipsRowY = orientation === 'landscape' ? panel.y : panel.y + ROW_H;
-  const chipsX = orientation === 'landscape' ? turnX + turnW + GAP : panel.x + PAD;
-  const chipsRight = orientation === 'landscape' ? controlsX - GAP : panel.x + panel.w - PAD;
-  const chipW = Math.floor((chipsRight - chipsX - CHIP_GAP * 5) / 6);
+  // T-025 (A-102 point 2): the row set is an input, exactly as `rows` and the strip geometry are. The layout lays out
+  // the chips it is given and never decides how many there are, so the six-chip fixture that reproduces T-017b's golden
+  // draws through this same path as the shipped nine-row bar. The chip rows come from the geometry's own rows: the
+  // strip's rows less the send control's row and, in portrait, less the title/turn row.
+  const chipRows = Math.max(1, rows - (send ? 1 : 0) - (orientation === 'portrait' ? 1 : 0));
+  const perRow = Math.max(1, Math.ceil(resources.length / chipRows));
+  const firstRowY = orientation === 'landscape' ? panel.y : panel.y + ROW_H;
   const chips = [];
-  for (let index = 0; index < 6; index += 1) {
-    const chip = box(chipsX + index * (chipW + CHIP_GAP), chipsRowY + 4, chipW, rowH - 8);
+  for (let index = 0; index < resources.length; index += 1) {
+    const rowIndex = Math.floor(index / perRow);
+    const column = index % perRow;
+    const inThisRow = Math.min(perRow, resources.length - rowIndex * perRow);
+    const besideControls = orientation === 'landscape' && rowIndex === 0;
+    const left = besideControls ? turnX + turnW + GAP : panel.x + PAD;
+    const right = besideControls ? controlsX - GAP : panel.x + panel.w - PAD;
+    const chipW = Math.floor((right - left - CHIP_GAP * (inThisRow - 1)) / inThisRow);
+    const chip = box(left + column * (chipW + CHIP_GAP), firstRowY + rowIndex * ROW_H + 4, chipW, rowH - 8);
     chips.push({ ...chip, ...chipBoxes(chip) });
   }
 
@@ -566,11 +578,11 @@ function layoutToast({ panel, orientation }) {
 
 /** One pass over the seven panels, from the rectangles to every box inside them. */
 function layoutPanels({
-  panels, orientation, rows, stripRows, send,
+  panels, orientation, rows, stripRows, send, resources,
 }) {
   return {
     strip: layoutStrip({
-      panel: panels.strip, orientation, rows: stripRows, send,
+      panel: panels.strip, orientation, rows: stripRows, send, resources,
     }),
     card: layoutCard({ panel: panels.card, orientation }),
     leaderboard: layoutLeaderboard({ panel: panels.leaderboard, orientation, rows }),
@@ -596,7 +608,7 @@ function layoutPanels({
  * `hud.strip.chips[2].value` without walking through `panels`.
  */
 export function layoutHud({
-  viewport, rows, mapRect, strip: stripGeometry = STRIP,
+  viewport, rows, mapRect, strip: stripGeometry = STRIP, resources = [],
 } = {}) {
   if (!viewport || !(viewport.width > 0) || !(viewport.height > 0)) {
     throw new Error(`a layout needs a viewport with positive width and height, got ${JSON.stringify(viewport)}`);
@@ -616,7 +628,7 @@ export function layoutHud({
   const send = geometry.landscape.rows !== STRIP.base.landscape.rows;
   let panels = orientation === 'landscape' ? landscapePanels(vw, vh, geometry) : portraitPanels(vw, vh, geometry);
   let laid = layoutPanels({
-    panels, orientation, rows: LEADERBOARD.maxRows, stripRows, send,
+    panels, orientation, rows: LEADERBOARD.maxRows, stripRows, send, resources,
   });
   let banded = false;
   if (orientation === 'portrait' && mapRect !== undefined && mapRect !== null) {
@@ -624,7 +636,7 @@ export function layoutHud({
       vw, vh, mapRect, rows: count, geometry,
     });
     const candidateLaid = layoutPanels({
-      panels: candidate, orientation, rows: count, stripRows, send,
+      panels: candidate, orientation, rows: count, stripRows, send, resources,
     });
     if (contentsFit(candidate, candidateLaid)) {
       panels = candidate;
