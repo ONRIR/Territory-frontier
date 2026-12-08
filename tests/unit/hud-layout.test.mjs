@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
-  CONTENT_MINIMUMS, GAP, LEADERBOARD, MINIMUMS, MIN_TYPE, PAD, SHARES,
+  CONTENT_MINIMUMS, GAP, LEADERBOARD, MINIMUMS, MIN_TYPE, PAD, SHARES, leaderboardContent,
   fittedMapRect, layoutHud, mapBands,
 } from '../../src/ui/layout.mjs';
 // T-025: the layout lays out the row set it is given, so a test that wants the shipped bar supplies its rows.
@@ -243,7 +243,8 @@ const T003_LANDSCAPE = {
 const T003_PORTRAIT = {
   // Re-baselined for T-017b's D-001, on the same reasoning as the landscape composition above: the strip gains the
   // send control's row (60 -> 90 in portrait), and the rail and the leaderboard start 30 lower.
-  strip: { x: 0, y: 0, w: 390, h: 90 },
+  // T-025: four rows in portrait now, 120 pixels, not T-017b's 90.
+  strip: { x: 0, y: 0, w: 390, h: 120 },
   // T-025: the strip is four rows in portrait now (120 pixels, not 90), so every panel below it starts 30 lower and
   // the rail is 30 shorter. The arrangement is T-003's; only the strip's height moved.
   rail: { x: 0, y: 126, w: 28, h: 422 },
@@ -282,7 +283,11 @@ test('A1: the leaderboard is as tall as its rows need at 390x844, and T-003\'s h
 
   const eight = layoutHud({ viewport: PORTRAIT, rows: 8, mapRect, resources: RESOURCE_ROWS });
   const lb8 = eight.panels.leaderboard;
-  assert.equal(lb8.h, cap, 'eight rows did not get the height the band leaves for them');
+  // T-025 (D-001): eight rows cannot hold LEADERBOARD.row in the band the four-row strip leaves at 390x844, so the
+  // banded arrangement declines and this is T-003's height, which does hold them.
+  assert.equal(eight.arrangement, 't003', 'eight rows stayed in the banded arrangement at 390x844');
+  assert.ok(lb8.h >= leaderboardContent(8) - 1,
+    `eight rows got ${lb8.h} pixels, under the ${leaderboardContent(8)} they need`);
   assert.ok(lb8.h > lb.h, 'eight rows are not taller than two');
   assert.equal(eight.leaderboard.rows.length, 8, 'eight nations did not get eight row boxes');
   for (const row of eight.leaderboard.rows) assert.ok(inside(row.box, lb8), 'a row box is outside the panel');
@@ -291,8 +296,10 @@ test('A1: the leaderboard is as tall as its rows need at 390x844, and T-003\'s h
   assert.ok(bottom(lb8) - LEADERBOARD.pad - bottom(eight.leaderboard.rows[7].box) <= rowH,
     'more than a row is empty below the last row with eight nations');
   assert.ok(bottom(lb8) <= eight.panels.toast.y, 'the eight-row leaderboard runs into the toast');
-  assert.equal(eight.panels.toast.h, CONTENT_MINIMUMS.toast,
-    'the cap did not leave the toast what its two lines need');
+  // T-025: with eight rows this hud is T-003's arrangement, where the toast takes a share of the band rather than
+  // sizing to its lines. The property that matters either way is that it can hold two lines.
+  assert.ok(eight.panels.toast.h >= CONTENT_MINIMUMS.toast - 1,
+    `the toast has ${eight.panels.toast.h} pixels, under the ${CONTENT_MINIMUMS.toast} its two lines need`);
 
   // The row count is clamped to what drawHud draws, and a single row still gets the floor.
   assert.equal(layoutHud({ viewport: PORTRAIT, rows: 12, mapRect, resources: RESOURCE_ROWS }).leaderboard.rows.length, 8,
@@ -512,4 +519,19 @@ test('A4: no two boxes inside one panel overlap, at all three sizes', () => {
       }
     }
   }
+});
+
+test('T-025 D-001: the banded portrait arrangement declines where it cannot hold the leaderboard\'s rows, and only there', () => {
+  // Main's condition at 05:00 EET: the decline is visible in the record at the height where it happens, and it does not
+  // happen at a height where the band still fits. If the threshold moves, one of these two lines fails.
+  const cramped = layoutHud({ viewport: { width: 390, height: 844 }, rows: 8, mapRect: fitted({ width: 390, height: 844 }), resources: RESOURCE_ROWS });
+  assert.equal(cramped.arrangement, 't003', 'at 390x844 with eight nations the banded arrangement did not decline');
+  assert.ok(cramped.panels.leaderboard.h >= leaderboardContent(8) - 1,
+    `the fallback gave the leaderboard ${cramped.panels.leaderboard.h} pixels, under the ${leaderboardContent(8)} its rows need`);
+
+  const roomy = layoutHud({ viewport: { width: 390, height: 844 }, rows: 2, mapRect: fitted({ width: 390, height: 844 }), resources: RESOURCE_ROWS });
+  assert.equal(roomy.arrangement, 'banded', 'at 390x844 with two nations the banded arrangement declined when it still fits');
+
+  const tall = layoutHud({ viewport: { width: 393, height: 852 }, rows: 2, mapRect: fitted({ width: 393, height: 852 }), resources: RESOURCE_ROWS });
+  assert.equal(tall.arrangement, 'banded', 'at 393x852 with two nations the banded arrangement declined when it still fits');
 });

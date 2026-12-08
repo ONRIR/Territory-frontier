@@ -649,7 +649,13 @@ export function layoutHud({
     const candidateLaid = layoutPanels({
       panels: candidate, orientation, rows: count, stripRows, send, resources,
     });
-    if (contentsFit(candidate, candidateLaid)) {
+    // T-025's D-001: the four-row strip takes 30 pixels out of this band, and a banded arrangement that cannot give the
+    // leaderboard its rows at LEADERBOARD.row is not a fit however cleanly its boxes sit inside their panels - eight
+    // nations in sixteen-pixel rows is a number drawn over a legible one. Where it cannot, the arrangement declines and
+    // the page takes T-003's composition, which has the room. Main's condition: the decline is asserted at the height
+    // where it happens, and a threshold that moves fails a test rather than changing what the owner sees.
+    const leaderboardHolds = candidate.leaderboard.h >= leaderboardContent(count) - 1e-6;
+    if (contentsFit(candidate, candidateLaid) && leaderboardHolds) {
       panels = candidate;
       laid = candidateLaid;
       banded = true;
@@ -685,6 +691,10 @@ export function layoutHud({
   return {
     viewport: { width: vw, height: vh },
     orientation,
+    // T-025's D-001: which composition this hud is. `banded` is the portrait arrangement built around the fitted map's
+    // bands, `t003` is the composition the screen falls back to when a band cannot hold its contents. Named here so a
+    // test can assert the decline where it happens instead of inferring it from a height.
+    arrangement: banded ? 'banded' : 't003',
     mapArea: { x: 0, y: 0, width: vw, height: vh },
     mapFrame,
     mapOffset,
