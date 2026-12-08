@@ -46,7 +46,7 @@ Every box needs at least one test that would fail without the work.
 
 ## The chips tell the truth
 
-- [ ] **A7** `SHIPS` and `PLANES` no longer draw a number for a force the game cannot build - dropped, or drawn
+- [x] **A7** `SHIPS` and `PLANES` no longer draw a number for a force the game cannot build - dropped, or drawn
       with the label that says they are planned - and the resources the settlement actually charges are shown
       with the numbers the engine reports. A test asserts the chips carry no unit type the engine cannot recruit
       and that every charged resource appears.
