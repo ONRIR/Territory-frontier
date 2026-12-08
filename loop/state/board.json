@@ -1312,15 +1312,15 @@
     },
     "T-018-churn-and-stalemate": {
       "id": "T-018-churn-and-stalemate",
-      "state": "REVIEW",
+      "state": "DONE",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
       "candidate": "4e35dd602db16b0b89837faaada92bbe27bacb26",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-08T06:04:26.174Z",
-        "log": "loop/tasks/T-018-churn-and-stalemate/gate/gate-r1-architect.log",
-        "summary": "pass=356 fail=0"
+        "at": "2026-12-08T06:09:21.317Z",
+        "log": "loop/tasks/T-018-churn-and-stalemate/gate/gate-r1-main-skipped.log",
+        "summary": "pass=359 fail=0"
       },
       "history": [
         {
@@ -1422,7 +1422,8 @@
           "branchHead": "840cabdaa89036ecba1583917b36b0213819e2cb"
         }
       ],
-      "reviewBase": "840cabdaa89036ecba1583917b36b0213819e2cb"
+      "reviewBase": "840cabdaa89036ecba1583917b36b0213819e2cb",
+      "mergedSha": "5b3a1bcef0dca3fac7144e041b9924d4a81bf334"
     },
     "T-019-a-state-that-can-show-a-divergence": {
       "id": "T-019-a-state-that-can-show-a-divergence",

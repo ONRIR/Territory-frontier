@@ -1454,3 +1454,22 @@ it has nothing to walk. The AI therefore asks `pocketTiles` - the same function,
 with - before it places a recruit, and skips the target when the answer is a pocket. So there is one definition of "cut off" in
 the codebase and both sides read it; the AI does not carry a second opinion, and the engine's refusal is a guard against a
 caller that does not ask rather than a rule the AI has to be taught twice.
+
+## Turn - reviewer - T-018-churn-and-stalemate - REVIEW -> DONE
+Round: 1 / 8
+Commit: 9ebbbdefa7
+Gate: PASS pass=359 fail=0 (loop/tasks/T-018-churn-and-stalemate/gate/gate-r1-reviewer.log) | main: PASS pass=359 fail=0 (same tree as the reviewer gated, not run twice)
+Verdict: APPROVE
+Files: M loop/tasks/T-018-churn-and-stalemate/acceptance.md, A loop/tasks/T-018-churn-and-stalemate/reviews/R-1.md, A tests/adversarial/t018-pocket-cache.test.mjs
+
+R-1 APPROVE. Three of four decide on the engine's own harness, seed 7 still draws, 5/5 criteria ticked, gate 356/356 run by me at this candidate.
+
+The bar, from reportMatches at this candidate and reproduced by my own run: seed 7 draw step 40 tiles 159/241; seed 5 decided step 19 map control 389/0; seed 11 decided step 31 map control 386/0; seed 23 decided step 9 map control 404/0; refusals 0 on all four. Note the projection's details did not survive - it said 18 and 24, and seed 7 at 314/86 - which is why A2 is ticked on the harness's table and never on the projection.
+
+Main's three checks: A2 is on the harness's own table; the 07:41 lost-home ruling is implemented in homeOf and tested by the named case at tests/unit/attrition.test.mjs:94 (start tile taken, two pieces, the smaller attrits and the larger does not) plus the tie-break at :122; and all six evidence files are in the tree by name, with both probes under agents/muse/evidence/.
+
+I added tests/adversarial/t018-pocket-cache.test.mjs - three tests on the one new thing this round can get wrong, the pocket set cached on ownership.version(). They change the board and ask the same question twice: a corridor claimed reconnects, the same corridor taken cuts again, attrition follows both, and a probe step attrits nothing while the real one does. Proven by mutation in this repo's form: with the two version += 1 lines removed from ownership.mjs, tests 1 and 2 fail (1 pass / 2 fail); restored, all three pass.
+
+Two things checked and found sound: a force can only stand on ground its nation owns, because move refuses unowned destinations and transfers ownership on capture, so a stack behind enemy lines is not a case the rule can miss; and attrition:false is a probe seam passed only from ai.mjs:138 and :147, pinned by my third test.
+
+A3 holds: match.mjs, economy.mjs and map.mjs are untouched between 4590518 and the candidate. ai.mjs and ownership.mjs did move, which the plan's file list did not say; both are argued in the architect's message and both check out - one definition of cut off, read by the engine and the AI.
