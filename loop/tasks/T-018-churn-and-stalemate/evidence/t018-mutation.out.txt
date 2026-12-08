@@ -1,0 +1,24 @@
+T-018 implementation round: mutation record for tests/unit/attrition.test.mjs
+Mutation 1: attritionFor's 'largest.count -= 1' becomes '-= 0' (a pocket never loses a man).
+Mutation 2: pocketTiles returns an empty set always (no tile is ever cut off).
+
+== mutation 1: node --test tests/unit/attrition.test.mjs
+not ok 4 - start tile taken: the smaller of two pieces attrits and the larger one does not
+not ok 6 - a record reduced to zero is removed from the board
+not ok 8 - a step attrits once, and a probe step can be asked not to
+# pass 5
+# fail 3
+
+== mutation 2: node --test tests/unit/attrition.test.mjs
+not ok 3 - a piece with no friendly path home is a pocket
+not ok 4 - start tile taken: the smaller of two pieces attrits and the larger one does not
+not ok 5 - two pieces of the same size: the tie goes to the lowest tile id, and the other piece is the pocket
+not ok 6 - a record reduced to zero is removed from the board
+not ok 7 - a recruit into a pocket is refused, and the same recruit at home is not
+not ok 8 - a step attrits once, and a probe step can be asked not to
+# pass 2
+# fail 6
+
+== restored
+# pass 8
+# fail 0

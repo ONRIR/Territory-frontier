@@ -48,13 +48,21 @@ test('A1 the same state and seed produce the same command list twice', () => {
 
 /** A2: every command the AI issues is legal - the engine refuses none of them, over the harness's length. */
 test('A2 the engine refuses none of the commands the AI issues', () => {
+  const table = [];
   for (const seed of [MATCH_SETUP.seed, 5, 11, 23]) {
     const match = runMatch({ seed, steps: STEP_LIMIT });
     assert.deepEqual(match.refusals, [], `seed ${seed} had refusals`);
     // The match must have actually done something: an empty log proves nothing about legality.
     assert.ok(match.log.length >= 1, `seed ${seed} played no steps`);
     assert.ok(match.log.some((entry) => entry.orders > 0), `seed ${seed} issued no orders`);
+    table.push({ seed, winner: match.result.winner, reason: match.result.reason, step: match.result.step });
   }
+
+  // T-018: A2's claim is that siege and attrition end the churn, and it is settled on this table rather than on a
+  // projection. Three of the harness's four seeds must reach a decided match; a seed that only churns is not a pass.
+  const decided = table.filter((row) => row.winner !== null);
+  assert.ok(decided.length >= 3, `only ${decided.length} of 4 seeds decided: ${JSON.stringify(table)}`);
+  for (const row of decided) assert.equal(row.reason, 'map control', `seed ${row.seed} decided by ${row.reason}`);
 });
 
 /** A4: the nation grows, and its treasury is never negative at any step. */
