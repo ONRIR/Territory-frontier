@@ -127,10 +127,14 @@ test('A2: a refused build changes nothing but the turn, and the refusal names wh
 test('A4: at each size a press at a control\'s centre hits that control and no other', () => {
   for (const size of SIZES) {
     const { screen } = mount(size);
-    // 360x800 carries seven: the turn box is clamped to the room the controls leave there, so its two chevrons are
-    // dropped rather than drawn over a control (T-003's rule), and the rest - expand, five builds, send - are all there.
-    assert.ok(screen.controls.length >= 7, `${size.width}x${size.height} drew only ${screen.controls.length} controls`);
-    assert.ok(screen.controls.some((entry) => entry.id === 'action-send'), `${size.width}x${size.height} has no send control`);
+    // Named rather than counted, because the count is size-dependent: at 360x800 the turn box is clamped to the room
+    // the controls leave, so its chevrons are dropped rather than drawn over a control (T-003's rule). Five controls
+    // press at every size - expand, send, and the three builds the engine knows - since T-017b round 5 made DEFENSE POST
+    // and MISSILE SILO inert (O-11, Main's 04:06 ruling); their labels are still drawn, which
+    // tests/unit/controls-validate.test.mjs asserts.
+    for (const id of ['action-expand', 'action-send', 'build-city', 'build-factory', 'build-port']) {
+      assert.ok(screen.controls.some((entry) => entry.id === id), `${size.width}x${size.height} has no ${id} control`);
+    }
     for (const control of screen.controls) {
       const centre = centreOf(control.rect);
       const containing = screen.controls.filter((entry) => centre.x >= entry.rect.x && centre.x <= entry.rect.x + entry.rect.w

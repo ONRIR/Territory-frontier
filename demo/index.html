@@ -3150,10 +3150,21 @@ const NATION_NAMES = Object.freeze({
 });
 
 /** The card's five build buttons: the first five of the design document's seven (D-008). */
+/**
+ * The card's five build buttons, in the mockup's own labels and order (T-017b round 5, Main's 04:06 call).
+ *
+ * `builds` names the engine's building type the button dispatches, and its absence is the point: DEFENSE POST and
+ * MISSILE SILO have no engine building behind them, so they are drawn and inert, exactly as the action bar's FORTIFY,
+ * SUPPLY, ATTACK and RETREAT are. Before this round the press path was inert for all five, so PORT's malformed command
+ * never reached the engine; making the press live made three of them dispatch commands the engine rejects, and O-10's
+ * fix put the rejection on screen. PORT keeps its label and builds a harbour, which is the same thing in the owner's
+ * world and one of the engine's twelve; the other two do not press, because inventing a building to make a button work
+ * is not this round's business.
+ */
 const BUILD_BUTTONS = Object.freeze([
   Object.freeze({ id: 'city', label: 'CITY' }),
   Object.freeze({ id: 'factory', label: 'FACTORY' }),
-  Object.freeze({ id: 'port', label: 'PORT' }),
+  Object.freeze({ id: 'port', label: 'PORT', builds: 'harbour' }),
   Object.freeze({ id: 'defense-post', label: 'DEFENSE POST' }),
   Object.freeze({ id: 'missile-silo', label: 'MISSILE SILO' }),
 ]);
@@ -4767,9 +4778,14 @@ function stateFromWorld({ map, ownership, turn = 0, players = [] }) {
 }
 
 /**
- * The commands the controls issue, from one list (T-014's D-001). A control that is not in this list is drawn
- * and inert: the action bar's FORTIFY, SUPPLY, ATTACK and RETREAT are not command types, so they have no entry
- * here and D-001's test - every control's command is one `validateCommand` accepts - passes on what exists.
+ * The commands the controls issue, from one list (T-014's D-001). A control that is not in this list is drawn and inert.
+ *
+ * Which controls are inert, and why (T-017b round 5, Main's 04:06 call): the action bar's FORTIFY, SUPPLY, ATTACK and
+ * RETREAT are not command types, and the card's DEFENSE POST and MISSILE SILO name no building among the engine's
+ * twelve - those six are drawn and do not press. Every control that *is* in this list dispatches a command
+ * `validateCommand` accepts, and `tests/unit/controls-validate.test.mjs` is the test that holds this list to it: it
+ * validates every command the screen draws, at three sizes and with several selections. This comment used to claim that
+ * test existed before it did, which is how three build buttons dispatched malformed commands through a green gate.
  */
 /**
  * What the send control dispatches (T-017b's D-002, Main's call of 02:23 on 2026-12-08): **one press sends, on the
@@ -4802,10 +4818,13 @@ const CONTROL_LIST = Object.freeze([
   Object.freeze({ id: 'turn-next', command: ({ playerId }) => ({ type: 'end-step', playerId }) }),
   Object.freeze({ id: 'action-expand', command: ({ playerId, tile }) => ({ type: 'expand', playerId, tile }) }),
   Object.freeze({ id: 'action-send', command: ({ playerId, tile, units }) => sendCommand({ playerId, tile, units }) }),
-  ...BUILD_BUTTONS.map((building) => Object.freeze({
-    id: `build-${building.id}`,
-    command: ({ playerId, tile }) => ({ type: 'build', playerId, tile, building: building.id, level: 1 }),
-  })),
+  ...BUILD_BUTTONS.filter((building) => BUILDING_TYPES.includes(building.builds ?? building.id))
+    .map((building) => Object.freeze({
+      id: `build-${building.id}`,
+      command: ({ playerId, tile }) => ({
+        type: 'build', playerId, tile, building: building.builds ?? building.id, level: 1,
+      }),
+    })),
 ]);
 
 /** The controls for one draw: the rectangle the layout drew, with the command from the one list above. */
