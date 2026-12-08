@@ -1,6 +1,6 @@
 {
-  "holder": null,
-  "task": null,
-  "acquiredAt": null,
-  "expiresAt": null
+  "holder": "reviewer",
+  "task": "T-020c-the-ai-asks-the-engine",
+  "acquiredAt": "2026-12-08T08:36:55.537Z",
+  "expiresAt": "2026-12-08T10:36:55.537Z"
 }
