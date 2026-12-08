@@ -1971,9 +1971,9 @@
     },
     "T-025-the-resource-bar": {
       "id": "T-025-the-resource-bar",
-      "state": "PLAN_REVIEW",
-      "round": 0,
-      "returnTo": null,
+      "state": "CHANGES_REQUESTED",
+      "round": 1,
+      "returnTo": "PLAN_REVIEW",
       "history": [
         {
           "at": "2026-12-07T20:29:00.000Z",

@@ -997,3 +997,12 @@ All thirteen criteria are named with what their test would fail on, including th
 The plan also records why the code the owner is about to press is shaped the way it is: the three calls Main accepted in round 5 - the refusal drawn in the toast band rather than a new surface, the word-boundary truncation with a measured width model, and PORT building a harbour with the other two build labels inert - live in this plan because T-017b's candidate is frozen at its approved commit.
 
 A-099 landed first and this plan depends on it: turn <role> [--task <id>] and an activeTask that picks the lowest-sorted live task the asking role owns, with the regression test reproducing tonight's board (loop/orchestrator-turn.test.mjs, 4 tests green, and 1 of 4 red with the old rule put back, recorded in loop/tasks/T-025-the-resource-bar/evidence/a099-the-old-rule-fails-the-regression-test.out.txt).
+
+## Turn - reviewer - T-025-the-resource-bar - PLAN_REVIEW -> CHANGES_REQUESTED
+Round: 1 / 5
+Commit: 7164b4ba61
+Gate: not run
+Verdict: REJECT
+Files: M loop/tasks/T-017b-the-page-listens-and-plays/acceptance.md, M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-11-three-build-controls-dispatch-a-malformed-command.md, A loop/tasks/T-017b-the-page-listens-and-plays/reviews/R-5.md, A loop/tasks/T-025-the-resource-bar/objections/O-1-the-two-row-bar-breaks-the-strip-share-assertion-and-the-plan-does-not-say-where-the-second-row-goes.md, A loop/tasks/T-025-the-resource-bar/objections/O-2-the-nine-chip-bar-breaks-t017bs-approved-a3-golden-test-and-the-plan-does-not-name-it.md, A loop/tasks/T-025-the-resource-bar/objections/O-3-the-plan-says-the-drawing-does-not-change-but-it-throws-on-the-first-chip-without-a-glyph.md, A loop/tasks/T-025-the-resource-bar/objections/O-4-the-plan-leaves-one-invented-id-out-and-does-not-say-what-the-scan-may-hit.md, A loop/tasks/T-025-the-resource-bar/reviews/R-0-plan.md
+
+Round 0 plan: REJECT. Four objections, three major. The design meets Main's two requirements (nine from RESOURCES/RESOURCE_TABLE at run time, army from recordsAt/countAt/armyUpkeep), but the plan changes the strip height without stating where the second chip row goes or naming tests/adversarial/hud-screen.test.mjs (0.1538 vs a 90px strip's 0.2308), breaks T-017b's approved A3 golden test without naming it, and says the drawing does not change when src/ui/draw.mjs:157 throws on the first chip without a glyph.
