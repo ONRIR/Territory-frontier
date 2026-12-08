@@ -1,6 +1,6 @@
 {
-  "holder": null,
-  "task": null,
-  "acquiredAt": null,
-  "expiresAt": null
+  "holder": "reviewer",
+  "task": "T-021-the-feel-of-the-two-games",
+  "acquiredAt": "2026-12-08T09:52:43.287Z",
+  "expiresAt": "2026-12-08T11:52:43.283Z"
 }
