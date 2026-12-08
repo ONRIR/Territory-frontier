@@ -5098,7 +5098,12 @@ function demoScreen({
   // movement, including a settlement that nets exactly zero; the nation's forecast stands in only when no
   // settlement ran at all (a refused command, or no command). `movement === 0 ? null : movement` could not tell a
   // refused build from a step that legitimately netted nothing, and printed the forecast where the truth was 0.
-  const settled = outcomes.some((outcome) => outcome.ok && outcome.type === 'end-step');
+  // A-106 (Main, 2026-12-08): the settlement that decides this is the *selected nation's own*. Before that, any
+  // nation settling replaced the selected nation's forecast with that nation's movement of zero, so a bar headed
+  // with one nation's name reported nothing moving because somebody else had settled. The chip is about the nation
+  // the screen describes; another nation's turn is not its movement.
+  const settled = outcomes.some((outcome) => outcome.ok && outcome.type === 'end-step'
+    && String(outcome.playerId) === String(deltaPlayer));
   const goldDelta = settled ? drawn.ledger.balanceOf(deltaPlayer) - goldBefore : null;
   // T-017b's O-10: the step's own refusal is drawn. `press` already returned it, and the plan's item 6 asks the page
   // to show it - a control that sends an exact count can be refused, and a page that only advances the turn teaches
