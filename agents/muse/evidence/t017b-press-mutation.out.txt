@@ -1,0 +1,32 @@
+T-017b test 1 - the mutation: the listener removed, and the press tests go red
+
+$ node --test tests/unit/screen-press.test.mjs
+# tests 9
+# pass 9
+# fail 0
+
+$ sed -i "s/^  target.addEventListener('pointerdown', onPress);/  \/\/ MUTATION: the listener removed/" src/ui/input.mjs
+88:  // MUTATION: the listener removed
+
+$ node --test tests/unit/screen-press.test.mjs   (handler removed)
+not ok 1 - A1: a press at the turn control's centre advances the turn, and the drawing says so
+not ok 2 - A2: a press on a build button lands that building on the selected tile
+not ok 3 - A2: a press on expand takes a tile that is not yet owned
+not ok 4 - A2: a refused build changes nothing but the turn, and the refusal names what it wanted
+not ok 7 - A6: one press on an empty tile sends the whole of nothing - infantry 1 - and the engine takes it
+not ok 8 - A6: one press on a tile holding a force sends that type and its whole count
+not ok 9 - A6: a send the rules refuse changes nothing but the turn, and the refusal names why
+# tests 9
+# pass 2
+# fail 7
+
+$ sed -i "s|^  // MUTATION: the listener removed|  target.addEventListener('pointerdown', onPress);|" src/ui/input.mjs
+88:  target.addEventListener('pointerdown', onPress);
+$ node --test tests/unit/screen-press.test.mjs   (reverted)
+# tests 9
+# pass 9
+# fail 0
+
+Note: the revert was first attempted with `git checkout -- src/ui/input.mjs`, which failed because the file is new in
+this round and untracked at that moment. The record above keeps the failure and the working revert rather than the tidy
+version, and the file is restored: the listener line is back at :88 and the nine tests are green again.

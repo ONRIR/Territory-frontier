@@ -113,6 +113,9 @@ const GLYPHS = {
   /** A pennant on a pole. */
   pennant: (b) => `M ${at(b, 0.12, 0)} L ${at(b, 0.12, 1)} L ${at(b, 0.24, 1)} L ${at(b, 0.24, 0.66)} `
     + `L ${at(b, 0.95, 0.46)} L ${at(b, 0.24, 0.26)} L ${at(b, 0.24, 0)} Z`,
+  /** An arrow leaving the tile: the send control's glyph (T-017b). */
+  send: (b) => `M ${at(b, 0.08, 0.4)} L ${at(b, 0.58, 0.4)} L ${at(b, 0.58, 0.12)} L ${at(b, 0.95, 0.5)} `
+    + `L ${at(b, 0.58, 0.88)} L ${at(b, 0.58, 0.6)} L ${at(b, 0.08, 0.6)} Z`,
   /** A walled city: a block with crenellations. */
   city: (b) => `M ${at(b, 0.05, 0.35)} L ${at(b, 0.28, 0.35)} L ${at(b, 0.28, 0.2)} L ${at(b, 0.44, 0.2)} `
     + `L ${at(b, 0.44, 0.35)} L ${at(b, 0.62, 0.35)} L ${at(b, 0.62, 0.12)} L ${at(b, 0.95, 0.12)} `
@@ -163,6 +166,18 @@ function drawStrip({ hud, snapshot }) {
     out.push(glyph(controlGlyphs[control.id], g));
     out.push(text(controlLabels[control.id], { ...control.box, x: control.box.x + 18, w: control.box.w - 20, h: control.box.h, size: 8 }, { fill: INK, attrs: `data-control="${esc(control.id)}"` }));
   });
+  // T-017b's D-001, D-002: the send control owns the strip's last row. It is drawn like the three controls above it
+  // and carries its own id, so the press path is the one A1 tests rather than a second one for this button.
+  if (strip.send) {
+    const send = strip.send;
+    out.push(rect(send.box, '#1b2a35', { stroke: PANEL_STROKE, rx: 2 }));
+    out.push(glyph('send', {
+      x: send.box.x + 4, y: send.box.y + 4, w: 12, h: 12,
+    }));
+    out.push(text('SEND', {
+      ...send.box, x: send.box.x + 18, w: send.box.w - 20, h: send.box.h, size: 8,
+    }, { weight: 700, attrs: 'data-control="send"' }));
+  }
   return out.join('\n');
 }
 

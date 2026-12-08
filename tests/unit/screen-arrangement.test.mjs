@@ -248,7 +248,8 @@ for (const viewport of VIEWPORTS) {
     // A2: the exact count each body draws, so a body found empty (or short) cannot pass. The toast is why this is
     // per panel: its body is one rect - its own background - and two strings (O-3).
     const expected = new Map([
-      ['strip', 10],
+      // T-017b's D-001: the strip draws one more rect than it did, the send control's own box in its own row.
+      ['strip', 11],
       ['leaderboard', 1 + rows],
       ['card', 7],
       ['actionBar', 6],

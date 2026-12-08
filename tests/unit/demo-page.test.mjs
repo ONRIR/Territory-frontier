@@ -39,7 +39,10 @@ test('the committed demo page is the built page and needs nothing from the netwo
     'the page does not mount the screen through mountScreen({ window, document, state: demoState(DEMO) })');
   assert.ok(committed.includes('function mountScreen('), 'the page does not inline the screen mount');
   assert.ok(committed.includes('function viewportOf('), 'the page does not inline the viewport reader');
-  assert.ok(readFileSync(join(root, 'src', 'ui', 'viewport.mjs'), 'utf8').includes('demoScreen({ state, viewport: last })'),
+  // T-017b: `mountScreen` holds the state it is showing and the selection it was mounted with, so the call names
+  // them; the chain is the same one - the page draws through `mountScreen`, and `mountScreen` draws through
+  // `demoScreen`, which is the export the tests call.
+  assert.ok(readFileSync(join(root, 'src', 'ui', 'viewport.mjs'), 'utf8').includes('demoScreen({ state: current, viewport: last, selected })'),
     'mountScreen does not draw through demoScreen, so the page and the tests no longer share one drawing call');
   assert.ok(committed.includes('function demoState('), 'the page does not inline the demo state builder');
   assert.ok(committed.includes('function demoScreen('), 'the page does not inline the screen');

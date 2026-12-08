@@ -18,6 +18,7 @@ import { createState, step } from '../core/simulation.mjs';
 import { generateMap, tilesInOrder } from '../core/map.mjs';
 import { createOwnership } from '../core/ownership.mjs';
 import { expand } from '../core/expansion.mjs';
+import { recordsAt, countAt, UNIT_TYPE_NAMES } from '../core/army.mjs';
 import { fitCamera } from '../render/camera.mjs';
 import { buildScene } from '../render/scene.mjs';
 import { buildOverlay } from '../render/overlay.mjs';
@@ -128,9 +129,37 @@ function stateFromWorld({ map, ownership, turn = 0, players = [] }) {
  * and inert: the action bar's FORTIFY, SUPPLY, ATTACK and RETREAT are not command types, so they have no entry
  * here and D-001's test - every control's command is one `validateCommand` accepts - passes on what exists.
  */
+/**
+ * What the send control dispatches (T-017b's D-002, Main's call of 02:23 on 2026-12-08): **one press sends, on the
+ * selected tile, the type with the most units there and that type's whole count.** No mode, no second press, no
+ * arming step - A6 says a press on the control sends, and the design describes no arming anywhere.
+ *
+ * The type is read through the engine's own `recordsAt`/`countAt`, so there is no unit table in `src/ui`, and the
+ * tie-break is `UNIT_TYPE_NAMES` order. On a tile with no units the same tie-break decides, which is why an empty
+ * tile sends `recruit <playerId> <q>,<r> infantry 1`: `selectedTile` falls back to an owned tile that need hold no
+ * force, so the first press a fresh demo offers is the empty one, and `commandLine` refuses a recruit with no type.
+ */
+export function sendCommand({ playerId, tile, units = [] } = {}) {
+  if (!playerId || !tile) return null;
+  const target = { q: tile.q, r: tile.r };
+  const held = recordsAt(units, playerId, target);
+  if (held.length === 0) return { type: 'recruit', playerId, tile: target, unit: UNIT_TYPE_NAMES[0], count: 1 };
+  let unit = UNIT_TYPE_NAMES[0];
+  let count = 0;
+  for (const type of UNIT_TYPE_NAMES) {
+    const here = countAt(units, playerId, target, type);
+    if (here > count) {
+      unit = type;
+      count = here;
+    }
+  }
+  return { type: 'recruit', playerId, tile: target, unit, count };
+}
+
 const CONTROL_LIST = Object.freeze([
   Object.freeze({ id: 'turn-next', command: ({ playerId }) => ({ type: 'end-step', playerId }) }),
   Object.freeze({ id: 'action-expand', command: ({ playerId, tile }) => ({ type: 'expand', playerId, tile }) }),
+  Object.freeze({ id: 'action-send', command: ({ playerId, tile, units }) => sendCommand({ playerId, tile, units }) }),
   ...BUILD_BUTTONS.map((building) => Object.freeze({
     id: `build-${building.id}`,
     command: ({ playerId, tile }) => ({ type: 'build', playerId, tile, building: building.id, level: 1 }),
@@ -138,13 +167,19 @@ const CONTROL_LIST = Object.freeze([
 ]);
 
 /** The controls for one draw: the rectangle the layout drew, with the command from the one list above. */
-function controlsFor({ hud, playerId, tile }) {
+function controlsFor({
+  hud, playerId, tile, units = [],
+}) {
   const byId = new Map(hud.hits.map((hit) => [hit.id, hit]));
   const controls = [];
   for (const entry of CONTROL_LIST) {
     const hit = byId.get(entry.id);
     if (!hit) continue;
-    controls.push({ id: entry.id, rect: { x: hit.x, y: hit.y, w: hit.w, h: hit.h }, command: entry.command({ playerId, tile }) });
+    const command = entry.command({ playerId, tile, units });
+    // A control with nothing to send is not a control: with no selected tile the send entry has no command, and a
+    // press that dispatched `null` would be a press the page reports as done and the engine never sees.
+    if (!command) continue;
+    controls.push({ id: entry.id, rect: { x: hit.x, y: hit.y, w: hit.w, h: hit.h }, command });
   }
   return controls;
 }
@@ -166,6 +201,7 @@ export function demoScreen({
   selected = null,
   viewport = DEMO.viewport,
   result = null,
+  strip = undefined,
 } = {}) {
   const legacy = state === undefined || state === null;
   if (legacy) {
@@ -189,7 +225,9 @@ export function demoScreen({
     refused = stepped.outcomes.filter((outcome) => !outcome.ok);
   }
   if (legacy) {
-    const { svg } = drawState({ state: drawn, selected, viewport, result: null });
+    const { svg } = drawState({
+      state: drawn, selected, viewport, result: null, strip,
+    });
     return svg;
   }
   // T-014's O-12: the money chip's delta is the movement this step actually made - the balance it ended at less
@@ -202,14 +240,18 @@ export function demoScreen({
   // refused build from a step that legitimately netted nothing, and printed the forecast where the truth was 0.
   const settled = outcomes.some((outcome) => outcome.ok && outcome.type === 'end-step');
   const goldDelta = settled ? drawn.ledger.balanceOf(deltaPlayer) - goldBefore : null;
-  const drawnScreen = drawState({ state: drawn, selected, viewport, result, goldDelta });
+  const drawnScreen = drawState({
+    state: drawn, selected, viewport, result, goldDelta, strip,
+  });
   const { svg, hud } = drawnScreen;
   const playerId = selectedPlayerId(drawn, selected);
   const tile = selectedTile(drawn, playerId, selected);
   return {
     svg,
     state: drawn,
-    controls: controlsFor({ hud, playerId, tile }),
+    controls: controlsFor({
+      hud, playerId, tile, units: drawn.units,
+    }),
     refused,
     outcomes,
   };
@@ -232,8 +274,16 @@ function selectedTile(state, playerId, selected) {
   return owned[0] ?? null;
 }
 
-/** One draw: the snapshot, the layout, the camera, the scene, the overlay and the bytes. */
-function drawState({ state, selected, viewport, result, goldDelta = null }) {
+/**
+ * One draw: the snapshot, the layout, the camera, the scene, the overlay and the bytes.
+ *
+ * Exported since T-017b so A3's diff can be taken as a drawing compared with a drawing: `strip: STRIP.base` draws
+ * the base commit's geometry from the current code, which is the only way "nothing else moved" can be checked by
+ * bytes instead of argued.
+ */
+export function drawState({
+  state, selected, viewport, result, goldDelta = null, strip = undefined,
+}) {
   const map = state.map;
   const ownership = state.ownership;
   const playerId = selectedPlayerId(state, selected);
@@ -245,7 +295,9 @@ function drawState({ state, selected, viewport, result, goldDelta = null }) {
   // `fitCamera` and could not see the bands the fit leaves.
   const camera = fitCamera(map, viewport, DEMO.padding);
   const mapRect = fittedMapRect({ map, camera, viewport });
-  const hud = layoutHud({ viewport, rows: snapshot.nations.length, mapRect });
+  const hud = layoutHud({
+    viewport, rows: snapshot.nations.length, mapRect, strip,
+  });
   const mapScene = buildScene({ map, ownership, camera, viewport, playerIds });
   // T-004: the overlay is built from the same camera and viewport as the scene, and drawn inside
   // the map's own `<svg>`. The name and the value it shows are the leaderboard's own

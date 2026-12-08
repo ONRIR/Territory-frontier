@@ -40,7 +40,9 @@ export const MIN_TYPE = 8;
 
 /** The mockup's shares, measured from the 1440x810 source (task.md). */
 export const SHARES = Object.freeze({
-  strip: 0.077,
+  // T-017b (D-001): the mockup's 7.7% was one row of 30 at 390. The send control needs a row of its own, so the
+  // strip is two rows - 15.4%, 60 pixels at 390 - and the panels below pay the 30 pixels. See `STRIP` below.
+  strip: 0.154,
   rail: 0.042,
   leaderboard: Object.freeze([0.118, 0.30]),
   actionBar: Object.freeze([0.35, 0.086]),
@@ -87,6 +89,30 @@ export const CONTENT_MINIMUMS = Object.freeze({ toast: 6 + 12 + 2 + 14 + 6 });
 /** One strip row: 30 pixels is 7.7% of 390, and two rows are what portrait gives the strip. */
 const ROW_H = 30;
 
+/**
+ * The strip's geometry (T-017b's D-001): how many rows it has and where its height comes from.
+ *
+ * Landscape takes its height from the share, portrait from a row count, exactly as before; the change is that each
+ * geometry now carries **one more row than it did**, and the last row is the send control's. Nothing that existed
+ * shrinks: `controlH` stays 20 for research, diplomacy and more, the chips keep their 22 pixels, and the price is 30
+ * pixels taken from the panels below in each orientation.
+ *
+ * `base` is the strip as it was before this task, kept so A3's diff can be taken as a drawing compared with a
+ * drawing: `layoutHud({ ..., strip: STRIP.base })` draws the base-commit geometry from the current code, which is
+ * what makes "the drawing differs only in the send control and the strip row it occupies" a checkable claim rather
+ * than a claim about a diff nobody can produce twice.
+ */
+export const STRIP = Object.freeze({
+  rowH: ROW_H,
+  landscape: Object.freeze({ share: 0.154, rows: 2 }),
+  portrait: Object.freeze({ rows: 3 }),
+  base: Object.freeze({
+    rowH: ROW_H,
+    landscape: Object.freeze({ share: 0.077, rows: 1 }),
+    portrait: Object.freeze({ rows: 2 }),
+  }),
+});
+
 const TITLE_W = 104;
 const TURN_W = 62;
 const CHEVRON_W = 12;
@@ -118,8 +144,8 @@ function chipBoxes(chip) {
   };
 }
 
-function landscapePanels(vw, vh) {
-  const stripH = px(SHARES.strip * vh);
+function landscapePanels(vw, vh, geometry = STRIP) {
+  const stripH = px(geometry.landscape.share * vh);
   const railW = px(SHARES.rail * vw);
   const leadW = px(SHARES.leaderboard[0] * vw);
   const leadH = px(SHARES.leaderboard[1] * vh);
@@ -229,8 +255,8 @@ export function leaderboardContent(rows) {
     + n * LEADERBOARD.row + (n - 1) * LEADERBOARD.gap;
 }
 
-function portraitPanels(vw, vh) {
-  const stripH = ROW_H * 2;
+function portraitPanels(vw, vh, geometry = STRIP) {
+  const stripH = ROW_H * geometry.portrait.rows;
   const leadW = Math.max(px(SHARES.leaderboard[0] * vw), MINIMUMS.leaderboard[0]);
   const leadH = Math.max(px(SHARES.leaderboard[1] * vh), MINIMUMS.leaderboard[1]);
   const actW = Math.min(Math.max(px(SHARES.actionBar[0] * vw), MINIMUMS.actionBar[0]), vw - GAP * 2);
@@ -265,8 +291,8 @@ function portraitPanels(vw, vh) {
  * When the band cannot hold the leaderboard's floor, the cap wins and the leaderboard is shorter:
  * a small band gets a short panel, never an overlap.
  */
-function bandedPortraitPanels({ vw, vh, mapRect, rows }) {
-  const stripH = ROW_H * 2;
+function bandedPortraitPanels({ vw, vh, mapRect, rows, geometry = STRIP }) {
+  const stripH = ROW_H * geometry.portrait.rows;
   const bands = mapBands({ viewport: { width: vw, height: vh }, mapRect });
   const railW = Math.max(px(SHARES.rail * vw), MINIMUMS.rail);
   const rightW = Math.max(MINIMUMS.leaderboard[0], MINIMUMS.toast[0]);
@@ -304,9 +330,14 @@ function bandedPortraitPanels({ vw, vh, mapRect, rows }) {
   };
 }
 
-/** The strip: title, turn indicator, six chips, three controls, in that order (D-005). */
-function layoutStrip({ panel, orientation }) {
-  const rows = orientation === 'landscape' ? 1 : 2;
+/**
+ * The strip: title, turn indicator, six chips and three controls in the first rows (D-005), and the send control in
+ * the last row (T-017b's D-001). `rows` is the geometry's own row count, so the base geometry lays out exactly what
+ * it laid out before.
+ */
+function layoutStrip({
+  panel, orientation, rows, send = false,
+}) {
   const rowH = panel.h / rows;
   const controlsW = CONTROL_W * 3 + CONTROL_GAP * 2;
   const title = textBox(box(panel.x + PAD, panel.y, TITLE_W, rowH), orientation === 'landscape' ? 9 : 10);
@@ -344,6 +375,13 @@ function layoutStrip({ panel, orientation }) {
     chips.push({ ...chip, ...chipBoxes(chip) });
   }
 
+  // T-017b's D-001: the send control has the strip's last row to itself, full width inside the padding, so it cannot
+  // be squeezed by the title, the turn box or the chips whatever the viewport is. Its box is derived from the row it
+  // owns, which is what keeps it inside the strip's own bounds at 360 as well as at 844.
+  const sendBox = send
+    ? box(panel.x + PAD, panel.y + rowH * (rows - 1) + 5, panel.w - PAD * 2, rowH - 10)
+    : null;
+
   return {
     ...panel,
     rows,
@@ -351,9 +389,11 @@ function layoutStrip({ panel, orientation }) {
     turn: { ...turn, label: textBox(box(turn.x, turn.y, labelW, rowH), 8), nextTurn },
     chips,
     controls,
+    send: sendBox ? { id: 'send', box: sendBox } : null,
     hits: [
       ...nextTurn.map((b, index) => ({ id: index === 0 ? 'turn-prev' : 'turn-next', ...b })),
       ...controls.map((control) => ({ id: `control-${control.id}`, ...control.box })),
+      ...(sendBox ? [{ id: 'action-send', ...sendBox }] : []),
     ],
   };
 }
@@ -484,13 +524,19 @@ function layoutRail({ panel, orientation }) {
   const buttons = [];
   for (let index = 0; index < 5; index += 1) {
     const b = box(inner.x, inner.y + index * (h + gap), inner.w, h);
+    // T-017b: the rail is 30 pixels shorter than it was, so a button that is short enough for its glyph to run into
+    // its own label gives the glyph the room the label leaves. Above that height the numbers are the base commit's,
+    // which is what keeps the A3 golden identical.
+    const glyphY = b.y + (landscape ? 6 : 8);
+    const labelY = b.y + Math.min(landscape ? 24 : 29, h - (landscape ? 9 : 10));
+    const glyphSize = Math.max(8, Math.min(glyph, labelY - glyphY));
     buttons.push({
       slot: index,
       box: b,
-      glyph: box(b.x + Math.floor((inner.w - glyph) / 2), b.y + (landscape ? 6 : 8), glyph, glyph),
+      glyph: box(b.x + Math.floor((inner.w - glyphSize) / 2), glyphY, glyphSize, glyphSize),
       // The label sits at 29 portrait / 24 landscape, and is pulled up when the button is shorter than that:
       // at 30 it hung out of its own button at 390x844 and at 360x800, which nothing checked until now.
-    label: textBox(box(b.x, b.y + Math.min(landscape ? 24 : 29, h - (landscape ? 9 : 10)), inner.w, landscape ? 9 : 10), 8),
+    label: textBox(box(b.x, labelY, inner.w, landscape ? 9 : 10), 8),
     });
   }
   return { ...panel, buttons };
@@ -519,9 +565,13 @@ function layoutToast({ panel, orientation }) {
 }
 
 /** One pass over the seven panels, from the rectangles to every box inside them. */
-function layoutPanels({ panels, orientation, rows }) {
+function layoutPanels({
+  panels, orientation, rows, stripRows, send,
+}) {
   return {
-    strip: layoutStrip({ panel: panels.strip, orientation }),
+    strip: layoutStrip({
+      panel: panels.strip, orientation, rows: stripRows, send,
+    }),
     card: layoutCard({ panel: panels.card, orientation }),
     leaderboard: layoutLeaderboard({ panel: panels.leaderboard, orientation, rows }),
     actionBar: layoutActionBar({ panel: panels.actionBar, orientation }),
@@ -538,11 +588,16 @@ function layoutPanels({ panels, orientation, rows }) {
  * map rectangle (`fittedMapRect`); portrait arranges into the bands it leaves, and a layout given
  * none keeps T-003's arrangement.
  *
+ * `strip` is the strip's geometry (`STRIP` by default, `STRIP.base` for the pre-T-017b drawing A3's diff is taken
+ * against), and it is the only input that decides whether the send control's row exists.
+ *
  * `panels` holds the seven rectangles and nothing else; the detailed layout of each panel (its
  * boxes, its hit rectangles) is the panel's own entry at the top level, so a caller can read
  * `hud.strip.chips[2].value` without walking through `panels`.
  */
-export function layoutHud({ viewport, rows, mapRect } = {}) {
+export function layoutHud({
+  viewport, rows, mapRect, strip: stripGeometry = STRIP,
+} = {}) {
   if (!viewport || !(viewport.width > 0) || !(viewport.height > 0)) {
     throw new Error(`a layout needs a viewport with positive width and height, got ${JSON.stringify(viewport)}`);
   }
@@ -555,12 +610,22 @@ export function layoutHud({ viewport, rows, mapRect } = {}) {
   // without a rectangle at all - it is T-003's arrangement, which is also what the adversarial sweep
   // measures. The check is on the contents themselves, not on a table of heights: a band that is too
   // short for five rail buttons or two toast lines falls back rather than drawing text over the map.
-  let panels = orientation === 'landscape' ? landscapePanels(vw, vh) : portraitPanels(vw, vh);
-  let laid = layoutPanels({ panels, orientation, rows: LEADERBOARD.maxRows });
+  const geometry = stripGeometry ?? STRIP;
+  const stripRows = orientation === 'landscape' ? geometry.landscape.rows : geometry.portrait.rows;
+  // The send row exists exactly when this geometry has the row the base commit did not have (T-017b's D-001).
+  const send = geometry.landscape.rows !== STRIP.base.landscape.rows;
+  let panels = orientation === 'landscape' ? landscapePanels(vw, vh, geometry) : portraitPanels(vw, vh, geometry);
+  let laid = layoutPanels({
+    panels, orientation, rows: LEADERBOARD.maxRows, stripRows, send,
+  });
   let banded = false;
   if (orientation === 'portrait' && mapRect !== undefined && mapRect !== null) {
-    const candidate = bandedPortraitPanels({ vw, vh, mapRect, rows: count });
-    const candidateLaid = layoutPanels({ panels: candidate, orientation, rows: count });
+    const candidate = bandedPortraitPanels({
+      vw, vh, mapRect, rows: count, geometry,
+    });
+    const candidateLaid = layoutPanels({
+      panels: candidate, orientation, rows: count, stripRows, send,
+    });
     if (contentsFit(candidate, candidateLaid)) {
       panels = candidate;
       laid = candidateLaid;

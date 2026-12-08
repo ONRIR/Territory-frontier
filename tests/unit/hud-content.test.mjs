@@ -163,12 +163,15 @@ test('A6: the card shows its four value fields and its five build buttons as dra
   }
 
   const panelFor = (id) => {
+    // T-017b: the send control lives in the action strip, not the action bar, despite the shared prefix.
+    if (id === 'action-send') return 'strip';
     if (id.startsWith('build-')) return 'card';
     if (id.startsWith('action-')) return 'actionBar';
     if (id.startsWith('rail-')) return 'rail';
     return 'strip';
   };
-  assert.equal(hud.hits.length, 20, `the layout returned ${hud.hits.length} hit rectangles, expected 20`);
+  // T-017b's D-001 adds the send control's own rectangle, so the count is 21 rather than 20.
+  assert.equal(hud.hits.length, 21, `the layout returned ${hud.hits.length} hit rectangles, expected 21`);
   const right = (b) => b.x + b.w;
   const bottom = (b) => b.y + b.h;
   for (const hit of hud.hits) {

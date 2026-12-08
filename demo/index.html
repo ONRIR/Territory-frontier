@@ -3401,7 +3401,9 @@ const MIN_TYPE = 8;
 
 /** The mockup's shares, measured from the 1440x810 source (task.md). */
 const SHARES = Object.freeze({
-  strip: 0.077,
+  // T-017b (D-001): the mockup's 7.7% was one row of 30 at 390. The send control needs a row of its own, so the
+  // strip is two rows - 15.4%, 60 pixels at 390 - and the panels below pay the 30 pixels. See `STRIP` below.
+  strip: 0.154,
   rail: 0.042,
   leaderboard: Object.freeze([0.118, 0.30]),
   actionBar: Object.freeze([0.35, 0.086]),
@@ -3448,6 +3450,30 @@ const CONTENT_MINIMUMS = Object.freeze({ toast: 6 + 12 + 2 + 14 + 6 });
 /** One strip row: 30 pixels is 7.7% of 390, and two rows are what portrait gives the strip. */
 const ROW_H = 30;
 
+/**
+ * The strip's geometry (T-017b's D-001): how many rows it has and where its height comes from.
+ *
+ * Landscape takes its height from the share, portrait from a row count, exactly as before; the change is that each
+ * geometry now carries **one more row than it did**, and the last row is the send control's. Nothing that existed
+ * shrinks: `controlH` stays 20 for research, diplomacy and more, the chips keep their 22 pixels, and the price is 30
+ * pixels taken from the panels below in each orientation.
+ *
+ * `base` is the strip as it was before this task, kept so A3's diff can be taken as a drawing compared with a
+ * drawing: `layoutHud({ ..., strip: STRIP.base })` draws the base-commit geometry from the current code, which is
+ * what makes "the drawing differs only in the send control and the strip row it occupies" a checkable claim rather
+ * than a claim about a diff nobody can produce twice.
+ */
+const STRIP = Object.freeze({
+  rowH: ROW_H,
+  landscape: Object.freeze({ share: 0.154, rows: 2 }),
+  portrait: Object.freeze({ rows: 3 }),
+  base: Object.freeze({
+    rowH: ROW_H,
+    landscape: Object.freeze({ share: 0.077, rows: 1 }),
+    portrait: Object.freeze({ rows: 2 }),
+  }),
+});
+
 const TITLE_W = 104;
 const TURN_W = 62;
 const CHEVRON_W = 12;
@@ -3479,8 +3505,8 @@ function chipBoxes(chip) {
   };
 }
 
-function landscapePanels(vw, vh) {
-  const stripH = px(SHARES.strip * vh);
+function landscapePanels(vw, vh, geometry = STRIP) {
+  const stripH = px(geometry.landscape.share * vh);
   const railW = px(SHARES.rail * vw);
   const leadW = px(SHARES.leaderboard[0] * vw);
   const leadH = px(SHARES.leaderboard[1] * vh);
@@ -3590,8 +3616,8 @@ function leaderboardContent(rows) {
     + n * LEADERBOARD.row + (n - 1) * LEADERBOARD.gap;
 }
 
-function portraitPanels(vw, vh) {
-  const stripH = ROW_H * 2;
+function portraitPanels(vw, vh, geometry = STRIP) {
+  const stripH = ROW_H * geometry.portrait.rows;
   const leadW = Math.max(px(SHARES.leaderboard[0] * vw), MINIMUMS.leaderboard[0]);
   const leadH = Math.max(px(SHARES.leaderboard[1] * vh), MINIMUMS.leaderboard[1]);
   const actW = Math.min(Math.max(px(SHARES.actionBar[0] * vw), MINIMUMS.actionBar[0]), vw - GAP * 2);
@@ -3626,8 +3652,8 @@ function portraitPanels(vw, vh) {
  * When the band cannot hold the leaderboard's floor, the cap wins and the leaderboard is shorter:
  * a small band gets a short panel, never an overlap.
  */
-function bandedPortraitPanels({ vw, vh, mapRect, rows }) {
-  const stripH = ROW_H * 2;
+function bandedPortraitPanels({ vw, vh, mapRect, rows, geometry = STRIP }) {
+  const stripH = ROW_H * geometry.portrait.rows;
   const bands = mapBands({ viewport: { width: vw, height: vh }, mapRect });
   const railW = Math.max(px(SHARES.rail * vw), MINIMUMS.rail);
   const rightW = Math.max(MINIMUMS.leaderboard[0], MINIMUMS.toast[0]);
@@ -3665,9 +3691,14 @@ function bandedPortraitPanels({ vw, vh, mapRect, rows }) {
   };
 }
 
-/** The strip: title, turn indicator, six chips, three controls, in that order (D-005). */
-function layoutStrip({ panel, orientation }) {
-  const rows = orientation === 'landscape' ? 1 : 2;
+/**
+ * The strip: title, turn indicator, six chips and three controls in the first rows (D-005), and the send control in
+ * the last row (T-017b's D-001). `rows` is the geometry's own row count, so the base geometry lays out exactly what
+ * it laid out before.
+ */
+function layoutStrip({
+  panel, orientation, rows, send = false,
+}) {
   const rowH = panel.h / rows;
   const controlsW = CONTROL_W * 3 + CONTROL_GAP * 2;
   const title = textBox(box(panel.x + PAD, panel.y, TITLE_W, rowH), orientation === 'landscape' ? 9 : 10);
@@ -3705,6 +3736,13 @@ function layoutStrip({ panel, orientation }) {
     chips.push({ ...chip, ...chipBoxes(chip) });
   }
 
+  // T-017b's D-001: the send control has the strip's last row to itself, full width inside the padding, so it cannot
+  // be squeezed by the title, the turn box or the chips whatever the viewport is. Its box is derived from the row it
+  // owns, which is what keeps it inside the strip's own bounds at 360 as well as at 844.
+  const sendBox = send
+    ? box(panel.x + PAD, panel.y + rowH * (rows - 1) + 5, panel.w - PAD * 2, rowH - 10)
+    : null;
+
   return {
     ...panel,
     rows,
@@ -3712,9 +3750,11 @@ function layoutStrip({ panel, orientation }) {
     turn: { ...turn, label: textBox(box(turn.x, turn.y, labelW, rowH), 8), nextTurn },
     chips,
     controls,
+    send: sendBox ? { id: 'send', box: sendBox } : null,
     hits: [
       ...nextTurn.map((b, index) => ({ id: index === 0 ? 'turn-prev' : 'turn-next', ...b })),
       ...controls.map((control) => ({ id: `control-${control.id}`, ...control.box })),
+      ...(sendBox ? [{ id: 'action-send', ...sendBox }] : []),
     ],
   };
 }
@@ -3845,13 +3885,19 @@ function layoutRail({ panel, orientation }) {
   const buttons = [];
   for (let index = 0; index < 5; index += 1) {
     const b = box(inner.x, inner.y + index * (h + gap), inner.w, h);
+    // T-017b: the rail is 30 pixels shorter than it was, so a button that is short enough for its glyph to run into
+    // its own label gives the glyph the room the label leaves. Above that height the numbers are the base commit's,
+    // which is what keeps the A3 golden identical.
+    const glyphY = b.y + (landscape ? 6 : 8);
+    const labelY = b.y + Math.min(landscape ? 24 : 29, h - (landscape ? 9 : 10));
+    const glyphSize = Math.max(8, Math.min(glyph, labelY - glyphY));
     buttons.push({
       slot: index,
       box: b,
-      glyph: box(b.x + Math.floor((inner.w - glyph) / 2), b.y + (landscape ? 6 : 8), glyph, glyph),
+      glyph: box(b.x + Math.floor((inner.w - glyphSize) / 2), glyphY, glyphSize, glyphSize),
       // The label sits at 29 portrait / 24 landscape, and is pulled up when the button is shorter than that:
       // at 30 it hung out of its own button at 390x844 and at 360x800, which nothing checked until now.
-    label: textBox(box(b.x, b.y + Math.min(landscape ? 24 : 29, h - (landscape ? 9 : 10)), inner.w, landscape ? 9 : 10), 8),
+    label: textBox(box(b.x, labelY, inner.w, landscape ? 9 : 10), 8),
     });
   }
   return { ...panel, buttons };
@@ -3880,9 +3926,13 @@ function layoutToast({ panel, orientation }) {
 }
 
 /** One pass over the seven panels, from the rectangles to every box inside them. */
-function layoutPanels({ panels, orientation, rows }) {
+function layoutPanels({
+  panels, orientation, rows, stripRows, send,
+}) {
   return {
-    strip: layoutStrip({ panel: panels.strip, orientation }),
+    strip: layoutStrip({
+      panel: panels.strip, orientation, rows: stripRows, send,
+    }),
     card: layoutCard({ panel: panels.card, orientation }),
     leaderboard: layoutLeaderboard({ panel: panels.leaderboard, orientation, rows }),
     actionBar: layoutActionBar({ panel: panels.actionBar, orientation }),
@@ -3899,11 +3949,16 @@ function layoutPanels({ panels, orientation, rows }) {
  * map rectangle (`fittedMapRect`); portrait arranges into the bands it leaves, and a layout given
  * none keeps T-003's arrangement.
  *
+ * `strip` is the strip's geometry (`STRIP` by default, `STRIP.base` for the pre-T-017b drawing A3's diff is taken
+ * against), and it is the only input that decides whether the send control's row exists.
+ *
  * `panels` holds the seven rectangles and nothing else; the detailed layout of each panel (its
  * boxes, its hit rectangles) is the panel's own entry at the top level, so a caller can read
  * `hud.strip.chips[2].value` without walking through `panels`.
  */
-function layoutHud({ viewport, rows, mapRect } = {}) {
+function layoutHud({
+  viewport, rows, mapRect, strip: stripGeometry = STRIP,
+} = {}) {
   if (!viewport || !(viewport.width > 0) || !(viewport.height > 0)) {
     throw new Error(`a layout needs a viewport with positive width and height, got ${JSON.stringify(viewport)}`);
   }
@@ -3916,12 +3971,22 @@ function layoutHud({ viewport, rows, mapRect } = {}) {
   // without a rectangle at all - it is T-003's arrangement, which is also what the adversarial sweep
   // measures. The check is on the contents themselves, not on a table of heights: a band that is too
   // short for five rail buttons or two toast lines falls back rather than drawing text over the map.
-  let panels = orientation === 'landscape' ? landscapePanels(vw, vh) : portraitPanels(vw, vh);
-  let laid = layoutPanels({ panels, orientation, rows: LEADERBOARD.maxRows });
+  const geometry = stripGeometry ?? STRIP;
+  const stripRows = orientation === 'landscape' ? geometry.landscape.rows : geometry.portrait.rows;
+  // The send row exists exactly when this geometry has the row the base commit did not have (T-017b's D-001).
+  const send = geometry.landscape.rows !== STRIP.base.landscape.rows;
+  let panels = orientation === 'landscape' ? landscapePanels(vw, vh, geometry) : portraitPanels(vw, vh, geometry);
+  let laid = layoutPanels({
+    panels, orientation, rows: LEADERBOARD.maxRows, stripRows, send,
+  });
   let banded = false;
   if (orientation === 'portrait' && mapRect !== undefined && mapRect !== null) {
-    const candidate = bandedPortraitPanels({ vw, vh, mapRect, rows: count });
-    const candidateLaid = layoutPanels({ panels: candidate, orientation, rows: count });
+    const candidate = bandedPortraitPanels({
+      vw, vh, mapRect, rows: count, geometry,
+    });
+    const candidateLaid = layoutPanels({
+      panels: candidate, orientation, rows: count, stripRows, send,
+    });
     if (contentsFit(candidate, candidateLaid)) {
       panels = candidate;
       laid = candidateLaid;
@@ -4089,6 +4154,9 @@ const GLYPHS = {
   /** A pennant on a pole. */
   pennant: (b) => `M ${at(b, 0.12, 0)} L ${at(b, 0.12, 1)} L ${at(b, 0.24, 1)} L ${at(b, 0.24, 0.66)} `
     + `L ${at(b, 0.95, 0.46)} L ${at(b, 0.24, 0.26)} L ${at(b, 0.24, 0)} Z`,
+  /** An arrow leaving the tile: the send control's glyph (T-017b). */
+  send: (b) => `M ${at(b, 0.08, 0.4)} L ${at(b, 0.58, 0.4)} L ${at(b, 0.58, 0.12)} L ${at(b, 0.95, 0.5)} `
+    + `L ${at(b, 0.58, 0.88)} L ${at(b, 0.58, 0.6)} L ${at(b, 0.08, 0.6)} Z`,
   /** A walled city: a block with crenellations. */
   city: (b) => `M ${at(b, 0.05, 0.35)} L ${at(b, 0.28, 0.35)} L ${at(b, 0.28, 0.2)} L ${at(b, 0.44, 0.2)} `
     + `L ${at(b, 0.44, 0.35)} L ${at(b, 0.62, 0.35)} L ${at(b, 0.62, 0.12)} L ${at(b, 0.95, 0.12)} `
@@ -4139,6 +4207,18 @@ function drawStrip({ hud, snapshot }) {
     out.push(glyph(controlGlyphs[control.id], g));
     out.push(text(controlLabels[control.id], { ...control.box, x: control.box.x + 18, w: control.box.w - 20, h: control.box.h, size: 8 }, { fill: INK, attrs: `data-control="${esc(control.id)}"` }));
   });
+  // T-017b's D-001, D-002: the send control owns the strip's last row. It is drawn like the three controls above it
+  // and carries its own id, so the press path is the one A1 tests rather than a second one for this button.
+  if (strip.send) {
+    const send = strip.send;
+    out.push(rect(send.box, '#1b2a35', { stroke: PANEL_STROKE, rx: 2 }));
+    out.push(glyph('send', {
+      x: send.box.x + 4, y: send.box.y + 4, w: 12, h: 12,
+    }));
+    out.push(text('SEND', {
+      ...send.box, x: send.box.x + 18, w: send.box.w - 20, h: send.box.h, size: 8,
+    }, { weight: 700, attrs: 'data-control="send"' }));
+  }
   return out.join('\n');
 }
 
@@ -4400,6 +4480,7 @@ function drawScreen({ hud, snapshot, mapScene, overlay, result = null } = {}) {
 
 
 
+
 /** The demo's map, its two players, its turn and the screen it is fitted to. Fixed, so it is stable. */
 const DEMO = Object.freeze({
   width: 24,
@@ -4501,9 +4582,37 @@ function stateFromWorld({ map, ownership, turn = 0, players = [] }) {
  * and inert: the action bar's FORTIFY, SUPPLY, ATTACK and RETREAT are not command types, so they have no entry
  * here and D-001's test - every control's command is one `validateCommand` accepts - passes on what exists.
  */
+/**
+ * What the send control dispatches (T-017b's D-002, Main's call of 02:23 on 2026-12-08): **one press sends, on the
+ * selected tile, the type with the most units there and that type's whole count.** No mode, no second press, no
+ * arming step - A6 says a press on the control sends, and the design describes no arming anywhere.
+ *
+ * The type is read through the engine's own `recordsAt`/`countAt`, so there is no unit table in `src/ui`, and the
+ * tie-break is `UNIT_TYPE_NAMES` order. On a tile with no units the same tie-break decides, which is why an empty
+ * tile sends `recruit <playerId> <q>,<r> infantry 1`: `selectedTile` falls back to an owned tile that need hold no
+ * force, so the first press a fresh demo offers is the empty one, and `commandLine` refuses a recruit with no type.
+ */
+function sendCommand({ playerId, tile, units = [] } = {}) {
+  if (!playerId || !tile) return null;
+  const target = { q: tile.q, r: tile.r };
+  const held = recordsAt(units, playerId, target);
+  if (held.length === 0) return { type: 'recruit', playerId, tile: target, unit: UNIT_TYPE_NAMES[0], count: 1 };
+  let unit = UNIT_TYPE_NAMES[0];
+  let count = 0;
+  for (const type of UNIT_TYPE_NAMES) {
+    const here = countAt(units, playerId, target, type);
+    if (here > count) {
+      unit = type;
+      count = here;
+    }
+  }
+  return { type: 'recruit', playerId, tile: target, unit, count };
+}
+
 const CONTROL_LIST = Object.freeze([
   Object.freeze({ id: 'turn-next', command: ({ playerId }) => ({ type: 'end-step', playerId }) }),
   Object.freeze({ id: 'action-expand', command: ({ playerId, tile }) => ({ type: 'expand', playerId, tile }) }),
+  Object.freeze({ id: 'action-send', command: ({ playerId, tile, units }) => sendCommand({ playerId, tile, units }) }),
   ...BUILD_BUTTONS.map((building) => Object.freeze({
     id: `build-${building.id}`,
     command: ({ playerId, tile }) => ({ type: 'build', playerId, tile, building: building.id, level: 1 }),
@@ -4511,13 +4620,19 @@ const CONTROL_LIST = Object.freeze([
 ]);
 
 /** The controls for one draw: the rectangle the layout drew, with the command from the one list above. */
-function controlsFor({ hud, playerId, tile }) {
+function controlsFor({
+  hud, playerId, tile, units = [],
+}) {
   const byId = new Map(hud.hits.map((hit) => [hit.id, hit]));
   const controls = [];
   for (const entry of CONTROL_LIST) {
     const hit = byId.get(entry.id);
     if (!hit) continue;
-    controls.push({ id: entry.id, rect: { x: hit.x, y: hit.y, w: hit.w, h: hit.h }, command: entry.command({ playerId, tile }) });
+    const command = entry.command({ playerId, tile, units });
+    // A control with nothing to send is not a control: with no selected tile the send entry has no command, and a
+    // press that dispatched `null` would be a press the page reports as done and the engine never sees.
+    if (!command) continue;
+    controls.push({ id: entry.id, rect: { x: hit.x, y: hit.y, w: hit.w, h: hit.h }, command });
   }
   return controls;
 }
@@ -4539,6 +4654,7 @@ function demoScreen({
   selected = null,
   viewport = DEMO.viewport,
   result = null,
+  strip = undefined,
 } = {}) {
   const legacy = state === undefined || state === null;
   if (legacy) {
@@ -4562,7 +4678,9 @@ function demoScreen({
     refused = stepped.outcomes.filter((outcome) => !outcome.ok);
   }
   if (legacy) {
-    const { svg } = drawState({ state: drawn, selected, viewport, result: null });
+    const { svg } = drawState({
+      state: drawn, selected, viewport, result: null, strip,
+    });
     return svg;
   }
   // T-014's O-12: the money chip's delta is the movement this step actually made - the balance it ended at less
@@ -4575,14 +4693,18 @@ function demoScreen({
   // refused build from a step that legitimately netted nothing, and printed the forecast where the truth was 0.
   const settled = outcomes.some((outcome) => outcome.ok && outcome.type === 'end-step');
   const goldDelta = settled ? drawn.ledger.balanceOf(deltaPlayer) - goldBefore : null;
-  const drawnScreen = drawState({ state: drawn, selected, viewport, result, goldDelta });
+  const drawnScreen = drawState({
+    state: drawn, selected, viewport, result, goldDelta, strip,
+  });
   const { svg, hud } = drawnScreen;
   const playerId = selectedPlayerId(drawn, selected);
   const tile = selectedTile(drawn, playerId, selected);
   return {
     svg,
     state: drawn,
-    controls: controlsFor({ hud, playerId, tile }),
+    controls: controlsFor({
+      hud, playerId, tile, units: drawn.units,
+    }),
     refused,
     outcomes,
   };
@@ -4605,8 +4727,16 @@ function selectedTile(state, playerId, selected) {
   return owned[0] ?? null;
 }
 
-/** One draw: the snapshot, the layout, the camera, the scene, the overlay and the bytes. */
-function drawState({ state, selected, viewport, result, goldDelta = null }) {
+/**
+ * One draw: the snapshot, the layout, the camera, the scene, the overlay and the bytes.
+ *
+ * Exported since T-017b so A3's diff can be taken as a drawing compared with a drawing: `strip: STRIP.base` draws
+ * the base commit's geometry from the current code, which is the only way "nothing else moved" can be checked by
+ * bytes instead of argued.
+ */
+function drawState({
+  state, selected, viewport, result, goldDelta = null, strip = undefined,
+}) {
   const map = state.map;
   const ownership = state.ownership;
   const playerId = selectedPlayerId(state, selected);
@@ -4618,7 +4748,9 @@ function drawState({ state, selected, viewport, result, goldDelta = null }) {
   // `fitCamera` and could not see the bands the fit leaves.
   const camera = fitCamera(map, viewport, DEMO.padding);
   const mapRect = fittedMapRect({ map, camera, viewport });
-  const hud = layoutHud({ viewport, rows: snapshot.nations.length, mapRect });
+  const hud = layoutHud({
+    viewport, rows: snapshot.nations.length, mapRect, strip,
+  });
   const mapScene = buildScene({ map, ownership, camera, viewport, playerIds });
   // T-004: the overlay is built from the same camera and viewport as the scene, and drawn inside
   // the map's own `<svg>`. The name and the value it shows are the leaderboard's own
@@ -4647,6 +4779,104 @@ function renderScreen({ map, ownership, turn, viewport = DEMO.viewport } = {}) {
   return demoScreen({ map, ownership, turn, viewport });
 }
 
+/* ---- src/ui/input.mjs ---- */
+/**
+ * The press (A1, A4).
+ *
+ * The page drew a picture and nothing listened to it. This module is the listening half, and it is three small
+ * functions rather than a handler: a pointer position becomes the drawing's own coordinates, a point becomes the
+ * control whose rectangle contains it, and one listener turns a press into that control's command.
+ *
+ * Two rules keep it honest (T-017b's plan, step 1):
+ *
+ * - **The geometry is the drawn geometry.** `hitTest` tests against the rectangles `controlsFor` produced, which are
+ *   the rectangles `layoutHud` laid out and `drawHits` drew. There is no second table of boxes anywhere, so a control
+ *   cannot be pressed where it is not drawn.
+ * - **A press is a dispatched event, never a call.** `createInput` adds exactly one listener and calls the handler the
+ *   browser calls; the tests dispatch a `pointerdown` at a rectangle's centre, so a test cannot pass by calling the
+ *   handler the page would have called.
+ *
+ * D-002 of T-017: the drawing carries the viewport's own width and height and the page does not scale it, so the map
+ * from a pointer position to a drawing coordinate is the element's own box - and the scale factor is kept anyway, so a
+ * page that is ever scaled maps correctly instead of being wrong by the scale.
+ */
+
+/** A number that is not a number is a bug in the caller, not a press at (0, 0). */
+function finite(value, name) {
+  if (!Number.isFinite(value)) throw new Error(`a press needs a finite ${name}, got ${value}`);
+  return value;
+}
+
+/**
+ * A pointer position in the drawing's own coordinates.
+ *
+ * `rect` is the element's bounding rectangle (`left`, `top`, `width`, `height`), `viewport` the size the screen was
+ * drawn at. Pure: numbers in, numbers out, no DOM, so the mapping is tested without a browser.
+ */
+function toViewportPoint({ clientX, clientY, rect, viewport } = {}) {
+  finite(clientX, 'clientX');
+  finite(clientY, 'clientY');
+  if (!rect) throw new Error('toViewportPoint needs the element\'s rectangle');
+  if (!viewport || !(viewport.width > 0) || !(viewport.height > 0)) {
+    throw new Error(`toViewportPoint needs a viewport with positive width and height, got ${JSON.stringify(viewport)}`);
+  }
+  const scaleX = rect.width > 0 ? viewport.width / rect.width : 1;
+  const scaleY = rect.height > 0 ? viewport.height / rect.height : 1;
+  return {
+    x: (clientX - (Number.isFinite(rect.left) ? rect.left : 0)) * scaleX,
+    y: (clientY - (Number.isFinite(rect.top) ? rect.top : 0)) * scaleY,
+  };
+}
+
+/** Whether a point is inside a rectangle, edges included: a press on a control's own edge is a press on it. */
+function contains(box, point) {
+  return point.x >= box.x && point.x <= box.x + box.w && point.y >= box.y && point.y <= box.y + box.h;
+}
+
+/** The first control whose drawn rectangle contains the point, or `null`. The order is the screen's own order. */
+function hitTest(controls, point) {
+  if (!Array.isArray(controls)) throw new Error('hitTest needs the screen\'s controls');
+  if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) {
+    throw new Error(`hitTest needs a point with finite coordinates, got ${JSON.stringify(point)}`);
+  }
+  return controls.find((control) => control && control.rect && contains(control.rect, point)) ?? null;
+}
+
+/**
+ * One listener on the page, and the press it turns into a command.
+ *
+ * `getControls()` and `getViewport()` are read on every press, so a redraw never has to re-register a handler: the
+ * page replaces the drawing, and the listener reads the controls the new drawing carries. `dispatch(command)` is the
+ * page's own step. With `enabled: false` **no listener is added at all** - that is what makes A3's switch a switch
+ * rather than a flag a handler remembers to check.
+ */
+function createInput({ target, getControls, getViewport, dispatch, enabled = true } = {}) {
+  if (!target || typeof target.addEventListener !== 'function') throw new Error('createInput needs a target that takes listeners');
+  if (typeof getControls !== 'function') throw new Error('createInput needs getControls');
+  if (typeof getViewport !== 'function') throw new Error('createInput needs getViewport');
+  if (typeof dispatch !== 'function') throw new Error('createInput needs a dispatch');
+
+  /** The press: a point, a control, a command. A press that hits nothing does nothing, and says so. */
+  function onPress(event) {
+    const rect = typeof target.getBoundingClientRect === 'function' ? target.getBoundingClientRect() : null;
+    const point = toViewportPoint({ clientX: event.clientX, clientY: event.clientY, rect, viewport: getViewport() });
+    const control = hitTest(getControls(), point);
+    if (!control) return null;
+    dispatch(control.command);
+    return control;
+  }
+
+  if (!enabled) return { detach() {}, press: onPress, enabled: false };
+  target.addEventListener('pointerdown', onPress);
+  return {
+    press: onPress,
+    enabled: true,
+    detach() {
+      if (typeof target.removeEventListener === 'function') target.removeEventListener('pointerdown', onPress);
+    },
+  };
+}
+
 /* ---- src/ui/viewport.mjs ---- */
 /**
  * The page's own size, and the screen mounted into it (T-017).
@@ -4673,6 +4903,7 @@ function renderScreen({ map, ownership, turn, viewport = DEMO.viewport } = {}) {
  * T-017's O-1: `mountScreen` draws once when it mounts, `redraw()` always draws, and the skip lives in the resize
  * handler, so no caller has to know whether a draw has already happened.
  */
+
 
 
 
@@ -4719,7 +4950,7 @@ function viewportOf(window) {
  * loop runs itself and calls `advance(1)` each frame; the counter and the step's diff stay the only inputs.
  */
 function mountScreen({
-  window, document, state, elementId = 'map', front = null, framesPerStep = 12,
+  window, document, state, elementId = 'map', front = null, framesPerStep = 12, interaction = true, selected = null,
 } = {}) {
   if (!window) throw new Error('mountScreen needs a window');
   const doc = document ?? window.document;
@@ -4731,6 +4962,10 @@ function mountScreen({
 
   let last = null;
   let band = null;
+  // T-017b: the page holds the state it is showing and the controls that drawing carries, and nothing else. A press
+  // steps the state once through `demoScreen` and replaces both, so there is no second source of truth in the page.
+  let current = state;
+  let controls = [];
   let frame = 0;
   let diff = front && Array.isArray(front.diff) ? front.diff : [];
   let line = front && typeof front.path === 'string' ? front.path : '';
@@ -4750,14 +4985,38 @@ function mountScreen({
     return { ...state_, d: line };
   }
 
-  function redraw() {
-    last = viewportOf(window);
-    const { svg } = demoScreen({ state, viewport: last });
+  /** Draw the current state at the window's own size, and keep the controls that drawing carries. */
+  function paint(drawn) {
+    // Destructured rather than reached through the object: a module the page inlines may not name an image file, and a
+    // property access ending in that extension is exactly the shape the page's own test forbids
+    // (tests/unit/overlay-page.test.mjs, "a source names an image file").
+    const { svg } = drawn;
     element.innerHTML = svg;
+    controls = drawn.controls;
     band = typeof element.querySelector === 'function' ? element.querySelector('[data-band="1"]') : null;
     frame = 0;
     applyBand();
+  }
+
+  function redraw() {
+    last = viewportOf(window);
+    paint(demoScreen({ state: current, viewport: last, selected }));
     return last;
+  }
+
+  /**
+   * T-017b's A1, A2 and A6: a press becomes a point, the point becomes a control, and the control's command goes
+   * through the same `demoScreen` the first draw went through. One press, one step, one redraw - and the outcomes the
+   * step reports (a refusal included) come back to the caller so the page can say what happened.
+   */
+  function press(command) {
+    if (!command) return null;
+    const drawn = demoScreen({
+      state: current, commands: [command], viewport: last, selected,
+    });
+    current = drawn.state;
+    paint(drawn);
+    return drawn;
   }
 
   /**
@@ -4809,19 +5068,47 @@ function mountScreen({
   redraw();
   if (typeof raf === 'function') handle = raf.call(window, tick);
 
+  // A3's switch: with `interaction: false` no listener is added at all, so the drawing path is untouched and the two
+  // modes draw the same bytes. The listener reads the controls of the drawing on screen at the moment of the press.
+  //
+  // A element that cannot take a listener cannot be pressed - the stub documents the older tests mount the screen into
+  // are like that - so such a page draws and does not listen, rather than failing to mount at all.
+  const canListen = typeof element.addEventListener === 'function'
+    && typeof element.getBoundingClientRect === 'function';
+  const input = canListen
+    ? createInput({
+      target: element,
+      getControls: () => controls,
+      getViewport: () => last,
+      dispatch: press,
+      enabled: interaction,
+    })
+    : { detach() {}, enabled: false };
+
   return {
     redraw,
+    press,
     advance,
     capture,
     setFront,
     destroy() {
       window.removeEventListener('resize', onResize);
       window.removeEventListener('orientationchange', onResize);
+      input.detach();
       if (handle !== null && typeof window.cancelAnimationFrame === 'function') window.cancelAnimationFrame(handle);
       handle = null;
     },
     get viewport() {
       return last;
+    },
+    get controls() {
+      return controls;
+    },
+    get state() {
+      return current;
+    },
+    get interaction() {
+      return input.enabled;
     },
   };
 }

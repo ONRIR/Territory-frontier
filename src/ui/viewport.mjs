@@ -25,6 +25,7 @@
  */
 
 import { demoScreen } from './screen.mjs';
+import { createInput } from './input.mjs';
 import { bandAt, nextFrame } from '../render/front.mjs';
 
 /**
@@ -69,7 +70,7 @@ export function viewportOf(window) {
  * loop runs itself and calls `advance(1)` each frame; the counter and the step's diff stay the only inputs.
  */
 export function mountScreen({
-  window, document, state, elementId = 'map', front = null, framesPerStep = 12,
+  window, document, state, elementId = 'map', front = null, framesPerStep = 12, interaction = true, selected = null,
 } = {}) {
   if (!window) throw new Error('mountScreen needs a window');
   const doc = document ?? window.document;
@@ -81,6 +82,10 @@ export function mountScreen({
 
   let last = null;
   let band = null;
+  // T-017b: the page holds the state it is showing and the controls that drawing carries, and nothing else. A press
+  // steps the state once through `demoScreen` and replaces both, so there is no second source of truth in the page.
+  let current = state;
+  let controls = [];
   let frame = 0;
   let diff = front && Array.isArray(front.diff) ? front.diff : [];
   let line = front && typeof front.path === 'string' ? front.path : '';
@@ -100,14 +105,38 @@ export function mountScreen({
     return { ...state_, d: line };
   }
 
-  function redraw() {
-    last = viewportOf(window);
-    const { svg } = demoScreen({ state, viewport: last });
+  /** Draw the current state at the window's own size, and keep the controls that drawing carries. */
+  function paint(drawn) {
+    // Destructured rather than reached through the object: a module the page inlines may not name an image file, and a
+    // property access ending in that extension is exactly the shape the page's own test forbids
+    // (tests/unit/overlay-page.test.mjs, "a source names an image file").
+    const { svg } = drawn;
     element.innerHTML = svg;
+    controls = drawn.controls;
     band = typeof element.querySelector === 'function' ? element.querySelector('[data-band="1"]') : null;
     frame = 0;
     applyBand();
+  }
+
+  function redraw() {
+    last = viewportOf(window);
+    paint(demoScreen({ state: current, viewport: last, selected }));
     return last;
+  }
+
+  /**
+   * T-017b's A1, A2 and A6: a press becomes a point, the point becomes a control, and the control's command goes
+   * through the same `demoScreen` the first draw went through. One press, one step, one redraw - and the outcomes the
+   * step reports (a refusal included) come back to the caller so the page can say what happened.
+   */
+  function press(command) {
+    if (!command) return null;
+    const drawn = demoScreen({
+      state: current, commands: [command], viewport: last, selected,
+    });
+    current = drawn.state;
+    paint(drawn);
+    return drawn;
   }
 
   /**
@@ -159,19 +188,47 @@ export function mountScreen({
   redraw();
   if (typeof raf === 'function') handle = raf.call(window, tick);
 
+  // A3's switch: with `interaction: false` no listener is added at all, so the drawing path is untouched and the two
+  // modes draw the same bytes. The listener reads the controls of the drawing on screen at the moment of the press.
+  //
+  // A element that cannot take a listener cannot be pressed - the stub documents the older tests mount the screen into
+  // are like that - so such a page draws and does not listen, rather than failing to mount at all.
+  const canListen = typeof element.addEventListener === 'function'
+    && typeof element.getBoundingClientRect === 'function';
+  const input = canListen
+    ? createInput({
+      target: element,
+      getControls: () => controls,
+      getViewport: () => last,
+      dispatch: press,
+      enabled: interaction,
+    })
+    : { detach() {}, enabled: false };
+
   return {
     redraw,
+    press,
     advance,
     capture,
     setFront,
     destroy() {
       window.removeEventListener('resize', onResize);
       window.removeEventListener('orientationchange', onResize);
+      input.detach();
       if (handle !== null && typeof window.cancelAnimationFrame === 'function') window.cancelAnimationFrame(handle);
       handle = null;
     },
     get viewport() {
       return last;
+    },
+    get controls() {
+      return controls;
+    },
+    get state() {
+      return current;
+    },
+    get interaction() {
+      return input.enabled;
     },
   };
 }

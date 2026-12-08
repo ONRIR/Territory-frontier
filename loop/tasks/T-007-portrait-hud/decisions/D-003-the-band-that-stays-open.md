@@ -1,6 +1,6 @@
 # D-003 - the band that stays open, and why
 
-Bands named: top, bottom
+Bands named: bottom
 
 **Amended by T-017's D-006.** The bands the map leaves are now the bands of the rectangle the map is DRAWN at,
 because the map is centred inside its own band instead of sitting where the fit put it. Both bands are still open:
@@ -38,3 +38,17 @@ line above with the set it measures.
 **What would change the decision.** A panel that belongs under the map - a log, a chat, an order
 strip - would fill the band. That is new data and new panels, both of which this task's out-of-scope
 list rules out.
+
+## Correction after T-017b: the top band is covered now, so it is no longer named
+
+`tests/unit/hud-layout.test.mjs` asserts that the set named above is exactly the set of bands that are not covered, and
+T-017b's taller action strip changed one of them. The strip is one row of 30 pixels taller in each orientation (its last
+row is the send control's), the panels' bottom edge moved down with it, and the map - fitted to the whole screen and
+centred inside its band - moved down by 15 pixels rather than 30. The space above the map that the chrome did not cover
+was 10.5% of the top band at 390x844 and is now **8.1%**, so the top band clears the 90% the test asks for and is
+covered by chrome. Measured at the three sizes: top 0.9186 at 390x844, 0.9158 at 393x852, 0.9305 at 360x800; bottom
+stays open at 0.6006, 0.5981 and 0.6348, which is the band this decision was written about.
+
+So the named set is `bottom` alone. Nothing about the decision itself changes - the bottom band is still the one that
+stays open - and this is a correction of a stale list rather than a new decision. Recorded here rather than silently
+dropped, because a record that names a band that is now covered is a record a reader cannot check.

@@ -1,0 +1,21 @@
+T-017b A3 - the base commit's drawing and what the code changed
+viewport          844x390, state demoState(), the base commit 13cdbbe
+golden            170671 bytes, fnv c2cda733749c2b83
+base geometry     170671 bytes, fnv c2cda733749c2b83
+shipped drawing   171320 bytes, fnv 64d705bb9d2cbe34
+identical         yes - nothing outside the strip moved
+group mapArea      identical
+group strip        differs
+group leaderboard  differs
+group card         identical
+group actionBar    identical
+group rail         differs
+group minimap      identical
+group toast        identical
+strip added       4 lines (the panel's new height and the send control's own three)
+  + <rect x="0.00" y="0.00" width="844.00" height="60.00" fill="#101a22" stroke="#2b3d4c" rx="3.00" data-panel="strip"/>
+  + <rect x="6.00" y="35.00" width="832.00" height="20.00" fill="#1b2a35" stroke="#2b3d4c" rx="2.00"/>
+  + <path d="M 10.96,43.80 L 16.96,43.80 L 16.96,40.44 L 21.40,45.00 L 16.96,49.56 L 16.96,46.20 L 10.96,46.20 Z" fill="#4fc
+  + <text x="24.00" y="47.80" font-family="ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, sans-serif
+strip removed     1 line
+  - <rect x="0.00" y="0.00" width="844.00" height="30.00" fill="#101a22" stroke="#2b3d4c" rx="3.00" data-panel="strip"/>

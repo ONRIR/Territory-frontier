@@ -222,9 +222,12 @@ function shared(a, b) {
 
 /** T-003's landscape composition, panel by panel, before this task. It must not move. */
 const T003_LANDSCAPE = {
-  strip: { x: 0, y: 0, w: 844, h: 30 },
-  rail: { x: 0, y: 36, w: 35, h: 250 },
-  leaderboard: { x: 744, y: 36, w: 100, h: 117 },
+  // Re-baselined for T-017b's D-001: the strip carries the send control's row, so it is 60 at 844x390 instead of 30,
+  // and the rail - which hangs from the strip - starts 30 lower and is 30 shorter. The leaderboard keeps its height
+  // and moves with the strip. Everything else here is T-003's own number.
+  strip: { x: 0, y: 0, w: 844, h: 60 },
+  rail: { x: 0, y: 66, w: 35, h: 220 },
+  leaderboard: { x: 744, y: 66, w: 100, h: 117 },
   actionBar: { x: 275, y: 356, w: 295, h: 34 },
   minimap: { x: 738, y: 337, w: 106, h: 53 },
   card: { x: 0, y: 292, w: 186, h: 98 },
@@ -233,9 +236,11 @@ const T003_LANDSCAPE = {
 
 /** T-003's portrait composition, the arrangement a layout gets when it is given no rectangle. */
 const T003_PORTRAIT = {
-  strip: { x: 0, y: 0, w: 390, h: 60 },
-  rail: { x: 0, y: 66, w: 28, h: 482 },
-  leaderboard: { x: 262, y: 66, w: 128, h: 253 },
+  // Re-baselined for T-017b's D-001, on the same reasoning as the landscape composition above: the strip gains the
+  // send control's row (60 -> 90 in portrait), and the rail and the leaderboard start 30 lower.
+  strip: { x: 0, y: 0, w: 390, h: 90 },
+  rail: { x: 0, y: 96, w: 28, h: 452 },
+  leaderboard: { x: 262, y: 96, w: 128, h: 253 },
   actionBar: { x: 35, y: 771, w: 320, h: 73 },
   minimap: { x: 250, y: 650, w: 140, h: 115 },
   card: { x: 0, y: 554, w: 160, h: 211 },

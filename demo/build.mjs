@@ -47,6 +47,8 @@ export const PAGE_MODULES = Object.freeze([
   'ui/layout.mjs',
   'ui/draw.mjs',
   'ui/screen.mjs',
+  // T-017b: the page listens. `ui/input.mjs` imports nothing, and `ui/viewport.mjs` below is the only caller.
+  'ui/input.mjs',
   // T-017: the page's own size. It reads `demoScreen` only when `mountScreen` is called, so it sits after it.
   'ui/viewport.mjs',
 ]);
