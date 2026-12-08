@@ -1575,9 +1575,23 @@
           "round": 4,
           "state": "REVIEW",
           "branchHead": "44f3dba11dfced01b7316bc259d8ca6794f274f7"
+        },
+        {
+          "at": "2026-12-08T01:08:11.343Z",
+          "event": "review-base",
+          "base": "9023a22c7a3df114d52910cffef546382fa15147",
+          "candidate": "44f3dba11dfced01b7316bc259d8ca6794f274f7"
+        },
+        {
+          "at": "2026-12-08T01:08:11.348Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 4,
+          "branchHead": "9023a22c7a3df114d52910cffef546382fa15147"
         }
       ],
-      "reviewBase": null
+      "reviewBase": "9023a22c7a3df114d52910cffef546382fa15147"
     },
     "T-021-the-feel-of-the-two-games": {
       "id": "T-021-the-feel-of-the-two-games",

@@ -1,6 +1,6 @@
 {
-  "holder": null,
-  "task": null,
-  "acquiredAt": null,
-  "expiresAt": null
+  "holder": "reviewer",
+  "task": "T-017b-the-page-listens-and-plays",
+  "acquiredAt": "2026-12-08T01:08:11.347Z",
+  "expiresAt": "2026-12-08T03:08:11.347Z"
 }
