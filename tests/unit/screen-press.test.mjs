@@ -16,8 +16,9 @@ import assert from 'node:assert/strict';
 
 import { mountScreen } from '../../src/ui/viewport.mjs';
 import {
-  DEMO, demoState, demoScreen, sendCommand,
+  DEMO, demoState, demoScreen, drawState, sendCommand,
 } from '../../src/ui/screen.mjs';
+import { widthOf } from '../../src/ui/text-width.mjs';
 import { layoutHud } from '../../src/ui/layout.mjs';
 import { hitTest } from '../../src/ui/input.mjs';
 import { commandLine, parseCommandLine, validateCommand } from '../../src/core/commands.mjs';
@@ -277,4 +278,29 @@ test('A6 and D-002: the type sent is the one with the most units there, and a ti
   assert.equal(tieMount.control('action-send').command.unit, UNIT_TYPE_NAMES[0],
     'a tie was not broken by UNIT_TYPE_NAMES order');
   assert.equal(tieMount.control('action-send').command.count, 2);
+});
+
+test("O-10: the drawn refusal is cut to the toast box, and the engine's reason is not", () => {
+  // The band at 360x800: panel 180 wide, 6px padding, so the detail box is 168 at size 8. The engine's widest
+  // page-reachable refusal is 219.75 by the width model, so it has to be cut - and the string the engine returned has
+  // to be untouched, because every core assertion and every future reader of `refused[0].reason` sees that one.
+  const worst = 'p1 cannot pay 3 more gold, 2 more food, 1 more wood';
+  const { svg } = drawState({
+    state: demoState(), selected: null, viewport: { width: 360, height: 800 }, result: null,
+    notice: { title: 'REFUSED', detail: worst },
+  });
+  const lines = panelLines(svg, 'toast');
+  assert.ok(lines.includes('REFUSED'), `the toast does not say REFUSED: ${lines.join(' | ')}`);
+  const drawn = lines.find((line) => line !== 'REFUSED');
+  assert.ok(drawn.endsWith('...'), `the drawn refusal carries no ellipsis: ${drawn}`);
+  assert.ok(widthOf(drawn) <= 168, `the drawn refusal is ${widthOf(drawn)} wide, past the 168-pixel box: ${drawn}`);
+  assert.equal(worst, 'p1 cannot pay 3 more gold, 2 more food, 1 more wood', 'the drawing changed the engine string');
+
+  // And a refusal that fits is drawn whole, with no ellipsis anywhere near it.
+  const short = 'p1 has 0, cannot pay 30 for city';
+  const fits = drawState({
+    state: demoState(), selected: null, viewport: { width: 360, height: 800 }, result: null,
+    notice: { title: 'REFUSED', detail: short },
+  });
+  assert.ok(panelLines(fits.svg, 'toast').includes(short), 'a refusal that fits was not drawn whole');
 });
