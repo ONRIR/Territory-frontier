@@ -188,7 +188,11 @@ function drawStrip({ hud, snapshot }) {
     out.push(glyph(resource.glyph, chip.glyph));
     out.push(text(resource.label, chip.label, { size: chip.label.size, fill: DIM, attrs: `data-resource="${esc(resource.id)}" data-part="label"` }));
     out.push(text(formatValue(resource.value), chip.value, { size: chip.value.size, weight: 700, attrs: `data-resource="${esc(resource.id)}" data-part="value"` }));
-    out.push(text(formatDelta(resource.delta), chip.delta, { size: chip.delta.size, fill: resource.delta < 0 ? '#e2827a' : ACCENT, attrs: `data-resource="${esc(resource.id)}" data-part="delta"` }));
+    // T-025's A4: the one stock carries no delta, so no delta is drawn for it. `formatDelta` refuses null, and a
+    // rendered `0` would say the population produces nothing each turn rather than that it produces nothing to measure.
+    if (resource.delta !== null && resource.delta !== undefined) {
+      out.push(text(formatDelta(resource.delta), chip.delta, { size: chip.delta.size, fill: resource.delta < 0 ? '#e2827a' : ACCENT, attrs: `data-resource="${esc(resource.id)}" data-part="delta"` }));
+    }
   });
   const controlGlyphs = { research: 'chart', diplomacy: 'pennant', more: 'gear' };
   const controlLabels = { research: 'RESEARCH', diplomacy: 'DIPLOMACY', more: 'MORE' };

@@ -539,16 +539,27 @@ function layoutRail({ panel, orientation }) {
     // T-017b: the rail is 30 pixels shorter than it was, so a button that is short enough for its glyph to run into
     // its own label gives the glyph the room the label leaves. Above that height the numbers are the base commit's,
     // which is what keeps the A3 golden identical.
+    // T-025's D-001: the taller strip leaves the rail five rows that are too short for a glyph above a label at
+    // 360x800, and the old numbers put the two in the same pixels. When the button is shorter than a stacked glyph and
+    // label need, the glyph moves beside the label instead of above it - the same arrangement the card's build buttons
+    // use - so nothing overlaps at any height. At the heights the base geometry draws, the numbers are unchanged, which
+    // is what keeps T-017b's A3 golden byte-identical.
+    const stacked = h >= (landscape ? 26 : 30);
     const glyphY = b.y + (landscape ? 6 : 8);
     const labelY = b.y + Math.min(landscape ? 24 : 29, h - (landscape ? 9 : 10));
     const glyphSize = Math.max(8, Math.min(glyph, labelY - glyphY));
+    const sideGlyph = Math.max(8, Math.min(10, h - 2));
     buttons.push({
       slot: index,
       box: b,
-      glyph: box(b.x + Math.floor((inner.w - glyphSize) / 2), glyphY, glyphSize, glyphSize),
+      glyph: stacked
+        ? box(b.x + Math.floor((inner.w - glyphSize) / 2), glyphY, glyphSize, glyphSize)
+        : box(b.x + 3, b.y + Math.floor((h - sideGlyph) / 2), sideGlyph, sideGlyph),
       // The label sits at 29 portrait / 24 landscape, and is pulled up when the button is shorter than that:
       // at 30 it hung out of its own button at 390x844 and at 360x800, which nothing checked until now.
-    label: textBox(box(b.x, labelY, inner.w, landscape ? 9 : 10), 8),
+      label: stacked
+        ? textBox(box(b.x, labelY, inner.w, landscape ? 9 : 10), 8)
+        : textBox(box(b.x + 6 + sideGlyph, b.y, Math.max(0, inner.w - (9 + sideGlyph)), h), 8),
     });
   }
   return { ...panel, buttons };

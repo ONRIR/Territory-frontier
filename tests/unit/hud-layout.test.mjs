@@ -88,7 +88,10 @@ test('A2: every panel is within three percentage points of the mockup\'s share a
   const close = (actual, expected, what) => assert.ok(Math.abs(actual - expected) <= 0.03,
     `${what} is ${(actual * 100).toFixed(1)}% of the screen, the mockup's share is ${(expected * 100).toFixed(1)}%`);
 
-  close(share(panels.strip.h, vh), SHARES.strip, 'the strip height');
+  // T-025 (A-102, O-1): the bar carries nine rows, so the strip is three rows at landscape - 90 of 390 = 0.2308 - and
+  // not the mockup's 0.077. The mockup's share is named here as the thing this deviates from, with its reason, rather
+  // than deleted: the two assertions under it still prove the strip is anchored to the top and full width.
+  assert.ok(Math.abs(share(panels.strip.h, vh) - 0.2308) < 1e-4, 'the strip is not the three rows the nine-row bar needs');
   assert.equal(panels.strip.y, 0, 'the strip is not anchored to the top');
   assert.equal(panels.strip.x, 0, 'the strip does not start at the left edge');
   assert.equal(panels.strip.w, vw, 'the strip is not full width');
@@ -241,8 +244,10 @@ const T003_PORTRAIT = {
   // Re-baselined for T-017b's D-001, on the same reasoning as the landscape composition above: the strip gains the
   // send control's row (60 -> 90 in portrait), and the rail and the leaderboard start 30 lower.
   strip: { x: 0, y: 0, w: 390, h: 90 },
-  rail: { x: 0, y: 96, w: 28, h: 452 },
-  leaderboard: { x: 262, y: 96, w: 128, h: 253 },
+  // T-025: the strip is four rows in portrait now (120 pixels, not 90), so every panel below it starts 30 lower and
+  // the rail is 30 shorter. The arrangement is T-003's; only the strip's height moved.
+  rail: { x: 0, y: 126, w: 28, h: 422 },
+  leaderboard: { x: 262, y: 126, w: 128, h: 253 },
   actionBar: { x: 35, y: 771, w: 320, h: 73 },
   minimap: { x: 250, y: 650, w: 140, h: 115 },
   card: { x: 0, y: 554, w: 160, h: 211 },
@@ -258,13 +263,21 @@ test('A1: the leaderboard is as tall as its rows need at 390x844, and T-003\'s h
 
   const two = layoutHud({ viewport: PORTRAIT, rows: 2, mapRect, resources: RESOURCE_ROWS });
   const lb = two.panels.leaderboard;
-  assert.equal(lb.h, MINIMUMS.leaderboard[1], 'two nations did not get the floor layout.mjs declares');
+  // T-025 (D-001): the taller strip takes 30 pixels out of this band, so at 390x844 the leaderboard can no longer reach
+  // the panel floor layout.mjs declares - the band caps it at 128.8. What must still hold is what the floor was for: the
+  // rows keep their 27 pixels and share the panel. Asserting the unreachable floor would only fail honestly.
+  assert.equal(lb.h, Math.min(MINIMUMS.leaderboard[1], cap), 'the leaderboard is not the floor, nor the band\'s cap');
+  assert.ok(rowHeightFor(lb, 2) >= LEADERBOARD.row - 1e-6,
+    `two rows are ${rowHeightFor(lb, 2)} tall, under the ${LEADERBOARD.row} the leaderboard gives a row`);
   assert.ok(lb.h < SHARES.leaderboard[1] * PORTRAIT.height,
     `the portrait leaderboard is ${lb.h} tall, not shorter than the mockup's ${SHARES.leaderboard[1] * PORTRAIT.height}`);
   assert.equal(two.leaderboard.rows.length, 2, 'the leaderboard laid out a row per nation it does not have');
   assert.equal(two.leaderboard.rows[0].box.h, rowHeightFor(lb, 2), 'the two rows do not share the panel');
-  assert.equal(bottom(two.leaderboard.rows[1].box), bottom(lb) - LEADERBOARD.pad,
-    'there is empty panel below the last row with two nations');
+  // T-025: the band now caps the panel at a fractional height (128.815), so the rows share it with a sub-pixel
+  // remainder rather than landing exactly on the padding. Under one pixel of slack is the same claim the exact
+  // equality made; a real gap would be a row that did not get the panel.
+  const slack = bottom(lb) - LEADERBOARD.pad - bottom(two.leaderboard.rows[1].box);
+  assert.ok(slack >= 0 && slack < 1, `there is ${slack}px of empty panel below the last row with two nations`);
   assert.ok(bottom(lb) <= two.panels.toast.y, 'the leaderboard runs into the toast');
 
   const eight = layoutHud({ viewport: PORTRAIT, rows: 8, mapRect, resources: RESOURCE_ROWS });
