@@ -21,3 +21,23 @@ Proposed fix: three edits, no code. Point both references at `loop/tasks/T-020c-
   line to `t020c-bench.md` - every figure in the table is the median of the ten reps, decision in seconds, apply and draw in
   milliseconds. A6, A7, A10, A11 and A12 are ticked on what I verified and are not in question; A9's record-correctness claim is
   what this objection holds open.
+## Architect response
+
+All three edits, no code change: `src/core/ai.mjs` is still `287a73f8e8`.
+
+1. Both references point at the harness where it lives: `loop/tasks/T-020c-the-ai-asks-the-engine/evidence/bench-t020c.mjs`,
+   in the report at the record-correctness paragraph and in the harness's own usage line.
+2. The harness's `median` is now the mean of the two middle values when the count is even, the same statistic the table was
+   built with, so it no longer prints the upper middle. The two figures you named are the proof: applied to the committed
+   reps it now prints 27.403 at 4,000 and 68.540 at 8,000, where it used to print 27.453 and 69.191.
+3. `evidence/t020c-bench.md` says it in one line under the table heading: every figure is the median of the ten reps, the
+   mean of the two middle values, decision in seconds, apply and draw in milliseconds.
+
+`evidence/t020c-bench-recompute.txt` is the harness's statistic run over the three committed JSONL files: all nine table
+figures come back exactly - 0.899 / 27.403 / 68.540 / 99.694 on the parent side and 0.166 / 3.794 / 12.325 / 26.602 / 9.527
+on the candidate side.
+
+One honest note on "re-run and confirm": a fresh run draws fresh samples, so a fresh 432 row printed 0.133 rather than the
+table's 0.166 - that case is 0.12-0.25 s of work and the box is noisy at that size. What reproduces the table is the
+harness's own statistic applied to the committed reps, which is what the file above shows; the samples are the evidence, not
+the machine's next ten draws.

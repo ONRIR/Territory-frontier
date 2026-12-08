@@ -1,7 +1,7 @@
 // T-020c's before/after measurement. The same file is run in the parent commit's worktree and in the candidate's, so the
 // only thing that differs between the two runs is src/core/ai.mjs.
 //
-//   node scripts/bench/bench-t020c.mjs --reps 10 [--sizes 432,4096,8000,16000]
+//   node loop/tasks/T-020c-the-ai-asks-the-engine/evidence/bench-t020c.mjs --reps 10 [--sizes 432,4096,8000,16000]
 //
 // Every row is measured on a fresh state built by the same deterministic claim prep the earlier bench used: seed 7, two
 // nations, budget 150, 28% of the land claimed per nation, no AI in prep. Nothing is reused between reps.
@@ -38,7 +38,8 @@ const sizes = String(opt('sizes', Object.keys(SIZES).join(','))).split(',').map(
 
 const now = () => Number(process.hrtime.bigint()) / 1e6;
 const time = (fn) => { const t = now(); const value = fn(); return [now() - t, value]; };
-const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
+// Every figure in the table is the median of the ten reps: the mean of the two middle values when the count is even.
+const median = (xs) => { const s = [...xs].sort((a, b) => a - b); const mid = s.length >> 1; return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2; };
 const round = (x, places = 2) => Math.round(x * 10 ** places) / 10 ** places;
 
 function prep(w, h) {
