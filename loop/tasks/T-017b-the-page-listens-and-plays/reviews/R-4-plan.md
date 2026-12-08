@@ -103,3 +103,34 @@ before he has tried it on his own phone.
 `agents/muse/evidence/loop-state-drift-2026-12-08.md` is the architect's round-3 evidence file and it is not on `main`;
 it lives only on the candidate branch. The approval merges this branch, so I have carried that one file into this commit
 rather than let the record lose it. It is the architect's text, unedited.
+
+## The exact-wording fix: declined by Main, on the record
+
+I reported the one-word substitution in A3 to Main with both texts. He declined the correction and gave the reason:
+"from the one at this task's base commit" and "from the drawing at this task's base commit" name the same thing, no test
+reads the difference, and an `orchestrator:` commit to change one word would put another state push on `main` for
+nothing. So the substitution stays, and it stays as a seen and decided deviation rather than an unnoticed one.
+
+His ruling on the reading of test 4 stands with it: inertness first, then the named diff by setting the five fields back
+to their base values, removing the send control's own elements, drawing, and comparing the rest to the base-commit
+golden byte for byte. The weaker form - the five layout fields and nothing else - is a fail, and it is a fail he will
+back if it reaches him.
+
+## The adversarial strip-share assertion, re-baselined (reviewer's own file)
+
+`tests/adversarial/hud-screen.test.mjs` carried the mockup's strip share, 0.077 at 844x390, in the table that takes its
+numbers from `task.md` rather than from the code. A5 as amended at A-093 permits the send control's row, and D-001 pays
+for it with 30 pixels of strip height in landscape, so that one number had to move and the test could not have passed at
+the candidate: the check that should have caught the contradiction was the one carrying it. Main ruled the fix on
+2026-12-08: re-baseline that single assertion, in this file, to what the amended criterion permits.
+
+What changed: the strip's height share goes from 0.077 to **0.1538** (60/390), the tolerance stays three points, and
+every other entry in the table is untouched - the rail is width-only and the leaderboard, card, minimap, toast and action
+bar do not move. The test's title now says that its strip entry is the criterion's number and not the mockup's, so a
+reader is not told the mockup asked for 15.4%.
+
+What keeps it honest, which is the condition Main set: the assertion is bound to the number, not to what the code draws.
+Run at `main` before the layout change it **fails** - `strip height: 7.69% of the screen, the mockup has 15.4%` - and it
+fails again if the strip grows to 90 pixels (23.08%) for any reason other than the send control's row. It is red on
+`main` from this commit until the taller strip lands, which is the transient Main accepted by asking for it now rather
+than after the architect submits.

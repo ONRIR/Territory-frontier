@@ -24,9 +24,16 @@ import { DEMO, demoWorld, demoScreen } from '../../src/ui/screen.mjs';
 
 const root = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 
-/** The mockup's shares, typed from `task.md`, not imported from the code under test. */
+/**
+ * The mockup's shares, typed from `task.md`, not imported from the code under test - with one entry
+ * re-baselined to the criterion rather than to the mockup. A5 as amended at A-093 (Main, 2026-12-08,
+ * on the reviewer's O-8) permits the send control's row in the action strip, and D-001 pays for it with
+ * 30 pixels of strip height in landscape: 60/390 = 0.1538 at 844x390, against the mockup's 0.077. The
+ * tolerance is unchanged at three points, and every other entry here is still the mockup's own number:
+ * the rail is width-only and no other panel moves.
+ */
 const MOCKUP = {
-  strip: [null, 0.077],
+  strip: [null, 0.1538],
   rail: [0.042, null],
   leaderboard: [0.118, 0.30],
   actionBar: [0.35, 0.086],
@@ -48,7 +55,7 @@ const right = (b) => b.x + b.w;
 const bottom = (b) => b.y + b.h;
 const hit = (a, b) => a.x < right(b) && b.x < right(a) && a.y < bottom(b) && b.y < bottom(a);
 
-test('A2 against the mockup\'s own numbers: every share is within three points at 844x390', () => {
+test('A2 against the mockup\'s own numbers, and A5\'s amended strip share: every share is within three points at 844x390', () => {
   const vw = 844;
   const vh = 390;
   const { panels } = layoutHud({ viewport: { width: vw, height: vh } });
