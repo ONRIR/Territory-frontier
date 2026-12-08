@@ -1360,9 +1360,9 @@
       "candidate": "dc3d4e7dedc53aaaaaf7bc4fc3b61b90fc639da3",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-08T03:31:45.126Z",
+        "at": "2026-12-08T03:35:18.567Z",
         "log": "loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-r5-architect.log",
-        "summary": "pass=339 fail=0"
+        "summary": "pass=340 fail=0"
       },
       "history": [
         {
