@@ -1360,8 +1360,8 @@
       "candidate": "dc3d4e7dedc53aaaaaf7bc4fc3b61b90fc639da3",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-08T03:53:25.102Z",
-        "log": "loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-manual-2026-12-08T03-51-40-389Z.log",
+        "at": "2026-12-08T04:10:00.878Z",
+        "log": "loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-manual-2026-12-08T04-08-46-790Z.log",
         "summary": "pass=340 fail=0"
       },
       "history": [
@@ -1972,8 +1972,8 @@
     "T-025-the-resource-bar": {
       "id": "T-025-the-resource-bar",
       "state": "REVIEW",
-      "round": 4,
-      "returnTo": "PLAN_REVIEW",
+      "round": 5,
+      "returnTo": "REVIEW",
       "history": [
         {
           "at": "2026-12-07T20:29:00.000Z",
@@ -2167,14 +2167,52 @@
           "round": 4,
           "state": "REVIEW",
           "branchHead": "b1d6fe6f41702a1357fecc0b754a9374b73342dd"
+        },
+        {
+          "at": "2026-12-08T04:03:26.973Z",
+          "event": "review-base",
+          "base": "488d15d393685bc0b2e0089caa26be09e357254d",
+          "candidate": "b1d6fe6f41702a1357fecc0b754a9374b73342dd"
+        },
+        {
+          "at": "2026-12-08T04:03:26.977Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 4,
+          "branchHead": "488d15d393685bc0b2e0089caa26be09e357254d"
+        },
+        {
+          "at": "2026-12-08T04:10:19.618Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 5,
+          "state": "CHANGES_REQUESTED",
+          "branchHead": "08df113f574f738ae6b6e8ff82ba4df826177af4"
+        },
+        {
+          "at": "2026-12-08T04:10:38.836Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "CHANGES_REQUESTED",
+          "round": 5,
+          "branchHead": "a8231628951466779b318b8fa4e60c5e263d9f97"
+        },
+        {
+          "at": "2026-12-08T04:13:11.283Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 5,
+          "state": "REVIEW",
+          "branchHead": "9bc17844c36198963611855ab601fcb207e5ab85"
         }
       ],
-      "candidate": "b1d6fe6f41702a1357fecc0b754a9374b73342dd",
-      "reviewBase": null,
+      "candidate": "9bc17844c36198963611855ab601fcb207e5ab85",
+      "reviewBase": "488d15d393685bc0b2e0089caa26be09e357254d",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-08T04:01:08.302Z",
-        "log": "loop/tasks/T-025-the-resource-bar/gate/gate-r4-architect.log",
+        "at": "2026-12-08T04:13:11.268Z",
+        "log": "loop/tasks/T-025-the-resource-bar/gate/gate-r5-architect.log",
         "summary": "pass=340 fail=0"
       }
     },
