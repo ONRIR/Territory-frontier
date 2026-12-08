@@ -1971,7 +1971,7 @@
     },
     "T-025-the-resource-bar": {
       "id": "T-025-the-resource-bar",
-      "state": "CHANGES_REQUESTED",
+      "state": "REVIEW",
       "round": 6,
       "returnTo": "REVIEW",
       "history": [
@@ -2237,12 +2237,12 @@
           "branchHead": "d4378d2c0c8d7ebd06198fa5d3bee03dbb096314"
         }
       ],
-      "candidate": "9bc17844c36198963611855ab601fcb207e5ab85",
+      "candidate": "8894548734c3c6383c474e7819c7d216a53933e8",
       "reviewBase": "d5ee0ec4b3c0e34a246116be98bd25f676a2a24c",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-08T04:13:11.268Z",
-        "log": "loop/tasks/T-025-the-resource-bar/gate/gate-r5-architect.log",
+        "at": "2026-12-08T04:32:09.214Z",
+        "log": "loop/tasks/T-025-the-resource-bar/gate/gate-r6-architect.log",
         "summary": "pass=340 fail=0"
       }
     },
