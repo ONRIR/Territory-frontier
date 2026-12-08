@@ -36,8 +36,8 @@
         }
       ],
       "borderBytesPerCellPath": 6800,
-      "borderBytesPerNationPath": 1542,
-      "borderBytesSaved": 0.7732,
+      "borderBytesPerNationPath": 1514,
+      "borderBytesSaved": 0.7774,
       "unownedPockets": 0
     },
     {
@@ -61,8 +61,8 @@
         }
       ],
       "borderBytesPerCellPath": 543,
-      "borderBytesPerNationPath": 396,
-      "borderBytesSaved": 0.2707,
+      "borderBytesPerNationPath": 384,
+      "borderBytesSaved": 0.2928,
       "unownedPockets": 0
     },
     {
@@ -86,8 +86,8 @@
         }
       ],
       "borderBytesPerCellPath": 74,
-      "borderBytesPerNationPath": 86,
-      "borderBytesSaved": -0.1622,
+      "borderBytesPerNationPath": 74,
+      "borderBytesSaved": 0,
       "unownedPockets": 0
     },
     {
@@ -111,8 +111,8 @@
         }
       ],
       "borderBytesPerCellPath": 457,
-      "borderBytesPerNationPath": 328,
-      "borderBytesSaved": 0.2823,
+      "borderBytesPerNationPath": 304,
+      "borderBytesSaved": 0.3348,
       "unownedPockets": 1
     },
     {
@@ -151,8 +151,8 @@
         }
       ],
       "borderBytesPerCellPath": 1943,
-      "borderBytesPerNationPath": 678,
-      "borderBytesSaved": 0.6511,
+      "borderBytesPerNationPath": 642,
+      "borderBytesSaved": 0.6696,
       "unownedPockets": 0
     },
     {
@@ -195,11 +195,11 @@
         }
       ],
       "borderBytesPerCellPath": 335500,
-      "borderBytesPerNationPath": 10235,
-      "borderBytesSaved": 0.9695,
+      "borderBytesPerNationPath": 10214,
+      "borderBytesSaved": 0.9696,
       "unownedPockets": 0,
-      "tessellationMs": 395.7,
-      "measureMs": 150.5,
+      "tessellationMs": 239.4,
+      "measureMs": 124.9,
       "tessellationAreaError": {
         "worst": 0.012729,
         "mean": 0.002745
@@ -245,11 +245,11 @@
         }
       ],
       "borderBytesPerCellPath": 1377194,
-      "borderBytesPerNationPath": 21037,
+      "borderBytesPerNationPath": 21016,
       "borderBytesSaved": 0.9847,
       "unownedPockets": 0,
-      "tessellationMs": 1930.7,
-      "measureMs": 529.7,
+      "tessellationMs": 1056.1,
+      "measureMs": 390.5,
       "tessellationAreaError": {
         "worst": 0.013678,
         "mean": 0.002807

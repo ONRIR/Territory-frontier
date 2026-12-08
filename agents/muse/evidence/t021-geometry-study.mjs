@@ -103,8 +103,9 @@ function ringsOf(edges) {
       used[current] = true;
       const options = (byVertex.get(vertexKey(to)) || []).filter((o) => !used[o.index]);
       if (options.length === 0) {
+        // the closing edge returns to the first vertex, which the path's Z already states: pushing it again would
+        // spend a whole extra vertex per ring on a vertex the path repeats
         closed = vertexKey(to) === vertexKey(ring[0]);
-        if (closed) ring.push(to);
         break;
       }
       const next = options[0];

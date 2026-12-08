@@ -5,6 +5,11 @@
 Nothing here is a decision: the owner sees the results and tries them on his phone before anything is adopted, and the
 real-engine measurement alone decides the cell count.
 
+**Revisions.** After the reviewer's gate of 2026-12-08: the owned-cell count corrected to 19,885; the ring builder's
+doubled closing vertex fixed, which moved every per-nation byte figure and turned the one-cell row from a 16.2% loss into
+break-even; the corner claim restated as a property of the hex lattice rather than a corner rule; and the millisecond
+figures labelled as single runs that do not reproduce.
+
 **Where this file lives.** Main asked for it beside `docs/design/study-2026-12-07-where-the-cost-goes.md`. `docs/**` is
 outside the architect's write scope in this loop, so it is written here, in `agents/muse/`, and needs one move by whoever
 holds that scope. The content is final either way.
@@ -72,6 +77,8 @@ against the lattice, at 3,997 cells, by the number of area-projection sweeps:
 | 60 | 0.328% | 0.0875% | 950 ms |
 | 120 | 0.171% | 0.0397% | 1,586 ms |
 
+(The error columns reproduce run to run; the build times do not - see section 6.)
+
 **Nation areas come back much closer than the per-cell error**, because the errors cancel across a nation's cells:
 measured against the lattice, p1 moves 0.025% and p2 0.013% at 3,997 cells, and 0.0016% and 0.0013% at 15,769 (20
 sweeps). The predecessor's "worst area error 0.16%" is reachable - it is what ~120 sweeps gives - and it costs 1.6 s of
@@ -94,8 +101,11 @@ no ring is left open:
 | 3,997 cells | p1 / p2 | 1 / 1 | 1 / 1 | 0 / 0 |
 | 15,769 cells | p1 / p2 | 1 / 1 | 1 / 1 | 0 / 0 |
 
-Two cells that touch only at a corner are not joined by the ring, because they do not share an edge; that is the same
-rule the engine's adjacency uses. No case produced a bridge across a corner.
+On a hex lattice a corner-only contact cannot arise at all: three cells meet at every vertex and any two of them share
+an edge, so no pair of cells can touch at a corner without sharing a side. What the measurement therefore shows is
+stronger and simpler than a corner rule: **the absence of open chains is a property of the hex lattice.** Every vertex of
+a hex board has exactly two border edges once ownership is fixed, so the chain always closes, and the ring cannot
+connect two cells that the engine does not connect.
 
 ## 4. Condition 3 - no corridor, island or pocket disappears
 
@@ -135,24 +145,34 @@ ring:
 
 | case | cells owned | per-cell path bytes | per-nation path bytes | saved |
 | --- | --- | --- | --- | --- |
-| demo state | 80 | 6,800 | 1,542 | **77.3%** |
-| corridor | 7 | 543 | 396 | 27.1% |
-| island | 1 | 74 | 86 | **-16.2%** |
-| pocket | 6 | 457 | 328 | 28.2% |
-| enclave | 25 | 1,943 | 678 | 65.1% |
-| 3,997 cells | 3,997 | 335,500 | 10,235 | **96.9%** |
-| 15,769 cells | 15,769 | 1,377,194 | 21,037 | **98.5%** |
+| demo state | 80 | 6,800 | 1,514 | **77.7%** |
+| corridor | 7 | 543 | 384 | 29.3% |
+| island | 1 | 74 | 74 | **0%** |
+| pocket | 6 | 457 | 304 | 33.5% |
+| enclave | 25 | 1,943 | 642 | 67.0% |
+| 3,997 cells | 3,997 | 335,500 | 10,214 | **97.0%** |
+| 15,769 cells | 15,769 | 1,377,194 | 21,016 | **98.5%** |
 
-The saving grows with the board because a nation's boundary grows with its perimeter, not its area. The island row is the
-honest exception: a single cell costs 12 bytes more as its own ring, and on a board of one-cell nations the method is a
-loss.
+The saving grows with the board because a nation's boundary grows with its perimeter, not its area. **The method has a
+floor, not a loss**: a one-cell nation is 74 bytes either way, exactly break-even, so the method can never cost more than
+drawing the cells. An earlier draft of this table reported the island as 86 bytes and a 16.2% loss; that was an artifact
+of the ring builder pushing the closing vertex a second time before the path's `Z`, which spends about 14 bytes on every
+ring. With that fixed the row is 0%, and every other row in the table moved with it (the per-nation column dropped by 14
+bytes per ring; the per-cell column is unchanged because it never goes through the ring builder).
 
-Build cost, measured on this box:
+Build cost. **These are single runs on this box at this time, and they do not reproduce** - the same script on the same
+tree gave 396 ms and 1,931 ms in one run, 239 ms and 1,056 ms in another, and the reviewer's box gave 295 ms and 1,295 ms.
+The ratios are the stable part; the milliseconds are not. Treat them as an order of magnitude, not a figure:
 
 | what | 3,997 cells | 15,769 cells |
 | --- | --- | --- |
-| the irregular tessellation (20 sweeps) | 396 ms | 1,931 ms |
-| the study's own measurement pass | 144 ms | 608 ms |
+| the irregular tessellation (20 sweeps), this box, run A | 396 ms | 1,931 ms |
+| the same, this box, run B | 239 ms | 1,056 ms |
+| the same, the reviewer's box | 295 ms | 1,295 ms |
+| the study's own measurement pass (run B) | 125 ms | 391 ms |
+
+The sweep table in section 2 is measured the same way and carries the same caveat: the build time moves between runs, the
+error it buys does not.
 
 Two things to say about those numbers. The tessellation is a **one-off at board creation**, not per frame, and it is
 deterministic - the same board builds the same polygons every time, so it can be cached with the map. The measurement
@@ -205,7 +225,7 @@ cell as the cheap half of the change; 24 and 23 convex corners.
   the owner is ready to try it, that measurement is the next step and it needs a build, not a study.
 - **The drawing simplification is not designed.** If the rings are later rounded or simplified, the corridor, island,
   pocket and enclave cases above are the fixtures that would catch a swallowed shape.
-- **The tessellation's build cost at 16,000 cells (1.9 s on this box) needs a decision** on whether it is built once and
+- **The tessellation's build cost at 16,000 cells (one to two seconds on this box, run to run) needs a decision** on whether it is built once and
   cached with the map, which is what the determinism allows, or paid at load.
 
 ## 10. The five conditions, in one line each
@@ -213,11 +233,11 @@ cell as the cheap half of the change; 24 and 23 convex corners.
 1. **No change to any nation's owned area.** Exact: 0 error in every case; per-cell tessellation error 1.27% at 20 sweeps
    down to 0.17% at 120, and per-nation under 0.03% at every setting measured.
 2. **No land connection the engine does not have.** Exterior rings equal edge-connected components in every case, with no
-   open chains; corner-touching cells stay separate.
+   open chains - which on a hex lattice is structural, since corner-only contact between cells cannot arise.
 3. **No corridor, island or pocket disappears.** All four cases drawn: corridor 1 ring, island 1 ring, pocket 1 hole,
    enclave 1 hole in the surrounding nation.
-4. **No render layer disagreeing with the simulation.** 0 disagreements over 19,884 owned cells and every adjacent
+4. **No render layer disagreeing with the simulation.** 0 disagreements over 19,885 owned cells and every adjacent
    unowned cell.
-5. **Performance and memory, in numbers.** Ownership path bytes fall 96.9% at 3,997 cells and 98.5% at 15,769 (77.3% on
-   the demo state, a 16.2% loss for a one-cell nation); the tessellation costs 396 ms and 1,931 ms once per board, and the
-   frame cost with either method is not yet measured.
+5. **Performance and memory, in numbers.** Ownership path bytes fall 97.0% at 3,997 cells and 98.5% at 15,769 (77.7% on
+   the demo state, break-even for a one-cell nation); the tessellation is a one-off of a few hundred milliseconds at
+   4,000 cells and one to two seconds at 16,000 on this box, and the frame cost with either method is not yet measured.
