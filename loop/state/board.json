@@ -2618,7 +2618,7 @@
     },
     "T-020c-the-ai-asks-the-engine": {
       "id": "T-020c-the-ai-asks-the-engine",
-      "state": "PLAN",
+      "state": "IMPLEMENTING",
       "round": 0,
       "returnTo": null,
       "history": [
@@ -2626,8 +2626,34 @@
           "at": "2026-12-07T20:47:00.000Z",
           "event": "task-registered",
           "note": "registered by the architect at Main's instruction from the owner's decision at 22:46 EET on 2026-12-07. Position: after T-019 and T-020, before T-021. Document only - no code until the owner approves; the deliverable of this stage is task.md, acceptance.md, the affected files and the rollback plan, then the architect's and reviewer's passes. Carries the build-affordability defect and the decision-path performance defect as one task with the two halves separated, health first."
+        },
+        {
+          "at": "2026-12-08T07:59:20.135Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 0,
+          "state": "PLAN_REVIEW",
+          "branchHead": "7243e338798348a4218d66de3fef16adf62f7048"
+        },
+        {
+          "at": "2026-12-08T07:59:37.200Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 0,
+          "branchHead": "29b2adf32ba0fcc10e205c42e8beaa656d2fc5a0"
+        },
+        {
+          "at": "2026-12-08T08:00:56.561Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 0,
+          "state": "IMPLEMENTING",
+          "branchHead": "be44d68e5e77f7f1f26b658ccd96b47c0a59ba97"
         }
-      ]
+      ],
+      "candidate": "7243e338798348a4218d66de3fef16adf62f7048",
+      "reviewBase": null
     },
     "T-026-the-strip-draws-its-income": {
       "id": "T-026-the-strip-draws-its-income",
