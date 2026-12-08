@@ -2235,6 +2235,14 @@
           "state": "CHANGES_REQUESTED",
           "round": 6,
           "branchHead": "d4378d2c0c8d7ebd06198fa5d3bee03dbb096314"
+        },
+        {
+          "at": "2026-12-08T04:32:09.229Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 6,
+          "state": "REVIEW",
+          "branchHead": "8894548734c3c6383c474e7819c7d216a53933e8"
         }
       ],
       "candidate": "8894548734c3c6383c474e7819c7d216a53933e8",
