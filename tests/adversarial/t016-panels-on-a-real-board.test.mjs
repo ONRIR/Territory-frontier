@@ -218,9 +218,9 @@ for (const viewport of VIEWPORTS) {
     const state = richState();
     const forecast = demoScreen({ state, viewport }).svg;
     const chip = (svg) => [...svg.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)]
-      .filter((m) => m[1].includes('data-resource="money" data-part="delta"'))
+      .filter((m) => m[1].includes('data-resource="gold" data-part="delta"'))
       .map((m) => m[2]);
-    assert.equal(chip(forecast).length, 1, 'the screen draws no money chip delta');
+    assert.equal(chip(forecast).length, 1, 'the screen draws no gold chip delta');
     const drawnForecast = chip(forecast)[0];
     assert.notEqual(drawnForecast, formatDelta(0), 'the forecast is 0 on this board, so it could not tell the two readings apart');
 

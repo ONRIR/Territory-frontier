@@ -26,14 +26,15 @@ const root = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 
 /**
  * The mockup's shares, typed from `task.md`, not imported from the code under test - with one entry
- * re-baselined to the criterion rather than to the mockup. A5 as amended at A-093 (Main, 2026-12-08,
+ * re-baselined to the criterion rather than to the mockup, twice. A5 as amended at A-093 (Main, 2026-12-08,
  * on the reviewer's O-8) permits the send control's row in the action strip, and D-001 pays for it with
- * 30 pixels of strip height in landscape: 60/390 = 0.1538 at 844x390, against the mockup's 0.077. The
- * tolerance is unchanged at three points, and every other entry here is still the mockup's own number:
- * the rail is width-only and no other panel moves.
+ * 30 pixels of strip height in landscape: 60/390 = 0.1538 at 844x390, against the mockup's 0.077. T-025's
+ * bar then needs a second chip row for the engine's nine resources: 90/390 = 0.2308, re-baselined at A-105
+ * under Main's authority. The tolerance is unchanged at three points, and every other entry here is still
+ * the mockup's own number: the rail is width-only and no other panel moves.
  */
 const MOCKUP = {
-  strip: [null, 0.1538],
+  strip: [null, 0.2308],
   rail: [0.042, null],
   leaderboard: [0.118, 0.30],
   actionBar: [0.35, 0.086],
@@ -110,7 +111,7 @@ test('A5: nine nations draw exactly eight rows, numbered 1 to 8, highest value f
   const { map, ownership } = world(9);
   const snapshot = buildSnapshot({ map, ownership, turn: 4 });
   assert.equal(snapshot.nations.length, 9);
-  const svg = drawHud({ hud: layoutHud({ viewport: { width: 844, height: 390 } }), snapshot });
+  const svg = drawHud({ hud: layoutHud({ viewport: { width: 844, height: 390 }, resources: snapshot.resources }), snapshot });
   const rows = [...svg.matchAll(/<g data-leaderboard-row="(\d+)">([\s\S]*?)<\/g>/g)];
   assert.equal(rows.length, 8, `nine nations drew ${rows.length} rows`);
   assert.deepEqual(rows.map((r) => Number(r[1])), [1, 2, 3, 4, 5, 6, 7, 8]);
