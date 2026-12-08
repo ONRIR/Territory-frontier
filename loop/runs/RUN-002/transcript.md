@@ -925,3 +925,12 @@ Gate at this tip: node --test "tests/**/*.test.mjs" - 318 tests, 318 pass, 0 fai
 Mutation checks at this tip, in agents/muse/evidence/t017b-o10-mutations.out.txt: removing the pointerdown listener in src/ui/input.mjs turns 8 of 11 press tests red; the panel palette hex #101a22 -> #ff00ff turns the A3 golden test red. The record also states that tests/unit/palette.test.mjs stays green under the palette mutation, because it checks that colours come from one place rather than pinning their values.
 
 A7 is untouched: it belongs to T-025, which is at PLAN, and the chips at src/ui/snapshot.mjs:30-31 are not mine to change in this round.
+
+## Turn - reviewer - T-017b-the-page-listens-and-plays - PLAN_REVIEW -> IMPLEMENTING
+Round: 4 / 5
+Commit: 3da418adac
+Gate: n/a (plan stage)
+Verdict: APPROVE
+Files: M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-10-the-refusal-is-never-drawn.md, A loop/tasks/T-017b-the-page-listens-and-plays/reviews/R-4b-plan.md, A tests/adversarial/t017b-press-parity.test.mjs
+
+APPROVE the round-5 plan for O-10 at 7e2995e. The fix is in the toast band, the assertions are dispatched presses that read the SVG and take the reason from the engine first, the band must not stick, and the one rewritten T-016 assertion keeps the strong form (byte-identical outside the toast, exactly one printed turn fewer, that one the toast's own). Verified myself: gate 318 pass 0 fail at the candidate; a press on an unaffordable build draws REFUSED and the engine's reason inside the toast box at 844x390 and 360x800, rendered and inspected; removing the listener turns 8 of 11 press tests red; the panel hex to magenta turns the A3 golden red and leaves palette.test.mjs green. My own adversarial refusal test fired on the new behaviour as it should, so I re-baselined it to describe the drawn refusal - green at the candidate, red with the notice removed. O-10 is closed. Code round's bar unchanged: the gate at the submitted tip, the golden from 13cdbbe's own source, both mutations red, the five fields and nothing else at three sizes, A7 still empty.

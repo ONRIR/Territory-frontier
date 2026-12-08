@@ -1354,7 +1354,7 @@
     },
     "T-017b-the-page-listens-and-plays": {
       "id": "T-017b-the-page-listens-and-plays",
-      "state": "PLAN_REVIEW",
+      "state": "IMPLEMENTING",
       "round": 4,
       "returnTo": "PLAN_REVIEW",
       "candidate": "7e2995ec392a3ab0233d1bac1d0b56abb0cac71c",
