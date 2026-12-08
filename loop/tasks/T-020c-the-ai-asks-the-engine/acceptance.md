@@ -9,7 +9,7 @@ taken while every build fails is not a baseline.
 
 ## Health: one predicate, and a build that lands
 
-- [ ] **A1 The AI uses the same affordability test the engine uses.** `canPay` no longer exists in `src/core/ai.mjs`; the
+- [x] **A1 The AI uses the same affordability test the engine uses.** `canPay` no longer exists in `src/core/ai.mjs`; the
       decision path asks `canAfford` from `src/core/economy.mjs`, the function `spend` consults. A test asserts the AI's
       decision path reaches `canAfford` (a counting wrapper, not a stub seam), and a mutation that changes `canAfford`'s
       verdict changes the AI's decision - so the test cannot pass on a second predicate that happens to agree today.
@@ -24,7 +24,7 @@ taken while every build fails is not a baseline.
       an order has been accepted since the last refresh**, because without one the test passes on the stale `upkeep`/`bill`
       pair and asserts nothing. The implication also needs `upkeep <= bill`, which holds because `bill` is recomputed
       inside the loop (`ai.mjs:303`) and only accepted orders that add units or buildings move it.
-- [ ] **A2 A build order the AI issues succeeds when the resources are there.** On a fixture with enough gold, the AI
+- [x] **A2 A build order the AI issues succeeds when the resources are there.** On a fixture with enough gold, the AI
       issues a build, `step` applies it, and the building is present on the tile afterwards. The fixture must have the
       cash: a fixture that cannot pay makes this criterion pass for the wrong reason, so the test asserts the balance
       before the decision and that the build landed after it. **The state shape is the engine's**: the AI hands
@@ -34,11 +34,11 @@ taken while every build fails is not a baseline.
       flips is the proof that it is the same state and not a copy. **And the clone is the engine's world**: clone the
       state, apply the same order list through `step`, and assert the AI's verdict at each candidate matches what the
       engine's `spend` does with it.
-- [ ] **A3 It issues no build order it knows cannot execute - with the rejection recorded.** On a fixture without the
+- [x] **A3 It issues no build order it knows cannot execute - with the rejection recorded.** On a fixture without the
       cash, the AI issues no build **and the refusal is asserted with its reason**, not by the absence of an error. The
       criterion passes vacuously if the AI simply orders nothing, so the same test file must also carry A2's accepted
       build: an AI that orders nothing fails A2, and an AI that orders and is refused fails A3.
-- [ ] **A4 Income and upkeep are reused safely while the state has not changed, with an invalidation condition a test can
+- [x] **A4 Income and upkeep are reused safely while the state has not changed, with an invalidation condition a test can
       violate.** `settlement()` leaves the per-candidate loop: computed once per decision, reused across candidates, and
       **recomputed when an order is accepted** - that is the invalidation condition, and it is the fix the
       owner approved as the first item of his order, not a deferred one. Two tests,
@@ -63,7 +63,7 @@ taken while every build fails is not a baseline.
 
 ## The tests themselves
 
-- [ ] **A5 New tests prove the build succeeds and that unaffordable cases are rejected.** Both directions in the same
+- [x] **A5 New tests prove the build succeeds and that unaffordable cases are rejected.** Both directions in the same
       file, as A2 and A3 describe. A test showing one build succeed does not cover the rejection path, and a test that
       merely asserts the AI made a decision passes on the broken build as it stands today.
 
@@ -86,7 +86,7 @@ taken while every build fails is not a baseline.
 
 ## The rules the repo already holds
 
-- [ ] **A8 No engine rule moves.** `buildings.mjs`, the ledger, the costs and the byte form are untouched; the only
+- [x] **A8 No engine rule moves.** `buildings.mjs`, the ledger, the costs and the byte form are untouched; the only
       source files changed are `src/core/ai.mjs` and, if the predicate's home requires it, `src/core/economy.mjs`.
       `tests/unit/expansion.test.mjs` and `tests/adversarial/expansion-boundaries.test.mjs`, which prove D-003's cost
       rule, do not change. **And a determinism test**: the same seed and the same starting state produce the same order
@@ -105,11 +105,11 @@ taken while every build fails is not a baseline.
       is correct, with its reason) are both ticked before any completion report is written. A report that shows only a
       faster decision, or a faster decision with the build count where it was, is refused: the two defects are one task
       because a performance number taken on a broken build proves nothing.
-- [ ] **A13 A refused candidate leaves the scratch state byte-identical.** Hash the state around a candidate the engine
+- [x] **A13 A refused candidate leaves the scratch state byte-identical.** Hash the state around a candidate the engine
       refuses and assert nothing moved, including `tick`, which `step` increments and `decide` restores by hand. Reuse
       across candidates is wrong if a refusal mutates, and neither the counting wrapper nor the accept-then-verdict test
       catches it.
-- [ ] **A14 The settlement's own values are pinned across the refactor.** A golden of the three numbers `settlement()`
+- [x] **A14 The settlement's own values are pinned across the refactor.** A golden of the three numbers `settlement()`
       returns - `balance`, `gross`, `upkeep` - on a fixture with units, buildings and a non-default tax level, computed
       before the change and compared after it. A8 says no rule file moves; it cannot see that the numbers the AI budgets
       with are the numbers it budgeted with before.

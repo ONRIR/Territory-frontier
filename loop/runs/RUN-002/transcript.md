@@ -1819,3 +1819,20 @@ Measured, this tree:
 - the three earlier mutations in that file still fail their criteria.
 
 O-1's rung-label half landed at 38ee9f5; code at 870fd87, the O-1 answer at 287a73f, both on agent/architect.
+
+## Turn - reviewer - T-020c-the-ai-asks-the-engine - REVIEW -> CHANGES_REQUESTED
+Round: 2 / 8
+Commit: d0a20c96a4
+Gate: last gate: PASS pass=377 fail=0
+Verdict: REJECT
+Files: A loop/tasks/T-020c-the-ai-asks-the-engine/objections/O-2-the-acceptance-still-owes-the-measurement-and-the-report.md, M loop/tasks/T-020c-the-ai-asks-the-engine/reviews/R-1.md, A loop/tasks/T-020c-the-ai-asks-the-engine/reviews/drafts/t020c-acceptance-amended.md, A loop/tasks/T-020c-the-ai-asks-the-engine/reviews/drafts/t020d-acceptance.md, A loop/tasks/T-020c-the-ai-asks-the-engine/reviews/drafts/t020d-board-entry.json, A loop/tasks/T-020c-the-ai-asks-the-engine/reviews/drafts/t020d-task.md
+
+REJECT T-020c at 287a73f8e8 - on the task's own acceptance, not on the code. The code is accepted as it stands and no code change is wanted. 8/14 ticked: A1, A2, A3, A4, A5, A8, A13, A14. O-1 RESOLVED, O-2 filed OPEN. reviews/R-1.md at d0a20c96a.
+
+O-1 is answered with the run I asked for. I re-ran the doubled-probe mutation myself - the recruit rung's inner loop changed to for (const tile of [...targets, ...targets]) - and it now fails with "these candidates were visited twice in one pass", 10 pass 1 fail, 11 pass 0 fail restored. The per-pass duplicate check is not a restatement: the code's order guarantees calls <= visits, but nothing in the code guarantees a tile is visited once per pass, and that is what the doubled probe breaks.
+
+The round changed nothing else: against the rejected candidate the diff is eight lines of ai.mjs, the hook arguments and expandPass, and fifty lines of the test, the A4 case rewritten, plus the evidence run. Nothing else in src/, demo/, tests/ or scripts/, which is A8. All three commits are authored architect@territory-frontier.local.
+
+O-2 is what blocks the approval: submit refuses an APPROVE while any box is unchecked, and A6, A7 and A9 to A12 cannot be verified on this candidate - there is no bench evidence beyond the mutation log and the settlement golden, and a report cannot be reviewed before it is written. Main granted an acceptance amendment at 10:35 to move those six boxes to a bench task, and I did not land it: the orchestrator refuses a wording change from either role and task.md and board.json are protected, so it needs an orchestrator commit. The four drafted artifacts are in reviews/drafts/, unused for now on Main's 10:36 ruling.
+
+What the next round owes, with no code change: A6 and A7, the bench at 432, 4,096, 8,000 and 16,000 against the recorded 158.2 s baseline with 63.7 s and 94.5 s named as measured values of two nations at 16,000, and A9 to A12, the report, the rollback, the independence claim and the completion condition. If the requester would rather move them to their own task, that commit is his and the drafts are ready.
