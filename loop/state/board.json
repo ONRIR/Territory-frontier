@@ -2048,7 +2048,7 @@
       "candidate": null,
       "gate": {
         "status": "PASS",
-        "at": "2026-12-08T09:48:30.597Z",
+        "at": "2026-12-08T09:51:41.965Z",
         "log": "loop/tasks/T-021-the-feel-of-the-two-games/gate/gate-r0-architect.log",
         "summary": "pass=377 fail=0"
       },
