@@ -1528,6 +1528,14 @@
           "state": "PLAN_REVIEW",
           "round": 4,
           "branchHead": "f6a887e18ccf74601f52428b869e283124512027"
+        },
+        {
+          "at": "2026-12-08T00:40:20.480Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 4,
+          "state": "IMPLEMENTING",
+          "branchHead": "440ea9c199ecba694d68dabff23a25c69c7a1ae7"
         }
       ],
       "reviewBase": null
