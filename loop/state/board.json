@@ -1526,7 +1526,7 @@
     },
     "T-020-one-function-owns-the-income": {
       "id": "T-020-one-function-owns-the-income",
-      "state": "PLAN_REVIEW",
+      "state": "IMPLEMENTING",
       "round": 0,
       "returnTo": null,
       "candidate": "203bca8540549035ffedf67acbeca011eb92317e",

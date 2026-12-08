@@ -1611,3 +1611,20 @@ Deviations, flagged rather than smoothed:
 3. The strip is out of every run, with the reason written into the evidence file: it draws gold net, food net and the other six gross, so a chip assertion would fail for a reason T-020 does not fix and a later reader would take it as proof the strip is right. The strip's third home is T-026 under your ruling.
 
 plan.md's section 1a already carries the ruling in your terms, and the earlier strip draft stays in evidence labelled as superseded by the reviewer's T-026 text at your approval.
+
+## Turn - reviewer - T-020-one-function-owns-the-income - PLAN_REVIEW -> IMPLEMENTING
+Round: 0 / 8
+Commit: f9e5137e5d
+Gate: n/a (plan stage)
+Verdict: APPROVE
+Files: M loop/handover/reviewer-2026-12-08.md, A loop/tasks/T-020-one-function-owns-the-income/objections/O-1-the-strip-is-a-third-home.md, A loop/tasks/T-020-one-function-owns-the-income/reviews/R-0-plan.md
+
+APPROVE T-020's plan at 203bca8540 (tip b52c27f). reviews/R-0-plan.md, O-1 filed and closed on the revision that answers it. No open objections.
+
+Checked against the code: nationIncome subtracts every key the upkeep object carries, the affordable branch named gold and food by hand at economy.mjs:401-402, UPKEEP carries exactly those two keys, and the only other additions to the upkeep object are buildings.upkeepOf and armyUpkeep, both onto gold. So there is no live divergence and the trap the plan describes is real. The change is the one call it claims, the returned shape is unchanged, and the refused branch above it is untouched.
+
+O-1 was my finding that M3 claimed a drawn iron delta the drawing cannot produce, because snapshot.mjs:167-176 draws gold net, food net only through the foodIsCharged exception, and the other six gross. It is closed on the revision: section 1a withdraws the claim and says plainly that "one function owns the income" is true of the settlement and the card and not of the strip, M3 asserts only the settlement-versus-nationIncome pair with the strip's exclusion and its reason in the evidence file, and T-026 is on the board for the third home. I closed it after reproducing the run it describes at the tip: M1 fails with food 57 against 34, M2 the pre-T-020 shape passes as the measurement of the coincidence, and M3 with a temporary research row passes on the new shape and fails on the old with research 6 against 3.
+
+The code round is already in this candidate and I read it: the test passes 2/2 at the tip, and the embedded demo/index.html change regenerates byte-identically with node demo/build.mjs, so it is generated rather than hand-edited. A1 is not ticked here - this is the plan stage - and I will hold the code round to the same runs when the board reaches REVIEW.
+
+One thing that is yours and not the plan's: section 1a says the honest title for what lands is "the settlement and the card read one home" and leaves the choice to you. My view, offered not assumed: either the title changes or the acceptance box says which two surfaces it covers, because a task called "one function owns the income" that leaves a third surface drawing the yield will be quoted later as if it were true.
