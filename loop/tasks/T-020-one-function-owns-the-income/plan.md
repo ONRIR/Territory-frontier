@@ -12,7 +12,7 @@ The two homes, as they stand at `src/core/economy.mjs`:
 
 - `nationIncome` (`:190-203`) calls `nationYield`, calls `nationUpkeep`, and subtracts every key the upkeep object carries:
   `for (const resource of Object.keys(cost.upkeep)) income[resource] = gross.yield[resource] - cost.upkeep[resource];`
-- `stepEconomy`'s affordable branch (`:395-402`) calls `nationYield` itself, then subtracts two charges **by name**:
+- `stepEconomy`'s affordable branch (`:401-402`) calls `nationYield` itself, then subtracts two charges **by name**:
   `income.gold -= full.upkeep.gold; income.food -= full.upkeep.food;`
 
 They agree today, and the reason is worth stating precisely because it is the whole point of the task: `UPKEEP`
@@ -77,17 +77,33 @@ reports a food income higher than `nationIncome`'s and higher than the drawn foo
 Recorded in `loop/tasks/T-020-one-function-owns-the-income/evidence/t020-mutations.out.txt` with its command and its failing
 assertion, landed with the code.
 
-**M2, expected to stay green, and why that is worth recording**: revert the branch to the pre-T-020 shape - `nationYield` plus
-two charges named by hand. It passes, because the two names happen to be the two keys. It is not the mutation that proves
-anything, and it is recorded as an observation rather than presented as a passing mutation: it is the measurement that shows the
-old shape agreed by coincidence rather than by construction, which is the reviewer's O-7 in one run. If M2 fails, that is a
-finding too, and the plan's section 2 claim is wrong.
+**M2, expected to stay green, and why that is not a measurement**: revert the branch to the pre-T-020 shape - `nationYield`
+plus two charges named by hand. It passes, because the two names happen to be the two keys. The reviewer's objection is right
+that this restates the coincidence rather than measuring it: the fact comes from reading `UPKEEP`, and the run names no
+mechanism. It is recorded as an observation, not presented as a mutation that proves anything.
+
+**M3, the run that measures it - a third charge.** Temporarily add a third row to `UPKEEP` (`iron`, a per-population charge), and
+run the same test twice:
+
+| shape under the third charge | expected | why |
+| --- | --- | --- |
+| the new shape - the settlement calls `nationIncome` | **passes**: the settlement subtracts the iron charge because the income function does, and the drawn iron delta matches it | the settlement derives its answer from the upkeep object |
+| the pre-T-020 shape - `nationYield` plus two charges by name | **fails**, naming both numbers: the settlement reports iron gross where the income function and the drawing report it net | the branch restates the object instead of reading it |
+
+One run proves both halves: the old shape diverges under a charge it does not know, the new shape does not, and the difference
+is the third charge itself rather than something else - the evidence file prints both iron numbers and the upkeep row that
+produced them. It is also the run that gives the test's key-set assertion its teeth, since a settlement that rebuilt its own
+object would drop the key. Reverted after the run, with both outputs kept.
+
+The reviewer's caution is taken: once the settlement calls `nationIncome`, "the report deep-equals the income function's answer"
+is close to tautological, and it is not what the round's confidence rests on. M1 and M3 are, and the key-set guard is what keeps
+the next charge from becoming a silent second home.
 
 ## 5. Acceptance mapping
 
 | box | what proves it |
 | --- | --- |
-| A1 | the settlement's income deep-equal to `nationIncome`'s for the same state, the drawn gold and food deltas equal to it, the ledger movement equal to it, and M1 failing with both numbers named; the refused branch's tests stay green because the branch is untouched |
+| A1 | the settlement's income deep-equal to `nationIncome`'s for the same state (key set included), the drawn gold and food deltas equal to it, the ledger movement equal to it, M1 failing with both numbers named, and M3's two runs showing the old shape diverge under a third charge while the new one agrees; the refused branch's tests stay green because the branch is untouched |
 
 ## 6. Risks
 
