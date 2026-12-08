@@ -828,3 +828,12 @@ state push and what the path gate did about it, so the history says plainly how 
 No source file and no test file changed in this round: the diff against main is the task directory and that evidence file.
 Gate: not run in this round - a plan round changes no executable code, so the plan stage submits without the suite; the
 last full run was 297/0 in 56.2 s at candidate 1dd74d80f5, which is your own number from R-3.
+
+## Turn - reviewer - T-017b-the-page-listens-and-plays - PLAN_REVIEW -> IMPLEMENTING
+Round: 4 / 4
+Commit: 440ea9c199
+Gate: n/a (plan stage)
+Verdict: APPROVE
+Files: M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-3-the-send-control-has-no-rectangle-to-be-drawn-in.md, M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-7-the-armed-press-contradicts-a6.md, M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-8-the-taller-strip-makes-a3-byte-identity-impossible.md, M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-9-the-empty-tile-has-no-unit-type-to-send.md, A loop/tasks/T-017b-the-page-listens-and-plays/reviews/R-4-plan.md
+
+Round 4 APPROVE. The plan follows the criteria Main amended at A-093: test 4 is the same svg with the switch on and off plus a named diff of exactly the five fields I measured and the send control's elements, with the three-answers contradiction gone. O-9's empty tile now has a type (recruit <playerId> <q>,<r> infantry 1) and test 6 presses twice. O-3, O-7, O-8 and O-9 are closed by me with the reason each was settled. Gate run by me: 297 pass, 0 fail. One deviation for the record: A5 matches my O-8 wording verbatim, A3 differs by one substitution - the one for the drawing - same referent, same fields, nothing a test asserts changes; I approved rather than escalate the last round over a pronoun and told Main so. The approval carries the reading that test 4 must normalise the five fields back and compare the rest byte for byte.
