@@ -56,10 +56,8 @@ body, no other file:
 ```
  *  - drop the `</g>` that closes the minimap's own `<g data-minimap="1">` (draw.mjs:357): the body absorbs everything
  *    drawn after it and the failure is the exact count - "the minimap panel's body holds 456 rects where the whole body
- *    has 434", the 456 being what T-017b's code round (7613cc4) made it when it moved one rect across the minimap's
- *    boundary, up from 455 at its parent. "Drop one `</g>`" is not the recipe and this line used to say it was: the
- *    result group's close, the map-offset group's and the `<g data-hud="1">` group's can each be dropped on their own
- *    and this file stays green;
+ *    has 434". "Drop one `</g>`" is not the recipe and this line used to say it was: the result group's close, the
+ *    map-offset group's and the `<g data-hud="1">` group's can each be dropped on their own and this file stays green;
  *  - drop the minimap panel's own close and the `<g data-hud="1">` group's close together (draw.mjs:419 and :471): every
  *    failure reads "the minimap panel's group never closes";
 ```
@@ -74,26 +72,13 @@ them at the round's tree with the failure text quoted in the record, no assertio
 gate green with the same count. Section 3 is that wording, section 2 is the run, and the only file this task changes is the
 docstring: the gate's test count stays at 366, which is the count the integration branch carries at `a68b93b`.
 
-**The number in the acceptance text moves to 456, and the commit that moved it is named.** A1 said the count failure reads
-"455 rects against 434"; at this tree the run says **456** against 434, with the total 434 in both. The operator ruled at
-09:41 that A1 becomes 456 and names the tree it was measured on, and that the docstring names the commit that moved the
-number if the run proves it. The bisect, each tree with the same close dropped and the same test file:
-
-| tree | absorbed count |
-| --- | --- |
-| `7cb5842`, T-016's code round | 455 |
-| `f238c84`, T-016 closed | 455 |
-| `d1fc84a`, T-017 round 0 | 455 |
-| `892093e`, T-017b's parent | 455 |
-| `7613cc4`, T-017b's code round | 456 |
-| `416a559`, before T-025's resource bar | 456 |
-| `33dfcf9`, T-025 landed | 456 |
-| `a68b93b`, this tree | 456 |
-
-So the number moved in T-017b's code round and not in T-025's, which was the obvious candidate and is not the cause. The
-total stayed 434 at every tree, so what changed is where one rect sits relative to the minimap's boundary, not how many there
-are. The docstring carries that in one clause, with the commit and not only the number, because the number alone is what
-drifted the first time.
+**The number in the acceptance text is one off, and it is not mine to change.** A1 says the count failure reads "455 rects
+against 434". At this tree the run says **456** against 434. The total is 434 in both, so a rect moved across the minimap's
+boundary after T-016 closed; T-025's resource bar is the last change to `src/ui/draw.mjs` and is the obvious candidate, but I
+have not proved which commit moved it and I am not asserting one. I have written the docstring with the number the run
+produces, 456, because a docstring that quotes a number the tree does not produce is the same defect this task exists to fix.
+If the operator wants A1's 455 to stand, the acceptance text needs the tree it was measured on, or the number, corrected - the
+Architect may not edit `acceptance.md`. This is the one open question in this plan.
 
 ## 5. Risks
 
