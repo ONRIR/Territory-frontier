@@ -2016,6 +2016,14 @@
           "round": 1,
           "state": "CHANGES_REQUESTED",
           "branchHead": "7164b4ba610deb46b08994021e8d5891a37e3cec"
+        },
+        {
+          "at": "2026-12-08T02:48:58.472Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "CHANGES_REQUESTED",
+          "round": 1,
+          "branchHead": "37ded40b00182873b336b354d2175b1a1042663e"
         }
       ],
       "candidate": "3c14afa4595455f343c8f4af4973dcf30676535c",
