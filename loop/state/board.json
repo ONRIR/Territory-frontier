@@ -1526,14 +1526,14 @@
     },
     "T-020-one-function-owns-the-income": {
       "id": "T-020-one-function-owns-the-income",
-      "state": "REVIEW",
+      "state": "DONE",
       "round": 0,
       "returnTo": null,
       "candidate": "b52c27fa9370164be914fefea0c62419d500d7a8",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-08T07:32:54.111Z",
-        "log": "loop/tasks/T-020-one-function-owns-the-income/gate/gate-r0-architect.log",
+        "at": "2026-12-08T07:35:31.288Z",
+        "log": "loop/tasks/T-020-one-function-owns-the-income/gate/gate-r0-main-skipped.log",
         "summary": "pass=366 fail=0"
       },
       "history": [
@@ -1596,7 +1596,8 @@
           "branchHead": "3c80ea040e66b61cf271d7d4cae24f6e1a174b4c"
         }
       ],
-      "reviewBase": "3c80ea040e66b61cf271d7d4cae24f6e1a174b4c"
+      "reviewBase": "3c80ea040e66b61cf271d7d4cae24f6e1a174b4c",
+      "mergedSha": "8672c7dbecf0e955095658fe7649c4a0730764a8"
     },
     "T-017b-the-page-listens-and-plays": {
       "id": "T-017b-the-page-listens-and-plays",

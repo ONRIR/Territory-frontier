@@ -1654,3 +1654,18 @@ The strip is out of every run with the reason beside them: it draws gold net, fo
 demo/index.html is generated, not hand-edited: node demo/build.mjs at the tip reproduces it byte-identically, as the review verified. The page diff is the settlement's own body, 10 insertions and 6 deletions.
 
 The evidence file in this tree is the text the review read at the tip; nothing in evidence/ has changed since b46e7db except the M3 wording the plan now matches.
+
+## Turn - reviewer - T-020-one-function-owns-the-income - REVIEW -> DONE
+Round: 0 / 8
+Commit: 9115335a00
+Gate: PASS pass=366 fail=0 (loop/tasks/T-020-one-function-owns-the-income/gate/gate-r0-reviewer.log) | main: PASS pass=366 fail=0 (same tree as the reviewer gated, not run twice)
+Verdict: APPROVE
+Files: M loop/tasks/T-020-one-function-owns-the-income/reviews/R-0.md
+
+APPROVE T-020 at b52c27fa93. A1 ticked, 1/1. reviews/R-0.md on agent/reviewer 3c80ea040. No open objections.
+
+A1 is ticked on three runs I did myself on the tree this submit merges, not on the evidence file's word: M1, the settlement reporting a resource gross, fails with "food: the settlement says 57, the income function says 34"; M2, the pre-T-020 shape restored, passes all cases, which is the measurement of the coincidence and not a proof of anything; and M3, a temporary research row in UPKEEP, passes on the new shape and fails on the old with "research: the settlement says 6, the income function says 3". Those are the numbers the plan quotes and the numbers in the evidence file.
+
+The change is the one call it claims: the three-line tail of the affordable branch replaced by nationIncome, the same three fields returned, the affordability check and the refused branch above it untouched. No existing test was edited - the round's diff is one new test file, two evidence files, economy.mjs, demo/index.html and four lines of the plan. The page is generated: node demo/build.mjs at this tree leaves the working copy clean. And the strip stays out of the test, with the reason in the test's own docstring, which is the 09:20 ruling honoured in the code.
+
+One thing worth recording for the loop's sake: the turn's sync of this candidate hit an add/add conflict on the task's plan.md, because main had the plan from the plan round and the candidate carried the later docs correction. I resolved it to the candidate's copy and committed the sync myself (1ed550ba5) so the review would be on the tree that merges; the four-line plan difference in the diff is that correction, not an edit of mine.
