@@ -238,7 +238,7 @@
       "commit": "the commit that carries this entry",
       "approvedBy": "Main, in conversation, on the owner's delegation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 15:46 EET",
-      "note": "A1's second sentence could not be met: every step advances the turn (T-011's A2), so 'byte-identical to the one before it' is impossible and the test was stripping the turn before comparing (O-13). Main asked the owner to confirm a replacement and the owner delegated the wording to the engineer ('اسأل المهندس') at 15:46. Main's instruction is to decide the clause, land it, and record the decision with the delegation attributed. The clause now reads 'the command is refused, nothing is placed, and the drawn screen is unchanged apart from the turn the step advances'. D-007 records the wording, the delegation and the reason. The A1 box is left unticked for the reviewer, whose act a tick is."
+      "note": "A1's second sentence could not be met: every step advances the turn (T-011's A2), so 'byte-identical to the one before it' is impossible and the test was stripping the turn before comparing (O-13). Main asked the owner to confirm a replacement and the owner delegated the wording to the engineer ('\u0627\u0633\u0623\u0644 \u0627\u0644\u0645\u0647\u0646\u062f\u0633') at 15:46. Main's instruction is to decide the clause, land it, and record the decision with the delegation attributed. The clause now reads 'the command is refused, nothing is placed, and the drawn screen is unchanged apart from the turn the step advances'. D-007 records the wording, the delegation and the reason. The A1 box is left unticked for the reviewer, whose act a tick is."
     },
     {
       "id": "A-018",
@@ -1490,6 +1490,89 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 04:53 EET",
       "note": "Main at 04:53 EET on 2026-12-08: maxRounds 5 to 8 in loop/config.json. The reason, stated honestly as he asked: four of T-025's five rounds went on amendments he ruled himself rather than on defects in the plan, and a task with no engine change in it should not reach the round cap because the authoriser was iterating. Each rejection increments the round, so with the cap at 5 the code round would have had exactly one review before escalating on arithmetic. The raise is headroom, not licence - a real objection in the code round is answered in round 5 or 6, and the extra rounds are not for re-litigating a plan that three reviews and three rulings have settled. Limits: no tag, no release, no publish, no version bump comes of this."
+    },
+    {
+      "id": "A-105",
+      "kind": "protected-path change",
+      "date": "2026-12-08",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "tests/adversarial/hud-screen.test.mjs",
+        "tests/adversarial/t016-panels-on-a-real-board.test.mjs",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 05:24 EET",
+      "note": "Main at 05:24 EET on 2026-12-08, after the architect reported T-025's candidate gate red with four failures, all in the reviewer's own files, and asked for a ruling: authorised the architect to change these two files in tests/adversarial and only these two, for three stale references and nothing else - (1) the strip's height share in MOCKUP, 0.1538 to 0.2308, because T-025's bar needs a second chip row for the engine's nine resources and 90/390 = 0.2308, with the three-point tolerance untouched; (2) the layoutHud call in 'A5: nine nations draw exactly eight rows', which draws a nine-row snapshot without passing the row set that A-102 point 2 made an input to the strip; (3) the data-resource selector in the T-016 chip test, which still said money where the engine's id is gold and A2 forbids money anywhere in src/ui. Chosen over the cleaner route of the reviewer authoring them because the lock is the architect's until 07:16 and the reviewer cannot take a turn; independence is preserved by naming all three in the round for the reviewer to verify line by line, and a change larger than the stale reference is grounds to reject the round. No tolerance relaxed, no assertion deleted, no selector widened."
+    },
+    {
+      "id": "A-106",
+      "kind": "protected-path change",
+      "date": "2026-12-08",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "tests/adversarial/hud-screen.test.mjs",
+        "tests/adversarial/t016-panels-on-a-real-board.test.mjs",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 05:26 EET",
+      "note": "Main at 05:26 EET on 2026-12-08, two rulings in one entry. (1) The card's height share: re-baseline to 0.2872 with the three-point tolerance untouched, and record it as a superseded entry beside the mockup's own figure rather than by overwriting the mockup constant - 'a test that quietly redefines the mockup to match the build is the same quiet wrong number in a different file'. The strip share, re-baselined at A-094 and A-105, is recorded the same way, so MOCKUP is once again the mockup's own numbers throughout. (2) The T-016 chip assertion, which A-105's selector fix exposed as asserting a rule the design no longer has: replace the movement assertion with the two properties that still hold and still matter - the selection decides whose deltas the bar draws, and a settlement by a nation that is not selected leaves the selected nation's drawn deltas unchanged - and name the test for why the old reading could not survive. Nothing else in either file, no tolerance relaxed, no assertion weakened into something that passes trivially."
+    },
+    {
+      "id": "A-107",
+      "kind": "protected-path change",
+      "date": "2026-12-08",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "tests/unit/hud-draw.test.mjs",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 05:30 EET",
+      "note": "Main at 05:30 EET on 2026-12-08, after the reviewer read the portrait render and found the rail's five labels drawn at textLength 3.00 at 393x852: add the test that would have caught it. This entry covers the one test file the assertion lives in and nothing else. The assertion is the class rule Main asked for - no drawn text anywhere is under six pixels wide, at every viewport the suite draws - with single digits exempted because they are legitimately narrow (the reviewer's own scan found only single digits besides the rail). The code that satisfies it is in the candidate round, not in this commit."
+    },
+    {
+      "id": "A-109",
+      "kind": "protected-path change",
+      "date": "2026-12-08",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "src/ui/draw.mjs",
+        "src/ui/layout.mjs",
+        "src/ui/screen.mjs",
+        "src/ui/snapshot.mjs",
+        "demo/index.html",
+        "tests/unit/hud-content.test.mjs",
+        "tests/unit/hud-draw.test.mjs",
+        "tests/unit/hud-layout.test.mjs",
+        "tests/unit/landing-guard.test.mjs",
+        "tests/unit/resource-bar.test.mjs",
+        "tests/unit/screen-a3-diff.test.mjs",
+        "tests/unit/screen-arrangement.test.mjs",
+        "tests/unit/screen-no-placeholder.test.mjs",
+        "tests/unit/screen-step.test.mjs",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 05:50 EET",
+      "note": "Main at 05:50 EET on 2026-12-08, correcting A-108: the 'src only' constraint was wrong and is why main is red - the candidate's own tests had to travel with its src, and the reviewer's gate on main at fbaba2a was 249/265 in tests/unit with 16 failures because src/ui/snapshot.mjs no longer exports CHIP_RESOURCES while T-017b's tests/unit still expected it. This lands the candidate's src/ui, its tests/unit and the rebuilt page on main in one commit; tests/adversarial is untouched, that stays the reviewer's. Main's own gate on the landed tree must prove 340/340 or the whole landing is reverted to 75f4f387 and main is left at its pre-A-108 state."
+    },
+    {
+      "id": "A-110",
+      "kind": "protected-path change",
+      "date": "2026-12-08",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "src/ui/screen.mjs",
+        "src/ui/snapshot.mjs",
+        "demo/index.html",
+        "tests/adversarial/t016-panels-on-a-real-board.test.mjs",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 05:50 EET",
+      "note": "Main at 05:50 EET on 2026-12-08: the gold delta is dead code - buildSnapshot destructures goldDelta at snapshot.mjs:228 and no line reads it, so the drawn value and delta are identical before, after another nation's settlement and after the selected nation's, and the two A-106 assertions therefore cannot fail. Main gave two options and required one be chosen and stated: make the bar consume the delta, or take the parameter, its comment and the two assertions out and assert what is true. The second is chosen, because A4 and D-004 define every delta as the engine's per-turn estimate and the acceptance table names nationIncome for gold - a movement reading would contradict the criterion. The parameter, both comments and the balance reading are removed, and the T-016 test asserts the two properties that can fail: the selection decides whose deltas are drawn, and no settlement moves any of them."
     }
   ]
 }

@@ -15,8 +15,8 @@ import { fileURLToPath } from 'node:url';
 import { fittedMapRect, layoutHud, MIN_TYPE } from '../../src/ui/layout.mjs';
 import { fitCamera } from '../../src/render/camera.mjs';
 import { drawHud } from '../../src/ui/draw.mjs';
-import { buildSnapshot } from '../../src/ui/snapshot.mjs';
-import { DEMO, demoWorld, demoScreen } from '../../src/ui/screen.mjs';
+import { RESOURCE_ROWS, buildSnapshot } from '../../src/ui/snapshot.mjs';
+import { DEMO, demoWorld, demoScreen, demoState } from '../../src/ui/screen.mjs';
 import { PAGE_MODULES, buildPage } from '../../demo/build.mjs';
 
 const root = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
@@ -38,7 +38,9 @@ test('A9, A10, A11: every string a panel carries is a drawn text element with th
     'TERRITORY FRONTIER',
     `TURN ${DEMO.turn}`,
     'RESEARCH', 'DIPLOMACY', 'MORE',
-    'POPULATION', 'MONEY', 'POWER', 'TANKS', 'SHIPS', 'PLANES',
+    // T-025 A1: the bar's labels are the engine's nine rows' own, so this list asks the table the bar is drawn from
+    // rather than naming a set of its own.
+    ...RESOURCE_ROWS.map((row) => row.label),
     'INCOME/TURN', 'ARMY', 'UPKEEP',
     'CITY', 'FACTORY', 'PORT', 'DEFENSE POST', 'MISSILE SILO',
     'ATTACK', 'EXPAND', 'FORTIFY', 'SUPPLY', 'RETREAT',
@@ -67,7 +69,7 @@ test('A7: the same viewport and snapshot produce a byte-identical SVG', () => {
   assert.notEqual(laterTurn, first, 'a different turn number produced the same string');
 
   const snapshot = buildSnapshot({ map: world.map, ownership: world.ownership, turn: DEMO.turn });
-  const hud = layoutHud({ viewport: VIEWPORT });
+  const hud = layoutHud({ viewport: VIEWPORT, resources: snapshot.resources });
   const forward = drawHud({ hud, snapshot });
   const reversed = drawHud({ hud, snapshot: { ...snapshot, nations: [...snapshot.nations].reverse() } });
   assert.notEqual(reversed, forward, 'a different leaderboard order produced the same string');
@@ -152,6 +154,24 @@ test('A3: the page draws the map at the fitted rectangle and every panel at the 
       near(y, panel.y, `${name}.y`);
       near(w, panel.w, `${name}.w`);
       near(h, panel.h, `${name}.h`);
+    }
+  }
+});
+
+test('A-107: no drawn word is squeezed below six pixels, at every viewport the suite draws', () => {
+  for (const viewport of [VIEWPORT, { width: 393, height: 852 }, { width: 360, height: 800 }]) {
+    const { svg } = demoScreen({ state: demoState(), viewport });
+    const drawn = [...svg.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)];
+    assert.ok(drawn.length > 40, `${viewport.width}x${viewport.height} drew ${drawn.length} strings, too few to have checked`);
+    for (const [, attrs, content] of drawn) {
+      const found = /textLength="([\d.]+)"/.exec(attrs);
+      assert.ok(found, `"${content}" is drawn without a textLength`);
+      const width = Number(found[1]);
+      // A single digit is legitimately narrow - the reviewer's scan of this drawing found only single digits besides the
+      // rail. A word is not: this catches the class where arithmetic left a label box with nothing in it, which is how
+      // MAP, ARMY, NAVY, BUILD and STATS came to be drawn three pixels wide at 393x852 while every box looked right.
+      if (/^\d$/.test(content.trim())) continue;
+      assert.ok(width >= 6, `"${content}" is drawn ${width} pixels wide at ${viewport.width}x${viewport.height}`);
     }
   }
 });

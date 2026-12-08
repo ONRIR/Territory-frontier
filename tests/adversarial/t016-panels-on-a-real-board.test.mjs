@@ -214,23 +214,41 @@ for (const viewport of VIEWPORTS) {
     assert.equal(chrome, 4, `the drawing has ${chrome} rects outside every panel where the overlay draws 4`);
   });
 
-  test(`T-016 (${where}): the chip prints the movement, not the forecast, at a tax level the demo does not use`, () => {
+  test(`T-016 (${where}): the bar reports the selected nation's estimates, and no settlement moves them`, () => {
     const state = richState();
     const forecast = demoScreen({ state, viewport }).svg;
     const chip = (svg) => [...svg.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)]
-      .filter((m) => m[1].includes('data-resource="money" data-part="delta"'))
+      .filter((m) => m[1].includes('data-resource="gold" data-part="delta"'))
       .map((m) => m[2]);
-    assert.equal(chip(forecast).length, 1, 'the screen draws no money chip delta');
+    const deltas = (svg) => [...svg.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)]
+      .filter((m) => m[1].includes('data-part="delta"'))
+      .map((m) => `${/data-resource="([a-z]+)"/.exec(m[1])[1]}=${m[2]}`).join(' ');
+    assert.equal(chip(forecast).length, 1, 'the screen draws no gold chip delta');
     const drawnForecast = chip(forecast)[0];
     assert.notEqual(drawnForecast, formatDelta(0), 'the forecast is 0 on this board, so it could not tell the two readings apart');
 
-    const goldBefore = state.ledger.balanceOf('p1');
-    const after = demoScreen({ state, viewport, commands: [{ type: 'end-step', playerId: 'p2' }] });
-    const settled = after.outcomes.find((entry) => entry.type === 'end-step' && entry.playerId === 'p2');
-    assert.ok(settled && settled.ok, 'p2 did not settle, so this board does not discriminate');
-    assert.equal(after.state.ledger.balanceOf('p1'), goldBefore, 'p1 moved gold, so this board cannot tell the two readings apart');
-    assert.equal(chip(after.svg)[0], formatDelta(0),
-      `the chip printed ${chip(after.svg)[0]} for a nation whose balance did not move while another nation settled`);
+    // A-106 (Main, 05:26) replaced the reading this test used to carry - that a chip prints a movement rather than the
+    // forecast - with the properties that still hold. A-110 (Main, 05:50) found that the movement parameter behind that
+    // reading was accepted by the snapshot and read by nobody, so the assertions could not fail; the parameter is gone
+    // and what is left are the two properties that can.
+
+    // (1) The selection decides whose numbers these are: two nations on different tax levels draw different deltas.
+    const other = demoScreen({ state: richState(), viewport, selected: { playerId: 'p2' } }).svg;
+    assert.notEqual(deltas(other), deltas(forecast),
+      'two nations on different taxes drew the same deltas, so the bar is not reporting the selected nation');
+
+    // (2) No settlement moves a drawn delta, whoever settles. The bar draws the engine's per-turn estimate (A4, D-004);
+    // this fails if any settlement starts printing a movement in place of the estimate, which is the defect class the
+    // old reading was trying to catch.
+    const away = demoScreen({ state: richState(), viewport, commands: [{ type: 'end-step', playerId: 'p2' }] });
+    assert.ok(away.outcomes.some((entry) => entry.ok && entry.type === 'end-step' && entry.playerId === 'p2'),
+      'p2 did not settle, so this board does not discriminate');
+    assert.equal(deltas(away.svg), deltas(forecast), "another nation's settlement moved the deltas the bar reports");
+
+    const own = demoScreen({ state: richState(), viewport, commands: [{ type: 'end-step', playerId: 'p1' }] });
+    assert.ok(own.outcomes.some((entry) => entry.ok && entry.type === 'end-step' && entry.playerId === 'p1'),
+      'p1 did not settle, so this board does not discriminate');
+    assert.equal(deltas(own.svg), deltas(forecast), "the selected nation's own settlement moved the deltas the bar reports");
 
     const refused = demoScreen({ state: richState(), viewport, commands: [{ type: 'build', playerId: 'p1', tile: { q: 0, r: 0 }, building: 'fortress' }] });
     assert.ok(refused.refused.length > 0, 'the build was accepted, so this is not the refused-command case');

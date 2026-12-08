@@ -151,7 +151,10 @@ test('the turn syncs from origin before it reads the board, and asks the guard b
   assert.ok(syncCall > turn && read > syncCall, 'cmdTurn reads the board before syncing from origin');
 
   // Order inside syncFromOrigin's own body, so a later 'merge' elsewhere in the file cannot satisfy it.
+  // A-101's anchor rule, applied to the second function this file reads: a rename must fail the check rather than turn
+  // it into a comparison of -1 with -1. Main folded this into T-025's code round at 04:46 instead of a separate A-10x.
   const sync = src.indexOf('function syncFromOrigin() {');
+  assert.ok(sync > 0, 'syncFromOrigin is not in the orchestrator, so the order check below would read nothing');
   const body = src.slice(sync, src.indexOf('\nfunction ', sync + 10));
   const ask = body.indexOf('stateSyncRefusal({');
   const merge = body.indexOf("'merge'");

@@ -1100,3 +1100,57 @@ Verdict: APPROVE
 Files: M loop/tasks/T-017b-the-page-listens-and-plays/acceptance.md, M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-11-three-build-controls-dispatch-a-malformed-command.md, A loop/tasks/T-017b-the-page-listens-and-plays/reviews/R-5.md, M loop/tasks/T-025-the-resource-bar/objections/O-2-the-nine-chip-bar-breaks-t017bs-approved-a3-golden-test-and-the-plan-does-not-name-it.md, A loop/tasks/T-025-the-resource-bar/reviews/R-4-plan.md
 
 Round 4 plan: APPROVE. A-102's three points and A-103 land as written, with the superseded claim marked in place rather than deleted. I checked A-103 against the drawing rather than its prose: the golden's six chips are population/money/power/tanks/ships/planes, those are exactly chipGlyphs' six keys (draw.mjs:152) and all six names exist in GLYPHS (:84-98), so a fixture supplying its own six rows with those names reproduces the golden byte for byte - and the shipped population row carries the new 'people' while the fixture's carries 'ring'. One id, two glyphs: that is why the glyph belongs on the row. Three readings fixed on the record in R-4-plan.md for the code round: the chip-row count comes from the geometry's own rows (STRIP.base.landscape is rows 1) not from the row set alone; layout.mjs must not import RESOURCE_ROWS itself; chipGlyphs is deleted, since A2 fails on money as a key. No box ticked, no gate (plan stage).
+
+## Turn - architect - T-025-the-resource-bar - IMPLEMENTING -> REVIEW
+Round: 4 / 8
+Commit: b1d6fe6f41
+Gate: PASS pass=340 fail=0 (loop/tasks/T-025-the-resource-bar/gate/gate-r4-architect.log)
+Files: M agents/muse/status.md, A loop/tasks/T-025-the-resource-bar/decisions/D-001-the-bar-s-rows-the-glyph-on-the-row-and-the-strip-s-second-chip-row.md, A loop/tasks/T-025-the-resource-bar/evidence/a6-the-bar-follows-the-engine.out.txt, A loop/tasks/T-025-the-resource-bar/evidence/submit-message-draft.md, M tests/unit/hud-layout.test.mjs
+
+T-025 code round, submitted for review. Gate on this tree at b1d6fe6: PASS 340/340, run on the candidate itself and measured after the last change. Main's own tree is green at 340/340 too, on the landed tree 33dfcf9, and the reviewer ran that independently (unit 279, adversarial 56, property 5).
+
+WHAT THE BAR IS
+- `RESOURCE_ROWS` in `src/ui/snapshot.mjs` is the one table: ids from the engine's `RESOURCES`, labels and glyphs on the row (A-103), values and deltas from `stocksOf`/`nationIncome`/`nationYield`/`RESOURCE_TABLE` only. The invented arithmetic is gone. `GLYPHS` carries the seven new shapes and is exported, so A1 asks the drawing's own table.
+- Nine rows: two chip rows plus the send row in landscape (strip 90), three chip rows plus send in portrait (strip 120).
+- A8's army row in the card: the army's own gold from `armyUpkeep`, the count per unit type from the same records the ARMY total sums, four cells with `+N` for the rest. Main's 05:10 ruling (Option 1a) is `CARD_ARMY_ROW = 14`: the card grows by exactly 14, the rail gives up exactly 14, the map frame does not move, and `hud-layout` asserts all three.
+
+THREE THINGS FOUND BY LOOKING, EACH FIXED IN THIS ROUND
+1. The URANIUM glyph was a 1.2-pixel nucleus: its two orbit rings were filled ellipses covering the box and evenodd cancelled them into each other. Replaced with a filled trefoil. Visible in the renders at both sizes.
+2. The reviewer's finding, and it would have been a blocker: at 393x852 the rail drew MAP, ARMY, NAVY, BUILD and STATS at textLength 3.00, because the side-glyph arrangement left the label `inner.w - (9 + sideGlyph)` = 3 pixels while every number in the layout looked fine. The rule now is the general one: the glyph sits beside the label only while the label still gets its own measured width; otherwise the glyph is dropped and the label takes the button's full inner width. Landscape is untouched; portrait's five labels now measure 14.88 to 20.00.
+3. The gold chip printed another nation's movement. The override that shows a settlement's movement instead of the forecast fired for any accepted end-step, so when p2 settled the bar headed AURORA replaced p1's forecast of +70 with p2's movement of zero. It now fires only for the selected nation's own settlement.
+
+A9 RENDERS, drawn in a real browser and looked at
+Headless Chrome at exactly 844x390 and 393x852 from the built page, then the strip and the rail cropped and enlarged 2x, 2.5x and 4x and looked at again: title and TURN 12 six pixels apart with a clear gap (the ImageMagick collision was its own artefact, as the predecessor said); nine labels legible at both sizes, nothing clipped or overlapping; the rail reads MAP, ARMY, NAVY, BUILD, STATS in portrait and the same five in landscape; the card shows ARMY COST and four unit-type cells. The palette in every render is PROVISIONAL - colour is the owner's decision and last in his order (A12).
+
+A11, kept separate on purpose
+Rule correctness and determinism: asserted, and A6's mutation record is `evidence/a6-the-bar-follows-the-engine.out.txt` - `stocksOf` stops reading the treasury, A5 and A10 fail, reverted. Feature completeness: the nine rows, the army row and the rail rule are what this round adds; ships and aircraft remain T-022's. Performance under load: not measured by this task and nothing here claims it. Record correctness: this message and the round's files are the record; the engine is not claimed sound.
+
+TEST FILES I EDITED UNDER MAIN'S AUTHORITY, EACH NAMED FOR LINE-BY-LINE VERIFICATION
+- A-105 (`hud-screen.test.mjs`): MOCKUP's strip share to 0.2308, the A5 leaderboard test now passes the row set `layoutHud` takes, and the T-016 selector says gold where it said money.
+- A-106 (`hud-screen.test.mjs`): MOCKUP is once again the mockup's own numbers throughout, with a `SUPERSEDED` table beside it carrying strip 0.2308 and card 0.2872 and the ruling behind each.
+- A-110 (`src/ui/snapshot.mjs`, `src/ui/screen.mjs`, `t016-panels-on-a-real-board.test.mjs`): the movement parameter came out rather than being consumed. `buildSnapshot` destructured `goldDelta` and no line read it, so the drawn value and the delta were identical before a settlement, after another nation's and after the selected nation's own, and the two A-106 assertions could not fail. Main offered both ways at 05:50 and required the pick be stated: the bar draws the engine's per-turn estimate, which is what A4 and D-004 define and what the acceptance table names for gold, so a movement reading would contradict the criterion. `git grep goldDelta` is empty; the parameter, its comments in both files and the balance reading that fed it are gone; the T-016 chip test now asserts the two things that can fail - the selection decides whose deltas are drawn, and no settlement moves any of them.
+- The reviewer's two required fixes, relayed by Main at 05:52, both in `tests/unit/hud-layout.test.mjs`. The eight-row toast assertion read `>= CONTENT_MINIMUMS.toast - 1`, and T-003's toast is 50.6 pixels at 390x844 against a 40-pixel two-line floor, so eleven pixels of regression passed. It now asserts T-003's share - within one pixel of 6% of the viewport height - and the two-line floor with no slack under it, and both halves can fail. The A2 test was renamed: it asserts the strip at the three rows the nine-row bar needs and every other panel at the mockup's share, so the name now says that instead of claiming every panel is within three points.
+- A-107 (`tests/unit/hud-draw.test.mjs`): no drawn text anywhere is under six pixels wide, at 844x390, 393x852 and 360x800, single digits exempted.
+A change larger than the stale reference in any of these is grounds to reject the round.
+
+THE SECOND GATE, AND WHAT HAPPENED TO IT, IS THE A-108 / A-109 STORY, BECAUSE IT IS WHY THIS SUBMIT WENT THROUGH AT ALL
+
+Submit's own gate on main refused the round at 70b98b7: main was 327/3 on exactly the three tests whose code only the candidate
+carries - the card share at 0.2872 and the two T-016 chip tests. Main authorised landing the candidate's src diff on main directly
+(A-108, 05:46), and it landed as fbaba2a. Main's gate on that landing came back 310/16, and the 16 were the candidate's own
+tests/unit changes left behind: new code against old assertions. A-108 had said src only, so the landing was reverted in the same run
+(416a559) rather than left red, and the round was finished but unlanded.
+
+Main corrected the constraint at 05:50 (A-109): the tests travel with the src. The landing was redone at 33dfcf9 with the candidate's
+src/ui, its tests/unit and the rebuilt page in one commit, tests/adversarial untouched. Main's gate on that tree is PASS 340/340, and
+the reviewer ran it a second time independently and got the same 340/340. That is the check that refused this round at 70b98b7, and it
+is now satisfied on the tree the round merges into.
+
+ONE OPEN DEVIATION, STATED PLAINLY
+The enforced rule is the class floor from A-107: no drawn text under six pixels wide, at every viewport the suite draws. It is met. What is not met is the stricter reading that a rail label should never be drawn narrower than its own measured width: drawn label widths run 14.88 to 24.80 against needs of 17.20 to 25.40 at the 8px floor, so some labels are compressed by roughly a tenth. That is true in landscape as well, which was called fine by eye. Making it exact needs either a rail four points wider than the mockup's 0.042 share or type below the 8px floor, and the rail's width is the owner's call, not the loop's. It is recorded here as an open deviation for him to decide; the round does not wait on it.
+
+THINGS TO LOOK AT HARDEST
+- `screen-step.test.mjs`'s O-15 test is superseded, not weakened: A4 and D-004 make every delta a per-turn estimate, so the test now pins the replacement rule.
+- `screen-a3-diff`'s strip-level half moved to the new golden the reviewer draws (A-102 point 1); the T-017b golden stays byte-identical and is still asserted.
+- The portrait field step's floor goes from D-006's 24 to one row, 14, because the army band takes 12 pixels and a gap out of the same column.
+- `demo/build.mjs`'s inliner strips single-line imports only.
