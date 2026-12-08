@@ -1377,3 +1377,80 @@ What I verified by running rather than reading: I extracted agents/muse/evidence
 O-1 resolved: option 2 out, D-008's money test stays, the shipped rule measured instead of argued. O-2 resolved: two tables, each with its own command and committed output.
 
 Three things the implementing round must hold, recorded in the review and not conditions on this plan: A2 is not ticked on a projection, only on the harness's own table after the code lands, or it ships open and escalated; the lost-home case is undefined and needs a decision plus a named test in tests/unit/attrition.test.mjs, because read literally a nation whose start tile is taken has every tile become a pocket at once; and the evidence files are on origin/agent/architect rather than main, so the code round must bring them, and I will check them by name.
+
+## Turn - architect - T-018-churn-and-stalemate - IMPLEMENTING -> REVIEW
+Round: 1 / 8
+Commit: 4e35dd602d
+Gate: PASS pass=356 fail=0 (loop/tasks/T-018-churn-and-stalemate/gate/gate-r1-architect.log)
+Files: A agents/muse/evidence/t018-attrition-projection.mjs, A agents/muse/evidence/t018-churn-probe.mjs, M agents/muse/status.md, M demo/index.html, A loop/tasks/T-018-churn-and-stalemate/evidence/t018-attrition-projection.out.txt, A loop/tasks/T-018-churn-and-stalemate/evidence/t018-churn-probe.after.out.txt, A loop/tasks/T-018-churn-and-stalemate/evidence/t018-churn-probe.out.txt, A loop/tasks/T-018-churn-and-stalemate/evidence/t018-harness-four-seeds.after.out.txt, A loop/tasks/T-018-churn-and-stalemate/evidence/t018-harness-four-seeds.out.txt, A loop/tasks/T-018-churn-and-stalemate/evidence/t018-mutation.out.txt, M src/core/ai.mjs, M src/core/army.mjs, A src/core/attrition.mjs, M src/core/ownership.mjs, M src/core/simulation.mjs, A tests/unit/attrition.test.mjs, M tests/unit/match-ai-versus-ai.test.mjs
+
+T-018 implementation round. Siege and attrition are in the engine, and a recruit can no longer be sent into a pocket.
+
+The rule, exactly as Main ruled it at 07:41: a force with no friendly path home loses one man a step, taken from the largest
+record on that tile, and a record reduced to zero leaves the board. Home is the nation's start tile while the nation holds it;
+when it does not, home is the largest connected component it still holds, ties broken by the lowest tile id. Nothing reads the
+supply value - the withdrawn floor-keyed version is in D-001 with the measurement that killed it.
+
+Two commits:
+- e69f3e5 the rule, the engine's refusal, and the AI that does not order it
+- e8788bf the rebuilt committed page, and A3's bar from two of four to three of four
+
+Files:
+- src/core/attrition.mjs (new): homeOf, pocketTiles, attritionFor. One component labelling per call; the per-tile flood fill
+  I first wrote made the four-seed harness take minutes.
+- src/core/simulation.mjs: attrition applied once a step, returned as `attrition`; step takes `attrition: false`.
+- src/core/army.mjs: recruit refuses a tile cut off from the nation's home.
+- src/core/ownership.mjs: a version counter, so the pocket set is cached against the board it was computed from.
+- src/core/ai.mjs: no recruit target inside a pocket, and its probes run with attrition off.
+- demo/index.html: rebuilt (the page inlines the AI and the simulation).
+- tests/unit/attrition.test.mjs (new, eight cases): home while held; no home and no pocket when nothing is held; a distant piece
+  is a pocket; Main's named two-component case (start taken, larger piece does not attrit, smaller one does); the tie to the
+  lowest tile id; a record reduced to zero is removed; a recruit into a pocket is refused and the same recruit at home is not;
+  a step attrits once and a probe step can be asked not to.
+- tests/unit/match-ai-versus-ai.test.mjs: A3's decided bar `>= 2` becomes `>= 3`, and its drawn set `[7, 11]` becomes `[7]`.
+  Nothing else in the file changed; A2 is untouched and still asserts zero refusals.
+
+The harness's own four-seed table from this code, evidence/t018-harness-four-seeds.after.out.txt:
+  seed 7  draw at the limit, p1 159 / p2 241, refusals 0
+  seed 5  decided step 19, map control, p1 389 / p2 0
+  seed 11 decided step 31, map control, p1 386 / p2 0
+  seed 23 decided step 9, map control, p1 404 / p2 0
+Three of four decide, so A2's claim is met on the table rather than on the projection. Seed 7 still draws: the churn shrinks,
+it is not removed. That is why the bar is three of four and not four of four.
+
+Mutation record, evidence/t018-mutation.out.txt: with the man not taken, three cases fail; with nothing ever cut off, six fail;
+restored, eight pass.
+
+Gate: PASS pass=356 fail=0, loop/tasks/T-018-churn-and-stalemate/gate/gate-r1-architect.log.
+
+Two things the reviewer should look at rather than take on trust. First, `attrition: false` exists because the AI's probe step
+(one candidate order at a time) was running the per-step rule and draining the force it was reasoning about; a probe asks what
+one order does, not what a step does. Second, the projection committed at plan stage said seed 5 at 18 and seed 11 at 24; the
+engine says 19 and 31. The projection models the rule outside the engine and the engine governs; the difference is that the
+engine's pocket set moves with the board as commands land, and the projection's did not.
+
+Two lines the reviewer asked for, rather than leaving them to be discovered:
+
+- src/core/ownership.mjs is load-bearing and I could not ship the rule without it: the pocket set is asked for once per recruit
+  order and once per nation per step, and a version counter on the ownership is what lets that answer be cached against the board
+  it came from. Without it the four-seed harness took 36s and the number of walks grew with every command; with it the same
+  table runs in 23s. It changes nothing about who owns what - it is a counter bumped inside claim and transfer.
+
+- src/core/ai.mjs is load-bearing in the same sense and in one narrower one: the nation must not order a recruit its own ground
+  refuses, or A2 counts a refusal that is really the AI not knowing its ground. The other half of that file's change is the
+  `attrition: false` probe flag, argued above as a measurement bug rather than a rule.
+
+On the reviewer's note that these commits touch its objection files and R-1-plan.md: they do not. e69f3e5 and its successor touch
+ten files (src/core x5, tests/unit x2, evidence x3) and the page commit touches two (demo/index.html, the AI-versus-AI test).
+The objection files changed in 48c63be, the plan round already submitted at 07:38, where I appended my answers to O-1 and O-2 -
+31 lines added, none removed, and no Status or Severity line touched anywhere. If the reviewer is reading a three-line-each
+change in those files, it is in the merge commit or in that plan commit, not in this round's diff.
+
+The one thing the reviewer cannot settle by reading: does the plan's promise still hold - that the AI's refused recruits are
+handled by machinery that already exists - now that ai.mjs has moved? Yes, with one addition, and the addition is the answer
+rather than a workaround. Every command the AI places still goes through `accepted()`, the existing validator, unchanged. What
+that validator cannot answer is the pocket question: it is handed the command and the player list, no map and no ownership, so
+it has nothing to walk. The AI therefore asks `pocketTiles` - the same function, from the same module, that the engine refuses
+with - before it places a recruit, and skips the target when the answer is a pocket. So there is one definition of "cut off" in
+the codebase and both sides read it; the AI does not carry a second opinion, and the engine's refusal is a guard against a
+caller that does not ask rather than a rule the AI has to be taught twice.

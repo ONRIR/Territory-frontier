@@ -1312,13 +1312,13 @@
     },
     "T-018-churn-and-stalemate": {
       "id": "T-018-churn-and-stalemate",
-      "state": "IMPLEMENTING",
+      "state": "REVIEW",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "48c63be7b6c7c52cc55c9745724d2a253b269e3a",
+      "candidate": "4e35dd602db16b0b89837faaada92bbe27bacb26",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-08T05:55:51.002Z",
+        "at": "2026-12-08T06:04:26.174Z",
         "log": "loop/tasks/T-018-churn-and-stalemate/gate/gate-r1-architect.log",
         "summary": "pass=356 fail=0"
       },
