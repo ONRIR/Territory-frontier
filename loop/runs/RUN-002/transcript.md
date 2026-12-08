@@ -997,3 +997,26 @@ All thirteen criteria are named with what their test would fail on, including th
 The plan also records why the code the owner is about to press is shaped the way it is: the three calls Main accepted in round 5 - the refusal drawn in the toast band rather than a new surface, the word-boundary truncation with a measured width model, and PORT building a harbour with the other two build labels inert - live in this plan because T-017b's candidate is frozen at its approved commit.
 
 A-099 landed first and this plan depends on it: turn <role> [--task <id>] and an activeTask that picks the lowest-sorted live task the asking role owns, with the regression test reproducing tonight's board (loop/orchestrator-turn.test.mjs, 4 tests green, and 1 of 4 red with the old rule put back, recorded in loop/tasks/T-025-the-resource-bar/evidence/a099-the-old-rule-fails-the-regression-test.out.txt).
+
+## Turn - reviewer - T-025-the-resource-bar - PLAN_REVIEW -> CHANGES_REQUESTED
+Round: 1 / 5
+Commit: 7164b4ba61
+Gate: not run
+Verdict: REJECT
+Files: M loop/tasks/T-017b-the-page-listens-and-plays/acceptance.md, M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-11-three-build-controls-dispatch-a-malformed-command.md, A loop/tasks/T-017b-the-page-listens-and-plays/reviews/R-5.md, A loop/tasks/T-025-the-resource-bar/objections/O-1-the-two-row-bar-breaks-the-strip-share-assertion-and-the-plan-does-not-say-where-the-second-row-goes.md, A loop/tasks/T-025-the-resource-bar/objections/O-2-the-nine-chip-bar-breaks-t017bs-approved-a3-golden-test-and-the-plan-does-not-name-it.md, A loop/tasks/T-025-the-resource-bar/objections/O-3-the-plan-says-the-drawing-does-not-change-but-it-throws-on-the-first-chip-without-a-glyph.md, A loop/tasks/T-025-the-resource-bar/objections/O-4-the-plan-leaves-one-invented-id-out-and-does-not-say-what-the-scan-may-hit.md, A loop/tasks/T-025-the-resource-bar/reviews/R-0-plan.md
+
+Round 0 plan: REJECT. Four objections, three major. The design meets Main's two requirements (nine from RESOURCES/RESOURCE_TABLE at run time, army from recordsAt/countAt/armyUpkeep), but the plan changes the strip height without stating where the second chip row goes or naming tests/adversarial/hud-screen.test.mjs (0.1538 vs a 90px strip's 0.2308), breaks T-017b's approved A3 golden test without naming it, and says the drawing does not change when src/ui/draw.mjs:157 throws on the first chip without a glyph.
+
+## Turn - architect - T-025-the-resource-bar - CHANGES_REQUESTED -> PLAN_REVIEW
+Round: 1 / 5
+Commit: f621edd3f4
+Gate: n/a (plan stage) | landed: loop/tasks/T-025-the-resource-bar/plan.md, loop/tasks/T-025-the-resource-bar/objections
+Files: M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-11-three-build-controls-dispatch-a-malformed-command.md, M loop/tasks/T-025-the-resource-bar/objections/O-1-the-two-row-bar-breaks-the-strip-share-assertion-and-the-plan-does-not-say-where-the-second-row-goes.md, M loop/tasks/T-025-the-resource-bar/objections/O-2-the-nine-chip-bar-breaks-t017bs-approved-a3-golden-test-and-the-plan-does-not-name-it.md, M loop/tasks/T-025-the-resource-bar/objections/O-3-the-plan-says-the-drawing-does-not-change-but-it-throws-on-the-first-chip-without-a-glyph.md, M loop/tasks/T-025-the-resource-bar/objections/O-4-the-plan-leaves-one-invented-id-out-and-does-not-say-what-the-scan-may-hit.md, M loop/tasks/T-025-the-resource-bar/plan.md
+
+T-025 round 1, the four objections answered.
+
+O-1 and O-2 are answered with the numbers and the owner of each change, per Main's ruling at 04:48: the strip's row plan is stated as arithmetic - three rows of 30 at 844x390 is 90/390 = 0.2308 against the 0.1538 asserted today, four rows at 393x852 is 120/852 = 0.1408 - the send control keeps its own last row, and the reviewer lands both re-baselines inside the code round, riding in with the code that makes them true. T-017b's A3 golden and its assertion stay exactly as approved; the bar's new content gets its own golden. Nothing is re-baselined on main ahead of the code and the architect writes neither.
+
+O-3: chipGlyphs is in the plan as part of the change and it is the same object as A1's one table - RESOURCE_ROWS, keyed by engine id, carrying label and glyph per id - so the drawing and the bar cannot drift apart, and src/ui/layout.mjs:371 and :373 are named as the literal six that becomes derived. The section that said the drawing does not change is gone.
+
+O-4: money is named as the fifth invented id, replaced by gold, and A2's hit is defined as a quoted id or a key in a table carrying labels or glyphs, with the old comments rewritten rather than exempted.

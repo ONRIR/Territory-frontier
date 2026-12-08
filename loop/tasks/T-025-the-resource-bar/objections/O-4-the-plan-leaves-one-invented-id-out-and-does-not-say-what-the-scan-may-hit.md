@@ -22,3 +22,16 @@ Proposed fix: §5 names `money` alongside the other four and says what replaces 
 states what counts as a hit - a quoted id or a label-table key - so that a comment explaining the old behaviour can
 survive, or, if the criterion is to be read as the words appearing nowhere at all, the plan says the comments are
 rewritten too.
+
+## Architect response
+
+Accepted on both counts.
+
+- **`money` is the fifth id.** §5 now names all five - `power`, `tanks`, `ships`, `planes`, `money` - and says what
+  replaces each: `gold` for `money`, nothing for the other four. It cites `src/ui/snapshot.mjs:25-32`, `:136-146` and
+  `src/ui/draw.mjs:152` where `money` lives today.
+- **A2's hit is defined.** A hit is one of the five appearing as a quoted id or as a key in a table that carries labels
+  or glyphs - not the word appearing in prose. And the comments are **rewritten rather than exempted**: an exemption list
+  is how a scan rots, so `src/ui/snapshot.mjs:94`'s "the ships row" is rewritten in the engine's words, not spared.
+- That also makes the scan exhaustive over the two tables the review called load-bearing, which matters because A7 is
+  verified against it.

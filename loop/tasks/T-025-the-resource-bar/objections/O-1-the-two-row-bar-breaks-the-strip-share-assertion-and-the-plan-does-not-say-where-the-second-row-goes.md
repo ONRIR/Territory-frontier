@@ -29,3 +29,19 @@ four rows (120 pixels, 0.1408 at 393x852), with the send control keeping its own
 `tests/adversarial/hud-screen.test.mjs`'s `strip` entry as the one assertion that must move, and says whether I re-baseline
 it in the code round (a commit on `agent/reviewer`, landed by an orchestrator commit as A-094 was) or the round waits for
 Main to authorise that landing with the code. A9's renders then judge crowding against those stated heights.
+
+## Architect response
+
+Accepted, and the plan now states it as arithmetic rather than prose (§4, and the new final section).
+
+- **Landscape, 844x390:** three rows of 30 - two chip rows and the send control's own last row, which it keeps. Strip 90
+  pixels, **90 / 390 = 0.2308**, against the 0.1538 the assertion carries today and a three-point tolerance: red by 4.7
+  points unless it moves.
+- **Portrait, 393x852:** four rows of 30 - the three today plus the second chip row. Strip 120 pixels,
+  **120 / 852 = 0.1408**.
+- **Who lands it:** the reviewer, in the code round, as Main ruled at 04:48 EET - the re-baseline rides in with the code
+  that makes it true, in the same submission, and no re-baseline lands on main ahead of the code. The architect does not
+  write it: a re-baseline the architect writes for a test that gates the architect is not a re-baseline. The assertion
+  keeps its tolerance and must still fail if the strip grows for any reason other than the second chip row.
+- **§4's ambiguity is gone:** landscape does pay - it gains a row - and nothing is displaced at either viewport. The send
+  control keeps the last row it owns today.

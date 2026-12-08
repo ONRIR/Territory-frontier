@@ -12,8 +12,11 @@ requester from the owner's 22:06 decision and revised after the Reviewer's audit
   tile", and `armyUpkeep(units, playerId)` (`army.mjs:73`) already returns the army's own gold cost - the split
   `nationUpkeep` does not give.
 - **The strip and its chips.** `src/ui/snapshot.mjs` builds six chips from `CHIP_RESOURCES` and `resourcesFor`, and
-  `src/ui/layout.mjs` draws each chip from `chipBoxes` at a fixed 22-pixel height in one row of the strip. The geometry
-  is the part that has to change; the drawing does not.
+  `src/ui/layout.mjs` draws each chip from `chipBoxes` in one row of the strip. The geometry is not the only part that
+  has to change: the drawing changes too, because `src/ui/draw.mjs:152` maps the six old chip ids to glyph names and
+  `:157` calls `glyph()`, which throws for a name it does not know (`:135-138`). Seven of the engine's nine resources
+  have no glyph today, so a nine-row bar drawn by the current code throws on the first chip that has none. §6 is the
+  glyph table that fixes it.
 
 ## What is wrong today, in the engine's own terms
 
@@ -26,11 +29,14 @@ another.
 
 ## The design
 
-**1. One table, read from the engine.** `src/ui/snapshot.mjs` stops carrying `CHIP_RESOURCES` as a hand-written list of
-six and derives the bar's rows from `RESOURCES` and `RESOURCE_TABLE`: the ids come from `RESOURCES` in its order, the
-labels from one label table keyed by those ids, and whether a row carries a delta comes from
-`RESOURCE_TABLE[id].stock === true` at run time rather than from a list in the UI. A resource added to the engine appears
-in the bar without a second edit here.
+**1. One table, read from the engine, carrying the label and the glyph with the id.** `src/ui/snapshot.mjs` stops
+carrying `CHIP_RESOURCES` as a hand-written list of six and derives the bar's rows from `RESOURCES` and
+`RESOURCE_TABLE`: the ids come from `RESOURCES` in its order, whether a row carries a delta comes from
+`RESOURCE_TABLE[id].stock === true` at run time, and each id's label and glyph come from **one** table in the same file,
+`RESOURCE_ROWS`, keyed by the id and holding `{ label, glyph }`. It is the same object A1 names as "one table" - not a
+label table with a glyph table beside it, because two tables is how the drawing and the bar drift apart. A resource added
+to the engine appears in the bar with a label and a glyph after one edit here, and a missing entry is a test failure
+rather than a throw at first draw.
 
 **2. Each row is the acceptance table's expression, called, not re-derived.** For a player and a state:
 
@@ -46,20 +52,34 @@ says, so the UI cannot pick the form that happens to look better. No `tile.popul
 **3. The army panel.** The card's army figures come from `recordsAt`/`countAt` per unit type, and the gold the army alone
 costs comes from `armyUpkeep(units, playerId)` - not from `nationUpkeep`, which returns one combined number with no split.
 
-**4. Nine rows in the strip.** Nine chips do not fit one row at 844x390 in the 22-pixel height the strip allows, so the bar
-becomes two rows of five and four at landscape, and at portrait it keeps the same two rows with the strip's own height
-allowed to grow by the second row (the layout already computes the strip's height from its rows since T-017b's send
-control row). This is a geometry change in `src/ui/layout.mjs` and a drawing change in `src/ui/draw.mjs`; the palette and
-the chip design do not move (out of scope: any colour change).
+**4. Nine rows in the strip, as heights and shares at both viewports.** Nine chips do not fit one row at 844x390 - the
+strip gives the six 457 pixels between the turn box and the controls, 72 each, and nine would be 46, which does not hold
+a 12-pixel glyph and a label like POPULATION at 8px. So the bar becomes a second chip row of five and four.
 
-**5. The invented ids leave the UI.** `power`, `tanks`, `ships` and `planes` appear nowhere under `src/ui/` afterwards,
-including the chip list, the card and the labels.
+- **Landscape, 844x390:** three rows of 30 - the two chip rows plus the send control's own row, which keeps the last row
+  it owns today (T-017b's D-001, `src/ui/layout.mjs:378-382`). The strip becomes 90 pixels: **90 / 390 = 0.2308**.
+- **Portrait, 393x852:** four rows of 30 - three today plus the second chip row - so the strip becomes 120 pixels:
+  **120 / 852 = 0.1408**.
+
+Both are the strip growing; nothing is displaced, and the send control keeps its own row at both viewports. The literal
+six that the row plan is drawn from is `src/ui/layout.mjs:371` and `:373`, and both become derived from the row count in
+`RESOURCE_ROWS`. The palette and the chip design do not move (out of scope: any colour change).
+
+**5. The invented ids leave the UI, all five.** `power`, `tanks`, `ships`, `planes` **and `money`** appear nowhere under
+`src/ui/` afterwards, including the chip list, the card, the labels and the glyph table. `money` is the one the plan
+first left out: `src/ui/snapshot.mjs:25-32` lists it, `resourcesFor` (`:136-146`) builds from it and
+`src/ui/draw.mjs:152` carries it, while the engine's resource is `gold` and `money` is not in `RESOURCES`. It is replaced
+by `gold` like the other four are replaced by nothing.
 
 ## The tests, and what each would fail on
 
-- **A1** the bar draws exactly the nine ids in `RESOURCES`, in order, with one label table. Fails on a missing id, an
-  extra id, or a wrong order.
-- **A2** a scan of every file under `src/ui/` for `power`, `tanks`, `ships`, `planes` as resource ids fails on a hit.
+- **A1** the bar draws exactly the nine ids in `RESOURCES`, in order, from one table that carries each id's label and
+  glyph (`RESOURCE_ROWS`). Fails on a missing id, an extra id, a wrong order, an id with no label or no glyph, and on any
+  resource id in the drawing that is not in that table.
+- **A2** a scan of every file under `src/ui/` for `power`, `tanks`, `ships`, `planes` and `money` fails on a hit, where a
+  **hit** is one of those five appearing as a quoted id or as a key in a table that carries labels or glyphs - not the
+  word appearing in prose. The comments that explain the old behaviour are rewritten in the engine's words rather than
+  exempted: an exemption list is how a scan rots. `src/ui/snapshot.mjs:94`'s "the ships row" is one of them.
 - **A3** each row's value and delta equals the acceptance table's expression, computed in the test from the engine and
   compared to what the UI returned. Fails if the UI computes anything itself.
 - **A4** a row has a delta exactly when its `RESOURCE_TABLE` entry is not a stock, with the expectation derived from
@@ -118,3 +138,23 @@ without moving an approved candidate, so the three calls that shape the code the
 3. **PORT builds a harbour; DEFENSE POST and MISSILE SILO are drawn and do not press.** The mockup keeps its five labels
    and its layout, the engine gets no invented building to make a button work, and the six inert controls are listed in
    `src/ui/snapshot.mjs` with the reason rather than left to be guessed.
+
+## The two test re-baselines this round depends on, and who lands them
+
+The two majors below both turn on who lands a re-baseline, so this is Main's ruling at 04:48 EET on 2026-12-08, written
+here as the plan's own commitment. **Neither test moves before the code does.** The reviewer authors both changes, inside
+the code round, riding in with the code that makes them true, in the same submission. No re-baseline lands on main ahead
+of the code, and the architect does not write either one: a re-baseline the architect writes for a test that gates the
+architect is not a re-baseline.
+
+1. **`tests/adversarial/hud-screen.test.mjs`, the `strip` entry.** It asserts `[null, 0.1538]` with a three-point
+   tolerance (`:36`, `:58`, `:62`), which is today's 60/390. The code round makes the strip 90 pixels at landscape, so the
+   number becomes **0.2308** (90/390) there and **0.1408** at portrait (120/852). The reviewer writes both numbers, keeps
+   the tolerance, and the assertion must still fail if the strip grows for any reason other than the second chip row.
+2. **`tests/unit/screen-a3-diff.test.mjs`, T-017b's A3 golden.** It draws at base geometry and compares byte for byte with
+   `t017b-a3-golden-844x390.svg` (`:67-70`, failing at `:73` and `:130`), and the chips are inside the strip, so nine rows
+   change that drawing whatever the geometry is. The reviewer adds a **second** golden for the bar's new content; T-017b's
+   golden file and its assertion stay exactly as approved, so the criterion Main approved at T-017b still proves what it
+   proved.
+
+A9's renders then judge crowding against the stated heights: three rows of 30 at 844x390, four at 393x852.
