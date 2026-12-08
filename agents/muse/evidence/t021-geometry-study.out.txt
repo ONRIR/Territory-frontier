@@ -1,0 +1,259 @@
+{
+  "cases": [
+    {
+      "case": "demo-state (renderer polygons, size 18)",
+      "boardCells": 432,
+      "nations": [
+        {
+          "nation": "p1",
+          "cells": 40,
+          "areaBefore": 33671.067699,
+          "areaAfter": 33671.067699,
+          "worstRelativeAreaError": 0,
+          "borderEdges": 54,
+          "rings": 1,
+          "exteriorRings": 1,
+          "holeRings": 0,
+          "connectedComponents": 1,
+          "openChains": 0,
+          "ownershipDisagreements": 0,
+          "disagreementSample": []
+        },
+        {
+          "nation": "p2",
+          "cells": 40,
+          "areaBefore": 33671.067699,
+          "areaAfter": 33671.067699,
+          "worstRelativeAreaError": 0,
+          "borderEdges": 54,
+          "rings": 1,
+          "exteriorRings": 1,
+          "holeRings": 0,
+          "connectedComponents": 1,
+          "openChains": 0,
+          "ownershipDisagreements": 0,
+          "disagreementSample": []
+        }
+      ],
+      "borderBytesPerCellPath": 6800,
+      "borderBytesPerNationPath": 1514,
+      "borderBytesSaved": 0.7774,
+      "unownedPockets": 0
+    },
+    {
+      "case": "corridor (one cell wide, 7 cells)",
+      "boardCells": 127,
+      "nations": [
+        {
+          "nation": "p1",
+          "cells": 7,
+          "areaBefore": 5885.558117,
+          "areaAfter": 5885.558117,
+          "worstRelativeAreaError": 0,
+          "borderEdges": 30,
+          "rings": 1,
+          "exteriorRings": 1,
+          "holeRings": 0,
+          "connectedComponents": 1,
+          "openChains": 0,
+          "ownershipDisagreements": 0,
+          "disagreementSample": []
+        }
+      ],
+      "borderBytesPerCellPath": 543,
+      "borderBytesPerNationPath": 384,
+      "borderBytesSaved": 0.2928,
+      "unownedPockets": 0
+    },
+    {
+      "case": "island (a single cell)",
+      "boardCells": 127,
+      "nations": [
+        {
+          "nation": "p1",
+          "cells": 1,
+          "areaBefore": 840.662366,
+          "areaAfter": 840.662366,
+          "worstRelativeAreaError": 0,
+          "borderEdges": 6,
+          "rings": 1,
+          "exteriorRings": 1,
+          "holeRings": 0,
+          "connectedComponents": 1,
+          "openChains": 0,
+          "ownershipDisagreements": 0,
+          "disagreementSample": []
+        }
+      ],
+      "borderBytesPerCellPath": 74,
+      "borderBytesPerNationPath": 74,
+      "borderBytesSaved": 0,
+      "unownedPockets": 0
+    },
+    {
+      "case": "pocket (one unowned cell enclosed on six sides)",
+      "boardCells": 127,
+      "nations": [
+        {
+          "nation": "p1",
+          "cells": 6,
+          "areaBefore": 5044.227736,
+          "areaAfter": 5044.227736,
+          "worstRelativeAreaError": 0,
+          "borderEdges": 24,
+          "rings": 2,
+          "exteriorRings": 1,
+          "holeRings": 1,
+          "connectedComponents": 1,
+          "openChains": 0,
+          "ownershipDisagreements": 0,
+          "disagreementSample": []
+        }
+      ],
+      "borderBytesPerCellPath": 457,
+      "borderBytesPerNationPath": 304,
+      "borderBytesSaved": 0.3348,
+      "unownedPockets": 1
+    },
+    {
+      "case": "enclave (an enemy cell inside a 25-cell blob)",
+      "boardCells": 127,
+      "nations": [
+        {
+          "nation": "p1",
+          "cells": 24,
+          "areaBefore": 20178.227621,
+          "areaAfter": 20178.227621,
+          "worstRelativeAreaError": 0,
+          "borderEdges": 44,
+          "rings": 2,
+          "exteriorRings": 1,
+          "holeRings": 1,
+          "connectedComponents": 1,
+          "openChains": 0,
+          "ownershipDisagreements": 0,
+          "disagreementSample": []
+        },
+        {
+          "nation": "p2",
+          "cells": 1,
+          "areaBefore": 840.662366,
+          "areaAfter": 840.662366,
+          "worstRelativeAreaError": 0,
+          "borderEdges": 6,
+          "rings": 1,
+          "exteriorRings": 1,
+          "holeRings": 0,
+          "connectedComponents": 1,
+          "openChains": 0,
+          "ownershipDisagreements": 0,
+          "disagreementSample": []
+        }
+      ],
+      "borderBytesPerCellPath": 1943,
+      "borderBytesPerNationPath": 642,
+      "borderBytesSaved": 0.6696,
+      "unownedPockets": 0
+    },
+    {
+      "case": "scale 3997 cells",
+      "boardCells": 3997,
+      "nations": [
+        {
+          "nation": "p1",
+          "cells": 2035,
+          "areaBefore": 84614.675228,
+          "areaAfter": 84614.675228,
+          "worstRelativeAreaError": 0,
+          "borderEdges": 366,
+          "rings": 1,
+          "exteriorRings": 1,
+          "holeRings": 0,
+          "connectedComponents": 1,
+          "openChains": 0,
+          "ownershipDisagreements": 0,
+          "disagreementSample": [],
+          "areaOnLattice": 84593.361442,
+          "areaVsLattice": 0.000252
+        },
+        {
+          "nation": "p2",
+          "cells": 1962,
+          "areaBefore": 81548.509532,
+          "areaAfter": 81548.509532,
+          "worstRelativeAreaError": 0,
+          "borderEdges": 360,
+          "rings": 1,
+          "exteriorRings": 1,
+          "holeRings": 0,
+          "connectedComponents": 1,
+          "openChains": 0,
+          "ownershipDisagreements": 0,
+          "disagreementSample": [],
+          "areaOnLattice": 81558.808427,
+          "areaVsLattice": 0.000126
+        }
+      ],
+      "borderBytesPerCellPath": 335500,
+      "borderBytesPerNationPath": 10214,
+      "borderBytesSaved": 0.9696,
+      "unownedPockets": 0,
+      "tessellationMs": 239.4,
+      "measureMs": 124.9,
+      "tessellationAreaError": {
+        "worst": 0.012729,
+        "mean": 0.002745
+      }
+    },
+    {
+      "case": "scale 15769 cells",
+      "boardCells": 15769,
+      "nations": [
+        {
+          "nation": "p1",
+          "cells": 7957,
+          "areaBefore": 330760.88231,
+          "areaAfter": 330760.88231,
+          "worstRelativeAreaError": 0,
+          "borderEdges": 726,
+          "rings": 1,
+          "exteriorRings": 1,
+          "holeRings": 0,
+          "connectedComponents": 1,
+          "openChains": 0,
+          "ownershipDisagreements": 0,
+          "disagreementSample": [],
+          "areaOnLattice": 330766.27862,
+          "areaVsLattice": 0.000016
+        },
+        {
+          "nation": "p2",
+          "cells": 7812,
+          "areaBefore": 324734.497676,
+          "areaAfter": 324734.497676,
+          "worstRelativeAreaError": 0,
+          "borderEdges": 720,
+          "rings": 1,
+          "exteriorRings": 1,
+          "holeRings": 0,
+          "connectedComponents": 1,
+          "openChains": 0,
+          "ownershipDisagreements": 0,
+          "disagreementSample": [],
+          "areaOnLattice": 324738.74181,
+          "areaVsLattice": 0.000013
+        }
+      ],
+      "borderBytesPerCellPath": 1377194,
+      "borderBytesPerNationPath": 21016,
+      "borderBytesSaved": 0.9847,
+      "unownedPockets": 0,
+      "tessellationMs": 1056.1,
+      "measureMs": 390.5,
+      "tessellationAreaError": {
+        "worst": 0.013678,
+        "mean": 0.002807
+      }
+    }
+  ]
+}
