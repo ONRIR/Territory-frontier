@@ -12,7 +12,7 @@ Every box needs at least one test that would fail without the work.
 
 ## The three controls that make it a game
 
-- [ ] **A2** End turn, build and expand each work from a press: the turn advances and the drawn state changes, a
+- [x] **A2** End turn, build and expand each work from a press: the turn advances and the drawn state changes, a
       build lands on the selected tile, an expand takes the tile, and a command the rules refuse leaves the drawing
       unchanged apart from the turn the step advances and reports the refusal.
 

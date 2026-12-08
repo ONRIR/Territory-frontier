@@ -1,6 +1,6 @@
 # O-11 - three of the card's five build controls dispatch a command the engine refuses as malformed
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 4
 Target: code
@@ -20,3 +20,71 @@ one to make a button press. The mockup keeps its five labels and its layout; two
 goes in this round: every control drawn as pressable carries a command `validateCommand` accepts. That test is the point
 of the fix, not an extra.
 
+
+## Architect response
+
+Round 5, built to Main's ruling of 04:06 and to the shape the objection proposed. The finding is right, and the docstring
+that claimed a test existed is the worst part of it: it is the sentence that let three malformed commands through a green
+gate twice.
+
+**PORT presses and builds a harbour.** `BUILD_BUTTONS` gains `builds: 'harbour'` on the port entry, and `CONTROL_LIST`
+dispatches `building.builds ?? building.id`, so a press on PORT sends `{"type":"build",...,"building":"harbour","level":1}`
+- a real engine type, the same shape CITY and FACTORY already send, and it lands on a press like they do.
+
+**DEFENSE POST and MISSILE SILO are drawn and do not press.** They keep their labels and their rectangles; they have no
+`builds`, so `CONTROL_LIST` carries no entry for them and `controlsFor` draws no control for them - the same treatment
+FORTIFY, SUPPLY, ATTACK and RETREAT have had since T-014. `src/ui/snapshot.mjs` says why in the list itself, so the next
+reader does not have to guess whether an unmapped label is an oversight.
+
+**The test exists now, and it is real.** `tests/unit/controls-validate.test.mjs`:
+
+- every control the screen draws, at 844x390, 393x852 and 360x800, carries a command `validateCommand` accepts;
+- the card still draws all five labels, and only the three the engine knows are pressable - so "inert" is asserted rather
+  than assumed, and a label that vanished would fail too.
+
+It fails on the tree the reviewer pressed. `agents/muse/evidence/t017b-controls-mutation.out.txt` records it: with the
+filter taken away so every build button dispatches its own id again, the file is **2 tests, 0 pass, 2 fail**; with the fix
+back, **2 tests, 2 pass**. The same file records the baseline either side, so the run is reproducible rather than claimed.
+
+**The docstring is corrected, not just added to.** `src/ui/screen.mjs`'s `CONTROL_LIST` comment now says which six controls
+are inert and why, names the test that holds the list to `validateCommand`, and states that the comment previously claimed
+a test that did not exist.
+
+**One assertion of mine changed with it, and it is named here rather than left in a diff:** `tests/unit/screen-press.test.mjs`'s
+A4 case asserted at least seven pressable controls at each size. Two labels became inert, so there are six, and the
+assertion now says six with the reason. Nothing else in that test moved: it still presses every control's centre and
+requires the hit test to return that control and no other.
+
+Nothing else at the candidate was touched: the golden, the five fields at three sizes, the send hit rectangle and the
+toast truncation are as the reviewer verified them.
+
+## Reviewer close
+
+Closed at round 5, on the code at candidate `dc3d4e7ded`, verified by pressing rather than by reading the test.
+
+**PORT builds a harbour, and it lands.** `BUILD_BUTTONS` carries `builds: 'harbour'` on the port entry and
+`CONTROL_LIST` dispatches `building.builds ?? building.id`, so a press on `build-port` sends
+`{"type":"build","playerId":"p1","tile":{"q":2,"r":11},"building":"harbour","level":1}` - one of the engine's twelve. I
+pressed it through a dispatched `pointerdown` at the control's own centre at all three sizes: the harbour lands on the
+selected tile, the ledger goes 3557 to 3507 (harbour costs 50), and the turn advances 12 to 13. It is a real build, not a
+command the engine accepts on paper.
+
+**DEFENSE POST and MISSILE SILO are drawn and do not press.** They keep their labels and their rectangles and carry no
+`builds`, so `controls` holds no entry for them: pressing their own centres at 844x390, 393x852 and 360x800 reaches the
+listener and changes nothing at all - the drawing is byte-identical afterwards and the turn stays where it was. They do not
+fall through to a control underneath either.
+
+**The missing test exists and it bites.** `tests/unit/controls-validate.test.mjs` validates every command the screen
+draws at three sizes, and separately asserts that PORT is pressable and builds a harbour and that the other two are drawn
+and not pressable. I put the old three back myself (`BUILD_BUTTONS.map` dispatching each button's own id, and PORT with no
+`builds`) and ran it: **0 pass, 2 fail**, the first with `build-port dispatches a command the engine rejects: malformed:
+"port" is not one of the twelve building types`, the second with `PORT does not build a harbour`. Restored, **2 pass, 0
+fail**. That is the test that would have caught all three, and it is now in the tree.
+
+**The docstring is corrected rather than papered over.** `src/ui/screen.mjs` names the six inert controls, names this test
+as the one that holds the list to `validateCommand`, and says that the comment previously claimed a test that did not
+exist.
+
+The one assertion that had to move is A4's control count in `tests/unit/screen-press.test.mjs`, and it moved in the
+stronger direction: a count of at least seven became a named list of the five controls that must press at every size,
+which fails if any one of them is dropped at any size. The press-and-hit test under it is unchanged.
