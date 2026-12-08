@@ -14,6 +14,24 @@
 export const isLive = (state) => !['DONE', 'ESCALATED'].includes(state);
 
 /**
+ * Whether `role` has a turn already open on this task: the newest event in its history that ends or starts a turn is a
+ * `turn-started` by that role (A-100).
+ *
+ * Read from the board's own history rather than from the lock, because the lock expires and the board does not. Events
+ * that neither start nor end a turn - `review-base`, `candidate-moved`, `integration-red` - are skipped, so a review
+ * base recorded after the turn began does not hide the open turn.
+ */
+export const hasOpenTurn = (task, role) => {
+  const history = Array.isArray(task && task.history) ? task.history : [];
+  for (let i = history.length - 1; i >= 0; i -= 1) {
+    const e = history[i];
+    if (e.event === 'turn-started') return e.role === role;
+    if (e.event === 'turn-ended') return false;
+  }
+  return false;
+};
+
+/**
  * The task `role`'s turn belongs to, or the reason there is none.
  *
  * `ownerOf(state)` is the orchestrator's own role owner for a state, passed in so this module holds no state table of
@@ -21,8 +39,10 @@ export const isLive = (state) => !['DONE', 'ESCALATED'].includes(state);
  *
  * - With a `taskId`, that task, but only if `role` owns its state: out of order means the right role on the right task,
  *   not any role on any task.
- * - Without one, the lowest-sorted live task whose state `role` owns. That is the whole fix: the old rule took the
- *   lowest-sorted live task and then refused the role when the owner was somebody else.
+ * - Without one, first the live task `role` already has a turn open on - that is the task its `submit` or `revise` is
+ *   about, whatever sorts first, and without it a plan taken out of order could never be handed on (A-100). Then the
+ *   lowest-sorted live task whose state `role` owns, returned with `fallback: true` so the caller says out loud that no
+ *   turn was open and that nothing is being invented for a task whose turn was never taken.
  * - When no live task belongs to `role`, the lowest-sorted live task and its owner, so the caller can say what is
  *   actually blocking, as it did before.
  */
@@ -46,8 +66,10 @@ export function pickTaskForRole({ tasks, role, ownerOf, taskId = null }) {
         : 'Every task is DONE or ESCALATED. Add the next task, or settle the escalated one with `orchestrator resolve`.',
     };
   }
+  const open = live.find((id) => hasOpenTurn(tasks[id], role));
+  if (open) return { id: open, openTurn: true };
   const mine = live.find((id) => ownerOf(tasks[id].state) === role);
-  if (mine) return { id: mine };
+  if (mine) return { id: mine, fallback: true };
   const blocked = live[0];
   return {
     id: blocked,
