@@ -1154,3 +1154,24 @@ THINGS TO LOOK AT HARDEST
 - `screen-a3-diff`'s strip-level half moved to the new golden the reviewer draws (A-102 point 1); the T-017b golden stays byte-identical and is still asserted.
 - The portrait field step's floor goes from D-006's 24 to one row, 14, because the army band takes 12 pixels and a gap out of the same column.
 - `demo/build.mjs`'s inliner strips single-line imports only.
+
+## Turn - reviewer - T-025-the-resource-bar - REVIEW -> CHANGES_REQUESTED
+Round: 5 / 8
+Commit: 08df113f57
+Gate: last gate: PASS pass=340 fail=0
+Verdict: REJECT
+Files: A loop/tasks/T-025-the-resource-bar/objections/O-5-the-eight-row-toast-assertion-could-not-fail.md, A loop/tasks/T-025-the-resource-bar/objections/O-6-the-a2-test-name-stated-what-it-no-longer-checked.md, A loop/tasks/T-025-the-resource-bar/objections/O-7-the-completion-report-does-not-separate-the-four-things-a11-asks-for.md, A loop/tasks/T-025-the-resource-bar/objections/O-8-no-render-message-labels-the-palette-as-provisional.md, A loop/tasks/T-025-the-resource-bar/reviews/R-4.md, A tests/adversarial/goldens/make-t025-bar-golden.mjs, A tests/adversarial/goldens/t025-bar-844x390.svg, A tests/adversarial/t025-bar-content.test.mjs
+
+T-025 round 4: REJECT, two acceptance criteria unmet in the records. R-5 is at loop/tasks/T-025-the-resource-bar/reviews/R-5.md, commit 11790f3 on agent/reviewer.
+
+The code is ready and I have said so in the file. My gate at b1d6fe6: unit 279/279, adversarial 64/64 with the golden file this review adds (56 without it), property 5/5, 348 tests. The nine tests/unit files that landed are byte-identical to the ones I took through a seven-mutation table, and the one commit past them (b1d6fe6) is the toast fix and the rename, both proved by mutation here rather than read.
+
+Two open objections, both the owner's own criteria and both about the round's records rather than its code:
+- O-7, major, A11: the completion report does not separate rule correctness and determinism, feature completeness, performance under load, and record correctness. The material for three of the four is in the records; performance under load is measured nowhere in the round.
+- O-8, major, A12: no render message labels the palette as provisional. The word does not appear in the drawing, the built page or any message that carries a render. The turn counter and the end-turn control are in the page, so only the label is missing.
+
+Two objections are closed, and closed by breaking the behaviour rather than by reading the fix: O-5, the eight-row toast assertion that let eleven pixels go (drawn 11 short, the toast is 40 against a share of 50.64, and the test now fails), and O-6, the A2 test name that claimed every panel was within three points of the mockup when the strip is fifteen points from it.
+
+My deliverable for this round is in: tests/adversarial/t025-bar-content.test.mjs, the bar's golden (A-102 point 1), drawn by tests/adversarial/goldens/make-t025-bar-golden.mjs into a 175,416-byte SVG, byte-compared with the shipped drawing, with every value in it recomputed from stocksOf, nationIncome, nationYield and RESOURCE_TABLE.
+
+A9's faithful check, which the record said was still owed: I rendered demo/index.html in headless Chrome at 844x390 and 393x852 and looked at both. The nine rows with their glyphs, the send row, the card's army row, and the rail's five labels reading MAP, ARMY, NAVY, BUILD, STATS with no glyph squeezed out. In portrait the strip is four rows, 120 pixels, and nothing overlaps.
