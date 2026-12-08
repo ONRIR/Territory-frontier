@@ -1687,3 +1687,20 @@ The plan carries a sweep of all seven `</g>` closes in src/ui/draw.mjs, run at a
 The replacement is three docstring bullets, prose only. No assertion, threshold or test body changes; the only file this task touches is tests/unit/screen-arrangement.test.mjs, and the gate's count stays at 366.
 
 One open question for the operator, in section 4. Acceptance A1 says the count failure reads "455 rects against 434"; at this tree the run says 456 against 434, with the total 434 in both, so a rect moved across the minimap's boundary after T-016 closed (T-025's resource bar is the last change to draw.mjs; I have not proved which commit moved it). I wrote the docstring with the number the run produces, 456, because a docstring quoting a number the tree does not produce is the defect this task exists to fix. The Architect may not edit acceptance.md, so either A1's number or the tree it was measured on needs the operator's hand.
+
+## Turn - reviewer - T-020b-the-mutation-recipe-names-its-failure - PLAN_REVIEW -> IMPLEMENTING
+Round: 0 / 8
+Commit: 602cb04c30
+Gate: n/a (plan stage)
+Verdict: APPROVE
+Files: M loop/handover/reviewer-2026-12-08.md, A loop/tasks/T-020b-the-mutation-recipe-names-its-failure/reviews/R-0-plan.md
+
+APPROVE T-020b's plan at b638180c12. reviews/R-0-plan.md on agent/reviewer 602cb04c3. No objections.
+
+I ran the recipes rather than reading them. Dropping the close of the minimap's own <g data-minimap="1"> at this tree gives 2 pass 4 fail with "the minimap panel's body holds 456 rects where the whole body has 434". Both readings of the pair recipe - the minimap scene group's close with the data-hud close, and the minimap panel's own close with the data-hud close - give 0 pass 6 fail with every failure reading "the minimap panel's group never closes", so A1's wording is satisfiable either way and the docstring can name the panel's own close.
+
+The bisect is right, and I reproduced all eight trees with the same dropped close and the same test file: 455 at 7cb5842, f238c84, d1fc84a and 892093e; 456 at 7613cc4, 416a559, 33dfcf9 and a68b93b; total 434 everywhere. The rect moved in T-017b's code round, not in T-025's resource bar.
+
+A1's line is amended under the grant at 68918fe38: "456 rects against 434, measured at a68b93beeb", one clause, nothing else in the file.
+
+Four conditions on the implementation round, in the review: both recipes run at that round's tree and quoted there with the gate green at 366; the docstring names each close by line rather than "one </g>"; the sentence about the three closes that stay green stays in; and only the docstring changes. The one row I did not reproduce is the data-hud close alone staying green - it is the only claim resting on the evidence file alone and it carries no box.
