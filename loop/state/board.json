@@ -1497,9 +1497,23 @@
           "round": 0,
           "state": "REVIEW",
           "branchHead": "7d4df8cb60f03260a0612e0ba1211a62bc08e4c2"
+        },
+        {
+          "at": "2026-12-08T07:08:30.163Z",
+          "event": "review-base",
+          "base": "7f1f715851f17cc12d9dfbd552e15883b653ef34",
+          "candidate": "7d4df8cb60f03260a0612e0ba1211a62bc08e4c2"
+        },
+        {
+          "at": "2026-12-08T07:08:30.166Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 0,
+          "branchHead": "7f1f715851f17cc12d9dfbd552e15883b653ef34"
         }
       ],
-      "reviewBase": null
+      "reviewBase": "7f1f715851f17cc12d9dfbd552e15883b653ef34"
     },
     "T-020-one-function-owns-the-income": {
       "id": "T-020-one-function-owns-the-income",
