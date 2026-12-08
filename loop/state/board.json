@@ -1971,7 +1971,7 @@
     },
     "T-025-the-resource-bar": {
       "id": "T-025-the-resource-bar",
-      "state": "REVIEW",
+      "state": "DONE",
       "round": 6,
       "returnTo": "REVIEW",
       "history": [
@@ -2263,10 +2263,11 @@
       "reviewBase": "cc5a8e2e2779b99ad40e0ea5f5ba2bbada82d0cc",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-08T04:32:09.214Z",
-        "log": "loop/tasks/T-025-the-resource-bar/gate/gate-r6-architect.log",
-        "summary": "pass=340 fail=0"
-      }
+        "at": "2026-12-08T04:50:55.034Z",
+        "log": "loop/tasks/T-025-the-resource-bar/gate/gate-r6-main-skipped.log",
+        "summary": "pass=348 fail=0"
+      },
+      "mergedSha": "4f72472f4c8ede20ea8feab28606fc3388703d71"
     },
     "T-020c-the-ai-asks-the-engine": {
       "id": "T-020c-the-ai-asks-the-engine",
