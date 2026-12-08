@@ -24,3 +24,12 @@ Baseline on the untouched tree: 11 pass, 0 fail.
 
 == restored: node --test tests/unit/ai-asks-the-engine.test.mjs
 # pass 11 # fail 0 
+== O-1 the recruit rung probes every target twice: for (const tile of [...targets, ...targets])
+   not ok 10 - A4 each rung asks the engine no more often than it visits a candidate, and no tile twice in one pass
+       these candidates were visited twice in one pass: [["recruit:0:9,11",2],["recruit:0:9,12",2],["recruit:0:9,13",2],["recruit:0:9,14",2],["recruit:0:9,15",2]]
+   # pass 10
+   # fail 1
+
+== restored (the shipped code): node --test tests/unit/ai-asks-the-engine.test.mjs
+   # pass 11
+   # fail 0
