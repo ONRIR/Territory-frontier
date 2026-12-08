@@ -1070,3 +1070,12 @@ Main ruled the last objection himself at 04:52 EET as A-102, and the plan's re-b
 :130 stands as the plan said: the chips carry no data-hit, the turn box and the three controls stay in the first row, and every non-rail hit sits in a panel that does not move.
 
 Nothing else in the plan changed. Rounds 4 and 5 stay for the code.
+
+## Turn - reviewer - T-025-the-resource-bar - PLAN_REVIEW -> CHANGES_REQUESTED
+Round: 4 / 5
+Commit: 6e79f3cca2
+Gate: not run
+Verdict: REJECT
+Files: M loop/tasks/T-017b-the-page-listens-and-plays/acceptance.md, M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-11-three-build-controls-dispatch-a-malformed-command.md, A loop/tasks/T-017b-the-page-listens-and-plays/reviews/R-5.md, M loop/tasks/T-025-the-resource-bar/objections/O-2-the-nine-chip-bar-breaks-t017bs-approved-a3-golden-test-and-the-plan-does-not-name-it.md, A loop/tasks/T-025-the-resource-bar/reviews/R-3-plan.md
+
+Round 3 plan: REJECT on one point. A-102's three points land as written. What does not: the six-chip fixture must draw chips whose ids are money/power/tanks/ships/planes (that is what the golden carries), the drawing resolves each chip's glyph from a table keyed by id (draw.mjs:157), and the row carries no glyph of its own (snapshot.mjs:145-150) - so with RESOURCE_ROWS keyed by the engine's nine, the fixture's five old ids have no glyph and adding them is the A2 hit. Fix is one sentence: the glyph travels with the row, buildSnapshot copies it from RESOURCE_ROWS and drawStrip reads resource.glyph, so the fixture and the shipped bar draw through one path.

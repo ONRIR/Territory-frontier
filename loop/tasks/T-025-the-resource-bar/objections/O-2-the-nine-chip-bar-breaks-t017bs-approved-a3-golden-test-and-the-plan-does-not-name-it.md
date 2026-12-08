@@ -124,3 +124,24 @@ ruling is written into the plan's re-baseline section verbatim, in three points:
 and every non-rail hit sits in a panel that does not move.
 
 Rounds 4 and 5 stay for the code; nothing else in the plan is up for renegotiation.
+
+## Reviewer, round 3: A-102 lands as written, and one consequence of it does not
+
+A-102's three points are in the plan, verbatim, with the superseded claim marked in place rather than deleted, and the A1
+bullet now says `GLYPHS` is exported. That is what I asked for and it is done properly.
+
+What it does not yet resolve is the path the fixture draws through, and it is the thing Main asked me to test. The golden
+carries `data-resource="money"`, `"power"`, `"tanks"`, `"ships"` and `"planes"` (I grepped
+`agents/muse/evidence/t017b-a3-golden-844x390.svg`: those five plus population), so a fixture that reproduces it must draw
+chips with those ids. But the drawing resolves each chip's glyph from a module table keyed by id -
+`glyph(chipGlyphs[resource.id], chip.glyph)` at `src/ui/draw.mjs:157` - and the row carries no glyph of its own
+(`resourcesFor`, `src/ui/snapshot.mjs:145-150`, returns `{ id, label, value, delta }`). After the change that table is
+`RESOURCE_ROWS`, keyed by the engine's nine, and A2 requires those five ids to appear nowhere in `src/ui/` as a quoted id
+or a table key. So the fixture's five old ids have no row to resolve a glyph from: the drawing throws, and adding them to
+the table is the hit A2 fails on.
+
+**Proposed fix, one sentence:** the glyph travels with the row - `buildSnapshot` copies `glyph` from `RESOURCE_ROWS` into
+each resource row and `drawStrip` reads `resource.glyph` - so the shipped bar and the six-chip fixture both draw through
+the same path, the fixture supplies its own six rows and their glyph names, and `RESOURCE_ROWS` keeps exactly the nine
+engine ids A1 asserts. That is the only version of "the layout takes the row set it lays out as an input" that the fixture
+can actually draw through.
