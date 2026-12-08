@@ -230,9 +230,11 @@ const T003_LANDSCAPE = {
   // Re-baselined for T-017b's D-001: the strip carries the send control's row, so it is 60 at 844x390 instead of 30,
   // and the rail - which hangs from the strip - starts 30 lower and is 30 shorter. The leaderboard keeps its height
   // and moves with the strip. Everything else here is T-003's own number.
-  strip: { x: 0, y: 0, w: 844, h: 60 },
-  rail: { x: 0, y: 66, w: 35, h: 220 },
-  leaderboard: { x: 744, y: 66, w: 100, h: 117 },
+  // T-025 adds the bar's second chip row, so the strip is 90 at 844x390, the rail and the leaderboard start 30 lower,
+  // and the rail is 30 shorter. Everything else here is still T-003's own number.
+  strip: { x: 0, y: 0, w: 844, h: 90 },
+  rail: { x: 0, y: 96, w: 35, h: 190 },
+  leaderboard: { x: 744, y: 96, w: 100, h: 117 },
   actionBar: { x: 275, y: 356, w: 295, h: 34 },
   minimap: { x: 738, y: 337, w: 106, h: 53 },
   card: { x: 0, y: 292, w: 186, h: 98 },
@@ -306,8 +308,10 @@ test('A1: the leaderboard is as tall as its rows need at 390x844, and T-003\'s h
     'a row count above eight was not clamped');
   assert.equal(layoutHud({ viewport: PORTRAIT, rows: 0, mapRect, resources: RESOURCE_ROWS }).leaderboard.rows.length, 1,
     'a row count below one was not clamped');
-  assert.equal(layoutHud({ viewport: PORTRAIT, rows: 1, mapRect, resources: RESOURCE_ROWS }).panels.leaderboard.h, MINIMUMS.leaderboard[1],
-    'a single row did not get the floor');
+  // T-025 (D-001): the panel takes its floor unless the band caps it below - the same statement the two-row case makes,
+  // and one row's content is 49 pixels, so a 128.8-pixel panel still holds it.
+  assert.equal(layoutHud({ viewport: PORTRAIT, rows: 1, mapRect, resources: RESOURCE_ROWS }).panels.leaderboard.h,
+    Math.min(MINIMUMS.leaderboard[1], cap), 'a single row did not get the floor, nor the band\'s cap');
 
   // Landscape is T-003's, whatever it is handed.
   assert.deepEqual(layoutHud({ viewport: LANDSCAPE, resources: RESOURCE_ROWS }).panels, T003_LANDSCAPE,
