@@ -1359,10 +1359,10 @@
       "returnTo": "REVIEW",
       "candidate": "dc3d4e7dedc53aaaaaf7bc4fc3b61b90fc639da3",
       "gate": {
-        "status": "PASS",
-        "at": "2026-12-08T03:31:45.126Z",
-        "log": "loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-r5-architect.log",
-        "summary": "pass=339 fail=0"
+        "status": "FAIL",
+        "at": "2026-12-08T03:48:14.828Z",
+        "log": "loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-manual-2026-12-08T03-46-31-761Z.log",
+        "summary": "pass=310 fail=16"
       },
       "history": [
         {
@@ -2152,6 +2152,13 @@
           "state": "IMPLEMENTING",
           "round": 4,
           "branchHead": "7aabec53f46e9c85867d10df059944287868b1db"
+        },
+        {
+          "at": "2026-12-08T03:45:50.970Z",
+          "event": "integration-red",
+          "role": "architect",
+          "state": "IMPLEMENTING",
+          "summary": "pass=327 fail=3"
         }
       ],
       "candidate": "c013b6d58daccb044cc0a5fdac54b5da65d0f436",

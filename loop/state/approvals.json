@@ -1531,6 +1531,48 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 05:30 EET",
       "note": "Main at 05:30 EET on 2026-12-08, after the reviewer read the portrait render and found the rail's five labels drawn at textLength 3.00 at 393x852: add the test that would have caught it. This entry covers the one test file the assertion lives in and nothing else. The assertion is the class rule Main asked for - no drawn text anywhere is under six pixels wide, at every viewport the suite draws - with single digits exempted because they are legitimately narrow (the reviewer's own scan found only single digits besides the rail). The code that satisfies it is in the candidate round, not in this commit."
+    },
+    {
+      "id": "A-109",
+      "kind": "protected-path change",
+      "date": "2026-12-08",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "src/ui/draw.mjs",
+        "src/ui/layout.mjs",
+        "src/ui/screen.mjs",
+        "src/ui/snapshot.mjs",
+        "demo/index.html",
+        "tests/unit/hud-content.test.mjs",
+        "tests/unit/hud-draw.test.mjs",
+        "tests/unit/hud-layout.test.mjs",
+        "tests/unit/landing-guard.test.mjs",
+        "tests/unit/resource-bar.test.mjs",
+        "tests/unit/screen-a3-diff.test.mjs",
+        "tests/unit/screen-arrangement.test.mjs",
+        "tests/unit/screen-no-placeholder.test.mjs",
+        "tests/unit/screen-step.test.mjs",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 05:50 EET",
+      "note": "Main at 05:50 EET on 2026-12-08, correcting A-108: the 'src only' constraint was wrong and is why main is red - the candidate's own tests had to travel with its src, and the reviewer's gate on main at fbaba2a was 249/265 in tests/unit with 16 failures because src/ui/snapshot.mjs no longer exports CHIP_RESOURCES while T-017b's tests/unit still expected it. This lands the candidate's src/ui, its tests/unit and the rebuilt page on main in one commit; tests/adversarial is untouched, that stays the reviewer's. Main's own gate on the landed tree must prove 340/340 or the whole landing is reverted to 75f4f387 and main is left at its pre-A-108 state."
+    },
+    {
+      "id": "A-110",
+      "kind": "protected-path change",
+      "date": "2026-12-08",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "src/ui/screen.mjs",
+        "src/ui/snapshot.mjs",
+        "demo/index.html",
+        "tests/adversarial/t016-panels-on-a-real-board.test.mjs",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 05:50 EET",
+      "note": "Main at 05:50 EET on 2026-12-08: the gold delta is dead code - buildSnapshot destructures goldDelta at snapshot.mjs:228 and no line reads it, so the drawn value and delta are identical before, after another nation's settlement and after the selected nation's, and the two A-106 assertions therefore cannot fail. Main gave two options and required one be chosen and stated: make the bar consume the delta, or take the parameter, its comment and the two assertions out and assert what is true. The second is chosen, because A4 and D-004 define every delta as the engine's per-turn estimate and the acceptance table names nationIncome for gold - a movement reading would contradict the criterion. The parameter, both comments and the balance reading are removed, and the T-016 test asserts the two properties that can fail: the selection decides whose deltas are drawn, and no settlement moves any of them."
     }
   ]
 }
