@@ -1,0 +1,21 @@
+# T-017b round 5 - does the new controls test catch the defect it was written for? (O-11)
+# date: 2026-12-08T02:08:54Z  tree: e42fd5c+uncommitted
+
+## after the fix
+  # tests 2
+  # pass 2
+  # fail 0
+
+## the fix taken away: every build button dispatches its own id again, which is the tree the reviewer pressed at ecda2e9
+168:  ...BUILD_BUTTONS.map((building) => Object.freeze({
+not ok 1 - every pressable control dispatches a command validateCommand accepts, at every size
+not ok 2 - the card still draws all five labels, and only the three the engine knows are pressable
+# tests 2
+# pass 0
+# fail 2
+restored: 1 filter line(s)
+
+## after restoring
+  # tests 2
+  # pass 2
+  # fail 0

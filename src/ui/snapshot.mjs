@@ -44,10 +44,21 @@ export const NATION_NAMES = Object.freeze({
 });
 
 /** The card's five build buttons: the first five of the design document's seven (D-008). */
+/**
+ * The card's five build buttons, in the mockup's own labels and order (T-017b round 5, Main's 04:06 call).
+ *
+ * `builds` names the engine's building type the button dispatches, and its absence is the point: DEFENSE POST and
+ * MISSILE SILO have no engine building behind them, so they are drawn and inert, exactly as the action bar's FORTIFY,
+ * SUPPLY, ATTACK and RETREAT are. Before this round the press path was inert for all five, so PORT's malformed command
+ * never reached the engine; making the press live made three of them dispatch commands the engine rejects, and O-10's
+ * fix put the rejection on screen. PORT keeps its label and builds a harbour, which is the same thing in the owner's
+ * world and one of the engine's twelve; the other two do not press, because inventing a building to make a button work
+ * is not this round's business.
+ */
 export const BUILD_BUTTONS = Object.freeze([
   Object.freeze({ id: 'city', label: 'CITY' }),
   Object.freeze({ id: 'factory', label: 'FACTORY' }),
-  Object.freeze({ id: 'port', label: 'PORT' }),
+  Object.freeze({ id: 'port', label: 'PORT', builds: 'harbour' }),
   Object.freeze({ id: 'defense-post', label: 'DEFENSE POST' }),
   Object.freeze({ id: 'missile-silo', label: 'MISSILE SILO' }),
 ]);
