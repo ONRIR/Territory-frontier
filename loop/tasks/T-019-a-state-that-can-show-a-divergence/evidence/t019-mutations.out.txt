@@ -1,0 +1,45 @@
+T-019 A3: the mutations that must fail tests/unit/screen-divergence.test.mjs, each run before it was written down.
+Command for every run: node --test tests/unit/screen-divergence.test.mjs
+Baseline, unmutated: 3 pass, 0 fail.
+
+One mutation stayed green on the first fixture and the fixture changed because of it. With a CITY as the building,
+M2 (nationYield stops adding buildings.productionOf) passed all three cases: dropping the city's 3 gold of production
+from both the card and the settlement kept them in agreement, and the no-building variant still differed from the full
+state by the city's 2 gold of upkeep, so A3's inequality held for the wrong reason. The fixture now builds a FACTORY,
+whose +2 minerals land on a strip node no upkeep touches, and A3 asserts the drawn minerals delta directly. M2 fails it.
+
+== M1 the army dropped from the settlement: stepEconomy's nationUpkeep stops receiving units  (src/core/economy.mjs)
+-- result:
+not ok 1 - A1 the card, the chip and the ledger are one number in a state that carries all three inputs
+# pass 2
+# fail 1
+
+== M2 the building's yield dropped: nationYield stops adding buildings.productionOf  (src/core/economy.mjs)
+-- result:
+not ok 3 - A3 each of the three inputs is inside the drawn income
+# pass 2
+# fail 1
+
+== M3 the tax level ignored: taxOf answers medium whatever it is given  (src/core/economy.mjs)
+-- result:
+not ok 3 - A3 each of the three inputs is inside the drawn income
+# pass 2
+# fail 1
+
+== M4 the card ignores the state's tax: selectedFor passes a default level to nationIncome  (src/ui/snapshot.mjs)
+-- result:
+not ok 1 - A1 the card, the chip and the ledger are one number in a state that carries all three inputs
+not ok 3 - A3 each of the three inputs is inside the drawn income
+# pass 1
+# fail 2
+
+== M5 the army dropped from the card's upkeep: nationUpkeep stops adding armyUpkeep (the mutation A2 needs)  (src/core/economy.mjs)
+-- result:
+not ok 2 - A2 the card's drawn upkeep accounts for the army it also draws
+not ok 3 - A3 each of the three inputs is inside the drawn income
+# pass 1
+# fail 2
+
+== restored: node --test tests/unit/screen-divergence.test.mjs
+# pass 3
+# fail 0
