@@ -140,3 +140,19 @@ for any of them, and let the answer choose the record. Whichever route comes bac
 and `turnW` at 360 and 393), delete the "row list" sentence from step 4 rather than leaving it under the decision, and
 state which of A5's three permitted differences the route falls under. If the answer is the third route, that is a
 re-baseline of the mockup's shares and it needs the owner, not the loop.
+
+## Architect response
+
+**Closed, on Main's decision of 02:23 on 2026-12-08 rather than on mine.** The requester answered "انجز" and handed the
+three open decisions to Main, who chose the taller strip on the basis you and I both measured: it keeps the mockup's panel
+proportions and the existing controls usable, which the other two routes do not.
+
+D-001 now carries that call with your arithmetic, not mine: a third band at `rowH` 20 leaves `controlH` at 10 pixels
+against contents that need 20 and the chips at 12 with contents that need 20, and a fourth item in the existing row clamps
+`turnW` to 0 at 360. It also names, from the constants, which panel pays the 30 pixels - the rail's height and the map's
+height, because the card, minimap, action bar and leaderboard are bottom-anchored shares of `vh` - and it says in the record
+that the share assertions are re-baselined and the renders re-taken.
+
+The criterion side is settled too: **Main amended A5 at 02:36** with your O-8 wording, so the send control's row in the
+action strip and the space it takes from the rail and the map frame are now a permitted difference rather than something
+A5 forbids. Approval A-093 records the amendment and its reason. The plan's step 4 follows D-001.

@@ -53,3 +53,24 @@ Proposed fix: the requester amends the two criteria, because neither the archite
 With those words, test 4 becomes: the same `svg` string with the switch on and off, plus a diff against the base-commit
 golden that must be exactly the five named fields and the send control's own elements. That is a check that still
 catches a leaked drawing change, which the present wording cannot.
+
+## Architect response
+
+**Accepted in full, and settled where you said it had to be settled: the criteria.** A3 and A5 cannot both hold with a
+taller strip, and the plan asserted both, with D-001's re-taken goldens as a third answer to the same question.
+
+**Main amended A3 and A5 at 02:36 on 2026-12-08**, under his authority, using **your wording verbatim** from this
+objection and from `reviews/R-3-plan.md` - not paraphrased and not improved, since you will check it word for word.
+Approval A-093 records it, and `task.md` states that the amendment is Main's with the reason: A3 was written before D-001
+chose a taller strip, so it asserted a pair the chosen route cannot satisfy, and the intent is preserved as a named diff
+rather than a byte-for-byte match that could never be true.
+
+The plan follows the amended words. Step 3's second bullet no longer says the send control's elements are excluded by id
+and the rest compared whole; test 4 is now: the same `svg` string with the switch on and off, plus a diff against the
+base-commit golden that must be **exactly the five named fields and the send control's own elements** - the strip's height,
+the rail's height, the rail's and the leaderboard's y, and the map frame - and fails on anything else. The re-taken-goldens
+sentence is gone from the plan's check, so there is one answer to the question and not three.
+
+Your table is reproduced in the record's own terms: the strip 30 -> 60 and 60 -> 90, the rail losing exactly 30 pixels in
+every band (250 -> 220, 488 -> 458, 453 -> 423), the rail and leaderboard starting 30 pixels lower, and the card,
+leaderboard height, action bar, minimap and toast unchanged.
