@@ -1316,7 +1316,12 @@
       "round": 1,
       "returnTo": "PLAN_REVIEW",
       "candidate": "48c63be7b6c7c52cc55c9745724d2a253b269e3a",
-      "gate": null,
+      "gate": {
+        "status": "FAIL",
+        "at": "2026-12-08T05:52:28.584Z",
+        "log": "loop/tasks/T-018-churn-and-stalemate/gate/gate-r1-architect.log",
+        "summary": "pass=351 fail=5"
+      },
       "history": [
         {
           "at": "2026-12-07T14:22:18.392Z",
