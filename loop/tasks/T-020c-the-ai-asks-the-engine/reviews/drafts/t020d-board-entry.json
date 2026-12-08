@@ -1,0 +1,15 @@
+{
+ "id": "T-020d-the-bench-that-separates-the-time",
+ "state": "PLAN",
+ "round": 0,
+ "returnTo": null,
+ "candidate": null,
+ "gate": null,
+ "history": [
+  {
+   "at": "2026-12-08T08:35:00.000Z",
+   "event": "task-registered",
+   "note": "registered at Main's ruling of 10:35 EET on 2026-12-08. A6 and A7 moved here verbatim from T-020c; A9 to A12 became this task's report boxes. Position: after T-026's plan."
+  }
+ ]
+}
