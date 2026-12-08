@@ -29,7 +29,7 @@ import { key, neighbors, distance } from './hex.mjs';
 import { tilesInOrder } from './map.mjs';
 import { expansionCost } from './expansion.mjs';
 import { pocketTiles } from './attrition.mjs';
-import { createTreasury, nationUpkeep, nationYield } from './economy.mjs';
+import { createTreasury, nationUpkeep, nationYield, canAfford } from './economy.mjs';
 import { powerOf } from './combat.mjs';
 import { recordsAt, recordsOf, UNIT_TYPES } from './army.mjs';
 import { createOwnership } from './ownership.mjs';
@@ -132,7 +132,9 @@ const gapTo = (tile, tiles) => (tiles.length ? Math.min(...tiles.map((other) => 
  * this step; it is applied to the clone first, so this nation plans against the state it will actually
  * meet (D-002, D-004).
  */
-export function decide(state, playerId, seed = 0, pending = []) {
+export function decide(state, playerId, seed = 0, pending = [], deps = {
+  canAfford, nationYield, nationUpkeep, observe: () => {},
+}) {
   const scratch = cloneState(state);
   if (pending.length) {
     step({ state: scratch, commands: pending, attrition: false });
@@ -152,6 +154,7 @@ export function decide(state, playerId, seed = 0, pending = []) {
     const outcome = tryOn(command);
     if (!outcome.ok) return false;
     orders.push(command);
+    refresh();
     return true;
   };
 
@@ -161,27 +164,34 @@ export function decide(state, playerId, seed = 0, pending = []) {
    * runs (D-006): a negative net income the balance cannot cover is a refused settlement, and a refused
    * settlement is a wasted step the nation never earns back.
    */
-  const settlement = () => {
-    const bill = nationUpkeep({ map: scratch.map, ownership: scratch.ownership, playerId, buildings: scratch.buildings, units: scratch.units });
-    const crop = nationYield({ map: scratch.map, ownership: scratch.ownership, playerId, taxLevel: scratch.taxLevels[playerId], buildings: scratch.buildings });
+  const settlementOf = () => {
+    const bill = deps.nationUpkeep({ map: scratch.map, ownership: scratch.ownership, playerId, buildings: scratch.buildings, units: scratch.units });
+    const crop = deps.nationYield({ map: scratch.map, ownership: scratch.ownership, playerId, taxLevel: scratch.taxLevels[playerId], buildings: scratch.buildings });
     return {
       balance: scratch.ledger.balanceOf(playerId),
       upkeep: bill.ok ? bill.upkeep.gold : 0,
       gross: crop.ok ? crop.yield.gold : 0,
     };
   };
-  const canPay = (cost, upkeepDelta = 0) => {
-    const now = settlement();
-    return now.balance - cost + now.gross - (now.upkeep + upkeepDelta) >= 0;
-  };
+  // T-020c: one settlement per decision, reused across candidates and refreshed on every accepted order - all three
+  // numbers together, because a fresh balance beside a stale bill is two sources for one quantity. The cache never
+  // leaves this call, and a refused candidate leaves the state byte-identical (A13), so reuse across candidates is exact.
+  let now = settlementOf();
+  const refresh = () => { now = settlementOf(); };
+  /**
+   * The engine's own affordability test, on the shape `spend` receives (`buildings.mjs:147`): five fields and this
+   * nation's id, because `scratch` carries no `playerId` and `canAfford` would ask `ledger.balanceOf(undefined)`.
+   * It walks the map through `stocksOf`, so it is called once for the candidate about to be accepted, never per tile.
+   */
+  const affordable = (cost) => deps.canAfford({
+    map: scratch.map, ownership: scratch.ownership, ledger: scratch.ledger, treasury: scratch.treasury, playerId,
+  }, cost).ok;
+  /** D-006's rule for the settlement itself - not a cost question, so not `canAfford` (`economy.mjs:299`). */
+  const settlementWillClear = () => now.balance + now.gross - now.upkeep >= 0;
 
   const enemies = enemyTiles(scratch, playerId);
   const ownedTiles = () => tilesInOrder(scratch.map).filter((tile) => scratch.ownership.ownerOf(tile) === playerId);
   const mine = ownedTiles();
-  const yieldNow = nationYield({ map: scratch.map, ownership: scratch.ownership, playerId, taxLevel: scratch.taxLevels[playerId], buildings: scratch.buildings });
-  const upkeepNow = nationUpkeep({ map: scratch.map, ownership: scratch.ownership, playerId, buildings: scratch.buildings, units: scratch.units });
-  const gross = yieldNow.ok ? yieldNow.yield.gold : 0;
-  const upkeep = upkeepNow.ok ? upkeepNow.upkeep.gold : 0;
   const losing = enemies.length > mine.length;
   /** Among candidates that score the same, the seeded generator chooses - so a different seed is a different match. */
   const tieBreak = (tied) => (tied.length === 1 ? tied[0] : tied[Math.floor(rng() * tied.length)]);
@@ -238,8 +248,8 @@ export function decide(state, playerId, seed = 0, pending = []) {
   // settlement can carry (D-006), so no expand can make the settlement unpayable.
   // The land budget is a share of the step's income, not the whole treasury (D-001): a nation that spends
   // every coin on land owns the map and has nothing left to take it with. Half the income stays for the army.
-  const armyShare = Math.ceil(gross / 2);
-  const landBudget = () => scratch.ledger.balanceOf(playerId) + gross - upkeep - armyShare;
+  const armyShare = () => Math.ceil(now.gross / 2);
+  const landBudget = () => now.balance + now.gross - now.upkeep - armyShare();
   for (;;) {
     const budget = landBudget();
     let best = null;
@@ -253,28 +263,35 @@ export function decide(state, playerId, seed = 0, pending = []) {
       if (!touching) continue;
       const cost = expansionCost({ map: scratch.map, ownership: scratch.ownership, playerId, tile });
       if (cost > budget) continue;
-      if (!canPay(cost)) continue;
       const score = cost * 4 + gapTo(tile, enemies);
       if (!best || score < best.score) best = { score, tied: [{ tile }] };
       else if (score === best.score) best.tied.push({ tile });
     }
     if (!best) break;
     const chosen = tieBreak(best.tied);
+    // The engine answers for the tile about to be taken, once: the budget test above is the per-candidate filter,
+    // and a no here ends the rung because the answer is about the budget, which is the same for every candidate.
+    const chosenCost = expansionCost({ map: scratch.map, ownership: scratch.ownership, playerId, tile: chosen.tile });
+    deps.observe(scratch);
+    if (!affordable({ gold: chosenCost })) break;
     if (!accepted({ type: 'expand', playerId, tile: at(chosen.tile.q, chosen.tile.r) })) break;
   }
 
   // Rung 4: a building, when the treasury has more than the next two settlements need. The cheapest type
   // on a tile that holds none, so the surplus is doing something instead of sitting in the ledger.
-  const spare = () => scratch.ledger.balanceOf(playerId) + gross - upkeep - 2 * upkeep;
+  const spare = () => now.balance + now.gross - now.upkeep - 2 * now.upkeep;
   if (ownedTiles().length > 0 && spare() > 0) {
     const cheapest = BUILDING_TYPES
       .map((building) => ({ building, cost: BASE_COST[building] ?? Number.POSITIVE_INFINITY }))
       .sort((a, b) => (a.cost - b.cost) || (a.building < b.building ? -1 : 1))[0];
     if (cheapest && Number.isFinite(cheapest.cost) && cheapest.cost <= spare()) {
+      const entries = scratch.buildings.entries();
+      deps.observe(scratch);
+      const payable = affordable({ gold: cheapest.cost });
       for (const tile of ownedTiles()) {
-        const held = scratch.buildings.entries().some((entry) => entry.playerId === playerId && entry.q === tile.q && entry.r === tile.r);
+        if (!payable) break;
+        const held = entries.some((entry) => entry.playerId === playerId && entry.q === tile.q && entry.r === tile.r);
         if (held) continue;
-        if (!canPay(cheapest.cost)) break;
       if (accepted({ type: 'build', playerId, tile: at(tile.q, tile.r), building: cheapest.building, level: 1 })) break;
       }
     }
@@ -305,11 +322,14 @@ export function decide(state, playerId, seed = 0, pending = []) {
     const raising = pass % 8 === 0 ? 'supply' : unit;
     const row = UNIT_TYPES[raising];
     for (const tile of targets) {
-      const current = nationUpkeep({ map: scratch.map, ownership: scratch.ownership, playerId, buildings: scratch.buildings, units: scratch.units });
-      const bill = current.ok ? current.upkeep.gold : upkeep;
-      if (bill + row.upkeep > Math.floor(gross * ARMY_MARGIN)) break;
+      const current = deps.nationUpkeep({ map: scratch.map, ownership: scratch.ownership, playerId, buildings: scratch.buildings, units: scratch.units });
+      const bill = current.ok ? current.upkeep.gold : now.upkeep;
+      if (bill + row.upkeep > Math.floor(now.gross * ARMY_MARGIN)) break;
       if (scratch.ledger.balanceOf(playerId) < row.cost) break;
-      if (!canPay(row.cost, row.upkeep)) break;
+      // `bill` is recomputed here and only accepted orders move it, so `upkeep <= bill`, and with ARMY_MARGIN = 0.75
+      // the two breaks above already imply `balance - cost + gross - upkeep - delta >= 0`. The engine still answers.
+      deps.observe(scratch);
+      if (!affordable({ gold: row.cost })) break;
       if (accepted({ type: 'recruit', playerId, tile: at(tile.q, tile.r), unit: raising, count: 1 })) placed = true;
     }
     if (!placed) break;
@@ -392,6 +412,6 @@ export function decide(state, playerId, seed = 0, pending = []) {
   // The settlement, ordered last because it closes the step - and only when it is payable. A nation whose
   // army outruns its income after losing ground cannot settle at all; ordering it anyway would be a
   // refused command, so it settles nothing and spends nothing until the arithmetic allows it again (D-006).
-  if (canPay(0)) orders.push({ type: 'end-step', playerId });
+  if (settlementWillClear()) orders.push({ type: 'end-step', playerId });
   return orders;
 }
