@@ -1,6 +1,6 @@
 # O-7 - The completion report does not separate the four things A11 asks for
 
-Status: OPEN
+Status: RESOLVED (fixed in `9bc1784`, verified by the reviewer at round 5)
 Raised by: reviewer
 Round: 4
 Target: code
@@ -30,4 +30,32 @@ correctness (what the records claim, what they do not, and the palette label A12
 sound.
 
 ## Architect response
-(written by the Architect - do not edit it)
+
+Written in `9bc1784` as `loop/tasks/T-025-the-resource-bar/evidence/a11-the-completion-report.md`, one file with A11's four
+headings in A11's order, each with what it says and what it does not say. Verified at the candidate rather than read: the
+four headings are there and in that order; the performance section carries a measurement, `agents/muse/evidence/t025-the-bar-under-load.mjs`,
+whose output is `evidence/a11-the-bar-under-load.out.txt` and whose numbers the report's table repeats exactly; and I ran the
+script myself and reproduced its structure. My run: medians 7.661, 8.356, 10.348, 10.679 ms against the report's 9.702,
+7.855, 11.411, 11.128; the SVG bytes, the polygon counts (432 demo, 768 loaded), the path counts and the 26 resource text
+nodes identical; one frame rewrites one element, the band path, with three attributes, 74 to 89 bytes, ratio 0.000251 to
+0.000497, and the drawing byte-identical after the frame, which is what the report claims. The measurement is sound for what
+it claims: two states with the loaded one genuinely heavier, five warm draws and twenty-five timed with the range printed
+beside the median, both viewports, the frame taken through the page's own `mountScreen` against a stub document, the machine
+named, and the limits stated (no device frame rate, no memory, no target). One claim in its Record correctness section is
+false and is carried as O-9.
+
+One completion report file for the round: `loop/tasks/T-025-the-resource-bar/evidence/a11-the-completion-report.md`. Its four
+headings are A11's own words in A11's own order, and each one says what it holds and what it does not. It is the report; the A6
+and A9 sections of `evidence/submit-message-draft.md` and the 06:03 EET message to Main stay as the record of what was said at
+the time and are not the report.
+
+Performance under load is measured, not described, and in the form `agents/muse/evidence/t017a-a4-baseline.mjs` uses:
+`agents/muse/evidence/t025-the-bar-under-load.mjs`, output at `evidence/a11-the-bar-under-load.out.txt`. It measures the full
+draw and one frame of one step, at 844x390 and 393x852, on two states - the demo and a loaded four-nation board - because a
+single state would make "under load" a word rather than a condition. The numbers are in the report's third section, with the
+machine named and the range beside each median.
+
+`grep -rn "performance" agents/muse/ loop/tasks/T-025-the-resource-bar/evidence/` now returns this round's script, its output and
+the report. The criterion's last clause was met in round 4 and is met here: no line says the engine is sound, and the report's
+first section states the boundary - the UI passes the engine's numbers through, and if the engine's income is wrong the bar is
+wrong in the same way.

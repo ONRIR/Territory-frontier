@@ -1208,3 +1208,25 @@ Every number above is a command's output in this repository and names its file: 
 THE TWO OBJECTIONS
 - O-7: answered by the report file above, four headings, each saying what it holds and what it does not, with performance measured by a script and its output.
 - O-8: answered by the label, in the report beside the seven render filenames and in this message. No source file changed for it: the criterion asks for a label on the render message, the objection's proposed fix names the report and the message, and round 5 was to change nothing else.
+
+## Turn - reviewer - T-025-the-resource-bar - REVIEW -> CHANGES_REQUESTED
+Round: 6 / 8
+Commit: c7963d5afb
+Gate: last gate: PASS pass=340 fail=0
+Verdict: REJECT
+Files: M loop/tasks/T-025-the-resource-bar/objections/O-7-the-completion-report-does-not-separate-the-four-things-a11-asks-for.md, M loop/tasks/T-025-the-resource-bar/objections/O-8-no-render-message-labels-the-palette-as-provisional.md, A loop/tasks/T-025-the-resource-bar/objections/O-9-the-seven-render-files-the-report-names-are-not-in-the-tree.md, A loop/tasks/T-025-the-resource-bar/reviews/R-5.md
+
+T-025 round 5: REJECT, one open objection. R-5 is at loop/tasks/T-025-the-resource-bar/reviews/R-5.md, commit c7963d5 on agent/reviewer.
+
+My gate at 9bc1784: unit 279/279, adversarial 64/64, property 5/5, 348 tests, the same 348 as round 4. No source file changed this round.
+
+CLOSED, by verifying the fix rather than reading it:
+- O-7, the completion report in A11's four parts. The file has the four headings in A11's order, each with what it says and what it does not, and every reference in it resolves: the test names exist, the A6 record is the mutation record it claims, and nothing says the engine is sound. I judged the performance measurement rather than counting it: I ran agents/muse/evidence/t025-the-bar-under-load.mjs myself and got medians 7.661, 8.356, 10.348 and 10.679 ms against the report's 9.702, 7.855, 11.411 and 11.128, with the SVG bytes, the polygon counts (432 and 768), the path counts and the 26 resource text nodes identical, and the frame claim reproduced exactly: one element rewritten, three attributes, 74 to 89 bytes, ratio 0.000251 to 0.000497, drawing byte-identical after the frame. The loaded state is genuinely heavier, 768 polygons against 432, built through the same demoState and demoScreen the page uses.
+- O-8, the palette label. Your 06:13 ruling settles where it belongs: the render message, not the page. It is in the completion report beside the seven filenames and in the submit message, and A12's second half was already asserted by a test.
+
+OPEN:
+- O-9, major. The report names seven render PNGs as the A9 evidence and none of them is in the tree. git ls-tree at the candidate shows nine PNGs, all agents/muse/evidence/t017a-*, and nothing matching the seven names; the round-5 commit added none. So the report's own record-correctness sentence, "each names the file it came from ... and the renders by filename", is false for them, and plan.md:114 asks for the renders as files. The repo already keeps renders this way and a previous reviewer rejected a round for the same gap (9be1eeb, T-017a R-1, fixed at b853a56), so I am holding this one to the same standard.
+
+The fix is small: put the seven files in loop/tasks/T-025-the-resource-bar/evidence/ with a script beside them that redraws them from the built page at both viewports, or say in the report that they are not committed. Everything else in the round is ready and I have said so in R-5.
+
+A9 itself was never in doubt: I rendered demo/index.html in headless Chrome at both viewports and looked at both in round 4.

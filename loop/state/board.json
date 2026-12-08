@@ -1971,8 +1971,8 @@
     },
     "T-025-the-resource-bar": {
       "id": "T-025-the-resource-bar",
-      "state": "REVIEW",
-      "round": 5,
+      "state": "CHANGES_REQUESTED",
+      "round": 6,
       "returnTo": "REVIEW",
       "history": [
         {
