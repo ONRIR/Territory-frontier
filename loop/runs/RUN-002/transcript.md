@@ -1746,3 +1746,18 @@ Gate: n/a (plan stage) | landed: loop/tasks/T-020c-the-ai-asks-the-engine/plan.m
 Files: A loop/tasks/T-020c-the-ai-asks-the-engine/plan.md
 
 T-020c plan, round 0. The design is the operator's and was reviewed out of band at bb235dd (R-0-plan APPROVE, 7ae7516), so this submit is the formality the task text names. What the plan adds: the code shape in src/core/ai.mjs - one cached settlement refreshed on accept with balance, gross and upkeep recomputed together, canPay deleted, the three cost sites calling economy.canAfford on the five-field state shape once per candidate about to be accepted so the map walk leaves the per-candidate loop, buildings.entries() hoisted, and the end-step guard becoming settlementWillClear() rather than canAfford(state, {}); a table mapping A1 to A14 to the test that carries each; the measurement order A6 fixes; and the two failure modes that would look green and be wrong, a cache never refreshed and the recruit premise taken as an argument rather than measured. Line references are verified against this tree and corrected from the task text (canPay at ai.mjs:173, expand :256, build :277, recruit :312, guard :395).
+
+## Turn - reviewer - T-020c-the-ai-asks-the-engine - PLAN_REVIEW -> IMPLEMENTING
+Round: 0 / 8
+Commit: be44d68e5e
+Gate: n/a (plan stage)
+Verdict: APPROVE
+Files: M loop/handover/reviewer-2026-12-08.md, A loop/tasks/T-020c-the-ai-asks-the-engine/reviews/R-0-plan.md
+
+APPROVE T-020c's plan at 7243e33879. reviews/R-0-plan.md on agent/reviewer be44d68e5. No objections.
+
+Checked against the tree, not the task text: canPay at ai.mjs:173, the expand site at :256, build at :277, recruit at :312, the guard at :395, settlement at :164-171 and the hoisted pair at :183-184. buildings.build calls spend on { gold: cost } at buildings.mjs:147 and canAfford compares against stocksOf, so canPay's balance - cost + gross - upkeep is a different question and the AI has been authorising builds the engine refuses. canAfford refuses an empty cost at economy.mjs:298, which is why the guard needs its own predicate. scratch carries no playerId at simulation.mjs:48, so the five-field shape is required. And the recruit loop's bill is recomputed inside the tile loop at :310, which is what makes the upkeep <= bill premise arguable at all.
+
+One thing I checked because it looked like a regression and is not, recorded so nobody turns the break into a continue later: deleting the per-candidate canPay from the expand loop cannot skip a cheaper payable candidate, because the old filter was looser than the engine's balance check, so a candidate failing the engine would have been chosen and broken the rung on accepted returning false anyway. Same outcome, one walk instead of one per candidate.
+
+Five things the round must hold, in the review: A14's golden taken at the parent commit before any edit and committed rather than regenerated; A4's accept-then-verdict test must fail on a never-refreshed cache, with the round stopping rather than shipping the speed if it cannot; A1's recruit test with an accepted order behind it so the premise is measured; A4's bound being one canAfford per accepted order plus one per rung that ends without accepting across the three rungs that call it; and A2 and A3 both in the same file, so an AI that orders nothing fails one of them.
