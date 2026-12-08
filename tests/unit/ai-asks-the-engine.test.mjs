@@ -56,6 +56,7 @@ function ownedTilesOf(state, playerId = P1) {
   return state.ownership.ownedTiles(playerId).sort((a, b) => order.get(key(a.q, a.r)) - order.get(key(b.q, b.r)));
 }
 
+
 /** demoState, with p1 holding the cash the build rung needs. */
 function richState() {
   const state = demoState();
@@ -249,23 +250,40 @@ test('A13 a refused candidate leaves the state the caller owns byte-identical', 
   assert.equal(digest(refused), refusedBefore, 'the refused decision moved the state its caller owns');
 });
 
-test('A4 the recruit rung terminates, and its refusals stay inside the tiles it considers', () => {
-  // "Plus one per engine refusal" is only safe if the refusals inside a rung are bounded and the rung ends. This test
-  // is what makes it a bound rather than an open-ended loop with a green light on it: every candidate boundary the hook
-  // observes is counted, the calls are counted, and the decision is required to finish.
-  const { counts, engine } = counting();
-  const boundaries = [];
-  const wrapped = { ...engine, observe: (live) => { boundaries.push(1); } };
+test('A4 each rung asks the engine no more often than it visits a candidate, and the decision returns', () => {
+  // "Plus one per engine refusal inside a rung" is only a bound if the refusals are bounded and the rung ends. This
+  // counts the candidate boundaries each rung visits through the hook and the engine calls made while that rung was
+  // current, and requires the calls never to exceed the visits - so a rung that walks its candidates twice, or a
+  // refusal path that probes without a boundary, fails here. The doubled-loop mutation (for tile of [...targets,
+  // ...targets]) is the run that proves it, and it is in evidence/t020c-mutations.out.txt.
+  const visits = { expand: 0, build: 0, recruit: 0 };
+  const calls = { expand: 0, build: 0, recruit: 0 };
+  let current = null;
+  const engine = {
+    observe: (_live, rung) => { current = rung; visits[rung] += 1; },
+    canAfford: (state, cost) => { if (current) calls[current] += 1; return canAfford(state, cost); },
+    nationYield: (args) => nationYield(args),
+    nationUpkeep: (args) => nationUpkeep(args),
+  };
   const state = richState();
-  const orders = decide(state, P1, SEED, [], wrapped);
-  assert.ok(orders.length > 0, 'the AI decided nothing');
-  assert.ok(boundaries.length > 0, 'the hook observed no candidate boundary');
-  // One canAfford call per candidate boundary at most, and one boundary per call at least: the two counts move together.
-  assert.ok(counts.canAfford <= boundaries.length,
-    `${counts.canAfford} canAfford calls from ${boundaries.length} candidate boundaries`);
-  // The recruit rung's own pass bound: at most 64 passes over at most the target tiles it considers.
+  const orders = decide(state, P1, SEED, [], engine);
+
+  assert.ok(orders.length > 0, 'the AI decided nothing, so no rung ran');
+  // The rung's own structure bounds it: 64 passes over the target tiles it considers, computed here the way the AI
+  // computes them. A loop that walks its candidates twice visits twice as many, and that is what this number catches -
+  // the per-rung calls-vs-visits check below cannot, because a doubled loop doubles both sides.
+  // The rung's own structure: one visit per accepted placement, and at most one refused visit per pass, because a
+  // refusal breaks out of the tile loop and a pass only continues if something was placed. So the visits cannot exceed
+  // the recruits plus the 64 passes. A loop that walks its candidates twice breaks that: it visits twice per tile while
+  // the recruits it can make stay the same, which is the doubled-loop mutation in evidence/t020c-mutations.out.txt.
   const recruits = orders.filter((order) => order.type === 'recruit').length;
-  assert.ok(recruits <= 64 * ownedTilesOf(state).length, `${recruits} recruits from a rung bounded at 64 passes`);
+  assert.ok(visits.recruit <= recruits + 64,
+    `the recruit rung visited ${visits.recruit} candidates for ${recruits} recruits and at most 64 passes`);
+  for (const rung of ['expand', 'build', 'recruit']) {
+    assert.ok(visits[rung] > 0, `the ${rung} rung visited no candidate, so this proves nothing about it`);
+    assert.ok(calls[rung] <= visits[rung],
+      `the ${rung} rung asked the engine ${calls[rung]} times for ${visits[rung]} candidate boundaries`);
+  }
 });
 
 test('A1 the recruit rung refuses on the bill, with an accepted order behind it', () => {

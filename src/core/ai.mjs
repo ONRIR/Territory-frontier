@@ -272,7 +272,7 @@ export function decide(state, playerId, seed = 0, pending = [], deps = {
     // The engine answers for the tile about to be taken, once: the budget test above is the per-candidate filter,
     // and a no here ends the rung because the answer is about the budget, which is the same for every candidate.
     const chosenCost = expansionCost({ map: scratch.map, ownership: scratch.ownership, playerId, tile: chosen.tile });
-    deps.observe(scratch);
+    deps.observe(scratch, 'expand');
     if (!affordable({ gold: chosenCost })) break;
     if (!accepted({ type: 'expand', playerId, tile: at(chosen.tile.q, chosen.tile.r) })) break;
   }
@@ -286,7 +286,7 @@ export function decide(state, playerId, seed = 0, pending = [], deps = {
       .sort((a, b) => (a.cost - b.cost) || (a.building < b.building ? -1 : 1))[0];
     if (cheapest && Number.isFinite(cheapest.cost) && cheapest.cost <= spare()) {
       const entries = scratch.buildings.entries();
-      deps.observe(scratch);
+      deps.observe(scratch, 'build');
       const payable = affordable({ gold: cheapest.cost });
       for (const tile of ownedTiles()) {
         if (!payable) break;
@@ -328,7 +328,7 @@ export function decide(state, playerId, seed = 0, pending = [], deps = {
       if (scratch.ledger.balanceOf(playerId) < row.cost) break;
       // `bill` is recomputed here and only accepted orders move it, so `upkeep <= bill`, and with ARMY_MARGIN = 0.75
       // the two breaks above already imply `balance - cost + gross - upkeep - delta >= 0`. The engine still answers.
-      deps.observe(scratch);
+      deps.observe(scratch, 'recruit');
       if (!affordable({ gold: row.cost })) break;
       if (accepted({ type: 'recruit', playerId, tile: at(tile.q, tile.r), unit: raising, count: 1 })) placed = true;
     }
