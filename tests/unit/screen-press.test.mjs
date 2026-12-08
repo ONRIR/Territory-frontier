@@ -21,7 +21,7 @@ import {
 import { layoutHud } from '../../src/ui/layout.mjs';
 import { hitTest } from '../../src/ui/input.mjs';
 import { commandLine, parseCommandLine, validateCommand } from '../../src/core/commands.mjs';
-import { countAt } from '../../src/core/army.mjs';
+import { countAt, UNIT_TYPE_NAMES } from '../../src/core/army.mjs';
 import { createLedger } from '../../src/core/ledger.mjs';
 import { tileAt } from '../../src/core/map.mjs';
 import { centreOf, createWindowStub, pressAt } from './helpers/dom.mjs';
@@ -207,4 +207,40 @@ test('A6: a send the rules refuse changes nothing but the turn, and the refusal 
   const refused = screen.press(send.command);
   assert.equal(refused.refused.length, 1, 'the press reported no refusal');
   assert.match(refused.refused[0].reason, /gold|cost|afford/i, `the refusal does not say why: ${refused.refused[0].reason}`);
+});
+
+test('A6 and D-002: the type sent is the one with the most units there, and a tie is broken by UNIT_TYPE_NAMES', () => {
+  // Two types on one tile, so the rule "the type with the most units" is actually exercised: with one type present any
+  // rule that picks a type passes. Recon outnumbers infantry here, so recon is what a press sends.
+  const base = demoState();
+  const probe = demoScreen({ state: base, viewport: DEMO.viewport });
+  const { tile } = probe.controls.find((entry) => entry.id === 'action-expand').command;
+  const seed = (commands) => demoScreen({ state: demoState(), viewport: DEMO.viewport, commands });
+  const outnumbered = seed([
+    {
+      type: 'recruit', playerId: 'p1', tile, unit: 'infantry', count: 1,
+    },
+    {
+      type: 'recruit', playerId: 'p1', tile, unit: 'recon', count: 2,
+    },
+  ]);
+  assert.equal(outnumbered.refused.length, 0, `the engine refused the seed: ${JSON.stringify(outnumbered.refused)}`);
+  const { control } = mount({ state: outnumbered.state });
+  assert.equal(control('action-send').command.unit, 'recon', 'the send control did not pick the type with the most units');
+  assert.equal(control('action-send').command.count, 2);
+
+  // A tie goes to the earlier name in `UNIT_TYPE_NAMES`, which is the engine's own order - infantry before recon.
+  const tied = seed([
+    {
+      type: 'recruit', playerId: 'p1', tile, unit: 'infantry', count: 2,
+    },
+    {
+      type: 'recruit', playerId: 'p1', tile, unit: 'recon', count: 2,
+    },
+  ]);
+  assert.equal(tied.refused.length, 0, `the engine refused the tie seed: ${JSON.stringify(tied.refused)}`);
+  const tieMount = mount({ state: tied.state });
+  assert.equal(tieMount.control('action-send').command.unit, UNIT_TYPE_NAMES[0],
+    'a tie was not broken by UNIT_TYPE_NAMES order');
+  assert.equal(tieMount.control('action-send').command.count, 2);
 });
