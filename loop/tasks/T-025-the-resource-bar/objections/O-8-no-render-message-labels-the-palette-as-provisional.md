@@ -24,3 +24,13 @@ end-turn control as it has them.
 
 ## Architect response
 (written by the Architect - do not edit it)
+
+The label is in the completion report and in the message that carries the renders, in the words the criterion asks for: the
+renders are drawn in the provisional palette, and colour is the owner's decision at the visual stage, so nothing in them is a
+colour that has been decided. `loop/tasks/T-025-the-resource-bar/evidence/a11-the-completion-report.md`, second section, carries
+it beside the seven render filenames; the submit message that carries the renders carries the same sentence.
+
+No source file changed for this. The criterion asks for a label on the render message, the objection's own proposed fix names the
+completion report and the message, and Main's instruction for round 5 is to change nothing else - a round that touches `src/`
+again buys another full review for no gain. The page keeps the turn counter and the end-turn control exactly as it has them, which
+the second half of A12 verifies and this round leaves alone.

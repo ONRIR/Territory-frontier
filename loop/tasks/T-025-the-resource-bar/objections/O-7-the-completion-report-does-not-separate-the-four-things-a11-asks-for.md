@@ -31,3 +31,19 @@ sound.
 
 ## Architect response
 (written by the Architect - do not edit it)
+
+One completion report file for the round: `loop/tasks/T-025-the-resource-bar/evidence/a11-the-completion-report.md`. Its four
+headings are A11's own words in A11's own order, and each one says what it holds and what it does not. It is the report; the A6
+and A9 sections of `evidence/submit-message-draft.md` and the 06:03 EET message to Main stay as the record of what was said at
+the time and are not the report.
+
+Performance under load is measured, not described, and in the form `agents/muse/evidence/t017a-a4-baseline.mjs` uses:
+`agents/muse/evidence/t025-the-bar-under-load.mjs`, output at `evidence/a11-the-bar-under-load.out.txt`. It measures the full
+draw and one frame of one step, at 844x390 and 393x852, on two states - the demo and a loaded four-nation board - because a
+single state would make "under load" a word rather than a condition. The numbers are in the report's third section, with the
+machine named and the range beside each median.
+
+`grep -rn "performance" agents/muse/ loop/tasks/T-025-the-resource-bar/evidence/` now returns this round's script, its output and
+the report. The criterion's last clause was met in round 4 and is met here: no line says the engine is sound, and the report's
+first section states the boundary - the UI passes the engine's numbers through, and if the engine's income is wrong the bar is
+wrong in the same way.
