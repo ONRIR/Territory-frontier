@@ -18,8 +18,10 @@ Every box needs at least one test that would fail without the work.
 
 ## One switch, and nothing else moves
 
-- [ ] **A3** A single switch disables the wiring, and with it off the page draws exactly the bytes it draws today
-      at the same state and viewport - byte for byte.
+- [ ] **A3** A single switch disables the wiring. With it on and off the page draws the same bytes at the same state
+      and viewport, and the drawing differs from the one at this task's base commit only in the send control and in the
+      strip row it occupies - the strip's height, the rail's height, the rail's and the leaderboard's y and the map
+      frame - which the test asserts as an exact, named diff and fails on anything else.
 
 ## The press geometry is the drawn geometry
 
@@ -30,8 +32,9 @@ Every box needs at least one test that would fail without the work.
 
 - [ ] **A5** No colour, palette, panel, layout or control changes beyond the two the owner ruled in at 20:31 on
       2026-12-07: `PLAYER_COLORS` and the background are untouched, and the drawing at a given state differs from
-      today's only in what the interaction itself produces, in the send control (A6) and in the chips and
-      resources (A7).
+      today's only in what the interaction itself produces, in the send control (A6), in the chips and
+      resources (A7), and in the send control's row in the action strip and the space it takes from the rail and
+      the map frame.
 
 ## The send control, on the main screen
 

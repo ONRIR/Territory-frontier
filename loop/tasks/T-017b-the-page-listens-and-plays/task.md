@@ -41,7 +41,23 @@ Nothing in the engine needs to change for the page to be playable.
    uranium, research - are shown where the owner can read them. A display change only: no engine rule moves, and
    naval and air stay in T-022.
 
+## The amendment to A3 and A5, and why it was needed
+
+**Main amended A3 and A5 at 02:36 on 2026-12-08**, and the wording is the reviewer's own from
+`reviews/R-3-plan.md` and `objections/O-8`, used verbatim rather than paraphrased. Neither the architect nor the reviewer
+may edit this file, and both criteria are the requester's words, so the amendment is recorded here with its reason.
+
+**A3 was written before the send control's route was chosen.** It asked for a byte-for-byte match with the drawing at this
+task's base commit, which was true of the wiring change on its own and stopped being true the moment D-001 chose a taller
+strip: a taller strip is drawn from the same state and viewport as a different screen, and the difference is not the send
+control's own elements - the strip's height, the rail's height, the rail's and the leaderboard's y and the map frame all
+move. **The intent is preserved as a named diff rather than a byte-for-byte match that could never be true**: A3 now
+requires the same bytes with the switch on and off, and a diff against the base-commit golden that is exactly the send
+control's elements and those five named fields, failing on anything else. A5's permitted differences gain the same
+layout change, named the same way, for the same reason.
+
 ## Out of scope
+
 
 - **Any palette or colour change.** `PLAYER_COLORS`, `BACKGROUND` and the panels' colours are untouched. The owner
   has not asked for a palette change, his stated taste elsewhere is strong and dark, and colour is his decision.
