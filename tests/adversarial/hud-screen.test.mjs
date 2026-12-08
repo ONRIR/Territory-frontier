@@ -25,22 +25,33 @@ import { DEMO, demoWorld, demoScreen } from '../../src/ui/screen.mjs';
 const root = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 
 /**
- * The mockup's shares, typed from `task.md`, not imported from the code under test - with one entry
- * re-baselined to the criterion rather than to the mockup, twice. A5 as amended at A-093 (Main, 2026-12-08,
- * on the reviewer's O-8) permits the send control's row in the action strip, and D-001 pays for it with
- * 30 pixels of strip height in landscape: 60/390 = 0.1538 at 844x390, against the mockup's 0.077. T-025's
- * bar then needs a second chip row for the engine's nine resources: 90/390 = 0.2308, re-baselined at A-105
- * under Main's authority. The tolerance is unchanged at three points, and every other entry here is still
- * the mockup's own number: the rail is width-only and no other panel moves.
+ * The mockup's shares, typed from `task.md`, not imported from the code under test. Every entry here is the mockup's
+ * own number; the two the shipped composition no longer meets are in `SUPERSEDED` below, with what moved them and the
+ * round that authorised it. The tolerance is three points for every entry.
  */
 const MOCKUP = {
-  strip: [null, 0.2308],
+  strip: [null, 0.077],
   rail: [0.042, null],
   leaderboard: [0.118, 0.30],
   actionBar: [0.35, 0.086],
   minimap: [0.125, 0.136],
   card: [0.22, 0.25],
   toast: [0.20, 0.06],
+};
+
+/**
+ * The figures the shipped composition supersedes, kept beside the mockup's own rather than written over them: a mockup
+ * that quietly agrees with the build is the same wrong number in a different file. Both are panels paying for rows the
+ * mockup did not have, and both are named in the round they arrived in.
+ * - strip: D-001's send control's row (A-093, 0.1538) and then T-025's second chip row for the engine's nine resources
+ *   (A-105): 90/390 = 0.2308 at 844x390, against the mockup's 0.077.
+ * - card: T-025's army row, the 14 pixels Main ruled at 05:10 on 2026-12-08 (A-106): 112/390 = 0.2872, against the
+ *   mockup's 0.25.
+ * The tolerance is unchanged at three points for both, and the rail stays the mockup's own number: it is width-only.
+ */
+const SUPERSEDED = {
+  strip: [null, 0.2308],
+  card: [0.22, 0.2872],
 };
 
 const world = (playerCount, seed = 99) => {
@@ -62,7 +73,8 @@ test('A2 against the mockup\'s own numbers, and A5\'s amended strip share: every
   const { panels } = layoutHud({ viewport: { width: vw, height: vh } });
   const near = (actual, expected, what) => assert.ok(Math.abs(actual - expected) <= 0.03,
     `${what}: ${(actual * 100).toFixed(2)}% of the screen, the mockup has ${(expected * 100).toFixed(1)}%`);
-  for (const [name, [wShare, hShare]] of Object.entries(MOCKUP)) {
+  for (const [name, shares] of Object.entries(MOCKUP)) {
+    const [wShare, hShare] = SUPERSEDED[name] ?? shares;
     const panel = panels[name];
     assert.ok(panel, `there is no ${name} panel`);
     if (wShare !== null) near(panel.w / vw, wShare, `${name} width`);
