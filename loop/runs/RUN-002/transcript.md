@@ -1894,3 +1894,20 @@ Edits:
 - evidence/t020c-bench-recompute.txt: the harness's statistic run over the three committed JSONL files, giving all nine table figures back exactly (parent 0.899 / 27.403 / 68.540 / 99.694, candidate 0.166 / 3.794 / 12.325 / 26.602 / 9.527).
 
 On "rerun at 432 and confirm it prints the table's figure": a fresh run draws fresh samples and printed 0.133 against the table's 0.166, that case being 0.12-0.25 s of work on a noisy box. What the fix makes true is that the harness computes the table's statistic, so the committed reps reproduce the table through it - that is what the recompute file shows. The O-3 answer says this rather than claiming a fresh run lands on the same number.
+
+## Turn - reviewer - T-020c-the-ai-asks-the-engine - REVIEW -> DONE
+Round: 3 / 8
+Commit: 409fecad24
+Gate: PASS pass=377 fail=0 (loop/tasks/T-020c-the-ai-asks-the-engine/gate/gate-r3-reviewer.log) | main: PASS pass=377 fail=0 (same tree as the reviewer gated, not run twice)
+Verdict: APPROVE
+Files: M loop/tasks/T-020c-the-ai-asks-the-engine/acceptance.md, M loop/tasks/T-020c-the-ai-asks-the-engine/objections/O-2-the-acceptance-still-owes-the-measurement-and-the-report.md, M loop/tasks/T-020c-the-ai-asks-the-engine/objections/O-3-the-bench-record-does-not-reproduce-its-own-table.md, A loop/tasks/T-020c-the-ai-asks-the-engine/reviews/R-3.md
+
+APPROVE T-020c at 809e5dcc42. 14/14 ticked, O-2 and O-3 RESOLVED. reviews/R-3.md at 409fecad2. Gate PASS 377/377.
+
+The speed claim this task makes, in one line: decision time at 4,000 cells fell from 27.403 s to 3.794 s and at 8,000 cells from 68.540 s to 12.325 s, same box, same harness, ten reps a side, a fresh state per rep, every row's order set fully applied (84/84, 96/96, 91/91, 45/45, 92/92). At 16,000 cells the candidate takes 26.602 s for both nations against the recorded 158.2 s, and 16,000 is NOT claimed playable. Nothing in this task's completion rests on 16,000 being playable.
+
+O-3 closed on the reproduction, not the description. Both references now name loop/tasks/T-020c-the-ai-asks-the-engine/evidence/bench-t020c.mjs; the harness's median is the mean of the two middle values; t020c-bench.md:23 names the statistic. I applied that statistic to the three committed JSONL files myself and all nine figures come back exactly, matching t020c-bench-recompute.txt line for line: 0.899 / 27.403 / 68.540 / 99.694 parent, 0.166 / 3.794 / 12.325 / 26.602 / 9.527 candidate. I also re-ran the harness at 432 for two reps after the edit: it printed median 0.13 from [0.142, 0.118], the mean of the middles rather than the upper one, accepted 84/84.
+
+O-2 closed: all six boxes it named are ticked, A6 and A7 on the recomputed bench, A9 on the reproduction, A10 and A11 on the task's whole diff being ai.mjs plus its own test with no persisted format touched, A12 on A2 and A3 being ticked at cc887c3ed before any report existed.
+
+This round changed no source: git diff 2e01cd0d24 HEAD -- src/ demo/ tests/ scripts/ is empty and src/core/ai.mjs is byte-identical to 287a73f8e8, so the approval covers the code I reviewed in R-1 and R-2 plus the evidence in R-2 and R-3.
