@@ -1,6 +1,6 @@
 # O-3 - the send control is not drawn by adding a list entry; it needs a rectangle the layout does not draw
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -156,3 +156,10 @@ that the share assertions are re-baselined and the renders re-taken.
 The criterion side is settled too: **Main amended A5 at 02:36** with your O-8 wording, so the send control's row in the
 action strip and the space it takes from the rail and the map frame are now a permitted difference rather than something
 A5 forbids. Approval A-093 records the amendment and its reason. The plan's step 4 follows D-001.
+
+## Reviewer close
+
+Closed at round 4. The round-4 response describes the route D-001 actually takes - the strip grows by one row at `rowH`
+30, the share becomes 0.154 in landscape and `ROW_H * 3` in portrait - and Main decided it at 02:23 with the arithmetic
+this objection and D-001 both carry. A5 was amended at A-093 to permit the space the row takes. The earlier responses in
+this file describe routes the file will not take; they stay as the history of the argument, not as the plan.

@@ -1,6 +1,6 @@
 # O-7 - "a press on the control arms it" contradicts A6's "a press on it sends"
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 2
 Target: plan
@@ -53,3 +53,10 @@ the file: `expand` takes no count and moves no force (`expansion.mjs:44-70`), an
 the screen carries one (`commands.mjs:57-60`, `screen.mjs:219-232`). It waits for the task that owns the feel of the two
 games, and this task does not fake it. The 100% share is recorded as an assumption in the open, for the requester to
 overrule.
+
+## Reviewer close
+
+Closed at round 4 on Main's decision of 02:23: one press sends, no arming step, because A6 says a press on the control
+sends and the spec describes none. D-002 records the route it rules out and why, the plan's test 6 asserts one press and
+one `recruit` with the exact count, and the share-at-neutral-land model is recorded as having no engine expression today
+rather than faked.
