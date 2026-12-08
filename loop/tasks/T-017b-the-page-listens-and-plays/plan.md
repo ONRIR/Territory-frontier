@@ -184,3 +184,47 @@ after this review round settles, with its message naming that authorisation.
   the page test presses at a control's centre computed from the same `controls` the drawing produced.
 - **A second source of truth appearing in the page** - the page holds no geometry, no command table and no count: it
   holds the last `controls` and the last `state` and nothing else.
+
+## Round 5 - the fix O-10 asks for
+
+Main's decision on the round-4 escalation was CHANGES_REQUESTED on O-10 only, and this is the plan for it: nothing in
+this task's earlier rounds is reopened, A2/A6/A7 are out of scope except where O-10 touches the refusal assertions, and
+A7 stays T-025's.
+
+**What is built.** A press the rules refuse has to say why on the page. The step already returns the refusal
+(`demoScreen(...).refused`, `outcomes[].ok === false` with a `reason`), and the page already paints what the step
+returns; what was missing was a surface. The plan uses the one the layout keeps for news:
+
+1. `buildSnapshot` takes a `notice` and, when present, writes it into the toast's two text slots in place of `TURN n`
+   and `n NATIONS IN PLAY`. Same box, same sizes, nothing moved.
+2. `drawState` passes a `notice` through to the snapshot.
+3. `demoScreen` turns the step's first refusal into `{ title: 'REFUSED', detail: reason }`. No command, no refusal, no
+   notice: the initial drawing is byte-identical, which is why A3's golden and its named diff are untouched.
+4. `viewport.mjs`'s `press` needs no behaviour change - it already sends the command through `demoScreen` and paints
+   the result - and its comment now says the outcomes it returns are drawn too.
+
+**What each test would fail on.**
+
+- A2's refused build, through a dispatched `pointerdown` on `build-city` at 844x390 with a ledger holding nothing: the
+  toast band's lines must contain `REFUSED` and must contain the engine's own reason, taken from `demoScreen` on a
+  second state built the same way (`step` advances in place, so one state cannot be both pressed and probed). It fails
+  if the refusal is not drawn, if the drawn reason is a string the page invented, or if the press does not reach the
+  listener.
+- A6's refused send, the same way: two infantry on the tile, a ledger that holds nothing, the send control's own
+  command, the drawn reason.
+- The notice is transient: after the refusal, a press on the turn control puts `TURN n` back in the band. It fails if a
+  refusal sticks to the page's only news surface.
+- `tests/unit/screen-build.test.mjs`'s reading of A1 changes on purpose, and this is the one assertion the round
+  rewrites: T-016's O-13 asserted "a refused command moves nothing but the turn", which O-10 makes untrue. It now names
+  the diff the way A3's golden does - outside the toast band, with the printed turns blanked, the drawing before and
+  after a refused press is byte-identical; the toast band is the only other difference and carries `REFUSED` and the
+  engine's reason; the count of printed turns drops by exactly one, the toast's own.
+
+**What proves the tests have teeth.** Two mutations, run at this round's tip and recorded in
+`agents/muse/evidence/t017b-o10-mutations.out.txt`: the `pointerdown` listener removed from `src/ui/input.mjs` turns
+eight of the eleven press tests red; the panel palette hex changed from `#101a22` to `#ff00ff` turns the A3 golden test
+red. The record states that `tests/unit/palette.test.mjs` stays green under the palette mutation, because that file
+checks that colours come from one place rather than pinning their values.
+
+**What must not move.** A3's golden: 170671 bytes, fnv `c2cda733749c2b83`, the base-geometry drawing identical to it,
+the toast group identical, and the shipped drawing still differing only in the strip, the rail and the leaderboard.
