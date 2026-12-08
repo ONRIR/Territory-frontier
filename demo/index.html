@@ -297,6 +297,9 @@ function createLedger(initialBalances = {}) {
 function createOwnership() {
   const owners = new Map(); // tile key -> player id
   const starts = new Map(); // player id -> tile key
+  // Bumped on every change to `owners`, so a reader that caches a derived view of this ownership (T-018's pockets)
+  // can tell a stale answer from a current one instead of walking the board again on every question.
+  let version = 0;
 
   function ownerOf(tile) {
     return owners.get(key(tile.q, tile.r)) ?? null;
@@ -332,6 +335,7 @@ function createOwnership() {
     }
     if (owners.has(k)) return { ok: false, reason: `tile ${k} already has an owner` };
     owners.set(k, playerId);
+    version += 1;
     return { ok: true };
   }
 
@@ -346,6 +350,7 @@ function createOwnership() {
     if (actual === toPlayerId) return { ok: true, noop: true, reason: `${toPlayerId} already owns ${k}` };
     if (actual !== fromPlayerId) return { ok: false, reason: `${fromPlayerId} does not own ${k}` };
     owners.set(k, toPlayerId);
+    version += 1;
     return { ok: true, noop: false };
   }
 
@@ -394,6 +399,7 @@ function createOwnership() {
     ownerOf, countFor, counts, ownedTiles, claim, transfer,
     setStart, startOf, entries, startEntries,
     totalOwned: () => owners.size,
+    version: () => version,
   };
 }
 
@@ -674,6 +680,7 @@ function resolveFight({ map, ownership, buildings, units, attackerId, defenderId
 
 
 
+
 /** D-001's table. Cost, attack, defence, speed (hexes a step), range (hexes), supply draw, gold upkeep. */
 const UNIT_TYPES = Object.freeze({
   infantry: Object.freeze({ cost: 25, attack: 6, defence: 8, speed: 1, range: 1, supply: 1, upkeep: 1 }),
@@ -767,7 +774,7 @@ const refuse = (reason) => ({ ok: false, reason });
  * does not own, the tile's population as a ceiling, and then the cost through the economy's
  * all-or-nothing spend. Nothing is written before the last check passes.
  */
-function recruit(state, command) {
+function recruit(state, command, pockets = null) {
   const { playerId, tile, count } = command;
   const type = command.unit;
   const row = unitType(type);
@@ -778,6 +785,13 @@ function recruit(state, command) {
   if (land.terrain === 'water') return refuse(`tile ${key(tile.q, tile.r)} is water; land units need land`);
   if (state.ownership.ownerOf(tile) !== playerId) {
     return refuse(`${playerId} does not own ${key(tile.q, tile.r)}, so it cannot recruit there`);
+  }
+  // T-018 (D-001): a tile cut off from its nation's home is a pocket, and no recruit goes into one. The rule lives here so the
+  // refusal is the engine's own and the AI's legality-by-construction keeps working: a refused recruit is a command the AI
+  // will not issue once it asks the engine.
+  const pocketSet = pockets ?? pocketTiles({ map: state.map, ownership: state.ownership, playerId });
+  if (pocketSet.has(key(tile.q, tile.r))) {
+    return refuse(`${key(tile.q, tile.r)} is cut off from ${playerId}'s home; no recruit can reach it`);
   }
   if (land.population < count) {
     return refuse(`${key(tile.q, tile.r)} holds ${land.population} people, cannot raise ${count} recruits`);
@@ -1692,6 +1706,7 @@ function parseCommandLine(line) {
 
 
 
+
 /** The tax level every nation starts at, until a later command changes it (D-001). */
 const DEFAULT_TAX = 'medium';
 
@@ -1783,13 +1798,12 @@ function applyCommand(state, command, settled) {
  * One step (A1, A2, D-003, D-004). Mutates `state` in place and returns that same object with the
  * outcome of every command, in order; the tick advances by exactly one whatever happened.
  */
-function step({ state, commands = [] }) {
+function step({ state, commands = [], attrition: attritionEnabled = true }) {
   if (!state || typeof state !== 'object') throw new Error('step needs a state');
   if (!Array.isArray(commands)) throw new Error('step needs an array of commands');
   const players = Object.keys(state.taxLevels ?? {});
   const settled = new Set();
   const outcomes = [];
-
   commands.forEach((command, index) => {
     const checked = validateCommand(command, { players });
     if (!checked.ok) {
@@ -1802,8 +1816,19 @@ function step({ state, commands = [] }) {
     outcomes.push({ index, playerId: command.playerId, ...applied, type: command.type });
   });
 
+  // T-018 (D-001, as revised): a force with no friendly path home loses a man a step. One call site, after the commands and
+  // before the tick, so every rule that moves a unit sees the attrition of the step it was ordered in.
+  // `attrition: false` is for the AI's own probes: a probe asks what one order does, not what a whole step does, and a
+  // probe that ran the per-step attrition would strip a man from every pocket tile on every candidate it considered,
+  // draining the force it was reasoning about and making orders it had just proved legal illegal a probe later.
+  const attrition = [];
+  for (const playerId of attritionEnabled ? players : []) {
+    const lost = attritionFor({ map: state.map, ownership: state.ownership, playerId, units: state.units });
+    if (lost.lost > 0) attrition.push({ playerId, ...lost });
+  }
+
   state.tick += 1;
-  return { state, outcomes, tick: state.tick };
+  return { state, outcomes, tick: state.tick, attrition };
 }
 
 /**
