@@ -2040,6 +2040,14 @@
           "state": "PLAN_REVIEW",
           "round": 1,
           "branchHead": "7ddc013e7b275edb3b02cf55362f2555fb842e2f"
+        },
+        {
+          "at": "2026-12-08T02:50:32.941Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 2,
+          "state": "CHANGES_REQUESTED",
+          "branchHead": "4bf4f1bb6f3b3f77966f79d89209aa1a5a672b05"
         }
       ],
       "candidate": "f621edd3f469275e33eb8466134fa3e08b15dd8e",
