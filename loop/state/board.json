@@ -1313,9 +1313,9 @@
     "T-018-churn-and-stalemate": {
       "id": "T-018-churn-and-stalemate",
       "state": "PLAN_REVIEW",
-      "round": 0,
-      "returnTo": null,
-      "candidate": "934a1334f45229ff95d0a3bf3a872b68116498ee",
+      "round": 1,
+      "returnTo": "PLAN_REVIEW",
+      "candidate": "48c63be7b6c7c52cc55c9745724d2a253b269e3a",
       "gate": null,
       "history": [
         {
@@ -1337,8 +1337,41 @@
           "round": 0,
           "state": "PLAN_REVIEW",
           "branchHead": "934a1334f45229ff95d0a3bf3a872b68116498ee"
+        },
+        {
+          "at": "2026-12-08T05:29:33.546Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 0,
+          "branchHead": "94d6db106a448ebdc9d4159dc477e388ef0f38ba"
+        },
+        {
+          "at": "2026-12-08T05:32:32.027Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 1,
+          "state": "CHANGES_REQUESTED",
+          "branchHead": "39bd15b59e323d7579bc3a1c90b82289177a4b7e"
+        },
+        {
+          "at": "2026-12-08T05:32:58.225Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "CHANGES_REQUESTED",
+          "round": 1,
+          "branchHead": "ba8b9bddfbc75a8fb834b87e8bad0b9ae0f95151"
+        },
+        {
+          "at": "2026-12-08T05:38:11.030Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 1,
+          "state": "PLAN_REVIEW",
+          "branchHead": "48c63be7b6c7c52cc55c9745724d2a253b269e3a"
         }
-      ]
+      ],
+      "reviewBase": null
     },
     "T-019-a-state-that-can-show-a-divergence": {
       "id": "T-019-a-state-that-can-show-a-divergence",

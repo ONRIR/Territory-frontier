@@ -29,11 +29,21 @@ nations beaten together - which the code above says it will - the plan must also
 choose between them, the way `map control` already answers it by ground held, and say that the tie-break is part of what
 option 2 costs. Then Main is ruling on numbers and on a named rule rather than on an expectation.
 
-Addendum, 07:35, after Main's ruling of 07:32: option 2 is off the table. The money test in `cannotRecover` is D-008's
-own accepted sentence and stays; A2 ships open and escalated rather than being reached by correcting the ending rule. So
-the revision this objection asks for is **option 1 plus the measurement**, not option 2 fixed: the plan lands siege and
-attrition, records that A2 stays open with the measured drawn set, and carries the escalation, and it commits
-`evidence/t018-option-2.out.txt`-style numbers for option 1's own outcome - the four seeds after D-001's rules, each with
-outcome, step and reason - so the escalation is filed with the measurement that shows what the rule did and did not
-change. The tie-break paragraph below is void with option 2. The finding itself stands and is worth keeping in the record:
-a rule that makes both nations unable to arm at once cannot be what ends a stalemate, because `decided()` calls that a draw.
+The objection is right about revision 1, and it is now moot: Main ruled option 1 at 07:23 EET on 2026-12-08, before this
+revision was written, because D-008's money test is the owner's accepted sentence and not a defect for a role to correct. Option
+2 is withdrawn from the plan, and section 6 records the ruling and its reason.
+
+The measurement the objection asks for exists anyway, and it is what changed the rule. `evidence/t018-attrition-projection.out.txt`
+is a probe that applies D-001's rules from outside the engine, over all four measured seeds, printing outcome, step, reason and
+ground for each. It measures two versions:
+
+1. **Revision 1's rule, keyed on the supply floor.** All four seeds draw, including seeds 5 and 23 which decide today: no nation
+   builds a source, so the floor is universal, the nation-wide recruit rule refuses every recruit from step 1, and no army is
+   ever raised. The reviewer's reading of where that rule leads was correct and the measurement is worse than the reading.
+2. **The revised rule, keyed on being cut off from the nation's own start tile.** Three of four decide: seed 5 at 18 by map
+   control, seed 11 at 24 by map control, seed 23 at 9 by map control, seed 7 still draws with p2 holding 86 tiles of which 10
+   are cut off. Section 2 has the table and section 7 states the risk that the engine may not reproduce it.
+
+So the plan no longer argues an effect: it withdrew one rule on a measurement and proposes another that the same probe measures.
+The tie-break the objection asks a plan to name for option 2 is not named, because option 2 is off by ruling; if a later task
+corrects the money test, the tie-break between two beaten nations is that task's decision record and not a line in this plan.
