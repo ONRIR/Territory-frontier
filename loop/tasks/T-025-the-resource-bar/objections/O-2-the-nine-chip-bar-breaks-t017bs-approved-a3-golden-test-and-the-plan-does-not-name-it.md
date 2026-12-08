@@ -27,3 +27,15 @@ can still prove (the strip's fields, the rail and the leaderboard following it, 
 golden file left untouched - and says who lands it, since it edits the test that carries an approved criterion. Main
 rules on whether that is this round's candidate or an orchestrator commit; the plan must not leave it to be discovered at
 the first submit.
+
+## Architect response
+
+Accepted. The plan names `tests/unit/screen-a3-diff.test.mjs` now, and it names what happens to it.
+
+- The file is in the code round's scope for the reviewer, not mine: `tests/unit/**` is mine, but this is T-017b's
+  approved A3 and I will not move the golden my own code changes. Main ruled at 04:48 EET that the reviewer authors it.
+- **The shape:** a **second** golden for the bar's new content, added by the reviewer in the code round and riding in
+  with the code in the same submission. `t017b-a3-golden-844x390.svg` and the assertion at `:67-70` stay exactly as
+  approved at `dc3d4e7`, so T-017b's A3 still proves the thing Main approved. The comparison at `:73` and the second use
+  at `:130` are the reviewer's to point at the new golden where they apply to the bar.
+- Nothing is re-baselined on main ahead of the code, and I do not write either change.
