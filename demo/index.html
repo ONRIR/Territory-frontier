@@ -3127,15 +3127,51 @@ function formatDelta(value) {
 
 
 
-/** The six resources the strip carries, in the order it draws them (A4). */
-const CHIP_RESOURCES = Object.freeze([
-  Object.freeze({ id: 'population', label: 'POPULATION' }),
-  Object.freeze({ id: 'money', label: 'MONEY' }),
-  Object.freeze({ id: 'power', label: 'POWER' }),
-  Object.freeze({ id: 'tanks', label: 'TANKS' }),
-  Object.freeze({ id: 'ships', label: 'SHIPS' }),
-  Object.freeze({ id: 'planes', label: 'PLANES' }),
-]);
+/**
+ * The bar's rows: the engine's nine, in the engine's order, each with the label and the glyph the strip draws (T-025
+ * A1, A-103).
+ *
+ * This is the one table. The ids are `RESOURCES` rather than a list written here, so a resource added to the engine
+ * appears in the bar; the label and the glyph travel **on the row**, which is what lets the shipped bar and the six-chip
+ * fixture that reproduces T-017b's golden draw through the same code path while this table holds only the engine's nine
+ * ids. Nothing under `src/ui/` may name a resource that is not in `RESOURCES` (A2), and no lookup by id survives anywhere
+ * in the strip: the drawing reads `row.glyph`.
+ */
+/** The label each engine resource draws (A1). */
+const RESOURCE_LABELS = Object.freeze({
+  population: 'POPULATION',
+  gold: 'GOLD',
+  food: 'FOOD',
+  iron: 'IRON',
+  minerals: 'MINERALS',
+  oil: 'OIL',
+  energy: 'ENERGY',
+  uranium: 'URANIUM',
+  research: 'RESEARCH',
+});
+
+/**
+ * The glyph each row carries (A1, O-3). `coin` and `bolt` are the two `GLYPHS` already holds; the other seven are path
+ * shapes this task adds to it. A1 asserts each name resolves in `GLYPHS`, so a name that is not drawn is a red test
+ * rather than a throw at first paint.
+ */
+const RESOURCE_GLYPHS = Object.freeze({
+  population: 'people',
+  gold: 'coin',
+  food: 'grain',
+  iron: 'ingot',
+  minerals: 'crystal',
+  oil: 'drum',
+  energy: 'bolt',
+  uranium: 'atom',
+  research: 'flask',
+});
+
+const RESOURCE_ROWS = Object.freeze(RESOURCES.map((id) => Object.freeze({
+  id,
+  label: RESOURCE_LABELS[id],
+  glyph: RESOURCE_GLYPHS[id],
+})));
 
 /** D-009: a fixed table, so a name is the same on every call. Unknown ids fall back to the id. */
 const NATION_NAMES = Object.freeze({
@@ -3197,15 +3233,6 @@ function tileOf(map, tile) {
   return map.tiles.get(key(tile.q, tile.r));
 }
 
-/** An owned tile touches water when any on-grid neighbour is water (D-004, the ships row). */
-function touchesWater(map, tile) {
-  for (const n of neighborsOnGrid(tile.q, tile.r, map.width, map.height)) {
-    const other = map.tiles.get(key(n.q, n.r));
-    if (other && other.terrain === 'water') return true;
-  }
-  return false;
-}
-
 /**
  * The six resources, one row each: what it is, how its value is derived, how its per-turn delta
  * is derived. Every row reads only `tile.population`, `tile.resource`, `tile.terrain` and the
@@ -3215,45 +3242,48 @@ function totalsFor({ map, ownership, playerId }) {
   const owned = ownership.ownedTiles(playerId).map((t) => tileOf(map, t)).filter(Boolean);
   let population = 0;
   let resource = 0;
-  let mountains = 0;
-  let mountainResource = 0;
-  let power = 0;
-  let ships = 0;
   for (const tile of owned) {
     population += tile.population;
     resource += tile.resource;
-    if (tile.terrain === 'mountains') {
-      mountains += 1;
-      mountainResource += tile.resource;
-    }
-    if (tile.terrain === 'mountains' || tile.terrain === 'forest') power += 1;
-    if (touchesWater(map, tile)) ships += 1;
   }
-  return { tiles: owned.length, population, resource, mountains, mountainResource, power, ships };
+  return { tiles: owned.length, population, resource };
 }
 
-const floor = Math.floor;
-
 /**
- * The six chips' numbers. Value and delta per row of the table in D-004, except the money chip: T-014's D-005
- * makes it the treasury, so its value is the ledger's balance and its delta is the gold the economy nets each
- * step - not the tiles' production estimate, which ignores upkeep, buildings and the tax level (O-9).
+ * The bar's numbers (T-025 A3, A4). Every value is `stocksOf` - population from `nationPopulation`, gold from the
+ * ledger, the other seven from the treasury - and every delta is the acceptance table's own expression, called:
+ *
+ * - population is the one stock, so it carries no delta at all;
+ * - gold is `nationIncome(...).income.gold`, which is already net of upkeep;
+ * - food is `nationIncome(...).income.food` while the engine charges food upkeep and `nationYield(...).yield.food` when
+ *   it stops, decided by `Object.hasOwn(UPKEEP, 'food')` at the call site rather than by a copy of the answer;
+ * - the other six are `nationYield(...).yield[id]`.
+ *
+ * There is no arithmetic in this file that the engine does not already do. The old table invented three deltas (a floor
+ * of a population, a count of mountain tiles, a count of coastal tiles) and drew four resources the engine does not have;
+ * that is what this replaces.
  */
-function resourcesFor(totals, { gold = 0, goldDelta = 0 } = {}) {
-  const byId = {
-    population: { value: totals.population, delta: floor(totals.population / 20) },
-    money: { value: gold, delta: goldDelta },
-    power: { value: totals.power, delta: totals.mountains },
-    tanks: { value: floor(totals.population / 2500), delta: floor(totals.population / 20000) },
-    ships: { value: totals.ships, delta: totals.ships },
-    planes: { value: floor(totals.mountainResource / 2), delta: floor(totals.mountains / 2) },
-  };
-  return CHIP_RESOURCES.map((resource) => ({
-    id: resource.id,
-    label: resource.label,
-    value: byId[resource.id].value,
-    delta: byId[resource.id].delta,
-  }));
+function resourceRowsFor({
+  map, ownership, ledger, treasury, playerId, taxLevel, buildings, units,
+}) {
+  const stocks = stocksOf({ map, ownership, ledger, treasury, playerId });
+  const income = nationIncome({ map, ownership, playerId, taxLevel, buildings, units });
+  const produced = nationYield({ map, ownership, playerId, taxLevel, buildings });
+  const foodIsCharged = Object.hasOwn(UPKEEP, 'food');
+  return RESOURCE_ROWS.map((row) => {
+    let delta = null;
+    if (RESOURCE_TABLE[row.id].stock !== true) {
+      if (row.id === 'gold') delta = income.ok ? income.income.gold : 0;
+      else if (row.id === 'food') {
+        delta = foodIsCharged
+          ? (income.ok ? income.income.food : 0)
+          : (produced.ok ? produced.yield.food : 0);
+      } else delta = produced.ok ? produced.yield[row.id] : 0;
+    }
+    return {
+      id: row.id, label: row.label, glyph: row.glyph, value: stocks[row.id], delta,
+    };
+  });
 }
 
 /**
@@ -3273,6 +3303,19 @@ function selectedFor({ map, ownership, playerId, playerIds, totals, ledger, buil
     population: totals.population,
     incomePerTurn: goldIncome,
     army: recordsOf(units, playerId).reduce((sum, record) => sum + record.count, 0),
+    // T-025's A8: the army's own bill, from `armyUpkeep`, and the count per unit type on the selected tile from
+    // `countAt`. `nationUpkeep` returns one combined number with no split, which is exactly why the card cannot
+    // show the army's share of it from there.
+    armyUpkeep: armyUpkeep(units, playerId),
+    armyHere: UNIT_TYPE_NAMES.map((type) => ({ type, count: tile ? countAt(units, playerId, tile, type) : 0 })),
+    // T-025's A8: the nation's army by type, from `recordsOf` - the same records the total above sums, split by type, so
+    // the card cannot print a total its own breakdown contradicts. `armyHere` above is the same question asked of the
+    // selected tile; the card draws the nation's own army, because a card that shows zeroes whenever no tile is
+    // selected is a card that reports nothing.
+    armyByType: UNIT_TYPE_NAMES.map((type) => ({
+      type,
+      count: recordsOf(units, playerId).filter((record) => record.type === type).reduce((sum, record) => sum + record.count, 0),
+    })),
     upkeep: goldUpkeep,
     treasury: ledger.balanceOf(playerId),
     // T-014's A1: the card names the building standing on the selected tile, when there is one, so a build
@@ -3300,6 +3343,7 @@ function buildSnapshot({
       ownership: state.ownership,
       turn: state.tick,
       ledger: state.ledger,
+      treasury: state.treasury ?? createTreasury(),
       buildings: state.buildings,
       units: state.units ?? [],
       taxLevels: state.taxLevels ?? {},
@@ -3320,6 +3364,7 @@ function buildSnapshot({
   }
 
   const ledger = view ? view.ledger : createLedger(Object.fromEntries(playerIds.map((id) => [id, 0])));
+  const treasury = view && view.treasury ? view.treasury : createTreasury();
   const buildings = view ? view.buildings : createBuildings();
   const units = view ? view.units : [];
   const taxLevels = view ? view.taxLevels : {};
@@ -3327,7 +3372,6 @@ function buildSnapshot({
 
   const totals = new Map(playerIds.map((id) => [id, totalsFor({ map: map_, ownership: ownership_, playerId: id })]));
   const selectedTotals = totals.get(chosen);
-  const selectedIncome = nationIncome({ map: map_, ownership: ownership_, playerId: chosen, taxLevel: taxOf(chosen), buildings, units });
 
   const ranked = playerIds
     .map((id) => ({
@@ -3342,13 +3386,18 @@ function buildSnapshot({
 
   return {
     turn: turn_,
-    resources: resourcesFor(selectedTotals, {
-      gold: ledger.balanceOf(chosen),
-      // T-014's D-005 as O-12 corrected it: when a step ran, the chip's delta is the movement the ledger
-      // actually made - balance after less balance before - and never the settlement's reported net, which
-      // was one upkeep short until T-015 removed the second debit. T-015's O-7 is still open on the one
-      // place the two can differ. With no step to measure, the nation's net income stands in.
-      goldDelta: goldDelta === null ? (selectedIncome.ok ? selectedIncome.income.gold : 0) : goldDelta,
+    // T-025's A3: every row is the acceptance table's expression, called. `goldDelta` is still accepted because
+    // `screen.mjs` passes the ledger movement a step actually made, and the card's INCOME/TURN row reads the same
+    // income; the bar itself takes the engine's own net, which is the number the table names.
+    resources: resourceRowsFor({
+      map: map_,
+      ownership: ownership_,
+      ledger,
+      treasury,
+      playerId: chosen,
+      taxLevel: taxOf(chosen),
+      buildings,
+      units,
     }),
     nations: ranked,
     selected: selectedFor({
@@ -3414,6 +3463,8 @@ function buildSnapshot({
 
 
 
+
+
 const PAD = 6;
 const GAP = 6;
 const MIN_TYPE = 8;
@@ -3466,6 +3517,16 @@ const LEADERBOARD = Object.freeze({ pad: 4, title: 12, gap: 2, row: 27, maxRows:
  */
 const CONTENT_MINIMUMS = Object.freeze({ toast: 6 + 12 + 2 + 14 + 6 });
 
+/**
+ * The card's army row (T-025's A8, Main's ruling of 05:10 on 2026-12-08): the card grows by exactly this much so it can
+ * carry the army's own gold and the count per unit type, and the rail - which is derived from the card's top edge -
+ * gives up exactly the same 14 pixels. The map frame does not move: in landscape the camera is fitted to the whole
+ * viewport and the panels are drawn over it, so the card's height never reaches the frame. Both numbers are asserted in
+ * `tests/unit/hud-layout.test.mjs`, and the map frame is asserted byte-identical, so this cannot drift into "the frame
+ * may change".
+ */
+const CARD_ARMY_ROW = 14;
+
 /** One strip row: 30 pixels is 7.7% of 390, and two rows are what portrait gives the strip. */
 const ROW_H = 30;
 
@@ -3484,8 +3545,10 @@ const ROW_H = 30;
  */
 const STRIP = Object.freeze({
   rowH: ROW_H,
-  landscape: Object.freeze({ share: 0.154, rows: 2 }),
-  portrait: Object.freeze({ rows: 3 }),
+  // T-025: the bar carries nine rows, so the strip gains a second chip row - 90 pixels at 844x390, 90/390 = 0.2308,
+  // and four rows at 393x852, 120/852 = 0.1408. The send control keeps the last row it owns at both viewports.
+  landscape: Object.freeze({ share: 0.2308, rows: 3 }),
+  portrait: Object.freeze({ rows: 4 }),
   base: Object.freeze({
     rowH: ROW_H,
     landscape: Object.freeze({ share: 0.077, rows: 1 }),
@@ -3534,7 +3597,10 @@ function landscapePanels(vw, vh, geometry = STRIP) {
   const miniW = px(SHARES.minimap[0] * vw);
   const miniH = px(SHARES.minimap[1] * vh);
   const cardW = px(SHARES.card[0] * vw);
-  const cardH = px(SHARES.card[1] * vh);
+  // T-025 A8: the army row's 14 pixels are on top of the share, and the rail below pays them (its height is
+  // `card.y - GAP - (stripH + GAP)`). The base geometry is the base commit's drawing, so it keeps the card it had: A3's
+  // golden is compared byte for byte against it, and a row that never existed at that commit cannot appear in it.
+  const cardH = px(SHARES.card[1] * vh) + (geometry === STRIP.base ? 0 : CARD_ARMY_ROW);
   const toastW = px(SHARES.toast[0] * vw);
   const toastH = px(SHARES.toast[1] * vh);
 
@@ -3644,7 +3710,7 @@ function portraitPanels(vw, vh, geometry = STRIP) {
   const miniW = Math.max(px(SHARES.minimap[0] * vw), MINIMUMS.minimap[0]);
   const miniH = Math.max(px(SHARES.minimap[1] * vh), MINIMUMS.minimap[1]);
   const cardW = Math.max(px(SHARES.card[0] * vw), MINIMUMS.card[0]);
-  const cardH = Math.max(px(SHARES.card[1] * vh), MINIMUMS.card[1]);
+  const cardH = Math.max(px(SHARES.card[1] * vh), MINIMUMS.card[1]) + (geometry === STRIP.base ? 0 : CARD_ARMY_ROW);
   const toastW = Math.max(px(SHARES.toast[0] * vw), MINIMUMS.toast[0]);
   const toastH = Math.max(px(SHARES.toast[1] * vh), MINIMUMS.toast[1]);
 
@@ -3716,7 +3782,7 @@ function bandedPortraitPanels({ vw, vh, mapRect, rows, geometry = STRIP }) {
  * it laid out before.
  */
 function layoutStrip({
-  panel, orientation, rows, send = false,
+  panel, orientation, rows, send = false, resources = [],
 }) {
   const rowH = panel.h / rows;
   const controlsW = CONTROL_W * 3 + CONTROL_GAP * 2;
@@ -3745,13 +3811,23 @@ function layoutStrip({
     box: box(controlsX + index * (CONTROL_W + CONTROL_GAP), controlY, CONTROL_W, controlH),
   }));
 
-  const chipsRowY = orientation === 'landscape' ? panel.y : panel.y + ROW_H;
-  const chipsX = orientation === 'landscape' ? turnX + turnW + GAP : panel.x + PAD;
-  const chipsRight = orientation === 'landscape' ? controlsX - GAP : panel.x + panel.w - PAD;
-  const chipW = Math.floor((chipsRight - chipsX - CHIP_GAP * 5) / 6);
+  // T-025 (A-102 point 2): the row set is an input, exactly as `rows` and the strip geometry are. The layout lays out
+  // the chips it is given and never decides how many there are, so the six-chip fixture that reproduces T-017b's golden
+  // draws through this same path as the shipped nine-row bar. The chip rows come from the geometry's own rows: the
+  // strip's rows less the send control's row and, in portrait, less the title/turn row.
+  const chipRows = Math.max(1, rows - (send ? 1 : 0) - (orientation === 'portrait' ? 1 : 0));
+  const perRow = Math.max(1, Math.ceil(resources.length / chipRows));
+  const firstRowY = orientation === 'landscape' ? panel.y : panel.y + ROW_H;
   const chips = [];
-  for (let index = 0; index < 6; index += 1) {
-    const chip = box(chipsX + index * (chipW + CHIP_GAP), chipsRowY + 4, chipW, rowH - 8);
+  for (let index = 0; index < resources.length; index += 1) {
+    const rowIndex = Math.floor(index / perRow);
+    const column = index % perRow;
+    const inThisRow = Math.min(perRow, resources.length - rowIndex * perRow);
+    const besideControls = orientation === 'landscape' && rowIndex === 0;
+    const left = besideControls ? turnX + turnW + GAP : panel.x + PAD;
+    const right = besideControls ? controlsX - GAP : panel.x + panel.w - PAD;
+    const chipW = Math.floor((right - left - CHIP_GAP * (inThisRow - 1)) / inThisRow);
+    const chip = box(left + column * (chipW + CHIP_GAP), firstRowY + rowIndex * ROW_H + 4, chipW, rowH - 8);
     chips.push({ ...chip, ...chipBoxes(chip) });
   }
 
@@ -3778,12 +3854,33 @@ function layoutStrip({
   };
 }
 
-/** The nation card: a swatch and a name, four fields, five build buttons (A6, D-008). */
-function layoutCard({ panel, orientation }) {
+/**
+ * The nation card: a swatch and a name, four fields, the army row and five build buttons (A6, D-008, T-025's A8).
+ *
+ * The army row is one 12-pixel band that carries the gold the army alone costs (`armyUpkeep`) and one count per unit
+ * type. Its labels are the type's own first three letters, upper-cased, because the type names are the engine's and this
+ * file must not spell any of them out (A2).
+ */
+function layoutCard({ panel, orientation, armyRow = true }) {
   const inner = box(panel.x + PAD, panel.y + PAD, panel.w - PAD * 2, panel.h - PAD * 2);
   const ids = ['population', 'incomePerTurn', 'army', 'upkeep'];
   const fields = [];
   const buttons = [];
+  // The engine names eight unit types. Eight cells in this band are ten pixels each and unreadable, so the band holds
+  // four: the drawing fills them with the types the nation actually has, in the engine's order, and the last one carries
+  // `+N` when there are more. The layout stays independent of the army - four boxes, whatever the state - so the
+  // geometry a test measures does not move when a unit is recruited.
+  const ARMY_CELLS = 4;
+  const typeLabel = (type) => String(type).toUpperCase().slice(0, 3);
+  const armyCells = (x, y, w) => Array.from({ length: ARMY_CELLS }, (_, index) => {
+    const cellW = Math.floor(w / ARMY_CELLS);
+    const cellX = x + index * cellW;
+    return {
+      slot: index,
+      labelBox: textBox(box(cellX, y, Math.max(0, cellW - 8), 12), 8),
+      valueBox: textBox(box(cellX + cellW - 8, y, 8, 12), 8),
+    };
+  });
 
   if (orientation === 'landscape') {
     const swatch = box(inner.x, inner.y + 2, 8, 8);
@@ -3800,15 +3897,21 @@ function layoutCard({ panel, orientation }) {
     });
     const rowOne = Math.floor((inner.w - GAP * 2) / 3);
     const rowTwo = Math.floor((inner.w - GAP) / 2);
-    const yOne = inner.y + 46;
-    const yTwo = inner.y + 68;
+    // The army band sits in the row T-025 bought, and the buttons move down by exactly that row.
+    const armyY = inner.y + 46;
+    const army = armyRow ? {
+      cost: { label: textBox(box(inner.x, armyY, 52, 12), 8), value: textBox(box(inner.x + 54, armyY, 30, 12), 9) },
+      types: armyCells(inner.x + 88, armyY, inner.w - 88),
+    } : null;
+    const yOne = inner.y + (armyRow ? 60 : 46);
+    const yTwo = inner.y + (armyRow ? 82 : 68);
     for (let index = 0; index < 3; index += 1) {
       buttons.push({ slot: index, box: box(inner.x + index * (rowOne + GAP), yOne, rowOne, 18) });
     }
     for (let index = 0; index < 2; index += 1) {
       buttons.push({ slot: index + 3, box: box(inner.x + index * (rowTwo + GAP), yTwo, rowTwo, 18) });
     }
-    return { ...panel, swatch, title, fields, buttons, hits: [] };
+    return { ...panel, swatch, title, fields, buttons, army, hits: [] };
   }
 
   const swatch = box(inner.x, inner.y + 3, 10, 10);
@@ -3822,8 +3925,20 @@ function layoutCard({ panel, orientation }) {
   const yTwo = inner.y + inner.h - 20;
   const yOne = yTwo - GAP - 20;
   const firstField = inner.y + 16;
-  const lastField = yOne - GAP - 14;
-  const fieldStep = Math.max(24, (lastField - firstField) / (ids.length - 1));
+  // The army band keeps its own 12 pixels above the buttons, so the fields spread into what is left of the card.
+  const armyY = yOne - GAP - 12;
+  // Portrait's card is narrower than landscape's, so the cost pair gives up 14 pixels to the cells: at 52+30 the four
+  // cells were seven pixels each and a three-letter label could not be read. At 44+22 they are twenty.
+  const army = armyRow ? {
+    cost: { label: textBox(box(inner.x, armyY, 44, 12), 8), value: textBox(box(inner.x + 46, armyY, 22, 12), 9) },
+    types: armyCells(inner.x + 68, armyY, inner.w - 68),
+  } : null;
+  const lastField = (armyRow ? armyY : yOne - GAP) - GAP - 14;
+  // T-025 A8: the floor is one row - 14 - rather than D-006's 24, because the army band now takes 12 pixels and a gap out
+  // of the same column. A banded card has 19.2 pixels a row at 390x844 and 16.8 at 360x800; at the old floor the last
+  // field ran under the band at both. Rows of 8-pixel type at 14 are legible and never overlap, and `contentsFit` still
+  // declines a card that cannot hold them at all.
+  const fieldStep = Math.max(14, (lastField - firstField) / (ids.length - 1));
   ids.forEach((id, index) => {
     const y = Math.round(firstField + fieldStep * index);
     fields.push({
@@ -3838,7 +3953,7 @@ function layoutCard({ panel, orientation }) {
   for (let index = 0; index < 2; index += 1) {
     buttons.push({ slot: index + 3, box: box(inner.x + index * (rowTwo + GAP), yTwo, rowTwo, 20) });
   }
-  return { ...panel, swatch, title, fields, buttons, hits: [] };
+  return { ...panel, swatch, title, fields, buttons, army, hits: [] };
 }
 
 /** The leaderboard: a title and one row box per row it will draw, up to eight (A5, D-001). */
@@ -3907,16 +4022,40 @@ function layoutRail({ panel, orientation }) {
     // T-017b: the rail is 30 pixels shorter than it was, so a button that is short enough for its glyph to run into
     // its own label gives the glyph the room the label leaves. Above that height the numbers are the base commit's,
     // which is what keeps the A3 golden identical.
+    // T-025's D-001: the taller strip leaves the rail five rows that are too short for a glyph above a label at
+    // 360x800, and the old numbers put the two in the same pixels. When the button is shorter than a stacked glyph and
+    // label need, the glyph moves beside the label instead of above it - the same arrangement the card's build buttons
+    // use - so nothing overlaps at any height. At the heights the base geometry draws, the numbers are unchanged, which
+    // is what keeps T-017b's A3 golden byte-identical.
+    const stacked = h >= (landscape ? 26 : 30);
     const glyphY = b.y + (landscape ? 6 : 8);
     const labelY = b.y + Math.min(landscape ? 24 : 29, h - (landscape ? 9 : 10));
     const glyphSize = Math.max(8, Math.min(glyph, labelY - glyphY));
+    const sideGlyph = Math.max(8, Math.min(10, h - 2));
+    // A-107 (Main, 2026-12-08, after the reviewer read the render): a glyph beside the label is only honest while the
+    // label still gets its own measured width. At 393x852 this arrangement left MAP, ARMY, NAVY, BUILD and STATS at
+    // textLength 3.00 - five words squeezed into three pixels - and no assertion saw it, because the box was a number
+    // and nobody had looked at what was drawn in it. The rule: if the label cannot have its measured width beside the
+    // glyph, the glyph is dropped and the label takes the button's full inner width. Degrading to the label is honest;
+    // squeezing the word to fit the picture is not.
+    const labelW = widthOf(RAIL_BUTTONS[index].label, 8);
+    const sideLabelW = Math.max(0, inner.w - (9 + sideGlyph));
+    const beside = !stacked && sideLabelW >= labelW;
     buttons.push({
       slot: index,
       box: b,
-      glyph: box(b.x + Math.floor((inner.w - glyphSize) / 2), glyphY, glyphSize, glyphSize),
+      glyph: stacked
+        ? box(b.x + Math.floor((inner.w - glyphSize) / 2), glyphY, glyphSize, glyphSize)
+        : beside
+          ? box(b.x + 3, b.y + Math.floor((h - sideGlyph) / 2), sideGlyph, sideGlyph)
+          : null,
       // The label sits at 29 portrait / 24 landscape, and is pulled up when the button is shorter than that:
       // at 30 it hung out of its own button at 390x844 and at 360x800, which nothing checked until now.
-    label: textBox(box(b.x, labelY, inner.w, landscape ? 9 : 10), 8),
+      label: stacked
+        ? textBox(box(b.x, labelY, inner.w, landscape ? 9 : 10), 8)
+        : beside
+          ? textBox(box(b.x + 6 + sideGlyph, b.y, sideLabelW, h), 8)
+          : textBox(box(b.x + 1, b.y, Math.max(0, inner.w - 2), h), 8),
     });
   }
   return { ...panel, buttons };
@@ -3946,13 +4085,13 @@ function layoutToast({ panel, orientation }) {
 
 /** One pass over the seven panels, from the rectangles to every box inside them. */
 function layoutPanels({
-  panels, orientation, rows, stripRows, send,
+  panels, orientation, rows, stripRows, send, resources, armyRow = true,
 }) {
   return {
     strip: layoutStrip({
-      panel: panels.strip, orientation, rows: stripRows, send,
+      panel: panels.strip, orientation, rows: stripRows, send, resources,
     }),
-    card: layoutCard({ panel: panels.card, orientation }),
+    card: layoutCard({ panel: panels.card, orientation, armyRow }),
     leaderboard: layoutLeaderboard({ panel: panels.leaderboard, orientation, rows }),
     actionBar: layoutActionBar({ panel: panels.actionBar, orientation }),
     rail: layoutRail({ panel: panels.rail, orientation }),
@@ -3976,7 +4115,7 @@ function layoutPanels({
  * `hud.strip.chips[2].value` without walking through `panels`.
  */
 function layoutHud({
-  viewport, rows, mapRect, strip: stripGeometry = STRIP,
+  viewport, rows, mapRect, strip: stripGeometry = STRIP, resources = [],
 } = {}) {
   if (!viewport || !(viewport.width > 0) || !(viewport.height > 0)) {
     throw new Error(`a layout needs a viewport with positive width and height, got ${JSON.stringify(viewport)}`);
@@ -3994,9 +4133,12 @@ function layoutHud({
   const stripRows = orientation === 'landscape' ? geometry.landscape.rows : geometry.portrait.rows;
   // The send row exists exactly when this geometry has the row the base commit did not have (T-017b's D-001).
   const send = geometry.landscape.rows !== STRIP.base.landscape.rows;
+  // T-025 A8: the card's army row is part of the shipped card. The base geometry is the base commit's drawing, and A3's
+  // golden is compared against it byte for byte, so that drawing keeps the card it had.
+  const armyRow = geometry !== STRIP.base;
   let panels = orientation === 'landscape' ? landscapePanels(vw, vh, geometry) : portraitPanels(vw, vh, geometry);
   let laid = layoutPanels({
-    panels, orientation, rows: LEADERBOARD.maxRows, stripRows, send,
+    panels, orientation, rows: LEADERBOARD.maxRows, stripRows, send, resources, armyRow,
   });
   let banded = false;
   if (orientation === 'portrait' && mapRect !== undefined && mapRect !== null) {
@@ -4004,9 +4146,15 @@ function layoutHud({
       vw, vh, mapRect, rows: count, geometry,
     });
     const candidateLaid = layoutPanels({
-      panels: candidate, orientation, rows: count, stripRows, send,
+      panels: candidate, orientation, rows: count, stripRows, send, resources, armyRow,
     });
-    if (contentsFit(candidate, candidateLaid)) {
+    // T-025's D-001: the four-row strip takes 30 pixels out of this band, and a banded arrangement that cannot give the
+    // leaderboard its rows at LEADERBOARD.row is not a fit however cleanly its boxes sit inside their panels - eight
+    // nations in sixteen-pixel rows is a number drawn over a legible one. Where it cannot, the arrangement declines and
+    // the page takes T-003's composition, which has the room. Main's condition: the decline is asserted at the height
+    // where it happens, and a threshold that moves fails a test rather than changing what the owner sees.
+    const leaderboardHolds = candidate.leaderboard.h >= leaderboardContent(count) - 1e-6;
+    if (contentsFit(candidate, candidateLaid) && leaderboardHolds) {
       panels = candidate;
       laid = candidateLaid;
       banded = true;
@@ -4042,6 +4190,10 @@ function layoutHud({
   return {
     viewport: { width: vw, height: vh },
     orientation,
+    // T-025's D-001: which composition this hud is. `banded` is the portrait arrangement built around the fitted map's
+    // bands, `t003` is the composition the screen falls back to when a band cannot hold its contents. Named here so a
+    // test can assert the decline where it happens instead of inferring it from a height.
+    arrangement: banded ? 'banded' : 't003',
     mapArea: { x: 0, y: 0, width: vw, height: vh },
     mapFrame,
     mapOffset,
@@ -4356,6 +4508,38 @@ const GLYPHS = {
   city: (b) => `M ${at(b, 0.05, 0.35)} L ${at(b, 0.28, 0.35)} L ${at(b, 0.28, 0.2)} L ${at(b, 0.44, 0.2)} `
     + `L ${at(b, 0.44, 0.35)} L ${at(b, 0.62, 0.35)} L ${at(b, 0.62, 0.12)} L ${at(b, 0.95, 0.12)} `
     + `L ${at(b, 0.95, 1)} L ${at(b, 0.05, 1)} Z`,
+  /* T-025: the seven shapes the bar's rows needed and the strip did not have. Same box, one path each, no new colour. */
+  /** Two heads over a shoulder line: population. */
+  people: (b) => `M ${at(b, 0.22, 0.34)} A 0.16 0.16 0 1 0 ${at(b, 0.22, 0.66)} A 0.16 0.16 0 1 0 ${at(b, 0.22, 0.34)} Z `
+    + `M ${at(b, 0.58, 0.26)} A 0.13 0.13 0 1 0 ${at(b, 0.58, 0.52)} A 0.13 0.13 0 1 0 ${at(b, 0.58, 0.26)} Z `
+    + `M ${at(b, 0.02, 1)} L ${at(b, 0.02, 0.84)} L ${at(b, 0.42, 0.84)} L ${at(b, 0.42, 1)} Z `
+    + `M ${at(b, 0.44, 1)} L ${at(b, 0.44, 0.7)} L ${at(b, 0.74, 0.7)} L ${at(b, 0.74, 1)} Z`,
+  /** An ear of wheat on a stalk: food. */
+  grain: (b) => `M ${at(b, 0.48, 0.1)} L ${at(b, 0.56, 0.1)} L ${at(b, 0.56, 1)} L ${at(b, 0.48, 1)} Z `
+    + `M ${at(b, 0.5, 0.2)} L ${at(b, 0.08, 0.36)} L ${at(b, 0.5, 0.5)} Z `
+    + `M ${at(b, 0.54, 0.2)} L ${at(b, 0.96, 0.36)} L ${at(b, 0.54, 0.5)} Z `
+    + `M ${at(b, 0.5, 0.52)} L ${at(b, 0.14, 0.66)} L ${at(b, 0.5, 0.78)} Z `
+    + `M ${at(b, 0.54, 0.52)} L ${at(b, 0.9, 0.66)} L ${at(b, 0.54, 0.78)} Z`,
+  /** A trapezoid ingot in three-quarter view: iron. */
+  ingot: (b) => `M ${at(b, 0.16, 0.42)} L ${at(b, 0.84, 0.42)} L ${at(b, 1, 0.78)} L ${at(b, 0, 0.78)} Z `
+    + `M ${at(b, 0.16, 0.42)} L ${at(b, 0.3, 0.18)} L ${at(b, 0.9, 0.18)} L ${at(b, 0.84, 0.42)} Z`,
+  /** A faceted shard: minerals. */
+  crystal: (b) => `M ${at(b, 0.5, 0)} L ${at(b, 0.92, 0.42)} L ${at(b, 0.62, 1)} L ${at(b, 0.38, 1)} L ${at(b, 0.08, 0.42)} Z `
+    + `M ${at(b, 0.5, 0)} L ${at(b, 0.5, 1)}`,
+  /** A barrel with two hoops: oil. */
+  drum: (b) => `M ${at(b, 0.16, 0.06)} L ${at(b, 0.84, 0.06)} L ${at(b, 0.84, 0.94)} L ${at(b, 0.16, 0.94)} Z `
+    + `M ${at(b, 0.16, 0.32)} L ${at(b, 0.84, 0.32)} L ${at(b, 0.84, 0.42)} L ${at(b, 0.16, 0.42)} Z `
+    + `M ${at(b, 0.16, 0.6)} L ${at(b, 0.84, 0.6)} L ${at(b, 0.84, 0.7)} L ${at(b, 0.16, 0.7)} Z`,
+  /** A trefoil: a nucleus with three petals around it, filled, so it reads at 12 pixels - uranium. The first version
+   * drew two orbit rings as filled ellipses covering the box, and evenodd cancelled them into each other, leaving a
+   * nucleus 1.2 pixels wide that read as a speck in the browser render at both sizes. */
+  atom: (b) => `M ${at(b, 0.5, 0.36)} A 0.14 0.14 0 1 0 ${at(b, 0.5, 0.64)} A 0.14 0.14 0 1 0 ${at(b, 0.5, 0.36)} Z `
+    + `M ${at(b, 0.5, 0)} L ${at(b, 0.35, 0.24)} L ${at(b, 0.65, 0.24)} Z `
+    + `M ${at(b, 0.933, 0.75)} L ${at(b, 0.8, 0.5)} L ${at(b, 0.65, 0.76)} Z `
+    + `M ${at(b, 0.067, 0.75)} L ${at(b, 0.35, 0.76)} L ${at(b, 0.2, 0.5)} Z`,
+  /** A conical flask with a neck: research. */
+  flask: (b) => `M ${at(b, 0.38, 0)} L ${at(b, 0.62, 0)} L ${at(b, 0.62, 0.36)} L ${at(b, 0.95, 0.9)} `
+    + `L ${at(b, 0.95, 1)} L ${at(b, 0.05, 1)} L ${at(b, 0.05, 0.9)} L ${at(b, 0.38, 0.36)} Z`,
 };
 
 /** A chevron, drawn as a stroked polyline because that is what it is. */
@@ -4384,15 +4568,21 @@ function drawStrip({ hud, snapshot }) {
   strip.turn.nextTurn.forEach((b, index) => {
     out.push(chevron(b, index === 0 ? 'left' : 'right'));
   });
-  const chipGlyphs = { population: 'ring', money: 'coin', power: 'bolt', tanks: 'hull', ships: 'sail', planes: 'wing' };
+  // T-025's A-103: the glyph travels with the row. There is no lookup by id here, because one id can draw two glyphs -
+  // the shipped population row carries `people` while T-017b's golden carries `ring` - and a table keyed by id cannot
+  // hold both.
   snapshot.resources.forEach((resource, index) => {
     const chip = strip.chips[index];
     if (!chip) throw new Error(`the strip has no box for resource ${resource.id}`);
     out.push(rect(chip, '#16232d', { stroke: PANEL_STROKE, rx: 2 }));
-    out.push(glyph(chipGlyphs[resource.id], chip.glyph));
+    out.push(glyph(resource.glyph, chip.glyph));
     out.push(text(resource.label, chip.label, { size: chip.label.size, fill: DIM, attrs: `data-resource="${esc(resource.id)}" data-part="label"` }));
     out.push(text(formatValue(resource.value), chip.value, { size: chip.value.size, weight: 700, attrs: `data-resource="${esc(resource.id)}" data-part="value"` }));
-    out.push(text(formatDelta(resource.delta), chip.delta, { size: chip.delta.size, fill: resource.delta < 0 ? '#e2827a' : ACCENT, attrs: `data-resource="${esc(resource.id)}" data-part="delta"` }));
+    // T-025's A4: the one stock carries no delta, so no delta is drawn for it. `formatDelta` refuses null, and a
+    // rendered `0` would say the population produces nothing each turn rather than that it produces nothing to measure.
+    if (resource.delta !== null && resource.delta !== undefined) {
+      out.push(text(formatDelta(resource.delta), chip.delta, { size: chip.delta.size, fill: resource.delta < 0 ? '#e2827a' : ACCENT, attrs: `data-resource="${esc(resource.id)}" data-part="delta"` }));
+    }
   });
   const controlGlyphs = { research: 'chart', diplomacy: 'pennant', more: 'gear' };
   const controlLabels = { research: 'RESEARCH', diplomacy: 'DIPLOMACY', more: 'MORE' };
@@ -4456,6 +4646,28 @@ function drawCard({ hud, snapshot }) {
     army: formatValue(selected.army),
     upkeep: formatValue(selected.upkeep),
   };
+  // T-025's A8: the army's own gold, from `armyUpkeep`, and the count per unit type - not `nationUpkeep`, which
+  // returns one combined number with no split. Drawn from the card's own boxes so the band cannot leave the panel.
+  // The base geometry is the base commit's card and has no army row (`layoutCard`'s `armyRow`), so the drawing asks.
+  if (card.army) {
+  out.push(text('ARMY COST', card.army.cost.label, { size: 8, fill: DIM, attrs: 'data-field="armyCost"' }));
+  out.push(text(formatValue(selected.armyUpkeep), card.army.cost.value, { size: 9, weight: 700, attrs: 'data-value-for="armyCost"' }));
+  // The band lists the types the nation actually has, in the engine's order, and says how many it left out rather than
+  // drawing four zeroes. `selected.armyByType` is the whole army by type, from the same records the ARMY total sums.
+  const held = selected.armyByType.filter((entry) => entry.count > 0);
+  const shown = held.slice(0, card.army.types.length);
+  const rest = held.length - shown.length;
+  card.army.types.forEach((cell, index) => {
+    const entry = shown[index];
+    if (index === card.army.types.length - 1 && rest > 0) {
+      out.push(text(`+${rest}`, { ...cell.labelBox, x: cell.labelBox.x, w: cell.labelBox.w + 8 }, { size: 8, fill: DIM, attrs: 'data-army-more="1"' }));
+      return;
+    }
+    if (!entry) return;
+    out.push(text(String(entry.type).toUpperCase().slice(0, 3), cell.labelBox, { size: 8, fill: DIM, attrs: `data-army-label="${esc(entry.type)}"` }));
+    out.push(text(formatValue(entry.count), cell.valueBox, { size: 8, weight: 700, attrs: `data-army-type="${esc(entry.type)}"` }));
+  });
+  }
   card.fields.forEach((field) => {
     out.push(text(labels[field.id], field.label, { size: field.label.size, fill: DIM, attrs: `data-field="${esc(field.id)}"` }));
     out.push(text(values[field.id], field.value, { size: field.value.size, weight: 700, attrs: `data-value-for="${esc(field.id)}"` }));
@@ -4491,7 +4703,7 @@ function drawRail({ hud }) {
   rail.buttons.forEach((button, index) => {
     const item = RAIL_BUTTONS[index];
     out.push(rect(button.box, '#16232d', { stroke: PANEL_STROKE, rx: 2 }));
-    out.push(glyph(railGlyphs[index], button.glyph));
+    if (button.glyph) out.push(glyph(railGlyphs[index], button.glyph));
     out.push(text(item.label, button.label, { size: button.label.size, weight: 600, attrs: `data-rail="${esc(item.id)}"` }));
   });
   return out.join('\n');
@@ -4863,6 +5075,7 @@ function demoScreen({
   viewport = DEMO.viewport,
   result = null,
   strip = undefined,
+  resources = null,
 } = {}) {
   const legacy = state === undefined || state === null;
   if (legacy) {
@@ -4887,7 +5100,7 @@ function demoScreen({
   }
   if (legacy) {
     const { svg } = drawState({
-      state: drawn, selected, viewport, result: null, strip,
+      state: drawn, selected, viewport, result: null, strip, resources,
     });
     return svg;
   }
@@ -4899,7 +5112,12 @@ function demoScreen({
   // movement, including a settlement that nets exactly zero; the nation's forecast stands in only when no
   // settlement ran at all (a refused command, or no command). `movement === 0 ? null : movement` could not tell a
   // refused build from a step that legitimately netted nothing, and printed the forecast where the truth was 0.
-  const settled = outcomes.some((outcome) => outcome.ok && outcome.type === 'end-step');
+  // A-106 (Main, 2026-12-08): the settlement that decides this is the *selected nation's own*. Before that, any
+  // nation settling replaced the selected nation's forecast with that nation's movement of zero, so a bar headed
+  // with one nation's name reported nothing moving because somebody else had settled. The chip is about the nation
+  // the screen describes; another nation's turn is not its movement.
+  const settled = outcomes.some((outcome) => outcome.ok && outcome.type === 'end-step'
+    && String(outcome.playerId) === String(deltaPlayer));
   const goldDelta = settled ? drawn.ledger.balanceOf(deltaPlayer) - goldBefore : null;
   // T-017b's O-10: the step's own refusal is drawn. `press` already returned it, and the plan's item 6 asks the page
   // to show it - a control that sends an exact count can be refused, and a page that only advances the turn teaches
@@ -4908,7 +5126,7 @@ function demoScreen({
     ? { title: 'REFUSED', detail: String(refused[0].reason ?? 'the rules refused that') }
     : null;
   const drawnScreen = drawState({
-    state: drawn, selected, viewport, result, goldDelta, strip, notice,
+    state: drawn, selected, viewport, result, goldDelta, strip, notice, resources,
   });
   const { svg, hud } = drawnScreen;
   const playerId = selectedPlayerId(drawn, selected);
@@ -4949,23 +5167,27 @@ function selectedTile(state, playerId, selected) {
  * bytes instead of argued.
  */
 function drawState({
-  state, selected, viewport, result, goldDelta = null, strip = undefined, notice = null,
+  state, selected, viewport, result, goldDelta = null, strip = undefined, notice = null, resources = null,
 }) {
   const map = state.map;
   const ownership = state.ownership;
   const playerId = selectedPlayerId(state, selected);
   const playerIds = [...new Set(ownership.entries().map(([, owner]) => owner))].sort();
   const tile = selectedTile(state, playerId, selected);
-  const snapshot = buildSnapshot({
+  const built = buildSnapshot({
     state, selectedId: playerId, selectedTile: tile, goldDelta, notice,
   });
+  // T-025 (A-102 point 2): a caller may hand the drawing its own row set, which is how the six-chip fixture that
+  // reproduces T-017b's golden draws the T-017b bar through this same code path. The shipped page passes nothing and
+  // draws the snapshot's own nine rows.
+  const snapshot = resources ? { ...built, resources } : built;
   // T-007 (O-1): the camera is fitted once, the rectangle the map is drawn at is derived from it,
   // and both the scene and the layout are given it. Before this the layout ran one line before
   // `fitCamera` and could not see the bands the fit leaves.
   const camera = fitCamera(map, viewport, DEMO.padding);
   const mapRect = fittedMapRect({ map, camera, viewport });
   const hud = layoutHud({
-    viewport, rows: snapshot.nations.length, mapRect, strip,
+    viewport, rows: snapshot.nations.length, mapRect, strip, resources: snapshot.resources,
   });
   const mapScene = buildScene({ map, ownership, camera, viewport, playerIds });
   // T-004: the overlay is built from the same camera and viewport as the scene, and drawn inside

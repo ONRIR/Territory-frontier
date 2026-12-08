@@ -18,18 +18,54 @@ import { key, neighborsOnGrid } from '../core/hex.mjs';
 import { playerColor } from '../render/palette.mjs';
 import { createLedger } from '../core/ledger.mjs';
 import { createBuildings } from '../core/buildings.mjs';
-import { nationIncome, nationUpkeep } from '../core/economy.mjs';
-import { recordsOf } from '../core/army.mjs';
+import { RESOURCES, RESOURCE_TABLE, UPKEEP, createTreasury, nationIncome, nationUpkeep, nationYield, stocksOf } from '../core/economy.mjs';
+import { UNIT_TYPE_NAMES, armyUpkeep, countAt, recordsOf } from '../core/army.mjs';
 
-/** The six resources the strip carries, in the order it draws them (A4). */
-export const CHIP_RESOURCES = Object.freeze([
-  Object.freeze({ id: 'population', label: 'POPULATION' }),
-  Object.freeze({ id: 'money', label: 'MONEY' }),
-  Object.freeze({ id: 'power', label: 'POWER' }),
-  Object.freeze({ id: 'tanks', label: 'TANKS' }),
-  Object.freeze({ id: 'ships', label: 'SHIPS' }),
-  Object.freeze({ id: 'planes', label: 'PLANES' }),
-]);
+/**
+ * The bar's rows: the engine's nine, in the engine's order, each with the label and the glyph the strip draws (T-025
+ * A1, A-103).
+ *
+ * This is the one table. The ids are `RESOURCES` rather than a list written here, so a resource added to the engine
+ * appears in the bar; the label and the glyph travel **on the row**, which is what lets the shipped bar and the six-chip
+ * fixture that reproduces T-017b's golden draw through the same code path while this table holds only the engine's nine
+ * ids. Nothing under `src/ui/` may name a resource that is not in `RESOURCES` (A2), and no lookup by id survives anywhere
+ * in the strip: the drawing reads `row.glyph`.
+ */
+/** The label each engine resource draws (A1). */
+const RESOURCE_LABELS = Object.freeze({
+  population: 'POPULATION',
+  gold: 'GOLD',
+  food: 'FOOD',
+  iron: 'IRON',
+  minerals: 'MINERALS',
+  oil: 'OIL',
+  energy: 'ENERGY',
+  uranium: 'URANIUM',
+  research: 'RESEARCH',
+});
+
+/**
+ * The glyph each row carries (A1, O-3). `coin` and `bolt` are the two `GLYPHS` already holds; the other seven are path
+ * shapes this task adds to it. A1 asserts each name resolves in `GLYPHS`, so a name that is not drawn is a red test
+ * rather than a throw at first paint.
+ */
+const RESOURCE_GLYPHS = Object.freeze({
+  population: 'people',
+  gold: 'coin',
+  food: 'grain',
+  iron: 'ingot',
+  minerals: 'crystal',
+  oil: 'drum',
+  energy: 'bolt',
+  uranium: 'atom',
+  research: 'flask',
+});
+
+export const RESOURCE_ROWS = Object.freeze(RESOURCES.map((id) => Object.freeze({
+  id,
+  label: RESOURCE_LABELS[id],
+  glyph: RESOURCE_GLYPHS[id],
+})));
 
 /** D-009: a fixed table, so a name is the same on every call. Unknown ids fall back to the id. */
 export const NATION_NAMES = Object.freeze({
@@ -91,15 +127,6 @@ function tileOf(map, tile) {
   return map.tiles.get(key(tile.q, tile.r));
 }
 
-/** An owned tile touches water when any on-grid neighbour is water (D-004, the ships row). */
-function touchesWater(map, tile) {
-  for (const n of neighborsOnGrid(tile.q, tile.r, map.width, map.height)) {
-    const other = map.tiles.get(key(n.q, n.r));
-    if (other && other.terrain === 'water') return true;
-  }
-  return false;
-}
-
 /**
  * The six resources, one row each: what it is, how its value is derived, how its per-turn delta
  * is derived. Every row reads only `tile.population`, `tile.resource`, `tile.terrain` and the
@@ -109,45 +136,48 @@ function totalsFor({ map, ownership, playerId }) {
   const owned = ownership.ownedTiles(playerId).map((t) => tileOf(map, t)).filter(Boolean);
   let population = 0;
   let resource = 0;
-  let mountains = 0;
-  let mountainResource = 0;
-  let power = 0;
-  let ships = 0;
   for (const tile of owned) {
     population += tile.population;
     resource += tile.resource;
-    if (tile.terrain === 'mountains') {
-      mountains += 1;
-      mountainResource += tile.resource;
-    }
-    if (tile.terrain === 'mountains' || tile.terrain === 'forest') power += 1;
-    if (touchesWater(map, tile)) ships += 1;
   }
-  return { tiles: owned.length, population, resource, mountains, mountainResource, power, ships };
+  return { tiles: owned.length, population, resource };
 }
 
-const floor = Math.floor;
-
 /**
- * The six chips' numbers. Value and delta per row of the table in D-004, except the money chip: T-014's D-005
- * makes it the treasury, so its value is the ledger's balance and its delta is the gold the economy nets each
- * step - not the tiles' production estimate, which ignores upkeep, buildings and the tax level (O-9).
+ * The bar's numbers (T-025 A3, A4). Every value is `stocksOf` - population from `nationPopulation`, gold from the
+ * ledger, the other seven from the treasury - and every delta is the acceptance table's own expression, called:
+ *
+ * - population is the one stock, so it carries no delta at all;
+ * - gold is `nationIncome(...).income.gold`, which is already net of upkeep;
+ * - food is `nationIncome(...).income.food` while the engine charges food upkeep and `nationYield(...).yield.food` when
+ *   it stops, decided by `Object.hasOwn(UPKEEP, 'food')` at the call site rather than by a copy of the answer;
+ * - the other six are `nationYield(...).yield[id]`.
+ *
+ * There is no arithmetic in this file that the engine does not already do. The old table invented three deltas (a floor
+ * of a population, a count of mountain tiles, a count of coastal tiles) and drew four resources the engine does not have;
+ * that is what this replaces.
  */
-function resourcesFor(totals, { gold = 0, goldDelta = 0 } = {}) {
-  const byId = {
-    population: { value: totals.population, delta: floor(totals.population / 20) },
-    money: { value: gold, delta: goldDelta },
-    power: { value: totals.power, delta: totals.mountains },
-    tanks: { value: floor(totals.population / 2500), delta: floor(totals.population / 20000) },
-    ships: { value: totals.ships, delta: totals.ships },
-    planes: { value: floor(totals.mountainResource / 2), delta: floor(totals.mountains / 2) },
-  };
-  return CHIP_RESOURCES.map((resource) => ({
-    id: resource.id,
-    label: resource.label,
-    value: byId[resource.id].value,
-    delta: byId[resource.id].delta,
-  }));
+function resourceRowsFor({
+  map, ownership, ledger, treasury, playerId, taxLevel, buildings, units,
+}) {
+  const stocks = stocksOf({ map, ownership, ledger, treasury, playerId });
+  const income = nationIncome({ map, ownership, playerId, taxLevel, buildings, units });
+  const produced = nationYield({ map, ownership, playerId, taxLevel, buildings });
+  const foodIsCharged = Object.hasOwn(UPKEEP, 'food');
+  return RESOURCE_ROWS.map((row) => {
+    let delta = null;
+    if (RESOURCE_TABLE[row.id].stock !== true) {
+      if (row.id === 'gold') delta = income.ok ? income.income.gold : 0;
+      else if (row.id === 'food') {
+        delta = foodIsCharged
+          ? (income.ok ? income.income.food : 0)
+          : (produced.ok ? produced.yield.food : 0);
+      } else delta = produced.ok ? produced.yield[row.id] : 0;
+    }
+    return {
+      id: row.id, label: row.label, glyph: row.glyph, value: stocks[row.id], delta,
+    };
+  });
 }
 
 /**
@@ -167,6 +197,19 @@ function selectedFor({ map, ownership, playerId, playerIds, totals, ledger, buil
     population: totals.population,
     incomePerTurn: goldIncome,
     army: recordsOf(units, playerId).reduce((sum, record) => sum + record.count, 0),
+    // T-025's A8: the army's own bill, from `armyUpkeep`, and the count per unit type on the selected tile from
+    // `countAt`. `nationUpkeep` returns one combined number with no split, which is exactly why the card cannot
+    // show the army's share of it from there.
+    armyUpkeep: armyUpkeep(units, playerId),
+    armyHere: UNIT_TYPE_NAMES.map((type) => ({ type, count: tile ? countAt(units, playerId, tile, type) : 0 })),
+    // T-025's A8: the nation's army by type, from `recordsOf` - the same records the total above sums, split by type, so
+    // the card cannot print a total its own breakdown contradicts. `armyHere` above is the same question asked of the
+    // selected tile; the card draws the nation's own army, because a card that shows zeroes whenever no tile is
+    // selected is a card that reports nothing.
+    armyByType: UNIT_TYPE_NAMES.map((type) => ({
+      type,
+      count: recordsOf(units, playerId).filter((record) => record.type === type).reduce((sum, record) => sum + record.count, 0),
+    })),
     upkeep: goldUpkeep,
     treasury: ledger.balanceOf(playerId),
     // T-014's A1: the card names the building standing on the selected tile, when there is one, so a build
@@ -194,6 +237,7 @@ export function buildSnapshot({
       ownership: state.ownership,
       turn: state.tick,
       ledger: state.ledger,
+      treasury: state.treasury ?? createTreasury(),
       buildings: state.buildings,
       units: state.units ?? [],
       taxLevels: state.taxLevels ?? {},
@@ -214,6 +258,7 @@ export function buildSnapshot({
   }
 
   const ledger = view ? view.ledger : createLedger(Object.fromEntries(playerIds.map((id) => [id, 0])));
+  const treasury = view && view.treasury ? view.treasury : createTreasury();
   const buildings = view ? view.buildings : createBuildings();
   const units = view ? view.units : [];
   const taxLevels = view ? view.taxLevels : {};
@@ -221,7 +266,6 @@ export function buildSnapshot({
 
   const totals = new Map(playerIds.map((id) => [id, totalsFor({ map: map_, ownership: ownership_, playerId: id })]));
   const selectedTotals = totals.get(chosen);
-  const selectedIncome = nationIncome({ map: map_, ownership: ownership_, playerId: chosen, taxLevel: taxOf(chosen), buildings, units });
 
   const ranked = playerIds
     .map((id) => ({
@@ -236,13 +280,18 @@ export function buildSnapshot({
 
   return {
     turn: turn_,
-    resources: resourcesFor(selectedTotals, {
-      gold: ledger.balanceOf(chosen),
-      // T-014's D-005 as O-12 corrected it: when a step ran, the chip's delta is the movement the ledger
-      // actually made - balance after less balance before - and never the settlement's reported net, which
-      // was one upkeep short until T-015 removed the second debit. T-015's O-7 is still open on the one
-      // place the two can differ. With no step to measure, the nation's net income stands in.
-      goldDelta: goldDelta === null ? (selectedIncome.ok ? selectedIncome.income.gold : 0) : goldDelta,
+    // T-025's A3: every row is the acceptance table's expression, called. `goldDelta` is still accepted because
+    // `screen.mjs` passes the ledger movement a step actually made, and the card's INCOME/TURN row reads the same
+    // income; the bar itself takes the engine's own net, which is the number the table names.
+    resources: resourceRowsFor({
+      map: map_,
+      ownership: ownership_,
+      ledger,
+      treasury,
+      playerId: chosen,
+      taxLevel: taxOf(chosen),
+      buildings,
+      units,
     }),
     nations: ranked,
     selected: selectedFor({

@@ -1531,6 +1531,23 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 05:30 EET",
       "note": "Main at 05:30 EET on 2026-12-08, after the reviewer read the portrait render and found the rail's five labels drawn at textLength 3.00 at 393x852: add the test that would have caught it. This entry covers the one test file the assertion lives in and nothing else. The assertion is the class rule Main asked for - no drawn text anywhere is under six pixels wide, at every viewport the suite draws - with single digits exempted because they are legitimately narrow (the reviewer's own scan found only single digits besides the rail). The code that satisfies it is in the candidate round, not in this commit."
+    },
+    {
+      "id": "A-108",
+      "kind": "protected-path change",
+      "date": "2026-12-08",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "src/ui/draw.mjs",
+        "src/ui/layout.mjs",
+        "src/ui/screen.mjs",
+        "src/ui/snapshot.mjs",
+        "demo/index.html",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 05:46 EET",
+      "note": "Main at 05:46 EET on 2026-12-08, A-108: land the candidate's src/ diff on main directly, A-094 style, because the second gate cannot be skipped (A-012's whitelist is loop/state and gate logs only) and main is red at 327/3 on three tests whose code only the candidate carries. Constraints: src/ only, no test files; main's own gate must prove green on the landed tree or the landing is reverted in the same run; the commit sha goes to the reviewer for line-by-line verification of A-105, A-106 and A-107. demo/index.html is included because it is the build's own output of those src changes and main's page tests compare the committed bytes with a fresh build - without it the landing would leave main red for a reason that is not the candidate's."
     }
   ]
 }
