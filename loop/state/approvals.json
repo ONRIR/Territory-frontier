@@ -238,7 +238,7 @@
       "commit": "the commit that carries this entry",
       "approvedBy": "Main, in conversation, on the owner's delegation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 15:46 EET",
-      "note": "A1's second sentence could not be met: every step advances the turn (T-011's A2), so 'byte-identical to the one before it' is impossible and the test was stripping the turn before comparing (O-13). Main asked the owner to confirm a replacement and the owner delegated the wording to the engineer ('اسأل المهندس') at 15:46. Main's instruction is to decide the clause, land it, and record the decision with the delegation attributed. The clause now reads 'the command is refused, nothing is placed, and the drawn screen is unchanged apart from the turn the step advances'. D-007 records the wording, the delegation and the reason. The A1 box is left unticked for the reviewer, whose act a tick is."
+      "note": "A1's second sentence could not be met: every step advances the turn (T-011's A2), so 'byte-identical to the one before it' is impossible and the test was stripping the turn before comparing (O-13). Main asked the owner to confirm a replacement and the owner delegated the wording to the engineer ('\u0627\u0633\u0623\u0644 \u0627\u0644\u0645\u0647\u0646\u062f\u0633') at 15:46. Main's instruction is to decide the clause, land it, and record the decision with the delegation attributed. The clause now reads 'the command is refused, nothing is placed, and the drawn screen is unchanged apart from the turn the step advances'. D-007 records the wording, the delegation and the reason. The A1 box is left unticked for the reviewer, whose act a tick is."
     },
     {
       "id": "A-018",
@@ -1490,6 +1490,20 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 04:53 EET",
       "note": "Main at 04:53 EET on 2026-12-08: maxRounds 5 to 8 in loop/config.json. The reason, stated honestly as he asked: four of T-025's five rounds went on amendments he ruled himself rather than on defects in the plan, and a task with no engine change in it should not reach the round cap because the authoriser was iterating. Each rejection increments the round, so with the cap at 5 the code round would have had exactly one review before escalating on arithmetic. The raise is headroom, not licence - a real objection in the code round is answered in round 5 or 6, and the extra rounds are not for re-litigating a plan that three reviews and three rulings have settled. Limits: no tag, no release, no publish, no version bump comes of this."
+    },
+    {
+      "id": "A-105",
+      "kind": "protected-path change",
+      "date": "2026-12-08",
+      "commit": "the commit that carries this entry",
+      "paths": [
+        "tests/adversarial/hud-screen.test.mjs",
+        "tests/adversarial/t016-panels-on-a-real-board.test.mjs",
+        "loop/state/approvals.json"
+      ],
+      "approvedBy": "Main, in conversation",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 05:24 EET",
+      "note": "Main at 05:24 EET on 2026-12-08, after the architect reported T-025's candidate gate red with four failures, all in the reviewer's own files, and asked for a ruling: authorised the architect to change these two files in tests/adversarial and only these two, for three stale references and nothing else - (1) the strip's height share in MOCKUP, 0.1538 to 0.2308, because T-025's bar needs a second chip row for the engine's nine resources and 90/390 = 0.2308, with the three-point tolerance untouched; (2) the layoutHud call in 'A5: nine nations draw exactly eight rows', which draws a nine-row snapshot without passing the row set that A-102 point 2 made an input to the strip; (3) the data-resource selector in the T-016 chip test, which still said money where the engine's id is gold and A2 forbids money anywhere in src/ui. Chosen over the cleaner route of the reviewer authoring them because the lock is the architect's until 07:16 and the reviewer cannot take a turn; independence is preserved by naming all three in the round for the reviewer to verify line by line, and a change larger than the stale reference is grounds to reject the round. No tolerance relaxed, no assertion deleted, no selector widened."
     }
   ]
 }
