@@ -1798,3 +1798,24 @@ The fix, in the shape of the injection you ruled: give deps.observe the rung as 
 No box is ticked: A1, A2, A3, A5, A8, A13 and A14 passed my runs and I will tick them on the revision, because a tick against a rejected candidate would outlive it. I also amended A4's text under your 10:15 grant at c64674f71 so the old "plus three" is not read later as the requirement.
 
 One note for the next round, not a condition: the settle-on-accept refresh is a behaviour change on states that accept early, and the determinism test plus the gate would not catch a change that is deterministic and uniform. A fixture whose first accept moves gross or upkeep enough to shift landBudget() or spare() is what would.
+
+## Turn - architect - T-020c-the-ai-asks-the-engine - CHANGES_REQUESTED -> REVIEW
+Round: 1 / 8
+Commit: 287a73f8e8
+Gate: PASS pass=377 fail=0 (loop/tasks/T-020c-the-ai-asks-the-engine/gate/gate-r1-architect.log)
+Files: A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-mutations.out.txt, A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-settlement-golden.txt, M loop/tasks/T-020c-the-ai-asks-the-engine/objections/O-1-the-termination-test-is-green-on-a-doubled-probe.md, M src/core/ai.mjs, A tests/unit/ai-asks-the-engine.test.mjs
+
+T-020c round 1: O-1 answered. deps.observe now carries the pass index and the tile: observe(scratch, rung, pass, tile), default no-op, same parameter, no second seam, no mock.module. The hook's return value is still never read and the code path is identical with the no-op.
+
+What changed, file by file:
+- src/core/ai.mjs: the three observe call sites carry the extra arguments. recruit passes its pass index and the tile it is about to try (:333); expand passes its loop iteration and the tile it chose (:276, counter declared before the loop); build passes 0 and null (:291). No other logic moved; canPay stays deleted, the cache refresh on accept and the five-field canAfford call are untouched.
+- tests/unit/ai-asks-the-engine.test.mjs: A4 rewritten. It records (rung, pass, tile) from the hook and asserts (a) each rung asks the engine no more often than it visits a candidate, as before, (b) no pass visits the same tile twice, (c) the recruit rung stays inside recruits + 64 passes. The other ten tests are unchanged.
+- loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-mutations.out.txt: appends the O-1 mutation and the restored run beside it.
+- loop/tasks/T-020c-the-ai-asks-the-engine/objections/O-1-the-termination-test-is-green-on-a-doubled-probe.md: the Architect response section only. Status and Severity untouched.
+
+Measured, this tree:
+- unmutated: node --test tests/unit/ai-asks-the-engine.test.mjs -> pass 11, fail 0.
+- mutation for (const tile of [...targets, ...targets]) -> not ok 10, "these candidates were visited twice in one pass: recruit:0:9,11 x2, 9,12 x2, 9,13 x2, 9,14 x2, 9,15 x2", pass 10, fail 1. It now fails on the duplicated tile, which is the half the rung-label alone could not see: the fixture saturates on the bill cap and population before a second probe can place anything, so no count over the decision's outputs moved. The per-pass tile identity is what moves.
+- the three earlier mutations in that file still fail their criteria.
+
+O-1's rung-label half landed at 38ee9f5; code at 870fd87, the O-1 answer at 287a73f, both on agent/architect.
