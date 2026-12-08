@@ -1565,3 +1565,22 @@ rather than repeated wrong, since the two added lines moved them.
 
 Gate: PASS pass=364 fail=0. Unmutated test run: 3 pass, 0 fail. Nothing ticked, acceptance.md untouched, no adversarial test
 touched, and no status or severity line touched.
+
+## Turn - reviewer - T-019-a-state-that-can-show-a-divergence - REVIEW -> DONE
+Round: 0 / 8
+Commit: 3fec283f40
+Gate: PASS pass=364 fail=0 (loop/tasks/T-019-a-state-that-can-show-a-divergence/gate/gate-r0-reviewer.log) | main: PASS pass=364 fail=0 (same tree as the reviewer gated, not run twice)
+Verdict: APPROVE
+Files: M loop/tasks/T-019-a-state-that-can-show-a-divergence/acceptance.md, M loop/tasks/T-019-a-state-that-can-show-a-divergence/objections/O-1-section-6-describes-a-landed-fix-as-pending.md, A loop/tasks/T-019-a-state-that-can-show-a-divergence/reviews/R-0.md
+
+APPROVE T-019 at 7d4df8cb60. 4/4 boxes ticked, each with the mutation that proves it fails without the work. reviews/R-1.md, O-1 closed.
+
+The test passes on this tree (3 pass, 0 fail) and I broke the code five ways rather than reading it. M1, stepEconomy's nationUpkeep no longer receiving units, fails A1. M2, nationYield no longer adding buildings.productionOf, fails A3. M3, taxOf returning the medium row, fails A3. M4, selectedFor passing taxLevel 'medium', fails A1 and A3. And the one M1 does not cover, armyUpkeep dropped from nationUpkeep, fails A2 - that is the mutation A2's tick stands on.
+
+On the green run in its evidence file: I reproduced it and it is explained by the factory change and nothing else. Swapping the factory for a city and dropping the minerals assertions, M2 passes all three cases, because a city's yield and its bill both land on gold and the no-building variant still differs by the city's upkeep. The factory's minerals land on a strip node no upkeep touches, which is what makes M2 bite. The unmutated city fixture passes and the shipped factory fixture fails M2.
+
+My four conditions are answered: section 6 records b08f7a67, the real test path, cmdPacket left out, and drops the moved line numbers (O-1 closed on that, on the branch this submit merges); the card is drawn for p1; A3's no-army variant takes ARMY COST from the full state's node; t019-mutations.out.txt is in the tree with the command and the failing assertion per mutation. A4 is read, not assumed: no expected value is transcribed from the engine, and nothing is retuned.
+
+One residual noted in the review and not filed as an objection: section 6's earlier paragraph still names the superseded tests/unit/orchestrator-status-sync.test.mjs as what was proposed, with the correction in the paragraph below. That is the record of the proposal, which is what the section is for.
+
+The full gate is your run, not a second one of mine: the submit runs it on this exact tree.

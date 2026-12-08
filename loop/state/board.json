@@ -1435,14 +1435,14 @@
     },
     "T-019-a-state-that-can-show-a-divergence": {
       "id": "T-019-a-state-that-can-show-a-divergence",
-      "state": "REVIEW",
+      "state": "DONE",
       "round": 0,
       "returnTo": null,
       "candidate": "7d4df8cb60f03260a0612e0ba1211a62bc08e4c2",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-08T07:08:16.391Z",
-        "log": "loop/tasks/T-019-a-state-that-can-show-a-divergence/gate/gate-r0-architect.log",
+        "at": "2026-12-08T07:10:07.279Z",
+        "log": "loop/tasks/T-019-a-state-that-can-show-a-divergence/gate/gate-r0-main-skipped.log",
         "summary": "pass=364 fail=0"
       },
       "history": [
@@ -1513,7 +1513,8 @@
           "branchHead": "7f1f715851f17cc12d9dfbd552e15883b653ef34"
         }
       ],
-      "reviewBase": "7f1f715851f17cc12d9dfbd552e15883b653ef34"
+      "reviewBase": "7f1f715851f17cc12d9dfbd552e15883b653ef34",
+      "mergedSha": "75fa64ec9628d7d2a2e2ca86a38bb033dfdb1708"
     },
     "T-020-one-function-owns-the-income": {
       "id": "T-020-one-function-owns-the-income",
