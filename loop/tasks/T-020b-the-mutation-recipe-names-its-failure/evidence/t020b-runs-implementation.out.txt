@@ -1,0 +1,44 @@
+T-020b: the two recipes the docstring names, and the three closes it says stay green, run at the implementation round's tree.
+Tree: 178132e1a4 on agent/architect. Command for every run: node --test tests/unit/screen-arrangement.test.mjs
+Each run starts from that tree with one mutation applied and nothing else, and the tree is restored after it.
+
+-- recipe 1, as the docstring names it: the minimap scene group's close, draw.mjs:357
+==    draw.mjs:357 alone
+# pass 2 # fail 4 
+   not ok 1 - A4 (390x844): every string of every panel is inside its own panel, and the body is the whole body
+   not ok 2 - A4 (390x844): every rect of every panel is inside its own panel, and every rect in the file is accounted for
+       the minimap panel's body holds 456 rects where the whole body has 434
+       456 !== 434
+   not ok 4 - A4 (844x390): every string of every panel is inside its own panel, and the body is the whole body
+   not ok 5 - A4 (844x390): every rect of every panel is inside its own panel, and every rect in the file is accounted for
+       the minimap panel's body holds 456 rects where the whole body has 434
+       456 !== 434
+
+-- recipe 2, as the docstring names it: the minimap panel's own close (draw.mjs:419) and the data-hud group's close (draw.mjs:471) together
+==    draw.mjs:419 and draw.mjs:471 together
+# pass 0 # fail 6 
+   not ok 1 - A4 (390x844): every string of every panel is inside its own panel, and the body is the whole body
+       the minimap panel's group never closes: a body that does not close is a failure, not an empty panel
+   not ok 2 - A4 (390x844): every rect of every panel is inside its own panel, and every rect in the file is accounted for
+       the minimap panel's group never closes
+   not ok 3 - A4 (390x844): no two panels intersect, and everything drawn is inside the screen
+       the minimap panel's group never closes
+   not ok 4 - A4 (844x390): every string of every panel is inside its own panel, and the body is the whole body
+       the minimap panel's group never closes: a body that does not close is a failure, not an empty panel
+
+-- the three closes the docstring says stay green, each on its own, because a claim in the docstring with no run behind it is what this task removes
+==    draw.mjs:471 alone, the <g data-hud="1"> group's close
+# pass 6 # fail 0 
+
+==    draw.mjs:402 alone, the result group's close
+# pass 6 # fail 0 
+
+==    draw.mjs:467 alone, the map-offset group's close
+# pass 6 # fail 0 
+
+-- restored, no mutation: the round's own test run
+# pass 6 # fail 0 
+-- whole suite at this tree, for the gate's count
+# tests 366
+# pass 366
+# fail 0

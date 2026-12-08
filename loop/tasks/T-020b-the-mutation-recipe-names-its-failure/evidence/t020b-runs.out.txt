@@ -1,0 +1,73 @@
+T-020b: every `</g>` in src/ui/draw.mjs dropped on its own, then the two recipes the docstring will name.
+Tree: a68b93beeb on agent/architect. Command for every run: node --test tests/unit/screen-arrangement.test.mjs
+Baseline on the untouched tree: 6 pass, 0 fail.
+
+The docstring's recipe is "drop one `</g>` from the drawing". There are seven closes in the file and the recipe does
+not say which one, so this sweep is what says what each of them does. A recipe that does not name its close is the
+defect this task exists to fix.
+
+== draw.mjs:235, the leaderboard's per-row <g data-leaderboard-row="N"> close
+# pass 0 # fail 6 
+   not ok 1 - A4 (390x844): every string of every panel is inside its own panel, and the body is the whole body
+       the leaderboard panel's group never closes: a body that does not close is a failure, not an empty panel
+   not ok 2 - A4 (390x844): every rect of every panel is inside its own panel, and every rect in the file is accounted for
+       the leaderboard panel's group never closes
+   not ok 3 - A4 (390x844): no two panels intersect, and everything drawn is inside the screen
+       the leaderboard panel's group never closes
+
+== draw.mjs:357, the minimap scene group's <g data-minimap="1"> close
+# pass 2 # fail 4 
+   not ok 1 - A4 (390x844): every string of every panel is inside its own panel, and the body is the whole body
+   not ok 2 - A4 (390x844): every rect of every panel is inside its own panel, and every rect in the file is accounted for
+       the minimap panel's body holds 456 rects where the whole body has 434
+       456 !== 434
+   not ok 4 - A4 (844x390): every string of every panel is inside its own panel, and the body is the whole body
+   not ok 5 - A4 (844x390): every rect of every panel is inside its own panel, and every rect in the file is accounted for
+
+== draw.mjs:402, the result group's <g data-result="1"> close
+# pass 6 # fail 0 
+
+== draw.mjs:412, the group() helper's close, which is every panel's own group
+# pass 0 # fail 6 
+   not ok 1 - A4 (390x844): every string of every panel is inside its own panel, and the body is the whole body
+       the strip panel's group never closes: a body that does not close is a failure, not an empty panel
+   not ok 2 - A4 (390x844): every rect of every panel is inside its own panel, and every rect in the file is accounted for
+       the strip panel's group never closes
+   not ok 3 - A4 (390x844): no two panels intersect, and everything drawn is inside the screen
+       the strip panel's group never closes
+
+== draw.mjs:454, the mapArea panel group's close
+# pass 4 # fail 2 
+   not ok 2 - A4 (390x844): every rect of every panel is inside its own panel, and every rect in the file is accounted for
+       the mapArea panel's group never closes
+   not ok 5 - A4 (844x390): every rect of every panel is inside its own panel, and every rect in the file is accounted for
+       the mapArea panel's group never closes
+
+== draw.mjs:467, the map-offset group's close, emitted only when the map is moved
+# pass 6 # fail 0 
+
+== draw.mjs:471, the <g data-hud="1"> group's close
+# pass 6 # fail 0 
+
+== recipe 1, as the docstring will name it: drop the minimap scene group's close (draw.mjs:357) and nothing else
+==    recipe 1 = draw.mjs:357 alone
+# pass 2 # fail 4 
+   not ok 1 - A4 (390x844): every string of every panel is inside its own panel, and the body is the whole body
+   not ok 2 - A4 (390x844): every rect of every panel is inside its own panel, and every rect in the file is accounted for
+       the minimap panel's body holds 456 rects where the whole body has 434
+       456 !== 434
+   not ok 4 - A4 (844x390): every string of every panel is inside its own panel, and the body is the whole body
+   not ok 5 - A4 (844x390): every rect of every panel is inside its own panel, and every rect in the file is accounted for
+
+== recipe 2, as the docstring will name it: drop the minimap panel's own close (draw.mjs:419, the group() call) and the <g data-hud="1"> close (draw.mjs:471) together
+==    recipe 2 = draw.mjs:419 and draw.mjs:471 together
+# pass 0 # fail 6 
+   not ok 1 - A4 (390x844): every string of every panel is inside its own panel, and the body is the whole body
+       the minimap panel's group never closes: a body that does not close is a failure, not an empty panel
+   not ok 2 - A4 (390x844): every rect of every panel is inside its own panel, and every rect in the file is accounted for
+       the minimap panel's group never closes
+   not ok 3 - A4 (390x844): no two panels intersect, and everything drawn is inside the screen
+       the minimap panel's group never closes
+
+== restored: node --test tests/unit/screen-arrangement.test.mjs
+# pass 6 # fail 0 
