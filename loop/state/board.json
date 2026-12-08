@@ -1552,6 +1552,13 @@
           "state": "IMPLEMENTING",
           "round": 4,
           "branchHead": "7613cc4b593474d55761e7c447aa8aa345142009"
+        },
+        {
+          "at": "2026-12-08T00:59:14.998Z",
+          "event": "integration-red",
+          "role": "architect",
+          "state": "IMPLEMENTING",
+          "summary": "pass=296 fail=1"
         }
       ],
       "reviewBase": null
