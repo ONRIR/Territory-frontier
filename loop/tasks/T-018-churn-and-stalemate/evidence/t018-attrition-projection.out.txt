@@ -1,0 +1,235 @@
+{
+  "note": "D-001 rules applied from outside the engine between steps; a projection, not the implementation",
+  "stepLimit": 40,
+  "decidedCount": 3,
+  "rows": [
+    {
+      "seed": 7,
+      "ending": {
+        "winner": null,
+        "reason": "draw at the step limit",
+        "step": 40
+      },
+      "ground": {
+        "p1": 314,
+        "p2": 86
+      },
+      "menAtLimit": {
+        "p1": 352,
+        "p2": 77
+      },
+      "attritionLosses": 75,
+      "recruitsDropped": 151,
+      "cutOffTiles": {
+        "p1": 0,
+        "p2": 10
+      },
+      "lastThreeSteps": [
+        {
+          "tick": 38,
+          "men": {
+            "p1": 343,
+            "p2": 81
+          },
+          "tiles": {
+            "p1": 312,
+            "p2": 88
+          }
+        },
+        {
+          "tick": 39,
+          "men": {
+            "p1": 351,
+            "p2": 78
+          },
+          "tiles": {
+            "p1": 313,
+            "p2": 87
+          }
+        },
+        {
+          "tick": 40,
+          "men": {
+            "p1": 352,
+            "p2": 77
+          },
+          "tiles": {
+            "p1": 314,
+            "p2": 86
+          }
+        }
+      ]
+    },
+    {
+      "seed": 5,
+      "ending": {
+        "winner": "p1",
+        "reason": "map control",
+        "step": 18
+      },
+      "ground": {
+        "p1": 389,
+        "p2": 0
+      },
+      "menAtLimit": {
+        "p1": 243,
+        "p2": 0
+      },
+      "attritionLosses": 9,
+      "recruitsDropped": 260,
+      "cutOffTiles": {
+        "p1": 0,
+        "p2": 0
+      },
+      "lastThreeSteps": [
+        {
+          "tick": 16,
+          "men": {
+            "p1": 180,
+            "p2": 0
+          },
+          "tiles": {
+            "p1": 386,
+            "p2": 3
+          }
+        },
+        {
+          "tick": 17,
+          "men": {
+            "p1": 180,
+            "p2": 0
+          },
+          "tiles": {
+            "p1": 388,
+            "p2": 1
+          }
+        },
+        {
+          "tick": 18,
+          "men": {
+            "p1": 243,
+            "p2": 0
+          },
+          "tiles": {
+            "p1": 389,
+            "p2": 0
+          }
+        }
+      ]
+    },
+    {
+      "seed": 11,
+      "ending": {
+        "winner": "p1",
+        "reason": "map control",
+        "step": 24
+      },
+      "ground": {
+        "p1": 386,
+        "p2": 0
+      },
+      "menAtLimit": {
+        "p1": 322,
+        "p2": 0
+      },
+      "attritionLosses": 36,
+      "recruitsDropped": 491,
+      "cutOffTiles": {
+        "p1": 0,
+        "p2": 0
+      },
+      "lastThreeSteps": [
+        {
+          "tick": 22,
+          "men": {
+            "p1": 279,
+            "p2": 0
+          },
+          "tiles": {
+            "p1": 380,
+            "p2": 6
+          }
+        },
+        {
+          "tick": 23,
+          "men": {
+            "p1": 303,
+            "p2": 0
+          },
+          "tiles": {
+            "p1": 384,
+            "p2": 2
+          }
+        },
+        {
+          "tick": 24,
+          "men": {
+            "p1": 322,
+            "p2": 0
+          },
+          "tiles": {
+            "p1": 386,
+            "p2": 0
+          }
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "ending": {
+        "winner": "p1",
+        "reason": "map control",
+        "step": 9
+      },
+      "ground": {
+        "p1": 404,
+        "p2": 0
+      },
+      "menAtLimit": {
+        "p1": 49,
+        "p2": 0
+      },
+      "attritionLosses": 2,
+      "recruitsDropped": 51,
+      "cutOffTiles": {
+        "p1": 0,
+        "p2": 0
+      },
+      "lastThreeSteps": [
+        {
+          "tick": 7,
+          "men": {
+            "p1": 27,
+            "p2": 2
+          },
+          "tiles": {
+            "p1": 393,
+            "p2": 11
+          }
+        },
+        {
+          "tick": 8,
+          "men": {
+            "p1": 51,
+            "p2": 1
+          },
+          "tiles": {
+            "p1": 401,
+            "p2": 3
+          }
+        },
+        {
+          "tick": 9,
+          "men": {
+            "p1": 49,
+            "p2": 0
+          },
+          "tiles": {
+            "p1": 404,
+            "p2": 0
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "command": "reportMatches([7, 5, 11, 23], 40) - the harness the test calls",
+  "stepLimit": 40,
+  "rows": [
+    {
+      "seed": 7,
+      "outcome": "draw",
+      "step": 40,
+      "reason": "draw at the step limit",
+      "winner": null,
+      "tiles": {
+        "p1": 258,
+        "p2": 142
+      },
+      "refusals": 0
+    },
+    {
+      "seed": 5,
+      "outcome": "decided",
+      "step": 14,
+      "reason": "surrender",
+      "winner": "p1",
+      "tiles": {
+        "p1": 380,
+        "p2": 9
+      },
+      "refusals": 0
+    },
+    {
+      "seed": 11,
+      "outcome": "draw",
+      "step": 40,
+      "reason": "draw at the step limit",
+      "winner": null,
+      "tiles": {
+        "p1": 374,
+        "p2": 12
+      },
+      "refusals": 0
+    },
+    {
+      "seed": 23,
+      "outcome": "decided",
+      "step": 9,
+      "reason": "map control",
+      "winner": "p1",
+      "tiles": {
+        "p1": 404,
+        "p2": 0
+      },
+      "refusals": 0
+    }
+  ]
+}
