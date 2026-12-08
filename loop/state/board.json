@@ -1971,7 +1971,7 @@
     },
     "T-025-the-resource-bar": {
       "id": "T-025-the-resource-bar",
-      "state": "IMPLEMENTING",
+      "state": "REVIEW",
       "round": 4,
       "returnTo": "PLAN_REVIEW",
       "history": [
@@ -2161,8 +2161,14 @@
           "summary": "pass=327 fail=3"
         }
       ],
-      "candidate": "c013b6d58daccb044cc0a5fdac54b5da65d0f436",
-      "reviewBase": null
+      "candidate": "b1d6fe6f41702a1357fecc0b754a9374b73342dd",
+      "reviewBase": null,
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-08T04:01:08.302Z",
+        "log": "loop/tasks/T-025-the-resource-bar/gate/gate-r4-architect.log",
+        "summary": "pass=340 fail=0"
+      }
     },
     "T-020c-the-ai-asks-the-engine": {
       "id": "T-020c-the-ai-asks-the-engine",
