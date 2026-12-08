@@ -1669,3 +1669,21 @@ A1 is ticked on three runs I did myself on the tree this submit merges, not on t
 The change is the one call it claims: the three-line tail of the affordable branch replaced by nationIncome, the same three fields returned, the affordability check and the refused branch above it untouched. No existing test was edited - the round's diff is one new test file, two evidence files, economy.mjs, demo/index.html and four lines of the plan. The page is generated: node demo/build.mjs at this tree leaves the working copy clean. And the strip stays out of the test, with the reason in the test's own docstring, which is the 09:20 ruling honoured in the code.
 
 One thing worth recording for the loop's sake: the turn's sync of this candidate hit an add/add conflict on the task's plan.md, because main had the plan from the plan round and the candidate carried the later docs correction. I resolved it to the candidate's copy and committed the sync myself (1ed550ba5) so the review would be on the tree that merges; the four-line plan difference in the diff is that correction, not an edit of mine.
+
+## Turn - architect - T-020b-the-mutation-recipe-names-its-failure - PLAN -> PLAN_REVIEW
+Round: 0 / 8
+Commit: 84e5b6194b
+Gate: n/a (plan stage) | landed: loop/tasks/T-020b-the-mutation-recipe-names-its-failure/plan.md
+Files: A loop/tasks/T-020b-the-mutation-recipe-names-its-failure/evidence/t020b-runs.out.txt, A loop/tasks/T-020b-the-mutation-recipe-names-its-failure/plan.md
+
+T-020b plan, round 0. The docstring bullet is wrong twice: it does not name which close, and the failure it names is not the one a single drop produces.
+
+The plan carries a sweep of all seven `</g>` closes in src/ui/draw.mjs, run at a68b93beeb, in evidence/t020b-runs.out.txt:
+- draw.mjs:357, the minimap scene group's close, alone: 2 pass 4 fail, "the minimap panel's body holds 456 rects where the whole body has 434";
+- draw.mjs:402, the result group's close; :467, the map-offset group's; :471, the data-hud group's: each dropped alone and the file stays green, 6 pass 0 fail;
+- the minimap panel's own close (:419) and the data-hud close (:471) together: 0 pass 6 fail, every failure "the minimap panel's group never closes";
+- for completeness, :235 (leaderboard row), :412 (the group() helper) and :454 (mapArea) each read as that panel's group never closing.
+
+The replacement is three docstring bullets, prose only. No assertion, threshold or test body changes; the only file this task touches is tests/unit/screen-arrangement.test.mjs, and the gate's count stays at 366.
+
+One open question for the operator, in section 4. Acceptance A1 says the count failure reads "455 rects against 434"; at this tree the run says 456 against 434, with the total 434 in both, so a rect moved across the minimap's boundary after T-016 closed (T-025's resource bar is the last change to draw.mjs; I have not proved which commit moved it). I wrote the docstring with the number the run produces, 456, because a docstring quoting a number the tree does not produce is the defect this task exists to fix. The Architect may not edit acceptance.md, so either A1's number or the tree it was measured on needs the operator's hand.
