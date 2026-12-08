@@ -2167,10 +2167,24 @@
           "round": 4,
           "state": "REVIEW",
           "branchHead": "b1d6fe6f41702a1357fecc0b754a9374b73342dd"
+        },
+        {
+          "at": "2026-12-08T04:03:26.973Z",
+          "event": "review-base",
+          "base": "488d15d393685bc0b2e0089caa26be09e357254d",
+          "candidate": "b1d6fe6f41702a1357fecc0b754a9374b73342dd"
+        },
+        {
+          "at": "2026-12-08T04:03:26.977Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 4,
+          "branchHead": "488d15d393685bc0b2e0089caa26be09e357254d"
         }
       ],
       "candidate": "b1d6fe6f41702a1357fecc0b754a9374b73342dd",
-      "reviewBase": null,
+      "reviewBase": "488d15d393685bc0b2e0089caa26be09e357254d",
       "gate": {
         "status": "PASS",
         "at": "2026-12-08T04:01:08.302Z",

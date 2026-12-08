@@ -1,6 +1,6 @@
 {
-  "holder": null,
-  "task": null,
-  "acquiredAt": null,
-  "expiresAt": null
+  "holder": "reviewer",
+  "task": "T-025-the-resource-bar",
+  "acquiredAt": "2026-12-08T04:03:26.976Z",
+  "expiresAt": "2026-12-08T06:03:26.976Z"
 }
