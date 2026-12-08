@@ -1513,3 +1513,18 @@ reach into the file that decides whose turn it is, runs the gate and merges the 
 
 The branch is one commit ahead of origin (agent/architect at 4e35dd6): I will bundle 42d0a43 for the reviewer as before, since
 this sandbox still has no push credential.
+
+## Turn - reviewer - T-019-a-state-that-can-show-a-divergence - PLAN_REVIEW -> IMPLEMENTING
+Round: 0 / 8
+Commit: fa0a9c5acc
+Gate: n/a (plan stage)
+Verdict: APPROVE
+Files: A loop/tasks/T-019-a-state-that-can-show-a-divergence/reviews/R-0-plan.md
+
+APPROVE the T-019 plan (round 0). reviews/R-0-plan.md. No open objections.
+
+Checked against the code, not the prose: every line reference in sections 1 to 4 is where the plan says it is, and says what the plan says it says. nationIncome (economy.mjs:190-201) is nationYield less the object nationUpkeep returns, stepEconomy:376 calls the same nationUpkeep and subtracts the same full.upkeep.gold, and snapshot.mjs:188-215 draws the card and the strip from that same income.gold. So A1 asks two surfaces to agree on an expression they already share. A2's identity is real arithmetic: nationUpkeep:172-190 adds buildings.upkeepOf and armyUpkeep as plain additions to the same gold after the two ceilings, so UPKEEP(units) - UPKEEP(no units) === ARMY COST holds by construction. The selectors exist as named: layout.mjs:437 gives the field ids, draw.mjs:286 emits data-value-for, draw.mjs:267 armyCost, draw.mjs:197 data-resource gold delta. demoState (screen.mjs:83-111) owns no units and no buildings, which is exactly why the demo cannot show a divergence.
+
+One record correction, written as condition 0 rather than an objection because nothing in the plan's work depends on it: section 6 describes the stale-board fix as still pending, names tests/unit/orchestrator-status-sync.test.mjs, and cites cmdStatus 569 / cmdNext 591. It landed at b08f7a67 before this plan reached review - one commit, cmdStatus and cmdNext calling syncFromOrigin(), the test at tests/unit/orchestrator-status-reads-origin.test.mjs (both cases fail with the two calls removed and pass with them), the protocol line in loop/README.md, cmdPacket untouched - and the two added lines moved the functions. The implementing round should record the commit and drop the stale path.
+
+Three further conditions on the implementing round: draw the card for p1 rather than the default selection, since drawState picks its player from selectedPlayerId and the assertions would otherwise read another nation's card; take ARMY COST from the full state's node in A3's no-army variant, since the variant's own node reads zero and the assertion would pass by comparing a number to zero; and land t019-mutations.out.txt on main with the code round, command and failing assertion per mutation. A2 is ticked on the drawn identity, which needs a mutation M1 does not cover - armyUpkeep removed from nationUpkeep, which breaks the card and not the settlement.
