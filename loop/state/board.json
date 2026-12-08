@@ -2042,15 +2042,36 @@
     },
     "T-021-the-feel-of-the-two-games": {
       "id": "T-021-the-feel-of-the-two-games",
-      "state": "PLAN",
+      "state": "PLAN_REVIEW",
       "round": 0,
       "returnTo": null,
-      "candidate": null,
-      "gate": null,
+      "candidate": "0ba7fd2550f0abf6298b2d80df781febf06055a0",
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-08T09:51:41.965Z",
+        "log": "loop/tasks/T-021-the-feel-of-the-two-games/gate/gate-r0-architect.log",
+        "summary": "pass=377 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-07T16:30:40.476Z",
           "event": "task-registered"
+        },
+        {
+          "at": "2026-12-08T09:44:56.230Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "PLAN",
+          "round": 0,
+          "branchHead": "0468df23111228582d8896f51cb1f621d1411801"
+        },
+        {
+          "at": "2026-12-08T09:52:21.932Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 0,
+          "state": "PLAN_REVIEW",
+          "branchHead": "0ba7fd2550f0abf6298b2d80df781febf06055a0"
         }
       ]
     },
@@ -2618,7 +2639,7 @@
     },
     "T-020c-the-ai-asks-the-engine": {
       "id": "T-020c-the-ai-asks-the-engine",
-      "state": "REVIEW",
+      "state": "DONE",
       "round": 3,
       "returnTo": "REVIEW",
       "history": [
@@ -2800,16 +2821,39 @@
           "round": 3,
           "state": "REVIEW",
           "branchHead": "809e5dcc420735ed639b786bbbb06b0483cde83f"
+        },
+        {
+          "at": "2026-12-08T09:43:26.785Z",
+          "event": "review-base",
+          "base": "36e23a7d6df618699d28b8828e5f44445518ad54",
+          "candidate": "809e5dcc420735ed639b786bbbb06b0483cde83f"
+        },
+        {
+          "at": "2026-12-08T09:43:26.787Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 3,
+          "branchHead": "36e23a7d6df618699d28b8828e5f44445518ad54"
+        },
+        {
+          "at": "2026-12-08T09:44:22.231Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 3,
+          "state": "DONE",
+          "branchHead": "409fecad2482cc85161d63239f20863891f04350"
         }
       ],
       "candidate": "809e5dcc420735ed639b786bbbb06b0483cde83f",
-      "reviewBase": "6b545423227244b8de4230ea11af48e6d20f8d3a",
+      "reviewBase": "36e23a7d6df618699d28b8828e5f44445518ad54",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-08T09:43:05.168Z",
-        "log": "loop/tasks/T-020c-the-ai-asks-the-engine/gate/gate-r3-architect.log",
+        "at": "2026-12-08T09:44:22.210Z",
+        "log": "loop/tasks/T-020c-the-ai-asks-the-engine/gate/gate-r3-main-skipped.log",
         "summary": "pass=377 fail=0"
-      }
+      },
+      "mergedSha": "2955dc68d2fc6435190d2e4bb93fc0b3ab0cb4fa"
     },
     "T-026-the-strip-draws-its-income": {
       "id": "T-026-the-strip-draws-its-income",

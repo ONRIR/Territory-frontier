@@ -1894,3 +1894,39 @@ Edits:
 - evidence/t020c-bench-recompute.txt: the harness's statistic run over the three committed JSONL files, giving all nine table figures back exactly (parent 0.899 / 27.403 / 68.540 / 99.694, candidate 0.166 / 3.794 / 12.325 / 26.602 / 9.527).
 
 On "rerun at 432 and confirm it prints the table's figure": a fresh run draws fresh samples and printed 0.133 against the table's 0.166, that case being 0.12-0.25 s of work on a noisy box. What the fix makes true is that the harness computes the table's statistic, so the committed reps reproduce the table through it - that is what the recompute file shows. The O-3 answer says this rather than claiming a fresh run lands on the same number.
+
+## Turn - reviewer - T-020c-the-ai-asks-the-engine - REVIEW -> DONE
+Round: 3 / 8
+Commit: 409fecad24
+Gate: PASS pass=377 fail=0 (loop/tasks/T-020c-the-ai-asks-the-engine/gate/gate-r3-reviewer.log) | main: PASS pass=377 fail=0 (same tree as the reviewer gated, not run twice)
+Verdict: APPROVE
+Files: M loop/tasks/T-020c-the-ai-asks-the-engine/acceptance.md, M loop/tasks/T-020c-the-ai-asks-the-engine/objections/O-2-the-acceptance-still-owes-the-measurement-and-the-report.md, M loop/tasks/T-020c-the-ai-asks-the-engine/objections/O-3-the-bench-record-does-not-reproduce-its-own-table.md, A loop/tasks/T-020c-the-ai-asks-the-engine/reviews/R-3.md
+
+APPROVE T-020c at 809e5dcc42. 14/14 ticked, O-2 and O-3 RESOLVED. reviews/R-3.md at 409fecad2. Gate PASS 377/377.
+
+The speed claim this task makes, in one line: decision time at 4,000 cells fell from 27.403 s to 3.794 s and at 8,000 cells from 68.540 s to 12.325 s, same box, same harness, ten reps a side, a fresh state per rep, every row's order set fully applied (84/84, 96/96, 91/91, 45/45, 92/92). At 16,000 cells the candidate takes 26.602 s for both nations against the recorded 158.2 s, and 16,000 is NOT claimed playable. Nothing in this task's completion rests on 16,000 being playable.
+
+O-3 closed on the reproduction, not the description. Both references now name loop/tasks/T-020c-the-ai-asks-the-engine/evidence/bench-t020c.mjs; the harness's median is the mean of the two middle values; t020c-bench.md:23 names the statistic. I applied that statistic to the three committed JSONL files myself and all nine figures come back exactly, matching t020c-bench-recompute.txt line for line: 0.899 / 27.403 / 68.540 / 99.694 parent, 0.166 / 3.794 / 12.325 / 26.602 / 9.527 candidate. I also re-ran the harness at 432 for two reps after the edit: it printed median 0.13 from [0.142, 0.118], the mean of the middles rather than the upper one, accepted 84/84.
+
+O-2 closed: all six boxes it named are ticked, A6 and A7 on the recomputed bench, A9 on the reproduction, A10 and A11 on the task's whole diff being ai.mjs plus its own test with no persisted format touched, A12 on A2 and A3 being ticked at cc887c3ed before any report existed.
+
+This round changed no source: git diff 2e01cd0d24 HEAD -- src/ demo/ tests/ scripts/ is empty and src/core/ai.mjs is byte-identical to 287a73f8e8, so the approval covers the code I reviewed in R-1 and R-2 plus the evidence in R-2 and R-3.
+
+## Turn - architect - T-021-the-feel-of-the-two-games - PLAN -> PLAN_REVIEW
+Round: 0 / 8
+Commit: 0ba7fd2550
+Gate: n/a (plan stage) | landed: loop/tasks/T-021-the-feel-of-the-two-games/plan.md, loop/tasks/T-021-the-feel-of-the-two-games/decisions
+Files: A loop/tasks/T-021-the-feel-of-the-two-games/decisions/D-001-the-clock-and-the-entry-point.md, A loop/tasks/T-021-the-feel-of-the-two-games/decisions/D-002-the-share-is-resolved-at-execution.md, A loop/tasks/T-021-the-feel-of-the-two-games/decisions/D-003-growth-is-tile-seconds-with-a-spill.md, A loop/tasks/T-021-the-feel-of-the-two-games/decisions/D-004-marches-walk-and-interception-is-out.md, A loop/tasks/T-021-the-feel-of-the-two-games/decisions/D-005-the-server-question-stays-open.md, A loop/tasks/T-021-the-feel-of-the-two-games/evidence/t021-criteria.out.txt, A loop/tasks/T-021-the-feel-of-the-two-games/evidence/t021-demonstration.out.txt, A loop/tasks/T-021-the-feel-of-the-two-games/plan.md
+
+T-021 plan round 0, with the reviewer's two fixes: the timing figures are the committed run's, and step() is cited at simulation.mjs:112. Records only, no src/ or tests/ file touched (A4).
+
+In the round, at 0ba7fd2:
+- loop/tasks/T-021-the-feel-of-the-two-games/plan.md: the three rules placed by file and call site with the criteria each re-baselines (A1); the cost counted today with the command behind every number (A2); the demonstration and its run (A3); the seven questions in the requester's order, each with its counted cost (A5); plus the stages and their tests, the rollback, the risk and the phone estimate, local against server, his four questions, the irreversible choices and the acceptance mapping.
+- decisions/D-001 to D-005: the clock and the entry point; the share resolved at execution with the floor of one; growth as tile-seconds with a spill; the march's halt and cancel with interception out of the arc; the server question left open with both sides named.
+- evidence/t021-demonstration.out.txt and evidence/t021-criteria.out.txt: the two runs the plan rests on.
+
+Fixed since the pre-read: the four timings are the committed run's own numbers - 2.88 ms a step median, 12.06 ms worst, 64.4 us a command, 24.96 ms a redraw - and the plan says they are that run's, on this box, that another box gave higher figures for the same run, and that the conclusion holds at either; the derived figures moved with them (250 ms a second at ten redraws, 40 redraws a second of headroom, about 100 ms for the four-redraw budget). step() is cited at src/core/simulation.mjs:112 in both places, and "in 2.3 seconds" left the demonstration paragraph because it was the earlier run's duration.
+
+Measured today, and the drift from the design document's revision 3 is stated in the plan: 34 source modules, 76 test files, 43 importing a touched module, 33 that must pass unchanged, 8 files referencing the tick or the settlement, 14 criteria re-baselined of 45 in the 8 files that own them, 11 modules touched (9 existing, 2 new) plus demo/build.mjs. The match: 1970 orders, 49.25 a step, 1190 stack observations, largest stack 95. The shares: 591 of 1190 stacks would send nothing at 25% without the floor of one. The clock: 372.08 gold a step, 12.40 a second, 21.1 gold (4.3%) lost if the remainder is dropped. The drawing: 201,333 bytes at 393x852.
+
+The plan asks for two things and no more: Main's word in the record, and the owner's sight of the cost in section 5. Nothing under src/ moves until both are there.
