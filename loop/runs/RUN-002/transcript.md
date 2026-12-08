@@ -981,3 +981,19 @@ The docstring is corrected rather than added to: CONTROL_LIST's comment now name
 One assertion of mine changed with it, named in the response rather than left in a diff: A4's "at least seven pressable controls" became a named list of the five that press at every size, because two labels stopped pressing. The rest of that test is unchanged - it still presses every control's centre and requires the hit test to return that control and no other.
 
 Nothing else at the candidate was touched: the golden, the five fields at all three sizes, the send hit rectangle and the toast truncation are as the reviewer verified them. Gate at this tip: 329 tests, 329 pass, 0 fail.
+
+## Turn - architect - T-025-the-resource-bar - PLAN -> PLAN_REVIEW
+Round: 0 / 5
+Commit: 3c14afa459
+Gate: n/a (plan stage) | landed: loop/tasks/T-025-the-resource-bar/plan.md
+Files: M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-11-three-build-controls-dispatch-a-malformed-command.md, A loop/tasks/T-025-the-resource-bar/plan.md
+
+T-025 round 0, the plan for the resource bar, with the three T-017b round-5 judgement calls carried into it.
+
+The plan replaces the six hand-written chips with nine rows derived from RESOURCES and RESOURCE_TABLE at run time, each value and delta the acceptance table's own expression called from the engine (stocksOf for values; nationIncome for gold and food-when-UPKEEP-has-it, nationYield otherwise; no delta for a stock), the army panel from recordsAt/countAt and armyUpkeep rather than nationUpkeep, and the strip given a second row for the extra three at landscape and portrait. The invented ids power, tanks, ships and planes leave src/ui entirely.
+
+All thirteen criteria are named with what their test would fail on, including the A6 mutation in the form this repo uses, A7's "updated, not deleted" rule for the layout assertions with a replacement that says in its name what it now checks, and A13's stop-and-report rule if the engine does not expose a number.
+
+The plan also records why the code the owner is about to press is shaped the way it is: the three calls Main accepted in round 5 - the refusal drawn in the toast band rather than a new surface, the word-boundary truncation with a measured width model, and PORT building a harbour with the other two build labels inert - live in this plan because T-017b's candidate is frozen at its approved commit.
+
+A-099 landed first and this plan depends on it: turn <role> [--task <id>] and an activeTask that picks the lowest-sorted live task the asking role owns, with the regression test reproducing tonight's board (loop/orchestrator-turn.test.mjs, 4 tests green, and 1 of 4 red with the old rule put back, recorded in loop/tasks/T-025-the-resource-bar/evidence/a099-the-old-rule-fails-the-regression-test.out.txt).
