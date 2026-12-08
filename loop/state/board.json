@@ -1354,10 +1354,10 @@
     },
     "T-017b-the-page-listens-and-plays": {
       "id": "T-017b-the-page-listens-and-plays",
-      "state": "CHANGES_REQUESTED",
+      "state": "IMPLEMENTING",
       "round": 4,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "1dd74d80f5d061c9ea2ad2e8340c0f969c987aa2",
+      "candidate": "84f7b993d7abfee3bef46a074e3a2b852164daed",
       "gate": {
         "status": "PASS",
         "at": "2026-12-07T20:32:11.746Z",
@@ -1512,6 +1512,30 @@
           "state": "CHANGES_REQUESTED",
           "round": 4,
           "branchHead": "f51080b6d1cd1623987b5d370529b742e085e042"
+        },
+        {
+          "at": "2026-12-08T00:36:56.607Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 4,
+          "state": "PLAN_REVIEW",
+          "branchHead": "84f7b993d7abfee3bef46a074e3a2b852164daed"
+        },
+        {
+          "at": "2026-12-08T00:37:40.312Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 4,
+          "branchHead": "f6a887e18ccf74601f52428b869e283124512027"
+        },
+        {
+          "at": "2026-12-08T00:40:20.480Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 4,
+          "state": "IMPLEMENTING",
+          "branchHead": "440ea9c199ecba694d68dabff23a25c69c7a1ae7"
         }
       ],
       "reviewBase": null

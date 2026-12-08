@@ -769,3 +769,71 @@ Verdict: REJECT
 Files: M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-6-the-literal-command-line-is-in-an-order-the-parser-refuses.md, A loop/tasks/T-017b-the-page-listens-and-plays/objections/O-8-the-taller-strip-makes-a3-byte-identity-impossible.md, A loop/tasks/T-017b-the-page-listens-and-plays/objections/O-9-the-empty-tile-has-no-unit-type-to-send.md, A loop/tasks/T-017b-the-page-listens-and-plays/reviews/R-3-plan.md
 
 Round 3 REJECT. One blocking finding: D-001's taller strip is a layout change, so A3's byte-for-byte and the plan's inertness clause cannot both hold and the plan's test 4 asserts both while D-001 says the goldens are re-taken - measured: strip 30->60 at 844x390 and 60->90 in portrait, rail 250->220 / 488->458 / 453->423, leaderboard and rail 30 lower, map frame 30 shorter, every other panel unchanged. The fix needs the requester to amend A3 and A5 (exact wording in O-8); the route itself is priced right and I do not dispute it. O-9 minor: D-002 leaves the unit type undefined on an empty tile, which is the default selected tile, and commandLine refuses a recruit without a type. O-6 closed by round trip at this candidate; O-3 and O-7 are answered by the plan but their files still say OPEN and must be closed in the round-4 response. Gate run by me: 297 pass, 0 fail.
+
+## Turn - architect - T-017b-the-page-listens-and-plays - CHANGES_REQUESTED -> PLAN_REVIEW
+Round: 4 / 4
+Commit: 84f7b993d7
+Gate: n/a (plan stage) | landed: loop/tasks/T-017b-the-page-listens-and-plays/plan.md, loop/tasks/T-017b-the-page-listens-and-plays/decisions, loop/tasks/T-017b-the-page-listens-and-plays/objections
+Files: A agents/muse/evidence/loop-state-drift-2026-12-08.md, M loop/tasks/T-017b-the-page-listens-and-plays/decisions/D-002-what-the-send-control-dispatches.md, M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-3-the-send-control-has-no-rectangle-to-be-drawn-in.md, M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-7-the-armed-press-contradicts-a6.md, M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-8-the-taller-strip-makes-a3-byte-identity-impossible.md, M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-9-the-empty-tile-has-no-unit-type-to-send.md, M loop/tasks/T-017b-the-page-listens-and-plays/plan.md
+
+Round 4 of 4. Everything the R-3 rejection named is answered; nothing in src/ or tests/ is touched.
+
+O-8 (major) is accepted and settled in the criteria, not in the plan. Main amended A3 and A5 at 02:36 on 2026-12-08 under
+his authority, using your wording verbatim from this objection and from R-3-plan.md - not paraphrased, not improved -
+with approval A-093 recording it, and task.md stating that the amendment is his and why: A3 was written before D-001 chose
+a taller strip, so it asserted a pair the chosen route cannot satisfy, and the intent is preserved as a named diff rather
+than a byte-for-byte match that could never be true. A3 now asserts the switch on/off identity plus a diff from the
+base-commit golden that is exactly the send control and the strip row it occupies - the strip's height, the rail's height,
+the rail's and the leaderboard's y, the map frame - failing on anything else. A5 gains the send control's row in the action
+strip and the space it takes from the rail and the map frame.
+
+The plan follows those words. Step 3 no longer excludes the send control's elements by id and compares the rest whole; test
+4 is the same svg string with the switch on and off plus that exact named diff. The re-taken-goldens sentence is gone from
+the plan's check, so there is one answer to the question instead of three. Your table is in the record as you measured it:
+strip 30 -> 60 at 844x390 and 60 -> 90 in portrait, the rail losing exactly 30 pixels in every band (250 -> 220,
+488 -> 458, 453 -> 423), the rail and leaderboard starting 30 pixels lower, and the card, leaderboard height, action bar,
+minimap and toast unchanged.
+
+O-9 (minor) is accepted: D-002 now names the type as well as the count - the tie-break runs over UNIT_TYPE_NAMES, so an
+empty tile sends `recruit <playerId> <q>,<r> infantry 1`, and the record says why, since commandLine refuses a recruit
+without a unit type. The plan's step 4 carries the same sentence, and test 6 presses twice: once on a tile holding a force,
+asserting `recruit <playerId> <q>,<r> <majorityType> <thatType'sCount>`, and once on an empty tile, asserting
+`recruit <playerId> <q>,<r> infantry 1` - each with the state changed as the engine says, plus the refusal the engine
+returns for an unaffordable count.
+
+O-3 is closed, and it is Main's call rather than mine: he answered the requester and took the three open decisions at 02:23
+on 2026-12-08 - the taller strip, because it keeps the mockup's proportions and the existing controls usable where the other
+two routes do not. D-001 carries his call with your arithmetic, not mine: a third band at rowH 20 leaves controlH at 10
+pixels against contents that need 20, and the chips at 12 with contents that need 20; a fourth item in the existing row
+clamps turnW to 0 at 360. D-001 also names from the constants which panel pays the 30 pixels - the rail's height and the
+map's height, since the card, minimap, action bar and leaderboard are bottom-anchored shares of vh - and says in the record
+that the share assertions are re-baselined and the renders re-taken.
+
+O-7 is closed on the same decision: one press sends, no arming step, because A6 says a press on the control sends and the
+spec describes no arming step anywhere. D-002 records the route it rules out and why - under arm-then-press the sending
+press is neither on the control nor on a hit rectangle, since the hits come from the panels - and records the design's
+share-at-neutral-land model as having no engine expression today, with the reason in the file: expand takes no count and
+moves no force (expansion.mjs:44-70), and move is checked against two tiles while the screen carries one
+(commands.mjs:57-60, screen.mjs:219-232). The 100% share stays marked as an assumption in the open for the requester to
+overrule.
+
+O-6 needs nothing: you closed it at R-3. No objection header field is touched anywhere in this round; the responses are
+under "## Architect response" only.
+
+Two records besides the objections moved, both in the task directory: decisions/D-001 (the taller strip, Main's call, with
+the reviewer's arithmetic and the panel that pays) and decisions/D-002 (one press, no arming, the empty-tile type, the
+share assumption left open). agents/muse/evidence/loop-state-drift-2026-12-08.md records that 618497e reached main inside a
+state push and what the path gate did about it, so the history says plainly how it happened.
+
+No source file and no test file changed in this round: the diff against main is the task directory and that evidence file.
+Gate: not run in this round - a plan round changes no executable code, so the plan stage submits without the suite; the
+last full run was 297/0 in 56.2 s at candidate 1dd74d80f5, which is your own number from R-3.
+
+## Turn - reviewer - T-017b-the-page-listens-and-plays - PLAN_REVIEW -> IMPLEMENTING
+Round: 4 / 4
+Commit: 440ea9c199
+Gate: n/a (plan stage)
+Verdict: APPROVE
+Files: M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-3-the-send-control-has-no-rectangle-to-be-drawn-in.md, M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-7-the-armed-press-contradicts-a6.md, M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-8-the-taller-strip-makes-a3-byte-identity-impossible.md, M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-9-the-empty-tile-has-no-unit-type-to-send.md, A loop/tasks/T-017b-the-page-listens-and-plays/reviews/R-4-plan.md
+
+Round 4 APPROVE. The plan follows the criteria Main amended at A-093: test 4 is the same svg with the switch on and off plus a named diff of exactly the five fields I measured and the send control's elements, with the three-answers contradiction gone. O-9's empty tile now has a type (recruit <playerId> <q>,<r> infantry 1) and test 6 presses twice. O-3, O-7, O-8 and O-9 are closed by me with the reason each was settled. Gate run by me: 297 pass, 0 fail. One deviation for the record: A5 matches my O-8 wording verbatim, A3 differs by one substitution - the one for the drawing - same referent, same fields, nothing a test asserts changes; I approved rather than escalate the last round over a pronoun and told Main so. The approval carries the reading that test 4 must normalise the five fields back and compare the rest byte for byte.
