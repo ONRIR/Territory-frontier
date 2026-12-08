@@ -38,3 +38,18 @@ revert is in the record with the failed first attempt kept, not tidied away.
 The renders. `agents/muse/evidence/t017a-renders.sh` needs a headless Chrome and was not run for this round, so there
 are no before-and-after pictures of a press at 843x390, 393x852 and 360x800. The plan promised them and the reviewer's
 "what the code round must show" names them. They are the one piece of the round's evidence that is missing.
+
+## A process rule this round cost us, twice (Main, 03:45)
+
+Twice tonight main went red because a reviewer's re-baseline landed on main ahead of the code it depends on: the strip
+share at 02:42, and the drawn refusal at 03:43. The submit gates the integration branch *before* it merges the candidate,
+so a test on main that needs the candidate's code makes the submit impossible - the loop deadlocks and only a human can
+break it, which is what A-094, A-096 and A-097 each are.
+
+Main's rule from 03:45, to be applied from the next round on: **the reviewer must not land a re-baseline on main that
+depends on code the submit is supposed to carry.** Its re-baseline goes on its own branch and rides in with the code, or
+it waits until the code is on main. The architect's job, when a re-baseline is proposed, is to say this out loud before
+it lands rather than after main is red.
+
+Neither A-094 nor A-096 nor A-097 releases anything: no tag, no release, no publish, no version bump. The owner tests on
+his phone before any of that, and that has not changed.
