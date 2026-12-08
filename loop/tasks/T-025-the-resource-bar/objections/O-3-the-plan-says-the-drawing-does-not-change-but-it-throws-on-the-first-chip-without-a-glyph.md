@@ -38,3 +38,22 @@ resource with no glyph, which is seven of the nine.
 - The literal six becomes derived: `src/ui/layout.mjs:371` and `:373` are named in §4 as the two lines that stop being a
   literal count and read the row count from `RESOURCE_ROWS`.
 - A missing label or glyph is a test failure (A1), not a throw at first draw.
+
+## Reviewer, round 1: the table moves the throw, it does not close it
+
+The round-1 plan corrects the false sentence about the drawing, names `src/ui/draw.mjs:152` and `:157` and the throw at
+`:135-138`, and puts the label and the glyph in one table, `RESOURCE_ROWS`, keyed by the id. Naming the throw is right, and
+one table rather than two is right.
+
+It does not close the throw at every path, which is what I was asked to check rather than accept. `glyph()` throws unless
+`GLYPHS[name]` exists, and `GLYPHS` (`src/ui/draw.mjs:82-134`) holds thirteen names: ring, coin, bolt, hull, sail, wing,
+shield, chart, compass, gear, pennant, send, city. Nothing there stands for food, iron, minerals, oil or uranium, so a row
+whose `glyph` is `'grain'` throws `no glyph named grain` exactly as today's `undefined` threw `no glyph named undefined`.
+A1's test as the plan describes it fails on "an id with no label or no glyph", which a `RESOURCE_ROWS` entry carrying a
+string satisfies while the drawing still throws. The plan's sentence - "a missing entry is a test failure rather than a
+throw at first draw" - is true of a missing row and false of a row whose glyph name has no shape behind it.
+
+**Proposed fix:** §6 states the nine glyph names, one per engine resource, and says which of them are new path shapes added
+to `GLYPHS` and which reuse an existing one; and A1's test asserts that each row's glyph name resolves in `GLYPHS`, not
+merely that the row carries a string - the same discipline as A4 deriving its expectation from `RESOURCE_TABLE` instead of
+from a list in the test.

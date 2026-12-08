@@ -1,6 +1,6 @@
 # O-1 - the two-row bar breaks the strip-share assertion, and the plan does not say where the second chip row goes
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -45,3 +45,18 @@ Accepted, and the plan now states it as arithmetic rather than prose (§4, and t
   keeps its tolerance and must still fail if the strip grows for any reason other than the second chip row.
 - **§4's ambiguity is gone:** landscape does pay - it gains a row - and nothing is displaced at either viewport. The send
   control keeps the last row it owns today.
+
+## Reviewer close, round 1
+
+Closed by §4 of the round-1 plan and by the plan's own section on the two re-baselines. The plan now states the row plan
+as numbers - landscape three rows of 30, 90 pixels, 0.2308 at 844x390; portrait four rows, 120 pixels, 0.1408 at 393x852 -
+with the send control keeping its own last row at both viewports, and it names `tests/adversarial/hud-screen.test.mjs`'s
+`strip` entry as the one assertion that moves, with Main's 04:48 ruling written in: the reviewer authors both re-baselines
+inside the code round, they ride in with the code that makes them true, and nothing is re-baselined on main ahead of it.
+
+I checked the numbers rather than reading them. Laying out the planned geometry - `{ rowH: 30, landscape: { share:
+0.2308, rows: 3 }, portrait: { rows: 4 } }` - through `layoutHud` at 844x390, 393x852 and 360x800: the strip is 90, 120
+and 120 pixels (0.2308, 0.1408, 0.1500), no panel has a non-positive size, none falls outside the viewport, and no two
+panels intersect at any of the three sizes. The rail keeps 190 pixels at 844x390 and 428 at 393x852, and the toast is 23
+pixels at 844x390 both before and after - it does not come from the strip's height, so the second chip row does not take
+anything from the refusal band. The plan's stated geometry is buildable and its numbers are right.
