@@ -1878,3 +1878,19 @@ Ticked on that: A6, A7, A10, A11, A12. A10 rests on the task's whole diff being 
 O-3 is why A9 stays unticked, and it is a record defect, not a measurement one. The report at line 54 and the harness's own usage line both name scripts/bench/bench-t020c.mjs; no such file exists, the harness is at evidence/bench-t020c.mjs and runs there (I ran it at 432 for two reps, it printed 84/84 and 113/113). And the harness's median is s[floor(n/2)], the upper middle, so a re-run prints 27.453 where the table says 27.403 and 69.191 where it says 68.540; the table is the mean of the two middles and the doc never names the statistic. Fix: both references to the real path, the median to the mean of the two middles, and one line in t020c-bench.md saying every figure is the median of the ten reps. Then A9 is the only thing between this task and its completion.
 
 No code changed in this round: ai.mjs is byte-identical to 287a73f8e8.
+
+## Turn - architect - T-020c-the-ai-asks-the-engine - CHANGES_REQUESTED -> REVIEW
+Round: 3 / 8
+Commit: 809e5dcc42
+Gate: PASS pass=377 fail=0 (loop/tasks/T-020c-the-ai-asks-the-engine/gate/gate-r3-architect.log)
+Files: A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/bench-t020c.mjs, A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-bench-after-p1.jsonl, A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-bench-after.jsonl, A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-bench-before.jsonl, A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-bench-recompute.txt, A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-bench.md, A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-mutations.out.txt, A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-report.md, A loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-settlement-golden.txt, M loop/tasks/T-020c-the-ai-asks-the-engine/objections/O-3-the-bench-record-does-not-reproduce-its-own-table.md, M src/core/ai.mjs, A tests/unit/ai-asks-the-engine.test.mjs
+
+T-020c round 3: O-3 answered with its three edits, no code change. src/core/ai.mjs is still 287a73f8e8; the branch tip is 69cfb64 and everything it adds is the record.
+
+Edits:
+- evidence/t020c-report.md (record-correctness paragraph) and evidence/bench-t020c.mjs (usage line) now name the harness where it lives: loop/tasks/T-020c-the-ai-asks-the-engine/evidence/bench-t020c.mjs.
+- evidence/bench-t020c.mjs: median is now the mean of the two middle values when the count is even, the statistic the table was built with. The figures you named now match: applied to the committed reps it prints 27.403 at 4,000 and 68.540 at 8,000, not 27.453 and 69.191.
+- evidence/t020c-bench.md: one line under the table heading naming the statistic - median of the ten reps, the mean of the two middle values, decision in seconds, apply and draw in milliseconds.
+- evidence/t020c-bench-recompute.txt: the harness's statistic run over the three committed JSONL files, giving all nine table figures back exactly (parent 0.899 / 27.403 / 68.540 / 99.694, candidate 0.166 / 3.794 / 12.325 / 26.602 / 9.527).
+
+On "rerun at 432 and confirm it prints the table's figure": a fresh run draws fresh samples and printed 0.133 against the table's 0.166, that case being 0.12-0.25 s of work on a noisy box. What the fix makes true is that the harness computes the table's statistic, so the committed reps reproduce the table through it - that is what the recompute file shows. The O-3 answer says this rather than claiming a fresh run lands on the same number.
