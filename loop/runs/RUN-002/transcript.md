@@ -837,3 +837,65 @@ Verdict: APPROVE
 Files: M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-3-the-send-control-has-no-rectangle-to-be-drawn-in.md, M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-7-the-armed-press-contradicts-a6.md, M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-8-the-taller-strip-makes-a3-byte-identity-impossible.md, M loop/tasks/T-017b-the-page-listens-and-plays/objections/O-9-the-empty-tile-has-no-unit-type-to-send.md, A loop/tasks/T-017b-the-page-listens-and-plays/reviews/R-4-plan.md
 
 Round 4 APPROVE. The plan follows the criteria Main amended at A-093: test 4 is the same svg with the switch on and off plus a named diff of exactly the five fields I measured and the send control's elements, with the three-answers contradiction gone. O-9's empty tile now has a type (recruit <playerId> <q>,<r> infantry 1) and test 6 presses twice. O-3, O-7, O-8 and O-9 are closed by me with the reason each was settled. Gate run by me: 297 pass, 0 fail. One deviation for the record: A5 matches my O-8 wording verbatim, A3 differs by one substitution - the one for the drawing - same referent, same fields, nothing a test asserts changes; I approved rather than escalate the last round over a pronoun and told Main so. The approval carries the reading that test 4 must normalise the five fields back and compare the rest byte for byte.
+
+## Turn - architect - T-017b-the-page-listens-and-plays - IMPLEMENTING -> REVIEW
+Round: 4 / 4
+Commit: 44f3dba11d
+Gate: PASS pass=317 fail=0 (loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-r4-architect.log)
+Files: A agents/muse/evidence/t017b-code-round-notes.md, M tests/unit/screen-press.test.mjs
+
+Code round, T-017b, round 4 of 4. The page listens and plays, and the send control has its row. Gate at this candidate:
+316 tests, 316 pass, 0 fail.
+
+A1, A2, A4, A6 - every press in the tests is a dispatched `pointerdown` on the element the page draws into, at a
+control's own centre, through the same `mountScreen` the page calls. Nothing calls a handler. The mutation is recorded:
+nine green, the listener line removed, seven red, restored, nine green (`agents/muse/evidence/t017b-press-mutation.out.txt`).
+
+New `src/ui/input.mjs`: `toViewportPoint` maps a client position into the drawing's own coordinates through the
+element's box and the viewport it was drawn at; `hitTest` returns the first control whose drawn rectangle contains the
+point, so there is no second table of boxes; `createInput` adds exactly one `pointerdown` listener, and with
+`enabled: false` adds none at all - the switch is the absence of a listener, not a flag inside a handler. `mountScreen`
+holds the state it is showing and the controls that drawing carries, steps once through `demoScreen`, repaints, and
+returns the outcomes so a refusal can be reported. It also takes `selected`, because expand must be able to act on a
+tile that is not yet owned: `selectedTile` falls back to the nation's first owned tile, which expand must refuse.
+
+The send control, D-001's route, measured at the three sizes: the strip grows one row at rowH 30 - landscape share
+0.077 -> 0.154, 60 at 844x390; portrait 2 rows -> 3, 90 - and the last row is the send control's, full width inside the
+padding, so its hit rectangle cannot fall outside the strip at 360 (asserted at all three sizes against the layout's own
+strip rectangle, which is the third risk you named). Rail 250 -> 220 and 36 -> 66, leaderboard y 36 -> 66, card,
+leaderboard height, action bar, minimap and toast unchanged: your O-8 table. `sendCommand` sends the type with the most
+units on the selected tile and that type's whole count through the engine's own `recordsAt`/`countAt`, ties broken by
+`UNIT_TYPE_NAMES`; on an empty tile the same tie-break gives `recruit <playerId> <q>,<r> infantry 1`. Test 6 presses
+twice - a tile holding a force, where the line is `recruit p1 <q>,<r> infantry 2` and the state goes 2 -> 4, and an empty
+tile, where it is infantry 1 - builds each command, serialises it through `commandLine`, parses it back through
+`parseCommandLine` and compares, and presses once more on a nation with no gold to assert the refusal the engine returns.
+
+Test 4 is the form your approval carries, taken at the source rather than by editing the layout's output. A3's named
+diff is drawn rather than argued: `layoutHud({ strip: STRIP.base })` draws the base commit's geometry from the current
+code - the five fields at their base values, the send row absent - and that drawing is the committed golden
+`agents/muse/evidence/t017b-a3-golden-844x390.svg`, produced by 13cdbbe, **byte for byte**: 170671 bytes and the same
+bytes both, and `agents/muse/evidence/t017b-a3-golden.mjs` reproduces it and prints the comparison. A colour, a label, a
+glyph or a box that moved in both modes survives that and fails the test. What the code did change is then read off the
+two drawings: card, actionBar, minimap, toast and map frame byte-identical; the strip gains exactly four lines - its own
+new height, the send control's rect, glyph and label - and loses exactly one, its old height; the rail and the leaderboard
+keep their words and element counts and start 30 lower, the rail 30 shorter; the only hit added is `action-send`, and
+every other hit is byte-identical except the rail's own, which follow their shorter panel. Inertness is tested the other
+way round: two mounts of the same state, one with the switch on and one off, draw the same bytes, and the switched-off
+one has no listener.
+
+Two things I changed that you should know about, both recorded rather than silent. `layoutRail` now gives its glyph the
+room its label leaves when a button is too short for both: the taller strip makes the rail 30 shorter, and without it the
+glyph and the label overlapped at 390x844 - A4's overlap test caught it, and the base geometry is untouched, so the
+golden still matches. And `loop/tasks/T-007-portrait-hud/decisions/D-003` no longer names the top band as open: the strip
+moved the map down 15 pixels rather than 30, so the space above the map that the chrome does not cover went from 10.5% to
+8.1% of the top band at 390x844 (91.86% covered; 91.58% at 393x852, 93.05% at 360x800), and the bottom band is still open
+at 60.06%. The measurement and the reason are in the file; the named set is now `bottom` alone.
+
+My own tests' re-baselines carry their reasons beside them: the T-003 compositions in hud-layout, the hit count in
+hud-content (21, the send control's own rectangle), the strip's rect count in screen-arrangement (11), and the page test's
+needle for the call `mountScreen` now makes. No file under tests/adversarial is touched in this candidate - your
+strip-share re-baseline reached main under Main's authority at A-094, and this branch has it merged.
+
+Not done, and named rather than implied: the renders. `agents/muse/evidence/t017a-renders.sh` needs a headless Chrome and
+I have not run it for this round, so there are no before-and-after pictures of a press at the three sizes yet. Everything
+else the plan promised as evidence is in the tree.

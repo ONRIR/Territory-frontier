@@ -1354,15 +1354,15 @@
     },
     "T-017b-the-page-listens-and-plays": {
       "id": "T-017b-the-page-listens-and-plays",
-      "state": "IMPLEMENTING",
+      "state": "REVIEW",
       "round": 4,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "84f7b993d7abfee3bef46a074e3a2b852164daed",
+      "candidate": "44f3dba11dfced01b7316bc259d8ca6794f274f7",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-07T20:32:11.746Z",
-        "log": "loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-r0-architect.log",
-        "summary": "pass=297 fail=0"
+        "at": "2026-12-08T01:04:35.062Z",
+        "log": "loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-r4-architect.log",
+        "summary": "pass=317 fail=0"
       },
       "history": [
         {
