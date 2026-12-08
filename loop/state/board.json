@@ -1354,14 +1354,14 @@
     },
     "T-017b-the-page-listens-and-plays": {
       "id": "T-017b-the-page-listens-and-plays",
-      "state": "REVIEW",
+      "state": "DONE",
       "round": 5,
       "returnTo": "REVIEW",
       "candidate": "dc3d4e7dedc53aaaaaf7bc4fc3b61b90fc639da3",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-08T04:28:39.170Z",
-        "log": "loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-r5-reviewer.log",
+        "at": "2026-12-08T04:53:26.717Z",
+        "log": "loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-r5-main-skipped.log",
         "summary": "pass=348 fail=0"
       },
       "history": [
@@ -1753,14 +1753,37 @@
           "state": "REVIEW",
           "round": 5,
           "branchHead": "e9aab41f4b9bf657c26675a335be0c3790b28b8b"
+        },
+        {
+          "at": "2026-12-08T04:51:20.630Z",
+          "event": "review-base",
+          "base": "d0d4dffca14b9db26e7334bfe330d7290997f130",
+          "candidate": "dc3d4e7dedc53aaaaaf7bc4fc3b61b90fc639da3"
+        },
+        {
+          "at": "2026-12-08T04:51:20.630Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 5,
+          "branchHead": "d0d4dffca14b9db26e7334bfe330d7290997f130"
+        },
+        {
+          "at": "2026-12-08T04:53:26.740Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 5,
+          "state": "DONE",
+          "branchHead": "1def2141ba24deab0c6d5e0985fc47d566c22af1"
         }
       ],
-      "reviewBase": "e9aab41f4b9bf657c26675a335be0c3790b28b8b",
+      "reviewBase": "d0d4dffca14b9db26e7334bfe330d7290997f130",
       "escalation": {
         "reason": "round-cap",
         "at": "2026-12-08T01:12:16.587Z",
         "round": 4
-      }
+      },
+      "mergedSha": "4c354d1078894489aa40b87a0246093f63d69b8f"
     },
     "T-021-the-feel-of-the-two-games": {
       "id": "T-021-the-feel-of-the-two-games",
@@ -1971,7 +1994,7 @@
     },
     "T-025-the-resource-bar": {
       "id": "T-025-the-resource-bar",
-      "state": "CHANGES_REQUESTED",
+      "state": "DONE",
       "round": 6,
       "returnTo": "REVIEW",
       "history": [
@@ -2227,16 +2250,55 @@
           "round": 6,
           "state": "CHANGES_REQUESTED",
           "branchHead": "c7963d5afbad59de3b3adfdd552550e3c3d040c8"
+        },
+        {
+          "at": "2026-12-08T04:29:03.236Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "CHANGES_REQUESTED",
+          "round": 6,
+          "branchHead": "d4378d2c0c8d7ebd06198fa5d3bee03dbb096314"
+        },
+        {
+          "at": "2026-12-08T04:32:09.229Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 6,
+          "state": "REVIEW",
+          "branchHead": "8894548734c3c6383c474e7819c7d216a53933e8"
+        },
+        {
+          "at": "2026-12-08T04:37:05.916Z",
+          "event": "review-base",
+          "base": "cc5a8e2e2779b99ad40e0ea5f5ba2bbada82d0cc",
+          "candidate": "8894548734c3c6383c474e7819c7d216a53933e8"
+        },
+        {
+          "at": "2026-12-08T04:37:05.920Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 6,
+          "branchHead": "cc5a8e2e2779b99ad40e0ea5f5ba2bbada82d0cc"
+        },
+        {
+          "at": "2026-12-08T04:50:55.064Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 6,
+          "state": "DONE",
+          "branchHead": "95cc84b6ae3c956221aec4f537a159670c1e5d57"
         }
       ],
-      "candidate": "9bc17844c36198963611855ab601fcb207e5ab85",
-      "reviewBase": "d5ee0ec4b3c0e34a246116be98bd25f676a2a24c",
+      "candidate": "8894548734c3c6383c474e7819c7d216a53933e8",
+      "reviewBase": "cc5a8e2e2779b99ad40e0ea5f5ba2bbada82d0cc",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-08T04:13:11.268Z",
-        "log": "loop/tasks/T-025-the-resource-bar/gate/gate-r5-architect.log",
-        "summary": "pass=340 fail=0"
-      }
+        "at": "2026-12-08T04:50:55.034Z",
+        "log": "loop/tasks/T-025-the-resource-bar/gate/gate-r6-main-skipped.log",
+        "summary": "pass=348 fail=0"
+      },
+      "mergedSha": "4f72472f4c8ede20ea8feab28606fc3388703d71"
     },
     "T-020c-the-ai-asks-the-engine": {
       "id": "T-020c-the-ai-asks-the-engine",

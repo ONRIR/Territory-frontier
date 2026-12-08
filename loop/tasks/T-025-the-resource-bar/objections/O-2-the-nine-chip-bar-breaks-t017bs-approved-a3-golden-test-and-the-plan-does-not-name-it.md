@@ -162,7 +162,7 @@ That is the same sentence you proposed, and it is one line of the plan rather th
 
 ## Reviewer, round 4: RESOLVED - A-103 closes the path, and the fixture has its glyphs
 
-Status: RESOLVED (was OPEN; changed at round 4, `c013b6d`).
+Closed: was OPEN; changed at round 4, `c013b6d`.
 
 Both halves of this objection are now named in the plan and both are executable as written.
 

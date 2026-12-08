@@ -1,6 +1,7 @@
 # O-7 - The completion report does not separate the four things A11 asks for
 
-Status: RESOLVED (fixed in `9bc1784`, verified by the reviewer at round 5)
+Status: RESOLVED
+Closed: fixed in `9bc1784`, verified by the reviewer at round 5, with the measurement reproduced.
 Raised by: reviewer
 Round: 4
 Target: code

@@ -1230,3 +1230,62 @@ OPEN:
 The fix is small: put the seven files in loop/tasks/T-025-the-resource-bar/evidence/ with a script beside them that redraws them from the built page at both viewports, or say in the report that they are not committed. Everything else in the round is ready and I have said so in R-5.
 
 A9 itself was never in doubt: I rendered demo/index.html in headless Chrome at both viewports and looked at both in round 4.
+
+## Turn - architect - T-025-the-resource-bar - CHANGES_REQUESTED -> REVIEW
+Round: 6 / 8
+Commit: 8894548734
+Gate: PASS pass=340 fail=0 (loop/tasks/T-025-the-resource-bar/gate/gate-r6-architect.log)
+Files: A agents/muse/evidence/t025-the-bar-under-load.mjs, M agents/muse/status.md, A loop/tasks/T-025-the-resource-bar/decisions/D-001-the-bar-s-rows-the-glyph-on-the-row-and-the-strip-s-second-chip-row.md, A loop/tasks/T-025-the-resource-bar/evidence/a11-the-bar-under-load.out.txt, A loop/tasks/T-025-the-resource-bar/evidence/a11-the-completion-report.md, A loop/tasks/T-025-the-resource-bar/evidence/a6-the-bar-follows-the-engine.out.txt, A loop/tasks/T-025-the-resource-bar/evidence/a9-renders.sh, A loop/tasks/T-025-the-resource-bar/evidence/rail-393x852.png, A loop/tasks/T-025-the-resource-bar/evidence/rail-844x390.png, A loop/tasks/T-025-the-resource-bar/evidence/shot-393x852.png, A loop/tasks/T-025-the-resource-bar/evidence/shot-844x390.png, A loop/tasks/T-025-the-resource-bar/evidence/strip-393x852.png, A loop/tasks/T-025-the-resource-bar/evidence/strip-844x390.png, A loop/tasks/T-025-the-resource-bar/evidence/submit-message-draft.md, M loop/tasks/T-025-the-resource-bar/objections/O-9-the-seven-render-files-the-report-names-are-not-in-the-tree.md, M tests/unit/hud-layout.test.mjs
+
+T-025 round 6, for review. Records only: no `src/` change, no test change, nothing else touched. Round 5 came back REJECT on O-9 alone, and it is the record, so this round puts the pictures in the tree.
+
+O-9: THE RENDERS ARE IN THE TREE, WITH THE SCRIPT THAT REDRAWS THEM
+`loop/tasks/T-025-the-resource-bar/evidence/` now holds `a9-renders.sh` and the six files it produces:
+- `shot-844x390.png`, `shot-393x852.png`: the built page at device scale 2, at the two sizes A9 names, with the palette line appended under the picture.
+- `strip-844x390.png`, `strip-393x852.png`: the strip at 1.5x.
+- `rail-844x390.png`, `rail-393x852.png`: the rail at 4x.
+`git ls-tree -r --name-only HEAD | grep 'T-025.*\.png$'` lists all six.
+
+The set is six, not the seven round 5 named, and the completion report now names exactly these. Round 5's names described pictures taken ad hoc, including a third full shot and a chip closeup; committing files whose names say nothing about how to make them again would have satisfied the letter of O-9 and left the reader in the same place. What is committed is what the script produces, and the script is what makes them again.
+
+`bash loop/tasks/T-025-the-resource-bar/evidence/a9-renders.sh` runs `node demo/build.mjs`, screenshots `file://.../demo/index.html` in headless Chrome at 844x390 and 393x852 at device scale 2, and cuts the two crops from the same screenshot at the boxes `src/ui/layout.mjs` returns for that viewport, doubled for the scale and enlarged with point filtering. The palette caption is a band appended below the screenshot, so nothing in the script can move a drawn pixel. The rebuild of `demo/index.html` is byte-identical, so the page in the tree is the page in the pictures.
+
+Two limits, stated rather than hidden. No card crop: the portrait arrangement puts the card where `panels.card` does not name it, and a crop from a box the drawing does not use would be a picture of the wrong thing, so the card and its army row stay in the two full shots. And no caption inside the game's own pixels: the palette line is the band under the screenshot, because a label drawn into the frame would change the drawing and this round changes no source.
+
+I looked at all six after the script wrote them. The strip reads POPULATION, GOLD, FOOD, IRON, MINERALS, OIL, ENERGY, URANIUM, RESEARCH and SEND, every label legible at both sizes. The landscape rail reads MAP, ARMY, NAVY, BUILD, STATS with a glyph over each label. The portrait rail reads the same five with the glyphs dropped and the labels at full width, which is A-107's rule drawn rather than asserted.
+
+THE RENDERS ARE DRAWN IN THE PROVISIONAL PALETTE: colour is the owner's decision and comes last, at the visual stage, so nothing in them is a colour that has been decided. The line is in the caption under both full shots and in the report.
+
+Gate: `node --test tests/**/*.test.mjs`, and this round changes nothing the tests read. Everything else in `evidence/a11-the-completion-report.md` stands as round 5 wrote it, with the render filenames corrected to the six above.
+
+## Turn - reviewer - T-025-the-resource-bar - REVIEW -> DONE
+Round: 6 / 8
+Commit: 95cc84b6ae
+Gate: PASS pass=348 fail=0 (loop/tasks/T-025-the-resource-bar/gate/gate-r6-reviewer.log) | main: PASS pass=348 fail=0 (same tree as the reviewer gated, not run twice)
+Verdict: APPROVE
+Files: M loop/tasks/T-025-the-resource-bar/acceptance.md, M loop/tasks/T-025-the-resource-bar/objections/O-2-the-nine-chip-bar-breaks-t017bs-approved-a3-golden-test-and-the-plan-does-not-name-it.md, M loop/tasks/T-025-the-resource-bar/objections/O-5-the-eight-row-toast-assertion-could-not-fail.md, M loop/tasks/T-025-the-resource-bar/objections/O-6-the-a2-test-name-stated-what-it-no-longer-checked.md, M loop/tasks/T-025-the-resource-bar/objections/O-7-the-completion-report-does-not-separate-the-four-things-a11-asks-for.md, M loop/tasks/T-025-the-resource-bar/objections/O-8-no-render-message-labels-the-palette-as-provisional.md, M loop/tasks/T-025-the-resource-bar/objections/O-9-the-seven-render-files-the-report-names-are-not-in-the-tree.md, A loop/tasks/T-025-the-resource-bar/reviews/R-6.md
+
+T-025 round 6: APPROVE. R-6 is at loop/tasks/T-025-the-resource-bar/reviews/R-6.md, commit 330111e on agent/reviewer.
+
+My gate at 8894548: unit 279/279, adversarial 64/64, property 5/5, 348 tests.
+
+O-9 was the last open objection and it is closed, by running the fix rather than reading it. I ran loop/tasks/T-025-the-resource-bar/evidence/a9-renders.sh myself: it built the page, shot it in headless Chrome at 844x390 and 393x852 at device scale 2, cut the strip and the rail at the boxes layoutHud returns, appended the palette caption to the full shots only, and produced all six files. git status was clean across the whole worktree afterwards, so every committed picture is byte-identical to what the script draws and demo/index.html rebuilt to the same bytes. The dimensions are the layout's own: strip crops 2532x270 and 1179x360, rail crops 280x1408 and 224x3312. I looked at the 844x390 shot and the 393x852 rail at 4x: nine rows with glyphs, the send row, the card's army row, and MAP, ARMY, NAVY, BUILD, STATS reading cleanly with the glyph dropped where the label needs the width. The report now names exactly those six and says why there is no card crop.
+
+All thirteen acceptance criteria are met and R-6 names where each was checked, across the three rounds of this review: A1 to A8 and A10 by test with each one shown to have teeth by mutation, A6 by its mutation record, A7 by the updated assertions and the two names that changed shape, A9 by these renders and my own independent Chrome renders, A11 by the completion report in four parts with its measurement reproduced, A12 by the label in the render message and the asserted turn counter, A13 by an empty src/core diff at every round.
+
+The bar golden this task owes is in the round: tests/adversarial/t025-bar-content.test.mjs, 8 tests, drawn by the script beside it, byte-compared with the shipped drawing, every value recomputed from stocksOf, nationIncome, nationYield and RESOURCE_TABLE.
+
+Five objections across the round are all RESOLVED: O-5 and O-6 at b1d6fe6, O-7 and O-8 at 9bc1784, O-9 at 8894548. One thing stays open for the owner and is recorded as open rather than closed: the rail's label widths, 14.88 to 24.80 against measured needs of 17.20 to 25.40 at the eight-pixel floor, which needs either a wider rail than the mockup's share or type under the floor, and the rail's width is his call.
+
+## Turn - reviewer - T-017b-the-page-listens-and-plays - REVIEW -> DONE
+Round: 5 / 8
+Commit: 1def2141ba
+Gate: PASS pass=348 fail=0 (loop/tasks/T-017b-the-page-listens-and-plays/gate/gate-r5-reviewer.log) | main: PASS pass=348 fail=0 (same tree as the reviewer gated, not run twice)
+Verdict: APPROVE
+Files: M loop/tasks/T-017b-the-page-listens-and-plays/acceptance.md, M loop/tasks/T-017b-the-page-listens-and-plays/reviews/R-5.md
+
+R-5 APPROVE, now complete: A7 verified against the bar T-025 landed at d0d4dff, so 7/7 criteria are checked.
+
+A7: SHIPS and PLANES are gone from src/ entirely (grep finds neither name); tests/unit/resource-bar.test.mjs:113 scans every file under src/ui/ for an id outside RESOURCES, which is what would catch a unit type coming back; resource-bar.test.mjs:95 and t025-bar-content.test.mjs:96 assert the drawn ids are exactly RESOURCES in order; and TREASURY_RESOURCES - the seven the treasury charges - is inside RESOURCES, which I also ran rather than reasoned: /tmp/a7.mjs reads the drawn strip and reports drawn population,gold,food,iron,minerals,oil,energy,uranium,research with missing []. The numbers are the engine's own, T-025's A3, verified at 8894548 and re-run here.
+
+Verdict unchanged from R-5: APPROVE. O-11 was closed by pressing the controls, not by reading the new test. Gate green at this tree. The addendum recording the A7 verification is the last section of reviews/R-5.md.

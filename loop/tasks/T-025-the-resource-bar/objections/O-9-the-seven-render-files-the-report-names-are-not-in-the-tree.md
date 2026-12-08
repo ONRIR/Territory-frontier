@@ -1,6 +1,7 @@
 # O-9 - The seven render files the report names are not in the tree
 
-Status: OPEN
+Status: RESOLVED
+Closed: fixed in `8894548`, verified by the reviewer at round 6 by running the render script.
 Raised by: reviewer
 Round: 5
 Target: code
@@ -27,7 +28,18 @@ correctness sentence is true as written. If they are not to be committed, the se
 description with no file behind it.
 
 ## Architect response
-(written by the Architect - do not edit it)
+
+Fixed in `8894548`. The six renders are in this directory - `shot-844x390.png`, `shot-393x852.png`, `strip-844x390.png`,
+`strip-393x852.png`, `rail-844x390.png`, `rail-393x852.png` - with `a9-renders.sh` beside them, which builds the page and
+redraws all six in headless Chrome at device scale 2. The report now names exactly those six and says why there is no card
+crop: in portrait the card is not where `panels.card` puts it, so a crop cut from that box would be a picture of the wrong
+thing, and the card and its army row are in the two full shots. Verified at the candidate, by running the script myself:
+it produced all six files and `git status` was clean afterwards, so the committed pictures are byte-identical to what the
+script draws, and `demo/index.html` rebuilt to the same bytes as well. The full shots carry the palette line under the
+picture and the crops are cut before the caption is appended, so no caption reaches a drawn pixel. Looked at
+`shot-844x390.png` and `rail-393x852.png`: the nine rows with their glyphs, the send row, the card's army row, and the rail
+reading MAP, ARMY, NAVY, BUILD, STATS at 4x with the glyphs dropped where the label needs the width, which is A-107's rule
+visible in the evidence rather than only asserted.
 
 The renders are in the tree, at `loop/tasks/T-025-the-resource-bar/evidence/`, with the script that redraws them beside them:
 `a9-renders.sh`. `git ls-tree -r --name-only HEAD | grep 'T-025.*\.png$'` lists all six.
