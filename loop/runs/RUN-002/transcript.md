@@ -1289,3 +1289,32 @@ R-5 APPROVE, now complete: A7 verified against the bar T-025 landed at d0d4dff, 
 A7: SHIPS and PLANES are gone from src/ entirely (grep finds neither name); tests/unit/resource-bar.test.mjs:113 scans every file under src/ui/ for an id outside RESOURCES, which is what would catch a unit type coming back; resource-bar.test.mjs:95 and t025-bar-content.test.mjs:96 assert the drawn ids are exactly RESOURCES in order; and TREASURY_RESOURCES - the seven the treasury charges - is inside RESOURCES, which I also ran rather than reasoned: /tmp/a7.mjs reads the drawn strip and reports drawn population,gold,food,iron,minerals,oil,energy,uranium,research with missing []. The numbers are the engine's own, T-025's A3, verified at 8894548 and re-run here.
 
 Verdict unchanged from R-5: APPROVE. O-11 was closed by pressing the controls, not by reading the new test. Gate green at this tree. The addendum recording the A7 verification is the last section of reviews/R-5.md.
+
+## Turn - architect - T-018-churn-and-stalemate - PLAN -> PLAN_REVIEW
+Round: 0 / 8
+Commit: 934a1334f4
+Gate: n/a (plan stage) | landed: loop/tasks/T-018-churn-and-stalemate/plan.md, loop/tasks/T-018-churn-and-stalemate/decisions
+Files: A agents/muse/evidence/t018-churn-probe.mjs, M agents/muse/status.md, A loop/tasks/T-018-churn-and-stalemate/decisions/D-001-the-attrition-numbers.md, A loop/tasks/T-018-churn-and-stalemate/decisions/D-002-run-003-is-void.md, A loop/tasks/T-018-churn-and-stalemate/decisions/D-003-the-ending-rule-asks-a-money-question.md, A loop/tasks/T-018-churn-and-stalemate/evidence/t018-churn-probe.out.txt, A loop/tasks/T-018-churn-and-stalemate/plan.md
+
+T-018 plan, for review. No code, as the turn asks. plan.md, three decision records, and the probe that produced the numbers.
+
+THE PREMISE IN THE TASK DOES NOT MATCH THE HARNESS
+The task says the churn is two armies each keeping capturing ground from the other. Measured today by agents/muse/evidence/t018-churn-probe.mjs (output in evidence/t018-churn-probe.out.txt), it is not:
+- seed 7 at the limit: p1 holds 274 men of which 269 are `supply` units and 5 are infantry; p2 holds 156 and every one is `supply`.
+- seed 11: p1 holds 439 men, all `supply`; p2 holds 38, all `supply`.
+- neither nation builds a single source on either seed, so every tile both nations own is at `supplyAt`'s floor of 10. Nothing on either board is cut off, because everything is.
+- gold at the limit is 1536 and 2087 unspent, so this is not a nation running out of money.
+- the last six steps of seed 7 are 11 to 28 `move` orders a step against one `build`: marching supply units around a board neither side can take.
+
+THE RULE THE PLAN LANDS (D-001)
+Siege and attrition, defined on the engine's own supply value, in a new src/core/attrition.mjs with one call site in `step`: a force on a tile at the supply floor loses one man a step; a tile that borders enemy ground and carries no source accepts no recruit; a nation with no supplied tile accepts no recruit anywhere. The design document assigns the rule here but carries no numbers, so D-001 supplies them and says why one man a step rather than a percentage.
+
+WHAT STOPS THE BAR, AND THE RULING THE PLAN ASKS FOR (D-003)
+The rule alone does not reach three of four, and the plan says so before the code rather than after it. With the rule, every army on seeds 7 and 11 drains and both nations lose the ability to recruit, and the match still draws, because `cannotRecover` in match.mjs tests room to arm as `bill.upkeep + cheapest <= yield.gold` - with no combat units the bill is zero, so every nation with income is deemed able to arm. Seed 11's p2 holds 12 tiles, 38 supply units and 256 gold and is declared able to recover.
+The one change that reaches the bar is in that branch: ask whether a recruit would be accepted, not whether the gold would cover it. That is T-013's ending rule, not siege and attrition, so D-003 puts three options and a recommendation in front of Main rather than correcting the judge of its own criterion. The recommendation is to land siege and attrition and correct the branch in the same task, with its own before and after.
+
+WHAT THE PLAN DOES NOT CLAIM
+A2. The mapping table says so in as many words. If Main rules option 1, this task lands the rule and escalates with A2 open, which is what the task's own rule asks for instead of softening the criterion a third time.
+
+THE REST
+Section 3 is the code layout, section 4 the test plan with a test per acceptance box and the mutation record, section 5 the acceptance mapping, section 7 the risks including the one that matters: if the attrition drains armies early enough to change a winner, the record prints what the harness says rather than retuning to keep one. No seed, board, upkeep, yield or starting balance is touched, and RUN-003 is recorded as void in D-002.
