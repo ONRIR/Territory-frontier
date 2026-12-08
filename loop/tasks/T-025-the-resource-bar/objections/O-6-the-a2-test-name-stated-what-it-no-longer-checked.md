@@ -1,6 +1,7 @@
 # O-6 - The A2 test name stated what the test no longer checked
 
-Status: RESOLVED (fixed in `b1d6fe6`, verified by the reviewer at round 4)
+Status: RESOLVED
+Closed: fixed in `b1d6fe6`, verified by the reviewer at round 4.
 Raised by: reviewer
 Round: 4
 Target: code

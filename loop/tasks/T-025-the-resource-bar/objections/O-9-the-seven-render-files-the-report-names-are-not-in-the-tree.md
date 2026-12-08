@@ -1,6 +1,7 @@
 # O-9 - The seven render files the report names are not in the tree
 
-Status: RESOLVED (fixed in `8894548`, verified by the reviewer at round 6)
+Status: RESOLVED
+Closed: fixed in `8894548`, verified by the reviewer at round 6 by running the render script.
 Raised by: reviewer
 Round: 5
 Target: code
