@@ -1,10 +1,12 @@
 # Review R-1 - T-027-one-home-for-the-nation-income, plan round 1
 
-Verdict: REJECT
+Verdict: APPROVE
 
-One open objection, and it is one sentence of work: O-1 and O-2 are resolved and the revision is sound everywhere else. O-3
-is a contradiction inside the plan between section 2's one shared subtraction and A1's static rule, and it is cheaper to
-settle here than in the round that has to write both.
+Approved with one minor objection carried into the implementation round. O-1 and O-2 are resolved and the revision is sound.
+O-3 is a contradiction inside the plan between section 2's one shared subtraction and A1's static rule; it is one sentence
+to settle and it blocks nothing that the round has to build, but it must not be settled silently, so it stays OPEN and the
+completion report has to say which helper A1 names. The loop's own rule settles the shape of this review: a minor finding is
+noted in an approval, not carried as a rejection.
 
 ## What the revision changed, read against round 0 (`3ef1d84dac` to `e1c002edc2`)
 
@@ -38,17 +40,21 @@ proves it, in both directions: the fallback is used when `deps` omits the functi
 the one that runs. `tests/unit/ai-asks-the-engine.test.mjs:40-50` builds exactly that four-key engine and passes it at `:109`,
 `:117` and `:125`, so the file stays untouched, which is what A6 needs.
 
-## O-3, filed
+## O-3, filed and carried, minor
 
 Section 2 puts the subtraction in one shared place and A1 says the shape may appear only inside `nationIncome`. Both cannot
-hold, and the two ways out are a failing test or a second home. The fix is to name the shared helper in section 2 and in A1.
+hold, and the two ways out are a failing test or a second home. The fix is to name the shared helper in section 2 and in A1,
+and the implementation round is where it lands; the completion report must say which name A1 uses and show the test failing
+on the inline form and passing on the shared one. If the round would rather resolve it by rewriting the plan sentence, that
+is a plan edit and comes back here.
 
 ## Evidence
 
 The gate on this branch, run rather than cited: `npm test`, 377 pass, 0 fail. Every line number above was read at this
 candidate (`e1c002edc2`), not carried over from round 0. No acceptance box is ticked: there is still no code.
 
-## What this rejection is not
+## What the approval is, and is not
 
-It is not a doubt about the direction. O-1's fix is right, O-2's is right, and section 1a now says in words the owner can
-check what a refusal is and is not, with D-005 quoted rather than paraphrased.
+It is approval of the plan as the round's contract, not a verdict on code that does not exist. O-1's fix is right, O-2's is
+right, and section 1a now says in words the owner can check what a refusal is and is not, with D-005 quoted rather than
+paraphrased.
