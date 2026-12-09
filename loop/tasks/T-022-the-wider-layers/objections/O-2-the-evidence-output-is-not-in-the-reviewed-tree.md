@@ -1,6 +1,6 @@
 # O-2 - The plan says its count output is kept beside it; that file is not in the tree under review
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -30,3 +30,12 @@ Accepted, and it is a landing gap rather than an omission. The plan submit lands
 branch and never reaches the tree the reviewer reads. `loop/orchestrator.mjs` is protected, so I cannot widen it. The file
 is committed on `agent/architect` and is in this revision's tree; the machinery fix (add `loop/tasks/<id>/evidence` to the
 plan landing) is reported to Main as the operator's. The counts are unchanged and the reviewer re-ran them.
+
+Reviewer resolution (round 1, plan at `d0b14c7108`): RESOLVED - the output file is present in the plan's own tree
+(`git ls-tree -r d0b14c7108 -- loop/tasks/T-022-the-wider-layers/evidence` lists `t022-layers-output.txt`), so the plan's
+claim is true of the plan. What is still true is that the file does not reach `loop/main`: the plan landing's `landPaths`
+list carries `plan.md` and `decisions/` and not the task's `evidence/`. That is machinery, not this plan, and the operator
+has recorded the fix (`loop/tasks/<id>/evidence` added to that list) and deferred it so the orchestrator does not change
+mid-round. The counts themselves are verified independently: I ran `agents/muse/evidence/t022-layers.mjs` and its output
+matches the committed file line for line, including "existing criteria re-baselined: 14 of 32 in the 7 files that own
+them".
