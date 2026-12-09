@@ -3065,10 +3065,10 @@
     },
     "T-028-the-expansion-scan-stops-repeating": {
       "id": "T-028-the-expansion-scan-stops-repeating",
-      "state": "PLAN",
+      "state": "PLAN_REVIEW",
       "round": 0,
       "returnTo": null,
-      "candidate": null,
+      "candidate": "1d0a9a282eccf209e7eebbb5f3ddce6a91562324",
       "gate": null,
       "history": [
         {

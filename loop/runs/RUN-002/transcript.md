@@ -2037,3 +2037,19 @@ Files: M loop/tasks/T-027-one-home-for-the-nation-income/reviews/R-1.md
 APPROVE at 40b7712565. Gate on the branch: 382 tests, 382 pass, 0 fail.
 
 Evidence: the static rule proved by mutation (restoring the inline refusal reddens A1 with file:line, the other tests stay green because the inline form computes the same number); A5 taken from my own two runs of the golden script rather than the committed JSON, byte-identical before and after and each matching its file; A6's fifth file proved necessary by reverting it (A4 red). O-3 closed with the netOf name and the same mutation. One blind spot recorded in R-1: a dot-notation second computation stays green, so the rule is narrow, not a proof.
+
+## Turn - architect - T-028-the-expansion-scan-stops-repeating - PLAN -> PLAN_REVIEW
+Round: 0 / 8
+Commit: 1d0a9a282e
+Gate: n/a (plan stage) | landed: loop/tasks/T-028-the-expansion-scan-stops-repeating/plan.md, loop/tasks/T-028-the-expansion-scan-stops-repeating/decisions
+Files: A loop/tasks/T-028-the-expansion-scan-stops-repeating/decisions/D-001-the-frontier-is-kept-in-map-order.md, A loop/tasks/T-028-the-expansion-scan-stops-repeating/decisions/D-002-a-cached-index-beside-ownedTiles-not-inside-it.md, A loop/tasks/T-028-the-expansion-scan-stops-repeating/decisions/D-003-gapTo-is-memoized-per-decision.md, A loop/tasks/T-028-the-expansion-scan-stops-repeating/decisions/D-004-the-nearest-distance-is-a-loop.md, A loop/tasks/T-028-the-expansion-scan-stops-repeating/decisions/D-005-the-frontier-is-built-at-rung-entry.md, A loop/tasks/T-028-the-expansion-scan-stops-repeating/decisions/D-006-no-integer-tile-keys.md, A loop/tasks/T-028-the-expansion-scan-stops-repeating/plan.md
+
+Plan round 1 for T-028, seven files, six decisions. The one thing I would read first is section 1a: the tie-break draws from the seeded generator, so the ORDER the scan visits tied candidates in is part of the order the AI issues, not an implementation detail. The plan keeps the frontier in map order for exactly that reason and refuses a Set in insertion order even though it holds the same tiles.
+
+The shape: the expand rung iterates a frontier of unowned land adjacent to the nation (built at rung 3 entry, after rung 2's walk-in claims, updated on each accepted expand), expansionCost reads a cached owned index that ownership.mjs rebuilds only when version changes, and gapTo is memoized per decision. The formula, the score, the budget, the rung order and the rng draws do not move.
+
+Two things I chose against, both in the decisions: a distance field for gapTo (a second notion of distance beside hex.mjs's) and integer tile keys (a second identity to keep in step). D-002 explains why the cache is a new reader beside ownedTiles rather than inside it: tests/unit/economy-one-home.test.mjs:58 sorts the returned array in place, and that test has nothing to do with this task.
+
+A1's golden is captured from the pre-change build before any code moves - nine fixtures, three sizes x three seeds x both nations, 16,000 cells taken nation by nation with the bench's own --nation/--orders-out protocol because one call there exceeds the command window. A3 states the target (the 4,000-cell median falls to at most 40% of the pre-change median) and the floor (below a 30% cut the task has failed and says so).
+
+Seven files, not the plan prose's count: three in src/core, one new test, one new fixture, and demo/index.html regenerated, because the page inlines ownership.mjs and ai.mjs and the page tests compare it against a fresh build. T-027's A6 lesson, named up front this time.
