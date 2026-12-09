@@ -2978,14 +2978,14 @@
     },
     "T-026-the-strip-draws-its-income": {
       "id": "T-026-the-strip-draws-its-income",
-      "state": "REVIEW",
+      "state": "DONE",
       "round": 0,
       "returnTo": null,
       "candidate": "90d728dfb54c5c3c37e2fbc0cd700dfe2cd93b48",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-09T08:40:01.136Z",
-        "log": "loop/tasks/T-026-the-strip-draws-its-income/gate/gate-r0-architect.log",
+        "at": "2026-12-09T08:47:54.013Z",
+        "log": "loop/tasks/T-026-the-strip-draws-its-income/gate/gate-r0-main-skipped.log",
         "summary": "pass=391 fail=0"
       },
       "history": [
@@ -3049,7 +3049,8 @@
           "branchHead": "d8f73725463a5ff49604cd2800f601fa69b02a6c"
         }
       ],
-      "reviewBase": "d8f73725463a5ff49604cd2800f601fa69b02a6c"
+      "reviewBase": "d8f73725463a5ff49604cd2800f601fa69b02a6c",
+      "mergedSha": "4029af050238b9e389f444a892ee7a2cb0b76863"
     },
     "T-027-one-home-for-the-nation-income": {
       "id": "T-027-one-home-for-the-nation-income",

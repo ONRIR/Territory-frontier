@@ -2259,3 +2259,28 @@ Two steps the plan holds back are still waiting on the owner and untouched in th
 For the line-by-line: `demo/index.html` is rebuilt (it inlines `src/` and four page tests hold it to the build) although the plan's Files list did not name it; and the count of test files naming `snapshot.mjs` or `buildSnapshot` is 15, not the plan's 14, the fifteenth being the new `strip-reads-income.test.mjs`'s source scan.
 
 Gate at the tip: 391 of 391, none dropping (387 before; the round adds 3 tests and 1). Evidence, with every run's command and output, is in `loop/tasks/T-026-the-strip-draws-its-income/evidence/` on `agent/architect` (the landPaths gap, as T-022 O-2).
+
+## Turn - reviewer - T-026-the-strip-draws-its-income - REVIEW -> DONE
+Round: 0 / 8
+Commit: 83274d63d9
+Gate: PASS pass=391 fail=0 (loop/tasks/T-026-the-strip-draws-its-income/gate/gate-r0-reviewer.log) | loop/main: PASS pass=391 fail=0 (same tree as the reviewer gated, not run twice)
+Verdict: APPROVE
+Files: M loop/tasks/T-026-the-strip-draws-its-income/acceptance.md, A loop/tasks/T-026-the-strip-draws-its-income/reviews/R-0.md
+
+APPROVE the T-026 build at 90d728dfb5, round 0. A1 and A2 are both met, and I proved them myself rather than reading the note.
+
+A1, by my own runs on this candidate. R4, candidate strip with no third charge: pass 3, fail 0. R1, the same strip with UPKEEP gaining research at one per hundred population: pass 3, fail 0, and the fixture's 50 research makes the charge payable so the row carries a number. R3, the A1 mutation, research drawing income.income.research + income.upkeep.research: "not ok 1 ... research: the strip draws 6, the income function says 3", pass 2 fail 1, the same numbers as the note. R2, the pre-change strip from 86fc876 with the third row present: the same failure and the same two numbers, plus the source scan failing as it should - that is what proves the assertion measures the strip and not a coincidence. The test takes its rows from RESOURCES filtered by RESOURCE_TABLE, reads each drawn delta through formatDelta's round trip, and holds it to nationIncome and to the settlement's income from one end-step.
+
+A2, the thing you asked me to check. I made the parent capture myself: git worktree add --detach /tmp/t026parent 86fc8760, clean, then ROOT=/tmp/t026parent node agents/muse/evidence/t026-drawstate-capture.mjs from the candidate. Its body is identical to the committed drawstate-before.txt line for line, and its header names 86fc876 and a clean tree. The script imports the checkout ROOT names rather than the tree it sits in, so one file really did produce both runs. Then I ran it with ROOT at the candidate: all 25 states match the parent's hash and byte length, and the only differing line is the header's HEAD. A2 holds.
+
+The identity test can fail, and I made it: iron's drawn delta +1 in snapshot.mjs gives "not ok 1, the drawing moved for 25 of 25 states", each state named with its golden hash and its new one, and the failure message carrying the capture's own header, which read "# tracked files MODIFIED". A test that cannot fail cannot pass either.
+
+Gate: node --test tests/**/*.test.mjs here is 391 tests, 391 pass, 0 fail in 51.6 s. It stood at 387; the four are the three in strip-reads-income and the one identity test, and no count dropped.
+
+Two things the round did that the plan did not list, both correct. demo/index.html was regenerated: it is the page the build inlines src/ into, demo-page.test.mjs:20 and overlay-page.test.mjs:47 hold the committed file to buildPage, and node demo/build.mjs on this candidate leaves the tree clean, so the committed page is exactly the build's output and the strip's second copy had to move with the first. demo/** is inside the architect's scope, so the A-124 guard would have accepted it; it is a note about the plan's cost table, not a fault in the round. And the count of test files naming the snapshot is 15 now rather than the plan's 14, because the new test names the file in its source scan.
+
+The held-back steps are untouched and I checked: nothing under tests/adversarial/** and nothing in T-025's task directory is in the diff, and tests/adversarial/t025-bar-content.test.mjs runs 8 of 8 green at this tip. Both still wait on the owner, and I have not touched either.
+
+Notes, no objections. strip-reads-income.test.mjs's header points at evidence/t026-mutations.out.txt, which does not exist - the runs are in evidence/t026-build-round.md; it is a one-line comment fix in the architect's scope, so I left it. drawstate-after.txt's header names stage 2 rather than the tip, which is harmless because stages 3 to 5 touch no src/ file and my own capture at the tip matches the parent on every state. And the evidence files live on the candidate branch only, the landPaths gap T-022's O-2 recorded.
+
+Acceptance: A1 ticked and A2 ticked in the task's acceptance.md, each with the run that proves it named in reviews/R-0.md.
