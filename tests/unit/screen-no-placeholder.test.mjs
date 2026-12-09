@@ -14,7 +14,7 @@ import { demoScreen, demoState } from '../../src/ui/screen.mjs';
 import { formatDelta, formatValue } from '../../src/ui/format.mjs';
 import { key, neighborsOnGrid } from '../../src/core/hex.mjs';
 import {
-  RESOURCES, RESOURCE_TABLE, UPKEEP, nationIncome, nationUpkeep, nationYield, stocksOf,
+  RESOURCES, RESOURCE_TABLE, nationIncome, nationUpkeep, stocksOf,
 } from '../../src/core/economy.mjs';
 import { armyUpkeep, recordsOf } from '../../src/core/army.mjs';
 
@@ -80,19 +80,13 @@ test('A3: every number the card and the strip draw is a value of the state the s
       map: state.map, ownership: state.ownership, playerId: 'p1', taxLevel: state.taxLevels.p1,
       buildings: state.buildings, units: state.units,
     }),
-    produced: nationYield({
-      map: state.map, ownership: state.ownership, playerId: 'p1', taxLevel: state.taxLevels.p1, buildings: state.buildings,
-    }),
   };
+  // T-026 A1: the strip's delta is the income function's number under the row's own id for every non-stock row. This
+  // used to branch three ways - gold by the income, food by whether `UPKEEP` carried a `food` key, the other six by the
+  // gross yield - which is the per-resource exception the task removed from the drawing.
   const deltaOf = (id) => {
     if (RESOURCE_TABLE[id].stock === true) return null;
-    if (id === 'gold') return engine.income.ok ? engine.income.income.gold : 0;
-    if (id === 'food') {
-      return Object.hasOwn(UPKEEP, 'food')
-        ? (engine.income.ok ? engine.income.income.food : 0)
-        : (engine.produced.ok ? engine.produced.yield.food : 0);
-    }
-    return engine.produced.ok ? engine.produced.yield[id] : 0;
+    return engine.income.ok ? engine.income.income[id] : 0;
   };
 
   const expected = [

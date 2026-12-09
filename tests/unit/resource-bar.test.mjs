@@ -2,9 +2,13 @@
  * T-025's A1 to A5 and A10: the bar draws the engine's nine rows, and every number on it is the engine's own.
  *
  * The source table in `acceptance.md` is the criterion, and this file computes it the way that table says: from
- * `stocksOf`, `nationIncome`, `nationYield` and the engine's own keys, never from a formula written here. A1's order and
- * labels come from `RESOURCES` and the row table `snapshot.mjs` exports, so a resource the engine gains appears in the
- * bar and a label cannot drift from the row it labels.
+ * `stocksOf`, `nationIncome` and the engine's own keys, never from a formula written here. A1's order and labels come
+ * from `RESOURCES` and the row table `snapshot.mjs` exports, so a resource the engine gains appears in the bar and a
+ * label cannot drift from the row it labels.
+ *
+ * T-026 A1 moved the last row of that table: every non-stock row's delta is `nationIncome(...).income[id]`, not the
+ * gross yield for the six the engine did not charge. `expectedRows` below is that table, and it now says so for every
+ * row rather than for gold and food only.
  *
  * The drawn numbers are read out of the SVG, not out of the snapshot: a snapshot that is right and a drawing that is
  * wrong is exactly the failure this task was raised for.
@@ -21,7 +25,7 @@ import { RESOURCE_ROWS, buildSnapshot } from '../../src/ui/snapshot.mjs';
 import { GLYPHS } from '../../src/ui/draw.mjs';
 import { formatDelta, formatValue } from '../../src/ui/format.mjs';
 import {
-  RESOURCES, RESOURCE_TABLE, UPKEEP, nationIncome, nationYield, stocksOf,
+  RESOURCES, RESOURCE_TABLE, nationIncome, stocksOf,
 } from '../../src/core/economy.mjs';
 
 const root = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
@@ -58,23 +62,11 @@ function expectedRows(state, playerId = PLAYER) {
     buildings: state.buildings,
     units: state.units,
   });
-  const produced = nationYield({
-    map: state.map,
-    ownership: state.ownership,
-    playerId,
-    taxLevel: state.taxLevels[playerId],
-    buildings: state.buildings,
-  });
   return RESOURCES.map((id) => {
-    let delta = null;
-    if (RESOURCE_TABLE[id].stock !== true) {
-      if (id === 'gold') delta = income.ok ? income.income.gold : 0;
-      else if (id === 'food') {
-        delta = Object.hasOwn(UPKEEP, 'food')
-          ? (income.ok ? income.income.food : 0)
-          : (produced.ok ? produced.yield.food : 0);
-      } else delta = produced.ok ? produced.yield[id] : 0;
-    }
+    // T-026 A1: one expression for every row the engine does not call a stock. The three-way branch this replaces drew
+    // gold from the income, food from it only while `UPKEEP` carried a `food` key, and the other six from the gross
+    // yield - so a charge on any of those six would have been paid and not drawn.
+    const delta = RESOURCE_TABLE[id].stock === true ? null : (income.ok ? income.income[id] : 0);
     return { id, value: stocks[id], delta };
   });
 }
