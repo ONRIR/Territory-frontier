@@ -1,6 +1,6 @@
 {
-  "holder": null,
-  "task": null,
-  "acquiredAt": null,
-  "expiresAt": null
+  "holder": "architect",
+  "task": "T-022-the-wider-layers",
+  "acquiredAt": "2026-12-09T02:23:26.336Z",
+  "expiresAt": "2026-12-09T04:23:26.332Z"
 }
