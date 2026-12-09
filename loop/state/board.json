@@ -2117,10 +2117,10 @@
     },
     "T-022-the-wider-layers": {
       "id": "T-022-the-wider-layers",
-      "state": "PLAN",
+      "state": "PLAN_REVIEW",
       "round": 0,
       "returnTo": null,
-      "candidate": null,
+      "candidate": "23c07b66c92a8b5d4180cb89d7d2dc945e7f870e",
       "gate": null,
       "history": [
         {

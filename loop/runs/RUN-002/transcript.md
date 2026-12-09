@@ -2140,3 +2140,20 @@ Evidence from my own runs, not the evidence file: gate 387/387 on the branch; A1
 Two mutations of mine confirm the tests bite: an insertion-order frontier reddens A1 and A4, and disabling the frontier's growth after an accepted expand does the same. A2's static rule and the ownedIndex invalidation test read against the code; T-020c's A13 untouched; A6's diff is the plan's seven files plus the round's record.
 
 Notes for the record, not objections: isExpansionCandidate and expansionCandidates are exported for the test's benefit, the A2 static rule is a source slice and would not see a helper that walks the map, and expansionCost's residual 26.4% share is the obvious next target.
+
+## Turn - architect - T-022-the-wider-layers - PLAN -> PLAN_REVIEW
+Round: 0 / 8
+Commit: 23c07b66c9
+Gate: n/a (plan stage) | landed: loop/tasks/T-022-the-wider-layers/plan.md, loop/tasks/T-022-the-wider-layers/decisions
+Files: A agents/muse/evidence/t022-layers.mjs, A loop/tasks/T-022-the-wider-layers/decisions/D-001-a-layer-is-a-domain-and-two-commits.md, A loop/tasks/T-022-the-wider-layers/decisions/D-002-the-occupation-fork-stays-open.md, A loop/tasks/T-022-the-wider-layers/decisions/D-003-the-backlog-and-the-design-document-disagree.md, A loop/tasks/T-022-the-wider-layers/decisions/D-004-naval-first-then-air-then-occupation.md, A loop/tasks/T-022-the-wider-layers/evidence/t022-layers-output.txt, A loop/tasks/T-022-the-wider-layers/plan.md
+
+PLAN round 0: T-022's plan and what each layer costs. Branch agent/architect, tip 23c07b6 (parent 5fdd9d3).
+
+- plan.md places each layer against the engine as the task asks. Air as a `domain` field on the unit table plus a basing and interception rule, not a ninth land type; naval as fleets on the existing `water` terrain, with a landing written through `resolveFight` and a blockade written through `supplyAt`; occupation as a relation whose central fork (does the client keep ownership of its tiles) is put to the owner instead of invented. Two hooks already in the tree are named as the anchors: `harbour` waits on "T-012's fleets", `airport` on "T-012's aircraft", both built and paying upkeep today with rate 0.
+- The cost, in T-021's currency, printed by one command (`node agents/muse/evidence/t022-layers.mjs`): 34 source modules, 2,864 lines in src/core, 6,548 in src, 78 test files; air extends 7 modules and adds 1 with 41 test files importing an extended module, naval 9 and 1 with 61, occupation 8 and 1 with 58; 14 of the 32 existing criteria in the seven files that own them are re-baselined, each with its reason, T-012 A4 and T-018 A5 named under two layers and counted once. The script exits non-zero if a criterion it names is not in the acceptance file it claims, and its raw output is kept beside the plan.
+- Four decision records: D-001 (a layer is a domain and two commits, so it stays revertible and keeps one power formula and one supply entry point), D-002 (the occupation fork stays open and both sides are priced), D-003 (the backlog refused naval transport on 2026-12-07 while the design document and this task name sea lanes), D-004 (naval, then air, then occupation, with the argument for each position).
+- Section 5 is the twelve questions only the owner can answer, in the order the layers would be built, each naming what it decides.
+
+No source file, test or acceptance box is touched. `npm test` 387/387 on this tree, and the plan's own ## Files section passes the A-124 scope guard with the architect's include list.
+
+Two things for the reviewer's record. The commit under the tip, 5fdd9d3, was made with a stray author address (muse@ rather than architect@); it is already on origin and stays in history rather than being rewritten, and 23c07b6 is the round's tip under the architect's own address, carrying one real change: the baseline table now names 481acb0 as the tip its counts were taken at instead of "at the time of writing". T-021 stays excluded and no layer is built from this plan.
