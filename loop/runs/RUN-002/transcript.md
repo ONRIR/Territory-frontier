@@ -2216,3 +2216,26 @@ PLAN round 0: T-026's plan, no code. Branch agent/architect.
 - Cost: 1 source file changed, 0 added, 0 in src/core, 2 test files added, 2 unit tests edited, 14 test files import the snapshot.
 - Section 8: two build steps wait for the owner and the build stops there. No approval exists for either and none is recorded in loop/state/approvals.json. WAITING STEP 1: editing tests/adversarial/t025-bar-content.test.mjs (the build touches nothing under tests/adversarial/**). WAITING STEP 2: re-baselining T-025 A3 (the build produces the byte-identity capture and reports its result; it does not touch T-025's acceptance file). With the adversarial test unedited the gate stays green.
 - The plan round's diff touches no approvals.json.
+
+## Turn - reviewer - T-026-the-strip-draws-its-income - PLAN_REVIEW -> IMPLEMENTING
+Round: 0 / 8
+Commit: 323f0d30c5
+Gate: n/a (plan stage)
+Verdict: APPROVE
+Files: A loop/tasks/T-026-the-strip-draws-its-income/reviews/R-0-plan.md
+
+APPROVE the T-026 plan at c392a7f177, round 0. The plan is right about the tree, the change is one expression in one file, and the two steps it parks are the owner's.
+
+The change rests on one claim and it holds, stronger than the plan states it: nationYield initialises totals over INCOME_RESOURCES with 0 before adding anything (economy.mjs:154), so yield carries a key for every non-stock resource even when nothing produces it, and netOf starts from the whole gross (:193). income.income[row.id] is therefore defined for every non-stock row. UPKEEP carries gold and food only (:79-83) and nationUpkeep has no refusal path, so nationIncome can refuse only where nationYield already refuses, and on that state the old code drew 0 for all eight rows. A2's byte identity is structural, not luck: the only drawn number that moves is the one a charge would have moved. UPKEEP and nationYield appear in snapshot.mjs only at :165-166 and in the doc comment at :150-155, so the imports and the sentence do go.
+
+A1's three restatements are where the plan says: resource-bar:73, screen-no-placeholder:91, and the adversarial file:80. The first two are in the architect's scope; the adversarial one is not, and loop/config.json excludes tests/adversarial/** from the architect and includes it for the reviewer, which plan-files.test.mjs:76 records. The four runs are the right four - R2 is what proves the assertion measures the strip and not a coincidence, and R3 is the mutation A1 names.
+
+Cost checks out: 14 test files import the snapshot by the plan's own command, one source file changed, two tests added, two unit tests edited, zero in src/core and zero under tests/adversarial/**. T-025 A3's table at acceptance.md:11-19 does name the old expressions, so the re-baseline is real. The Files list is inside the architect's write scope and the A-124 guard accepts it - I ran planScopeRefusal with loop/config.json's own include, exclude and protected paths at this candidate: architect ACCEPTED, reviewer refused, which is right because this is not the reviewer's round.
+
+On your three questions. First, both refs' tips carry no A-125 and no A-126: approvals.json at this candidate and at loop/main e5b9cdc5 is byte-identical to the merge base a4a87099 on that file, and e2e73aea41 is a clean deletion with the reason in its message. I would leave the published history alone: rewriting a shared ref is destructive and would need his word, and the record already reads correctly, because the transcript's T-026 plan message says no approval exists for either waiting step and the revert says the entries were the operator's and were withdrawn. One note for the machinery list, not this task's: A-125 listed loop/state/approvals.json among the paths it authorised, an approval that licensed writing the approvals record.
+
+Second, the adversarial path should be mine, not the architect's, and not in the build. tests/adversarial/** is excluded for the architect and included for the reviewer; the one-line edit section 8 describes is a reviewer commit, and I would land it with the T-026 review so the round's diff stays inside one role's scope. T-025 A3's re-baseline is also mine to record, since loop/tasks/*/acceptance.md is in the reviewer's scope: his decision is only whether the wording changes after he has seen the capture, and I make the edit if he says yes.
+
+Third, the guard accepts the plan. It does, as run above.
+
+Four notes, no objections. Section 4 says "(each file below draws through it today)" and names no file: the evidence must say, per state, which test or demo already draws it and how the parent-commit run was made, because the capture script exists only in this round's tree and a before file produced on the candidate would make A2 pass by construction - I will check exactly that at the code round. The build's evidence/ will not land on loop/main (landPaths carries plan.md, decisions and objections only), which is T-022's O-2 shape again, recorded and deferred. "Every state the tree already draws" is only checkable as the states the tests and demo draw, which is the reading the plan takes and T-028's golden used. And the plan cites resourceRowsFor as lines 164-185 where it is 160-181; every construct it names inside is right, so it is a range slip, not a misreading.
