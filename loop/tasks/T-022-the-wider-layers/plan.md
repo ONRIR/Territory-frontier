@@ -21,7 +21,7 @@ the owner in section 5 instead of being invented here.
 
 ## 1. The baseline, measured today
 
-Counted from the tree at the time of writing, not remembered:
+Counted from the tree at `481acb0`, the integration tip this plan was written against, not remembered:
 
 | what | count | how |
 | --- | --- | --- |
