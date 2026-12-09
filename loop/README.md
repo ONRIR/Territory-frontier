@@ -107,6 +107,14 @@ behind. In the same shape as the owner's push rules above:
    blocking objection - so a reviewer that has only a minor finding approves and notes it. Before this note the reviewer
    had to invent a carried state to say that, which is what T-027's R-1 did with O-3.
 
+2. **A submit that refuses leaves nothing landed.** A submit stages and validates before it writes, and from the first
+   write it is a transaction: if it refuses after that, the local integration branch goes back to the commit the submit
+   found, and it says so - `rolled back: loop/main is back at <sha>; this submit had written <sha> before it refused`.
+   The refusals that write an escalation first keep what they wrote, because that record is the point of them. Only
+   local, unpushed commits are ever reset; nothing that reached origin is rewritten. The incident behind it is T-027's
+   plan round 0: that submit wrote its own plan onto `loop/main` and then refused, and the next submit met an add/add
+   conflict on files it had created itself.
+
 3. **A task is registered only with criteria the loop can read.** An acceptance criterion is a `- [ ] ...` line; a file
    written as prose - `**A1. ...**`, which is how T-027's was written - parses as zero criteria, and no review of such a
    task can ever be accepted. So the moment a task directory joins the board is the moment that file is parsed: if it
@@ -115,13 +123,14 @@ behind. In the same shape as the owner's push rules above:
    outright, which cost a round. T-028 had the same shape when it was checked; its criteria were rewritten as boxes with
    the wording proved identical by the loop's own parser, as an `orchestrator:` commit.
 
-2. **A submit that refuses leaves nothing landed.** A submit stages and validates before it writes, and from the first
-   write it is a transaction: if it refuses after that, the local integration branch goes back to the commit the submit
-   found, and it says so - `rolled back: loop/main is back at <sha>; this submit had written <sha> before it refused`.
-   The refusals that write an escalation first keep what they wrote, because that record is the point of them. Only
-   local, unpushed commits are ever reset; nothing that reached origin is rewritten. The incident behind it is T-027's
-   plan round 0: that submit wrote its own plan onto `loop/main` and then refused, and the next submit met an add/add
-   conflict on files it had created itself.
+4. **The state commit goes to the integration branch by name.** The loop's own commits - the board, the lock, the
+   approvals, the task files a round writes - are written to `loop/main` explicitly: the branch's tree, the branch's
+   tip, a compare-and-swap on the ref (`loop/lib/state-commit.mjs`, A-123). The commit is the same commit whichever
+   branch this checkout happens to have checked out. The operator requirement that remains is advice rather than a
+   precondition: run the loop from a checkout that stands on `loop/main`, because a state commit built from a working
+   tree on another branch takes that branch's `loop/` files as the state. The old form - `git add -A loop` and a plain
+   `git commit` - committed to whatever was checked out, and on 2026-12-09 that cost three refusals before anyone saw
+   why the two boards disagreed.
 
 **Pushing.** This checkout has no credentials. A bundle is handed to the owner's push channel, which takes the current
 task branch and `loop/main`; `git push` from here still fails asking for a username, and rule 6 is why no token is placed

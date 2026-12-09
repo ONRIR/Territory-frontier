@@ -1725,6 +1725,22 @@
       "approvedBy": "Main, in his message to the Reviewer at 05:33 EET",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 05:33 EET on 2026-12-09",
       "note": "The second machinery finding from T-027, same section 7d: the plan stage skips the acceptance check entirely (submit's atPlan branch never reads the file), which is why R-1 approved T-027's plan cleanly over a file with no criteria and the refusal only appeared at the code round. Either the plan stage validates the shape or the check moves earlier; the current split lets a plan approve a file the code round cannot. Recorded, not implemented.\n"
+    },
+    {
+      "id": "A-123",
+      "kind": "protected-path change",
+      "paths": [
+        "loop/orchestrator.mjs",
+        "loop/lib/state-commit.mjs",
+        "loop/state-commit.test.mjs",
+        "loop/README.md",
+        "loop/state/approvals.json"
+      ],
+      "commit": "the commit that carries this entry",
+      "date": "2026-12-09",
+      "approvedBy": "Main, in his message to the architect at 05:39 EET",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 05:39 EET on 2026-12-09",
+      "note": "The reviewer's third finding from T-027, relayed with the instruction to implement the safer half of it: commitState wrote with `git add -A loop` plus a plain `git commit`, so the state commit landed on whatever branch the checkout had checked out. A checkout that has to stand on the right branch for the state commit to be correct is a trap that already cost three refusals. The commit is now built from the integration branch's own tree with only loop/ taken from the working tree, and the ref is moved with a compare-and-swap (loop/lib/state-commit.mjs). The operator requirement - run the loop from a checkout standing on the integration branch - is recorded as advice in loop/README.md note 4, and the code no longer depends on it.\n"
     }
   ]
 }
