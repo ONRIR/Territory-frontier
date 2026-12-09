@@ -3065,11 +3065,16 @@
     },
     "T-028-the-expansion-scan-stops-repeating": {
       "id": "T-028-the-expansion-scan-stops-repeating",
-      "state": "IMPLEMENTING",
+      "state": "REVIEW",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "07bde6d7d4ba6b09d6527fee6643cfb093c8ae84",
-      "gate": null,
+      "candidate": "666537046c774b4c0c3d777d91805b354779aa90",
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-09T07:46:18.747Z",
+        "log": "loop/tasks/T-028-the-expansion-scan-stops-repeating/gate/gate-r1-architect.log",
+        "summary": "pass=387 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-09T01:12:30.945Z",

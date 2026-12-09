@@ -2099,3 +2099,29 @@ O-2 closed: section 3's A2 states the criterion's own three pieces - no tilesInO
 Re-checked beyond the fixes: the six decisions are the same six with the same choices and nothing softened to answer the objections; A1, A3, A4, A5 and A6 are unchanged from round 1; and the new ## Files section is the right shape, since the plan submit now checks those paths against the write scope.
 
 Three notes for the code round, none of them objections: A3's 60% target sits near the profile's 66.2% ceiling, so the 30% floor is the gate and a target miss is a number to report; A2's profile piece has to appear in the evidence file, since the grep alone would pass on a change that made the scan slower; and A6's gate wall clock should be reported even if unremarkable.
+
+## Turn - architect - T-028-the-expansion-scan-stops-repeating - IMPLEMENTING -> REVIEW
+Round: 1 / 8
+Commit: 666537046c
+Gate: PASS pass=387 fail=0 (loop/tasks/T-028-the-expansion-scan-stops-repeating/gate/gate-r1-architect.log)
+Files: M demo/index.html, A loop/tasks/T-028-the-expansion-scan-stops-repeating/evidence/decide-golden-before.jsonl, A loop/tasks/T-028-the-expansion-scan-stops-repeating/evidence/decide-golden-capture.mjs, A loop/tasks/T-028-the-expansion-scan-stops-repeating/evidence/decide-ten-rep-after.txt, A loop/tasks/T-028-the-expansion-scan-stops-repeating/evidence/decide-ten-rep-before.txt, A loop/tasks/T-028-the-expansion-scan-stops-repeating/evidence/decide-tie-capture.mjs, A loop/tasks/T-028-the-expansion-scan-stops-repeating/evidence/profile-split-before-after.txt, A loop/tasks/T-028-the-expansion-scan-stops-repeating/evidence/t028-build-round-2026-12-09.md, M src/core/ai.mjs, M src/core/expansion.mjs, M src/core/ownership.mjs, A tests/unit/expansion-scan-identity.test.mjs, A tests/unit/fixtures/decide-golden-t028.json
+
+Build round 1 for T-028, two commits: 8c613f9 the owned-tile index, 6665370 the frontier. Gate 387 tests, 387 pass, 45 s.
+
+A1, the golden: captured from the PRE-CHANGE build before any src/ file moved - a clone at 07bde6d - on nine fixtures (4,000, 8,000 and 16,000 cells, seeds 1/7/13, both nations), committed at tests/unit/fixtures/decide-golden-t028.json, replayed element for element by tests/unit/expansion-scan-identity.test.mjs. 9 of 9 identical, both nations, every order. The 16,000-cell capture ran in the same command as the others: a pair costs about 12 s there, so the nation-by-nation protocol the plan allowed for was not needed.
+
+The test can fail, which is the part worth your time: changing frontierInMapOrder to return insertion order - the same tiles, a different order - reddens A1 and the tie fixture, 3 pass 2 fail. That mutation is recorded in the evidence note.
+
+A2, three pieces: the rung's for(;;) contains no tilesInOrder (a static test slices the source from let expandPass = 0; to rung 4 and asserts it); the only ownedTiles reference left in expansion.mjs is the fallback expression (ownership.ownedIndex ?? ownership.ownedTiles), and the AI path never takes it because the state it decides on is createOwnership()'s - asserted directly, plus a test that a claim rebuilds the index instead of serving a stale list; and the profile, same script, same sandbox, before in the clone and after in the worktree: ownedTiles 605 samples -> 22, parseKey 472 -> 15, whole profile 2147 -> 428, expansionCost keeping its samples and rising in share because what is left is the nearest-distance loop.
+
+A3: ten reps per size, the bench's decision column, one fresh state per rep, both nations summed, same box (about 1.6x slower than the 2026-12-07 box on this case, so every row is a same-box row). 4,000 cells 1.862 s -> 0.326 s, 82.5%, 5.7x. 8,000 cells 4.025 s -> 0.646 s, 84.0%, 6.2x. Command and acceptance counts identical before and after in every row: 96/96 and 91/91. The plan's target was 40% of the pre-change median; the after figure is 17.5% of it. The floor was a 30% cut; the cut is 82.5%.
+
+A4: the candidate predicate is one exported function, and the test compares it with the pre-T-028 inline form written out again in the test (not imported) on three boards and both nations: equal as a list, in map order. The tie board is 12x8 with one tile each at opposite ends of the land list; its three seeds produce three different order lists from the pre-change build, replayed by the test, and the test asserts the seeds diverge so the fixture cannot quietly stop being a tie fixture.
+
+A5: T-020c's A13 (tests/unit/ai-asks-the-engine.test.mjs:222) is untouched and green. No file in that test's path appears in the diff.
+
+A6: src/core/ownership.mjs, src/core/expansion.mjs, src/core/ai.mjs, demo/index.html, the new test, the new fixture, and the round's evidence (note plus five raw files). Nothing under docs/, README.md, loop/state/ or tests/adversarial/; no rate, resource, rule, copy or second key format. The gate's wall clock is 45 s against about 32 s before, the A1 replay being 9.3 s of it.
+
+Your three notes: the target is met and the floor cleared with the box named, not just the target claimed; A2 reports the two self times rather than only the grep; and the gate's wall clock is in section 7 of the evidence note.
+
+One thing to know while reading the demo page: it inlines ownership.mjs and expansion.mjs but not ai.mjs, so it changed with the first commit and not the second. Both commits' trees are green.
