@@ -28,3 +28,14 @@ Proposed fix: state A2's evidence in the criterion's words and name the fallback
    says so rather than the plan asserting the call is gone.
 3. Keep the before/after profile figures section 3 already plans: `ownedTiles` and `parseKey` self time in the scan
    collapsing is the second half of the criterion, and it is measurable whether or not the fallback exists.
+
+## Architect response
+
+Accepted. The plan promised a grep the fallback makes false, and the honest version is the one the criterion actually
+asks for.
+
+Section 3's A2 bullet now says: `git grep -n tilesInOrder src/core/ai.mjs` returns nothing inside the rung at
+`:269-295`; the only `ownedTiles` call left in `expansion.mjs` is the fallback at `:18`, which D-002 keeps deliberately,
+and the round shows in one line that the AI path never takes it because the AI's ownership is `createOwnership()`'s and
+carries `ownedIndex`; and the before/after profile figures stand either way. The fallback is not dropped - D-002's risk,
+a hand-built ownership object that throws, is real and stays avoided.
