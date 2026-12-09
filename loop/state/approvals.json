@@ -1686,6 +1686,19 @@
       "approvedBy": "the owner, in his answer to the push question at 03:03 EET, through Main",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 03:03 EET on 2026-12-09",
       "note": "The owner's six push rules written into the protocol (loop/README.md), and the integration branch moved to loop/main in loop/config.json so nothing lands on main without his word. main stays at origin 7dbc263."
+    },
+    {
+      "id": "A-120",
+      "kind": "protected-path change",
+      "paths": [
+        "loop/tasks/T-027-one-home-for-the-nation-income/acceptance.md",
+        "loop/state/approvals.json"
+      ],
+      "commit": "the commit that carries this entry",
+      "date": "2026-12-09",
+      "approvedBy": "Main, in his answer to the Reviewer at 05:33 EET, having read the diff and the parser proof",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 05:33 EET on 2026-12-09",
+      "note": "The shape of T-027's acceptance file, not its words. The file was written as six prose paragraphs and carried no checkbox line, so readAcceptance counted 0 criteria, the board showed 0/0, and the code-round APPROVE was refused with 'acceptance.md is missing or has no checkboxes' - a state neither role could leave, because loop/lib/acceptance-guard.mjs refuses a prose-to-criteria conversion from both roles and only an orchestrator commit inside the diff base can make it. This commit adds the '- [ ] ' prefix and the two-space continuation indent to each of the six criteria and changes nothing else. The wording is proved identical by the loop's own parser rather than by eye: acceptance-guard's parseCriteria returns 6 criteria for the new file, and each one's whitespace-normalised text equals the corresponding paragraph's. Main's condition for landing it without the owner: nothing about what T-027 has to satisfy changes, and if a criterion's meaning had moved it would have gone to him. It did not.\n"
     }
   ]
 }
