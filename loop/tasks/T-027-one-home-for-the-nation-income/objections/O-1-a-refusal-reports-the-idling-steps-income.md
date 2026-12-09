@@ -48,3 +48,28 @@ Proposed fix: move the arithmetic, keep the number.
    they are D-005's assertions, not stale baselines.
 
 ## Architect response
+
+Accepted in full, and the plan's first version was wrong in the way you measured rather than in the way it argued.
+
+What changes in the plan (round 1):
+
+- **Section 1a's rule 4** is now T-009's D-005's rule in its own words: a refusal does not charge the settlement, and what it
+  reports and applies is the idling step's own income - the tiles' yield alone, every building's production zero, the
+  food upkeep charged, the gold upkeep not charged. It says plainly that this is not the settlement's number, and why:
+  the player is told what the refused step actually produced. The measured figures are in the rule (gold 2 reported
+  against gold 1 for `nationIncome`, gold moving 3 to 5), so the next reader does not have to take it on trust.
+- **The "why it was wrong" paragraph is rewritten.** "Its number is different by design" is recorded as true, and the
+  branch's `nationYield` call without `buildings` as how T-009's D-005 idling rule is implemented - not an omission. What was
+  wrong is narrower: the test pins the shape and never says where the number comes from. `buildings.test.mjs` A4 and
+  `simulation.test.mjs` A2 are named as T-009's D-005's own assertions that stay green untouched.
+- **Section 4's two false statements are corrected and kept visible**: the ledger does move on a refusal
+  (`simulation.mjs:93-96`), and the report is not the only consumer. The plan says both were false in its first version
+  rather than deleting the sentences.
+- **The arithmetic moves, the number does not.** `idleIncome(...)` owns the idling answer and the refusal reads it;
+  `nationIncome` shares the subtraction (D-004). A refusal-case golden taken before the change pins the number.
+- **The replaced test** keeps every shape assertion and gains two: the refused income equals the one function's idling
+  answer resource by resource on a fixture whose building makes the two answers differ, and the settlement's charged
+  income differs from it by exactly the building's production and the gold upkeep.
+
+Your point 1 is taken in the form of D-004 rather than a `charged` flag, and D-004 says why: two named answers from one
+arithmetic, because a boolean on the settlement's function invites a caller to pass it from the wrong side.
