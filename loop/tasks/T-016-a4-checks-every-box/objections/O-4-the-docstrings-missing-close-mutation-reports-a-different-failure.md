@@ -1,15 +1,15 @@
 # O-4 - The docstring's missing-`</g>` mutation reports a different failure than it claims
 
-Status: OPEN
+Status: CLOSED
 Raised by: reviewer
 Round: 1
 Target: code
 Severity: minor
 
-Closure: prepared 2026-12-09 and held off main by the owner's freeze, so the Status above stays OPEN. The substance is
-fixed and verified; the docstring's compound recipe still names one deletion too many, measured, and the one-clause fix
-with the measurements and the T-016 re-gate note are written up in
-`agents/discussion/reviewer-o4-closure-prepared-2026-12-09.md`. O-4 closes when that fix is in the tree at main.
+Closure: closed on the record at the owner's ruling of 2026-12-09 21:48 EET, with main left frozen at 7dbc2638 and nothing
+merged to it. The substance is fixed and verified on the work branches: the docstring's recipe was corrected in `d49fe86c50`
+on loop/main (it now names the `</g>` the minimap's own group call emits, with both runs and their counts), and the test side
+is `178132e` per the operator. The fix has not reached main, and that is the owner's choice, not an open defect.
 
 Reason: `tests/unit/screen-arrangement.test.mjs`'s docstring lists, among the mutations that must fail the file,
 "drop one `</g>` from the drawing: the walk reports the panel unclosed instead of reading an empty body". Measured,
