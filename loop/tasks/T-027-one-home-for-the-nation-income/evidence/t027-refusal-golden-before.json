@@ -1,0 +1,43 @@
+{
+  "ok": true,
+  "idle": true,
+  "shortfall": 1,
+  "income": {
+    "gold": 137,
+    "food": 77,
+    "iron": 42,
+    "minerals": 95,
+    "oil": 3,
+    "energy": 27,
+    "uranium": 34,
+    "research": 6
+  },
+  "upkeep": {
+    "gold": 37,
+    "food": 41
+  },
+  "ledgerBefore": 36,
+  "ledgerAfter": 173,
+  "stocksBefore": {
+    "gold": 36,
+    "population": 409,
+    "food": 0,
+    "iron": 0,
+    "minerals": 0,
+    "oil": 0,
+    "energy": 0,
+    "uranium": 0,
+    "research": 0
+  },
+  "stocksAfter": {
+    "gold": 173,
+    "population": 409,
+    "food": 77,
+    "iron": 42,
+    "minerals": 95,
+    "oil": 3,
+    "energy": 27,
+    "uranium": 34,
+    "research": 6
+  }
+}

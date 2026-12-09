@@ -21,7 +21,7 @@ import assert from 'node:assert/strict';
 import { demoState } from '../../src/ui/screen.mjs';
 import { decide, cloneState } from '../../src/core/ai.mjs';
 import { step } from '../../src/core/simulation.mjs';
-import { canAfford, nationYield, nationUpkeep } from '../../src/core/economy.mjs';
+import { canAfford, nationIncome, nationYield, nationUpkeep } from '../../src/core/economy.mjs';
 import { BASE_COST, costOf } from '../../src/core/buildings.mjs';
 import { recruit } from '../../src/core/army.mjs';
 import { key } from '../../src/core/hex.mjs';
@@ -37,12 +37,16 @@ const shape = (state, playerId = P1) => ({
 
 /** Wrappers around the real functions: they count, then call the real thing and return its answer. */
 function counting(overrides = () => ({})) {
-  const counts = { canAfford: 0, nationYield: 0, nationUpkeep: 0 };
+  const counts = { canAfford: 0, nationYield: 0, nationUpkeep: 0, nationIncome: 0 };
   const engine = {
     canAfford: (state, cost) => { counts.canAfford += 1; return canAfford(state, cost); },
     observe: () => {},
     nationYield: (args) => { counts.nationYield += 1; return nationYield(args); },
     nationUpkeep: (args) => { counts.nationUpkeep += 1; return nationUpkeep(args); },
+    // T-027: the settlement asks the one function, so this is where its calls are counted now. The function is the real
+    // one, so the two counts above stay at zero for the settlement's own work and the property this file asserts is
+    // unchanged - one settlement per decision, refreshed on each accept, not one per candidate.
+    nationIncome: (args) => { counts.nationIncome += 1; return nationIncome(args); },
     ...overrides(counts),
   };
   return { counts, engine };
@@ -140,11 +144,12 @@ test('A4 the call count is a number, and an accepted order refreshes the numbers
   assert.ok(counts.canAfford < expandAccepts * mapTiles,
     `${counts.canAfford} canAfford calls for ${expandAccepts} accepted expands over ${mapTiles} tiles: the per-tile walk is still there`);
 
-  // The settlement is computed once per decision and refreshed on each accept, so nationYield - which only the
-  // settlement calls - runs exactly once plus once per accepted order. A settlement recomputed per candidate, which is
-  // the defect this cache exists to prevent, makes this number the candidate count.
-  assert.equal(counts.nationYield, 1 + accepted,
-    `the settlement ran ${counts.nationYield} times for ${accepted} accepted orders`);
+  // The settlement is computed once per decision and refreshed on each accept, so nationIncome - which is what the
+  // settlement asks, since T-027 moved the arithmetic into that one function - runs exactly once plus once per accepted
+  // order. A settlement recomputed per candidate, which is the defect this cache exists to prevent, makes this number
+  // the candidate count.
+  assert.equal(counts.nationIncome, 1 + accepted,
+    `the settlement ran ${counts.nationIncome} times for ${accepted} accepted orders`);
 
   // The verdict that matters: after an accepted order the next read must see the new balance, not the one from the
   // top of the decision. A cache never refreshed passes every count above and fails this.

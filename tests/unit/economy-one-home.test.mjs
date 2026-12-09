@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 
 import { demoState, drawState } from '../../src/ui/screen.mjs';
 import { signed, formatValue } from '../../src/ui/format.mjs';
-import { nationIncome, TAX_LEVELS } from '../../src/core/economy.mjs';
+import { idleIncome, nationIncome, TAX_LEVELS } from '../../src/core/economy.mjs';
 import { recruit } from '../../src/core/army.mjs';
 import { step } from '../../src/core/simulation.mjs';
 import { pocketTiles } from '../../src/core/attrition.mjs';
@@ -125,9 +125,11 @@ test('A1 the settlement reports the income function\'s answer, key for key, and 
     'the ledger did not move by the income the settlement reported');
 });
 
-test('A1 the refused branch keeps its own arithmetic', () => {
-  // A nation that cannot pay its bill settles nothing: the branch is untouched by this task and its number is different by
-  // design (T-009's D-005), so this asserts the shape rather than the arithmetic the other tests already cover.
+test('A1 the refused branch reports the one function\'s idling answer', () => {
+  // A nation that cannot pay its bill idles, and T-009's D-005 says what it reports: the tiles' yield alone - every
+  // building's production is zero - with the food upkeep still charged and the gold upkeep not charged. That number is
+  // right, and this test keeps asserting it. What it adds is where the number comes from, which the version before T-027
+  // never said: it asserted the shape and left the branch to build its own arithmetic (O-1, O-3).
   const state = fixture();
   const bill = state.ledger.balanceOf(P1);
   state.ledger.debit(P1, bill - 1);
@@ -137,4 +139,33 @@ test('A1 the refused branch keeps its own arithmetic', () => {
   assert.equal(settlement.ok, true, `the refused branch returned ${settlement.reason}`);
   assert.equal(settlement.idle, true, 'the short nation settled instead of idling');
   assert.ok(settlement.shortfall > 0, 'the refused branch did not report a shortfall');
+
+  // One home: the refused branch's answer is the idling function's, resource by resource, on a fixture whose factory and
+  // army make the idling answer differ from the settlement's. A branch that rebuilt the arithmetic would have to agree
+  // with it by coincidence of arguments, which is the shape T-015's O-7 describes.
+  const idling = idleIncome({
+    map: state.map,
+    ownership: state.ownership,
+    playerId: P1,
+    taxLevel: state.taxLevels[P1],
+    buildings: state.buildings,
+    units: state.units,
+  });
+  assert.equal(idling.ok, true, `the idling function refused: ${idling.reason}`);
+  assert.deepEqual(settlement.income, idling.income, 'the refused branch reports an income the one function did not produce');
+  assert.deepEqual(settlement.upkeep, idling.upkeep, 'the refused branch reports a bill the one function did not produce');
+
+  // And it is not the settlement's number, which is why the assertion above has to name the idling answer: the charged
+  // income on the same state differs by the factory's production and the gold upkeep D-005 does not charge.
+  const charged = nationIncome({
+    map: state.map,
+    ownership: state.ownership,
+    playerId: P1,
+    taxLevel: state.taxLevels[P1],
+    buildings: state.buildings,
+    units: state.units,
+  });
+  assert.equal(charged.ok, true);
+  assert.notDeepEqual(charged.income, settlement.income,
+    'the fixture does not make the two answers differ, so this test would pass on a branch that reported the wrong one');
 });

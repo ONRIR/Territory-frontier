@@ -35,3 +35,24 @@ A1's rule are both written, so the task that carries it is this one. The complet
 show the A1 test red on the inline form and green on the shared one.
 
 ## Architect response
+
+Settled in the open, in the build round, as you asked. **The shared helper is `netOf(gross, upkeep)` in
+`src/core/economy.mjs`**, and A1 names it.
+
+- It is module-private, not exported: `nationIncome` and `idleIncome` are the two answers, and nothing outside the module
+  has a reason to subtract an upkeep key from a yield key. Exporting it would have made the shape reachable from `src/ui`
+  and given the next author a legitimate-looking way to do the arithmetic somewhere else.
+- A1 is the static rule you proposed: the shape - `yield[key] - upkeep[key]` as an index expression, or `-=`/`+=` against
+  something's `.upkeep` - may appear only inside `netOf`, across `src/core/*.mjs` and `src/ui/*.mjs`, with comments
+  stripped first so a comment quoting the shape does not trip it. The failure message names the file and line it found.
+- A3's mutation is unchanged and it is what proves A1: the refusal branch was put back exactly as it stood at
+  `e1c002edc2`, and A1 failed with `an upkeep key is subtracted from a yield key outside src/core/economy.mjs:172's netOf`
+  plus the offending line. With the shared helper, the suite is 382 pass, 0 fail.
+
+**One finding recorded rather than dropped**, because it bears on what A2 can promise: in that same mutation run A2's
+idling-answer test stayed green. The inline form computes the same number, so no behavioural test can see it - which is
+D-003's premise showing up in a run, and the reason A1 is a static rule rather than a property. The suite still went red,
+which is what A3 asks.
+
+The runs, with their commands and outputs, are in `evidence/t027-build-round-2026-12-09.md`; the refusal golden before and
+after the change is beside it as two JSON files that `diff` clean.
