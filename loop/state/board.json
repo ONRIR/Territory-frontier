@@ -3151,6 +3151,14 @@
           "state": "IMPLEMENTING",
           "round": 1,
           "branchHead": "f0a04aa5e3ec2ad9213ddb3da79ca881f8d35f63"
+        },
+        {
+          "at": "2026-12-09T07:46:18.811Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 1,
+          "state": "REVIEW",
+          "branchHead": "666537046c774b4c0c3d777d91805b354779aa90"
         }
       ],
       "reviewBase": null
