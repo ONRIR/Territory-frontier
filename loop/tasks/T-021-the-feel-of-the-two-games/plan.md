@@ -112,7 +112,7 @@ log now carries the tick each command was issued on.
 - **Files:** `src/core/commands.mjs`, `src/core/army.mjs` (the `move` resolution at :149), `src/core/commandlog.mjs`,
   `src/ui/snapshot.mjs`. **Criteria:** T-011 A3 (the log round-trips through its own serialisation).
 
-### 2.3 Growth with territory and resources, and why a cap cannot throttle it
+### 2.3 Growth with territory and resources, and the cap the owner set at one
 
 - **The centre.** A `muster` command names one owned land tile as the nation's muster point. It is sent once and can be
   changed by sending it again.
@@ -122,11 +122,19 @@ log now carries the tick each command was issued on.
 - **The spill.** The man is raised at the first tile with room in a breadth-first walk outward from the centre over the
   nation's own land, ordered by hex distance from the centre and then by tile key `q,r`, so the order is fixed and a
   replay reproduces it. A single muster point therefore never throttles growth.
-- **The capacity, and why it does not bite.** A tile holds at most `GARRISON_CAP_PER_TILE = 3` men of the raised kind.
-  Gold binds first at every measured point: the measured net income is 372.08 gold a step, about 12.4 a second, which
-  pays for about 12 men a second at 1 gold a man a second, against 0.5 men a second the tiles raise at 150 tiles. The
-  capacity is a backstop, not a throttle.
-- **No banked burst.** If every owned tile is full, the pool stops at one man's worth instead of accumulating.
+- **The capacity: one man per tile, the owner's rule of 2026-12-09.** A tile holds at most
+  `GARRISON_CAP_PER_TILE = 1` man of the raised kind. He ruled this over the 3 this plan and
+  `docs/design/plan-2026-12-07-the-real-time-arc.md` both carried, and 1 is the number the build implements. The constant
+  lives in no engine file today: `src/core/army.mjs` has no per-tile stack cap at all, so this is a rule the build adds
+  rather than one it changes. What it costs, said plainly: the raised army's ceiling is one man per owned tile, so at 150
+  tiles the muster fills every tile in about five minutes at 0.5 men a second and then stops. The capacity, not gold, is
+  what binds first; the earlier claim here that the cap is "a backstop, not a throttle" was true of 3 and is not true of
+  1, and it is withdrawn. `docs/design/plan-2026-12-07-the-real-time-arc.md` still carries 3 in two places; that file is a
+  protected path, so it takes his word or an operator commit to correct, not an agent's edit.
+- **No banked burst, and the pool resumes the moment there is room.** If every owned tile is full, the pool stops at one
+  man's worth - 300 tile-seconds - instead of accumulating, and the fraction below a man stays where it is. The moment a
+  tile frees, the banked man is placed there and the count resumes from zero: nothing raised is lost, and nothing
+  accumulates without a limit.
 - **What is raised:** `infantry`, the cheapest line unit. Everything else still comes from `recruit`.
 - **Files:** `src/core/army.mjs`, `src/core/economy.mjs`, `src/core/simulation.mjs`, `src/core/commands.mjs`,
   `src/core/ai.mjs` (the AI sets a muster point). **Criteria:** T-013 A4 (the treasury is never negative), T-015 A2 (the
