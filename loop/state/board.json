@@ -2053,8 +2053,8 @@
       "candidate": "0ba7fd2550f0abf6298b2d80df781febf06055a0",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-09T00:12:19.334Z",
-        "log": "loop/tasks/T-021-the-feel-of-the-two-games/gate/gate-manual-2026-12-09T00-11-37-771Z.log",
+        "at": "2026-12-09T00:16:43.242Z",
+        "log": "loop/tasks/T-021-the-feel-of-the-two-games/gate/gate-r0-architect.log",
         "summary": "pass=377 fail=0"
       },
       "history": [
