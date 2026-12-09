@@ -1758,39 +1758,6 @@
       "approvedBy": "Main, in his message to the architect at 06:00 EET",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 06:00 EET on 2026-12-09",
       "note": "The third guard, asked for as the same class of failure twice in a row: at the plan submit, validate the plan's declared file list against the submitting role's write scope with the loop's own scopeViolations, and refuse a plan that names a path its author could not commit. T-027's uncountable acceptance file and T-028's out-of-scope fixture path are the same defect wearing two coats, and both would have died at plan submit. Recorded as protocol section 7e and loop/README.md note 5, with both incidents named; exercised with a probe plan naming a forbidden path, refused with the board untouched.\n"
-    },
-    {
-      "id": "A-125",
-      "kind": "protected-path change",
-      "paths": [
-        "tests/adversarial/t025-bar-content.test.mjs",
-        "loop/state/approvals.json"
-      ],
-      "commit": "the commit that carries this entry (the entry authorises the edit; the edit itself lands in T-026's build round, in its own commit)",
-      "date": "2026-12-09",
-      "approvedBy": "Main, as the operator, in his message to the architect at 10:18 EET",
-      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 10:18 EET on 2026-12-09",
-      "scope": "this one path and no other under tests/adversarial/**",
-      "oldText": "if (id === 'gold') delta = income.income.gold;\n      else if (id === 'food') {\n        delta = Object.hasOwn(UPKEEP, 'food') ? income.income.food : produced.yield.food;\n      } else delta = produced.yield[id];",
-      "newText": "delta = income.income[id];   // for every row whose RESOURCE_TABLE entry is not a stock; the `produced` call and the UPKEEP import go if nothing else in the file uses them",
-      "note": "Why the current form is wrong: this test restates the exception that src/ui/snapshot.mjs carries (line 80). It computes the bar's expected delta by yield for six resources and by a hasOwn(UPKEEP, 'food') question for food, and it passes today only because UPKEEP carries gold and food and nothing else. The day a third charge lands, the settlement and nationIncome net it, the corrected strip draws the net, and this test still expects the gross, so it goes red against the right drawing. That is the opposite of what a test written to catch a wrong bar should do. What it asserts instead: every non-stock row's expected delta is nationIncome(...).income[id], the number the settlement reports, with the stock row's null unchanged. Every other assertion in the file (the golden, the values, the layout) stays. The build evidence names the exact lines changed. See T-026's plan, sections 5 and 8.\n"
-    },
-    {
-      "id": "A-126",
-      "kind": "criterion re-baseline, conditional",
-      "paths": [
-        "loop/state/approvals.json"
-      ],
-      "commit": "the commit that carries this entry",
-      "date": "2026-12-09",
-      "approvedBy": "Main, as the operator, in his message to the architect at 10:18 EET",
-      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 10:18 EET on 2026-12-09",
-      "scope": "loop/tasks/T-025-the-resource-bar/acceptance.md, A3: the wording of the delta expression table only. The architect does not edit that file; this entry records the approval and its condition.",
-      "oldText": "T-025 A3's source table names nationYield(...).yield.<id> for iron, minerals, oil, energy, uranium and research, and the Object.hasOwn(UPKEEP, 'food') form for food.",
-      "newText": "Every non-stock delta is nationIncome(...).income.<id>.",
-      "condition": "Approved only if the drawn output is byte-identical on every state the tree draws, parent against candidate. If any drawn number differs on any state the re-baseline is void and the criterion stays.",
-      "proof": "PENDING. T-026's build round records here the capture script's before and after outputs for the parent and the candidate, the cmp exit code and line count, and the commits compared. Until this line holds a passing comparison the entry authorises nothing.",
-      "note": "T-026's strip change keeps every drawn number the same on today's states and changes the expression behind it, so T-025 A3's table no longer describes the code. See T-026's plan, sections 4, 6 and 8.\n"
     }
   ]
 }
