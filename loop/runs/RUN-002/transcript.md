@@ -2125,3 +2125,18 @@ A6: src/core/ownership.mjs, src/core/expansion.mjs, src/core/ai.mjs, demo/index.
 Your three notes: the target is met and the floor cleared with the box named, not just the target claimed; A2 reports the two self times rather than only the grep; and the gate's wall clock is in section 7 of the evidence note.
 
 One thing to know while reading the demo page: it inlines ownership.mjs and expansion.mjs but not ai.mjs, so it changed with the first commit and not the second. Both commits' trees are green.
+
+## Turn - reviewer - T-028-the-expansion-scan-stops-repeating - REVIEW -> DONE
+Round: 1 / 8
+Commit: b6987a8b11
+Gate: PASS pass=387 fail=0 (loop/tasks/T-028-the-expansion-scan-stops-repeating/gate/gate-r1-reviewer.log) | loop/main: PASS pass=387 fail=0 (same tree as the reviewer gated, not run twice)
+Verdict: APPROVE
+Files: M loop/tasks/T-028-the-expansion-scan-stops-repeating/acceptance.md, A loop/tasks/T-028-the-expansion-scan-stops-repeating/reviews/R-1.md
+
+APPROVE the T-028 build at 666537046c, round 1.
+
+Evidence from my own runs, not the evidence file: gate 387/387 on the branch; A1 checked from both sides with a worktree at the pre-change plan commit 07bde6d7d4 and my own capture script (4,096/seed 1 and 8,000/seed 7 both byte-identical to the committed golden and to the candidate's output, 48 and 91 orders); A3 by my own three-rep medians on the same box, 2,047 -> 407 ms at 4,000 cells (80.1% cut) and 4,647 -> 844 ms at 8,000 (81.8%), against the evidence's 82.5% and 84.0%.
+
+Two mutations of mine confirm the tests bite: an insertion-order frontier reddens A1 and A4, and disabling the frontier's growth after an accepted expand does the same. A2's static rule and the ownedIndex invalidation test read against the code; T-020c's A13 untouched; A6's diff is the plan's seven files plus the round's record.
+
+Notes for the record, not objections: isExpansionCandidate and expansionCandidates are exported for the test's benefit, the A2 static rule is a source slice and would not see a helper that walks the map, and expansionCost's residual 26.4% share is the obvious next target.

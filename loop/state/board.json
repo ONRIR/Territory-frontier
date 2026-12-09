@@ -3065,14 +3065,14 @@
     },
     "T-028-the-expansion-scan-stops-repeating": {
       "id": "T-028-the-expansion-scan-stops-repeating",
-      "state": "REVIEW",
+      "state": "DONE",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
       "candidate": "666537046c774b4c0c3d777d91805b354779aa90",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-09T07:46:18.747Z",
-        "log": "loop/tasks/T-028-the-expansion-scan-stops-repeating/gate/gate-r1-architect.log",
+        "at": "2026-12-09T07:51:38.681Z",
+        "log": "loop/tasks/T-028-the-expansion-scan-stops-repeating/gate/gate-r1-main-skipped.log",
         "summary": "pass=387 fail=0"
       },
       "history": [
@@ -3175,7 +3175,8 @@
           "branchHead": "93d451676c31951bc8531b17489805cadfb1abcf"
         }
       ],
-      "reviewBase": "93d451676c31951bc8531b17489805cadfb1abcf"
+      "reviewBase": "93d451676c31951bc8531b17489805cadfb1abcf",
+      "mergedSha": "54ff3919c5fb0f32ae2a0e685e8e9d31c48ccd58"
     }
   }
 }
