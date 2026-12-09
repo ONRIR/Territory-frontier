@@ -1,0 +1,23 @@
+T-028 - the profile split at 4,000 cells, before and after, same script and same sandbox
+=========================================================================================
+
+Method, identical in both runs:
+
+  node --cpu-prof --cpu-prof-dir <dir> --cpu-prof-name 4096.cpuprofile \
+    loop/tasks/T-020c-the-ai-asks-the-engine/evidence/profile-decide.mjs 4096
+
+"Before" was run in a clone of agent/architect at 07bde6d (the plan revision, no src/ change), "after" in the worktree with
+the change applied. Samples are self time: every sample is counted once against the function it names.
+
+                      before                after
+wall clock, both nations   2165 ms            398 ms
+total samples              2147               428
+ownedTiles                 605   (28.2%)       22   ( 5.1%)
+parseKey                   472   (22.0%)       15   ( 3.5%)
+expansionCost               90   ( 4.2%)      113   (26.4%)
+garbage collector          140   ( 6.5%)       39   ( 9.1%)
+
+What it says: the two functions the criterion names collapse in absolute terms - ownedTiles 605 samples to 22, parseKey 472
+to 15 - and the whole profile is 4.6x shorter. expansionCost rises in share because what is left inside it is the nearest
+distance loop over the cached list, which is the work the scan actually has to do. This is a single run per side, not a
+ratio of medians; the ten-rep figures beside this file are the timed measurement.

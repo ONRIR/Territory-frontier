@@ -15,10 +15,17 @@ export function expansionCost({ map, ownership, playerId, tile }) {
   const t = map.tiles.get(key(tile.q, tile.r));
   if (!t) throw new Error(`tile ${key(tile.q, tile.r)} is not on the map`);
 
-  const owned = ownership.ownedTiles(playerId);
+  // T-028 (D-002, D-004): the parsed owned list comes from `ownedIndex` when the ownership offers one, and falls back to
+  // `ownedTiles` when it does not, so a hand-built ownership in a test keeps working. The nearest distance is a loop
+  // rather than `Math.min(...spread)`: the same integers, no array per call, and no argument limit on a large board.
+  const owned = (ownership.ownedIndex ?? ownership.ownedTiles)(playerId);
   let nearest = 0; // a player's first tile is at distance 0 from the nearest tile it owns
   if (owned.length > 0) {
-    nearest = Math.min(...owned.map((o) => distance(o, t)));
+    nearest = Infinity;
+    for (const o of owned) {
+      const d = distance(o, t);
+      if (d < nearest) nearest = d;
+    }
   }
 
   const distanceFactor = 1 + 2 * Math.max(0, nearest - 1); // clamped: 0 and 1 cost the same
@@ -37,7 +44,7 @@ export function canExpand({ map, ownership, ledger, playerId, tile }) {
   const held = ownership.ownerOf(t);
   if (held !== null) return { ok: false, reason: `tile ${k} is already owned by ${held}; expansion takes unowned tiles` };
 
-  const owned = ownership.ownedTiles(playerId);
+  const owned = (ownership.ownedIndex ?? ownership.ownedTiles)(playerId);
   if (owned.length === 0) {
     const start = ownership.startOf(playerId);
     if (!start) return { ok: false, reason: `${playerId} has no start tile and owns nothing` };
