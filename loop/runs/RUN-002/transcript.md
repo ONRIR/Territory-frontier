@@ -2201,3 +2201,18 @@ O-1 closed: section 1's ownership row now names transfer(tile, fromPlayerId, toP
 O-2 closed: the output file is in the plan's own tree at d0b14c7108, so section 3 is true of the plan; it does not reach loop/main because the plan landing's landPaths list carries plan.md and decisions/ but not the task's evidence/, which the operator has recorded and deferred. The counts are verified independently - I ran agents/muse/evidence/t022-layers.mjs and it matches the committed output line for line, 14 of 32 with the same per-task breakdown.
 
 Nothing else moved: the diff from 23c07b66c9 is the ownership corrections and the two objection files added to the Files list, with sections 2.1, 2.2, 2.4, 3, 4 and 6 untouched. A1, A2 and A3 are all met. My round-0 notes stand as notes, not objections: Q4 and Q2 look like modelling choices the plan could settle itself, and the other ten questions, including both that decide cost, are the owner's.
+
+## Turn - architect - T-026-the-strip-draws-its-income - PLAN -> PLAN_REVIEW
+Round: 0 / 8
+Commit: c392a7f177
+Gate: n/a (plan stage) | landed: loop/tasks/T-026-the-strip-draws-its-income/plan.md, loop/tasks/T-026-the-strip-draws-its-income/decisions
+Files: A agents/muse/evidence/t022-layers.mjs, A loop/tasks/T-022-the-wider-layers/evidence/t022-layers-output.txt, A loop/tasks/T-026-the-strip-draws-its-income/decisions/D-001-the-strip-reads-the-one-income-function.md, A loop/tasks/T-026-the-strip-draws-its-income/decisions/D-002-a-golden-that-outlives-the-round.md, A loop/tasks/T-026-the-strip-draws-its-income/plan.md
+
+PLAN round 0: T-026's plan, no code. Branch agent/architect.
+
+- Change: the strip reads nationIncome(...).income[id] for every non-stock row. netOf starts from the whole yield, so income carries a key per resource and equals the yield where nothing is charged; the foodIsCharged exception and the gross reads go, with no src/core change and no new export (D-001).
+- A1: new strip-reads-income test over every non-stock resource (drawn delta = nationIncome = settlement); four recorded runs with a temporary third UPKEEP row (new strip passes, old strip fails naming both numbers, one-resource gross mutation fails, unmutated passes); a source scan for hasOwn(UPKEEP and foodIsCharged.
+- A2: capture script run on the parent and the candidate over a fixed set of states, cmp on the outputs, plus a committed hash golden a unit test recomputes (D-002), with its own mutation.
+- Cost: 1 source file changed, 0 added, 0 in src/core, 2 test files added, 2 unit tests edited, 14 test files import the snapshot.
+- Section 8: two build steps wait for the owner and the build stops there. No approval exists for either and none is recorded in loop/state/approvals.json. WAITING STEP 1: editing tests/adversarial/t025-bar-content.test.mjs (the build touches nothing under tests/adversarial/**). WAITING STEP 2: re-baselining T-025 A3 (the build produces the byte-identity capture and reports its result; it does not touch T-025's acceptance file). With the adversarial test unedited the gate stays green.
+- The plan round's diff touches no approvals.json.

@@ -2978,10 +2978,10 @@
     },
     "T-026-the-strip-draws-its-income": {
       "id": "T-026-the-strip-draws-its-income",
-      "state": "PLAN",
+      "state": "PLAN_REVIEW",
       "round": 0,
       "returnTo": null,
-      "candidate": null,
+      "candidate": "c392a7f177d92f22d68bd848e6869985236e0e8b",
       "gate": null,
       "history": [
         {
