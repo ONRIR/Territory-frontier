@@ -27,6 +27,38 @@ defect in a different shape: it will keep agreeing only while both of its calls 
 arithmetic", asserts only the shape (`idle`, a shortfall) and says in its comment that the branch is "untouched by this
 task and its number is different by design". That comment is what this task ends.
 
+## 1a. The correct behaviour, stated before the old test is changed
+
+The owner's instruction: state the correct economic behaviour explicitly before the test that treated the income
+difference as intentional is changed, and do not delete that test without explaining why it was wrong. So, first the
+rule, then the test.
+
+**The rule the engine is supposed to implement.**
+
+1. A nation's **yield** is what its tiles and buildings produce, by resource, at its tax level.
+2. A nation's **upkeep** is what its buildings and its army cost, by resource.
+3. A nation's **income** is, for every resource the upkeep covers, the yield less the upkeep; for every other resource,
+   the yield itself. That is the number the settlement charges, the ledger moves by, and the card and the strip draw.
+4. A **refusal** charges nothing and pays nothing: no stock, no balance, no tile moves. What a refusal *reports* is
+   still the same income - the player is being told what the settlement would have done and why it could not.
+
+**What the old test claimed, and why it was wrong.** `tests/unit/economy-one-home.test.mjs` carries "A1 the refused
+branch keeps its own arithmetic", with the comment "the branch is untouched by this task and its number is different by
+design (T-009's D-005)". Both halves of that are wrong:
+
+- **"its number is different by design"** - it is not by design. The branch calls
+  `nationYield({ map, ownership, playerId, taxLevel })` and **leaves `buildings` out of the argument**, so whenever a
+  nation owns a building the refusal reports a *smaller* income than the settlement would charge. That is an omission in
+  a call, not a decision anyone recorded.
+- **"different" cannot be a design at all** for a number the player reads. The card and the strip draw
+  `nationIncome(...).income` (`src/ui/snapshot.mjs:164`, `:189`), so a refusal that reports a second arithmetic is the
+  exact defect T-020 was written to end: one number with two homes.
+
+**So the test is replaced, not deleted.** It keeps every shape assertion it has (a short nation idles, it reports a
+shortfall, it settles nothing) and gains the one it was missing: the refused branch's income **is** `nationIncome`'s,
+resource by resource, on a fixture whose buildings make the two differ today. If that test can be made to pass without
+the code change, it is the wrong test, and the implementation round says so rather than bending it.
+
 ## 2. The change, by file and call site
 
 | file | call site | change |
