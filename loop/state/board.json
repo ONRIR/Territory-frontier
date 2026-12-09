@@ -2928,11 +2928,16 @@
     },
     "T-027-one-home-for-the-nation-income": {
       "id": "T-027-one-home-for-the-nation-income",
-      "state": "IMPLEMENTING",
+      "state": "REVIEW",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "e1c002edc2a67126519e6e04bbbb76edf0cffa6e",
-      "gate": null,
+      "candidate": "40b77125654720087db8c75bc0aaa223352216ab",
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-09T03:25:34.869Z",
+        "log": "loop/tasks/T-027-one-home-for-the-nation-income/gate/gate-r1-architect.log",
+        "summary": "pass=382 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-09T00:11:33.704Z",
