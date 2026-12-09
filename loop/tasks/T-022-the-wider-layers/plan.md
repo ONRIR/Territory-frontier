@@ -314,3 +314,5 @@ section 5 are the owner's to answer before the first one is written.
 - `loop/tasks/T-022-the-wider-layers/decisions/D-004-naval-first-then-air-then-occupation.md`
 - `loop/tasks/T-022-the-wider-layers/evidence/t022-layers-output.txt`
 - `agents/muse/evidence/t022-layers.mjs`
+- `loop/tasks/T-022-the-wider-layers/objections/O-1-ownership-does-export-a-transfer.md`
+- `loop/tasks/T-022-the-wider-layers/objections/O-2-the-evidence-output-is-not-in-the-reviewed-tree.md`
