@@ -3159,9 +3159,23 @@
           "round": 1,
           "state": "REVIEW",
           "branchHead": "666537046c774b4c0c3d777d91805b354779aa90"
+        },
+        {
+          "at": "2026-12-09T07:47:45.638Z",
+          "event": "review-base",
+          "base": "93d451676c31951bc8531b17489805cadfb1abcf",
+          "candidate": "666537046c774b4c0c3d777d91805b354779aa90"
+        },
+        {
+          "at": "2026-12-09T07:47:45.641Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 1,
+          "branchHead": "93d451676c31951bc8531b17489805cadfb1abcf"
         }
       ],
-      "reviewBase": null
+      "reviewBase": "93d451676c31951bc8531b17489805cadfb1abcf"
     }
   }
 }
