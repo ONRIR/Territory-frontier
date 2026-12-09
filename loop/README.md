@@ -94,9 +94,9 @@ and the two roles' branches (`agent/architect`, `agent/reviewer`) are unchanged.
 (`const INTEGRATION = CFG.integrationBranch`), and no code path names `main`: the only literal occurrence is a comment.
 The loop's own turn-order tests build their own fixtures, so they are unaffected by the real value.
 
-## Two protocol gaps closed (2026-12-09)
+## Protocol gaps closed (2026-12-09)
 
-Both were found by the reviewer in T-027's plan round, and both will recur every round. They change nothing about how the
+The first two were found by the reviewer in T-027's plan round, and all three will recur every round. They change nothing about how the
 loop decides things: one is a rule about where a finding is recorded, the other is a rule about what a refusal leaves
 behind. In the same shape as the owner's push rules above:
 
@@ -106,6 +106,14 @@ behind. In the same shape as the owner's push rules above:
    The loop already refuses the two wrong shapes - a REJECT with no blocking objection, and an APPROVE with an open
    blocking objection - so a reviewer that has only a minor finding approves and notes it. Before this note the reviewer
    had to invent a carried state to say that, which is what T-027's R-1 did with O-3.
+
+3. **A task is registered only with criteria the loop can read.** An acceptance criterion is a `- [ ] ...` line; a file
+   written as prose - `**A1. ...**`, which is how T-027's was written - parses as zero criteria, and no review of such a
+   task can ever be accepted. So the moment a task directory joins the board is the moment that file is parsed: if it
+   yields nothing, registration is refused, and so is `turn` and `submit` on it, with a message naming the file, the rule
+   and the incident. T-027's code round is the incident: the reviewer verified everything and the APPROVE was refused
+   outright, which cost a round. T-028 had the same shape when it was checked; its criteria were rewritten as boxes with
+   the wording proved identical by the loop's own parser, as an `orchestrator:` commit.
 
 2. **A submit that refuses leaves nothing landed.** A submit stages and validates before it writes, and from the first
    write it is a transaction: if it refuses after that, the local integration branch goes back to the commit the submit

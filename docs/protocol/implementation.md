@@ -291,8 +291,11 @@ exception exists to stop a DONE task carrying bookkeeping debt, not to let a cod
 
 ## 7d. Two gates a task's acceptance file needs
 
-Both were found on T-027 on 2026-12-09, at the code round, by the Reviewer's submit. Neither is
-implemented: this section is the record, so the next operator does not have to rediscover either.
+Both were found on T-027 on 2026-12-09, at the code round, by the Reviewer's submit. Both are now
+implemented in `loop/orchestrator.mjs`: registration, and every turn and every submit, refuse a task
+whose `acceptance.md` yields no criterion (`acceptanceCriteriaProblem`), which also closes the
+plan-stage gap because the check runs before the `atPlan` branch. The paragraphs below keep the
+evidence - how each gap was found, and why neither showed until the code round.
 
 **The file must parse at registration.** T-027's `acceptance.md` was written as six prose
 paragraphs, `**A1. ...**` through `**A6. ...**`, with no `- [ ]` line anywhere. `readAcceptance`
