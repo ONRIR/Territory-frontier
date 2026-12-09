@@ -1586,6 +1586,67 @@
       "approvedBy": "Main, in conversation",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 07:33 EET",
       "note": "Main at 07:33 EET on 2026-12-08: add loop/handover/reviewer-*.md to .roles.reviewer.include, as its own commit on the orchestrator side and separate from T-018 so it does not muddy that diff. The reviewer's include list already carries loop/tasks/*/acceptance.md, tests/adversarial/**, loop/tasks/*/reviews/**, loop/tasks/*/objections/**, loop/tasks/*/decisions/**, agents/instinct/** and agents/discussion/**. The reason: a reviewer that cannot record what it verified makes the next reviewer redo the verification, and on 2026-12-08 that cost a reverted handover edit."
+    },
+    {
+      "id": "A-112",
+      "kind": "protected-path change",
+      "paths": [
+        "docs/design/study-2026-12-07-where-the-cost-goes.md"
+      ],
+      "commit": "d151352",
+      "date": "2026-12-09",
+      "approvedBy": "the owner, in his ordered review of the project state at 02:08 EET, relayed to the Architect",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 02:08 EET on 2026-12-09",
+      "note": "His item 2: update the performance study with the post-T-020c measurements and remove the stale conclusion that the budget breaks at 8,000 cells. Landed as a direct orchestrator commit because docs/** is a protected path."
+    },
+    {
+      "id": "A-113",
+      "kind": "protected-path change",
+      "paths": [
+        "README.md"
+      ],
+      "commit": "c8de017",
+      "date": "2026-12-09",
+      "approvedBy": "the owner, in his ordered review of the project state at 02:08 EET, relayed to the Architect",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 02:08 EET on 2026-12-09",
+      "note": "His item 6: the top-level README to the real state - 377 tests, T-018 to T-025 DONE, T-021 plan approved with no code, T-022 to T-024 and T-026 registered and unstarted, nine resources."
+    },
+    {
+      "id": "A-114",
+      "kind": "protected-path change",
+      "paths": [
+        "loop/state/board.json"
+      ],
+      "commit": "8b08373",
+      "date": "2026-12-09",
+      "approvedBy": "the owner, in his ordered review of the project state at 02:08 EET, relayed to the Architect",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 02:08 EET on 2026-12-09",
+      "note": "His item 1, the T-016 record correction: the round-1 gate entry reads INCOMPLETE (truncated log, no verdict) instead of FAIL, with the A-032 fix and the 377/377 gate at main f1d85e9224 in its history. The objection's Status is the reviewer's field and was not touched."
+    },
+    {
+      "id": "A-115",
+      "kind": "protected-path change",
+      "paths": [
+        "loop/tasks/T-027-one-home-for-the-nation-income/task.md",
+        "loop/tasks/T-027-one-home-for-the-nation-income/acceptance.md"
+      ],
+      "commit": "8b08373",
+      "date": "2026-12-09",
+      "approvedBy": "the owner, in his ordered review of the project state at 02:08 EET, relayed to the Architect",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 02:08 EET on 2026-12-09",
+      "note": "His item 3: register the one-home-for-the-nation-income task properly rather than leave it ownerless on a DONE task. Six acceptance criteria, small enough for one round, not T-021 code so his hold on T-021 does not cover it."
+    },
+    {
+      "id": "A-116",
+      "kind": "protected-path change",
+      "paths": [
+        "loop/state/approvals.json"
+      ],
+      "commit": "the commit that carries this entry",
+      "date": "2026-12-09",
+      "approvedBy": "the owner, in his ordered review of the project state at 02:08 EET, relayed to the Architect",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 02:08 EET on 2026-12-09",
+      "note": "The five entries above, recorded here as A-002 and A-003 were: after the changes landed as direct orchestrator commits, because a protected path never passes either role's scope check."
     }
   ]
 }
