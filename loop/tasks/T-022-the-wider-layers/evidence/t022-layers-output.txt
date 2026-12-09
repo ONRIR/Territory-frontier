@@ -1,0 +1,27 @@
+tree, counted now
+  source modules            34   find src -name '*.mjs' | wc -l
+  lines in src/core         2864   wc -l src/core/*.mjs | tail -1
+  lines in all of src       6548   find src -name '*.mjs' -exec wc -l {} + | tail -1
+  test files                78   find tests -name '*.test.mjs' | wc -l
+
+layer        extends  adds  test files importing an extended module
+  air              7     1   41
+              extends: army.mjs, combat.mjs, supply.mjs, commands.mjs, ai.mjs, snapshot.mjs, screen.mjs
+              adds:    air.mjs
+  naval            9     1   61
+              extends: army.mjs, map.mjs, supply.mjs, combat.mjs, expansion.mjs, simulation.mjs, ai.mjs, snapshot.mjs, screen.mjs
+              adds:    naval.mjs
+  occupation       8     1   58
+              extends: ownership.mjs, economy.mjs, attrition.mjs, buildings.mjs, simulation.mjs, ai.mjs, snapshot.mjs, screen.mjs
+              adds:    occupation.mjs
+
+task                                  criteria  re-baselined
+  T-012-land-combat                     5/5      A1, A2, A3, A4
+  T-013-ai-nation                       4/4      A2, A4
+  T-017b-the-page-listens-and-plays     7/7      A2
+  T-010-supply                          3/3      A1, A2, A3
+  T-018-churn-and-stalemate             5/5      A5
+  T-008-economy                         4/4      A3, A4
+  T-009-buildings                       4/4      A4
+
+existing criteria re-baselined: 14 of 32 in the 7 files that own them
