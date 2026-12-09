@@ -6,6 +6,11 @@ Round: 1
 Target: code
 Severity: minor
 
+Closure: prepared 2026-12-09 and held off main by the owner's freeze, so the Status above stays OPEN. The substance is
+fixed and verified; the docstring's compound recipe still names one deletion too many, measured, and the one-clause fix
+with the measurements and the T-016 re-gate note are written up in
+`agents/discussion/reviewer-o4-closure-prepared-2026-12-09.md`. O-4 closes when that fix is in the tree at main.
+
 Reason: `tests/unit/screen-arrangement.test.mjs`'s docstring lists, among the mutations that must fail the file,
 "drop one `</g>` from the drawing: the walk reports the panel unclosed instead of reading an empty body". Measured,
 one dropped `</g>` does not reach the unclosed branch at all: the walk absorbs the groups that follow the panel, so
