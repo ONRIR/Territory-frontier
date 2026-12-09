@@ -1,6 +1,6 @@
 # O-1 - The plan says ownership has no exported `transfer`; it has one, and the occupation fork is priced on it
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -40,3 +40,10 @@ and Q10, and `decisions/D-002-the-occupation-fork-stays-open.md` (question, deci
 fork is restated as a cost in the model, not the surface: both sides use the existing `transfer`; the second adds a
 relation and a rule about what a client's name means, which every reader of an owner then reads. The reason the fork
 belongs to the owner is unchanged.
+
+Reviewer resolution (round 1, plan at `d0b14c7108`): RESOLVED - all three places are corrected and the corrections are
+accurate against the tree. Section 1's ownership row now names `transfer(tile, fromPlayerId, toPlayerId)` at
+`ownership.mjs:74`, returned at `:127`, and says `combat.mjs:120` calls it after a won fight; section 2.3 and Q10 now say
+the fork differs in the model rather than in a missing export; D-002 says the same and keeps its reason for leaving the
+choice to the owner. I re-read the four passages against `src/core/ownership.mjs` and `src/core/combat.mjs` at this
+candidate rather than taking the correction on trust.
