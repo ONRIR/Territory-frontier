@@ -18,7 +18,7 @@ import { key, neighborsOnGrid } from '../core/hex.mjs';
 import { playerColor } from '../render/palette.mjs';
 import { createLedger } from '../core/ledger.mjs';
 import { createBuildings } from '../core/buildings.mjs';
-import { RESOURCES, RESOURCE_TABLE, UPKEEP, createTreasury, nationIncome, nationUpkeep, nationYield, stocksOf } from '../core/economy.mjs';
+import { RESOURCES, RESOURCE_TABLE, createTreasury, nationIncome, nationUpkeep, stocksOf } from '../core/economy.mjs';
 import { UNIT_TYPE_NAMES, armyUpkeep, countAt, recordsOf } from '../core/army.mjs';
 
 /**
@@ -144,14 +144,16 @@ function totalsFor({ map, ownership, playerId }) {
 }
 
 /**
- * The bar's numbers (T-025 A3, A4). Every value is `stocksOf` - population from `nationPopulation`, gold from the
- * ledger, the other seven from the treasury - and every delta is the acceptance table's own expression, called:
+ * The bar's numbers (T-025 A3, A4; T-026 A1). Every value is `stocksOf` - population from `nationPopulation`, gold from
+ * the ledger, the other seven from the treasury - and every delta is the engine's own answer for that resource:
  *
  * - population is the one stock, so it carries no delta at all;
- * - gold is `nationIncome(...).income.gold`, which is already net of upkeep;
- * - food is `nationIncome(...).income.food` while the engine charges food upkeep and `nationYield(...).yield.food` when
- *   it stops, decided by `Object.hasOwn(UPKEEP, 'food')` at the call site rather than by a copy of the answer;
- * - the other six are `nationYield(...).yield[id]`.
+ * - every other row draws `nationIncome(...).income[row.id]`, the net the settlement and the ledger move by.
+ *
+ * There is no list of charged resources here. Until T-026 gold drew the income, food drew the income only while the
+ * engine happened to charge food, and the other six drew the gross yield, so a charge on any of those six was paid and
+ * not drawn. Now the file asks nothing about which resources the engine charges: a row that is not the stock draws the
+ * income function's number under its own id, and a charge reaches the strip the day it exists.
  *
  * There is no arithmetic in this file that the engine does not already do. The old table invented three deltas (a floor
  * of a population, a count of mountain tiles, a count of coastal tiles) and drew four resources the engine does not have;
@@ -162,18 +164,9 @@ function resourceRowsFor({
 }) {
   const stocks = stocksOf({ map, ownership, ledger, treasury, playerId });
   const income = nationIncome({ map, ownership, playerId, taxLevel, buildings, units });
-  const produced = nationYield({ map, ownership, playerId, taxLevel, buildings });
-  const foodIsCharged = Object.hasOwn(UPKEEP, 'food');
   return RESOURCE_ROWS.map((row) => {
     let delta = null;
-    if (RESOURCE_TABLE[row.id].stock !== true) {
-      if (row.id === 'gold') delta = income.ok ? income.income.gold : 0;
-      else if (row.id === 'food') {
-        delta = foodIsCharged
-          ? (income.ok ? income.income.food : 0)
-          : (produced.ok ? produced.yield.food : 0);
-      } else delta = produced.ok ? produced.yield[row.id] : 0;
-    }
+    if (RESOURCE_TABLE[row.id].stock !== true) delta = income.ok ? income.income[row.id] : 0;
     return {
       id: row.id, label: row.label, glyph: row.glyph, value: stocks[row.id], delta,
     };
