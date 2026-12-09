@@ -2026,3 +2026,14 @@ Runs (evidence/t027-build-round-2026-12-09.md):
 - suite: 382 tests, 382 pass, 0 fail, 56.9 s.
 
 One deviation, stated rather than smoothed: the plan's prose says four files and the build needed five. A6 as written in acceptance.md holds - only the income path changes - and the fifth file is that path's own measurement. The plan's file count was written before the build met that fixture and is recorded in the evidence note instead of being edited mid-round.
+
+## Turn - reviewer - T-027-one-home-for-the-nation-income - REVIEW -> DONE
+Round: 1 / 8
+Commit: ba40043fb8
+Gate: PASS pass=382 fail=0 (loop/tasks/T-027-one-home-for-the-nation-income/gate/gate-r1-reviewer.log) | loop/main: PASS pass=382 fail=0 (same tree as the reviewer gated, not run twice)
+Verdict: APPROVE
+Files: M loop/tasks/T-027-one-home-for-the-nation-income/reviews/R-1.md
+
+APPROVE at 40b7712565. Gate on the branch: 382 tests, 382 pass, 0 fail.
+
+Evidence: the static rule proved by mutation (restoring the inline refusal reddens A1 with file:line, the other tests stay green because the inline form computes the same number); A5 taken from my own two runs of the golden script rather than the committed JSON, byte-identical before and after and each matching its file; A6's fifth file proved necessary by reverting it (A4 red). O-3 closed with the netOf name and the same mutation. One blind spot recorded in R-1: a dot-notation second computation stays green, so the rule is narrow, not a proof.

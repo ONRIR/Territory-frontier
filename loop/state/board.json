@@ -2928,14 +2928,14 @@
     },
     "T-027-one-home-for-the-nation-income": {
       "id": "T-027-one-home-for-the-nation-income",
-      "state": "REVIEW",
+      "state": "DONE",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
       "candidate": "40b77125654720087db8c75bc0aaa223352216ab",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-09T03:25:34.869Z",
-        "log": "loop/tasks/T-027-one-home-for-the-nation-income/gate/gate-r1-architect.log",
+        "at": "2026-12-09T03:38:26.142Z",
+        "log": "loop/tasks/T-027-one-home-for-the-nation-income/gate/gate-r1-main-skipped.log",
         "summary": "pass=382 fail=0"
       },
       "history": [
@@ -3052,7 +3052,8 @@
           "branchHead": "d9617f2198e6e5a88c8c27e1987ffabb01a77aeb"
         }
       ],
-      "reviewBase": "d9617f2198e6e5a88c8c27e1987ffabb01a77aeb"
+      "reviewBase": "d9617f2198e6e5a88c8c27e1987ffabb01a77aeb",
+      "mergedSha": "2f6644d7115bf7dfc03f5eef24e6c0d58566f892"
     },
     "T-028-the-expansion-scan-stops-repeating": {
       "id": "T-028-the-expansion-scan-stops-repeating",
