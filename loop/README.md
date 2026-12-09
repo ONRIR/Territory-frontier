@@ -132,6 +132,15 @@ behind. In the same shape as the owner's push rules above:
    `git commit` - committed to whatever was checked out, and on 2026-12-09 that cost three refusals before anyone saw
    why the two boards disagreed.
 
+5. **A plan names the files it will write, and they must be paths its author could commit.** The plan carries a
+   `## Files` section, one backticked path per line, and the plan submit refuses it when the section is missing, names
+   nothing, or names a path the submitting role could not commit - checked with the loop's own `scopeViolations` and the
+   role's own scope (`loop/lib/plan-files.mjs`, A-124). Two incidents, one shape: T-027's acceptance file could not be
+   counted, so its APPROVE was refused after the reviewer had verified everything; T-028's plan named its A1 golden at
+   `tests/fixtures/decide-golden-t028.json`, outside the Architect write scope, so the code round would have arrived with
+   its central artifact unable to land. Neither was a mistake in the work, and both were found later than they needed to
+   be. The check is at the plan submit only: a code round's files are its diff, and the diff has its own scope check.
+
 **Pushing.** This checkout has no credentials. A bundle is handed to the owner's push channel, which takes the current
 task branch and `loop/main`; `git push` from here still fails asking for a username, and rule 6 is why no token is placed
 in the project.

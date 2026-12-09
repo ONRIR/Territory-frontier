@@ -33,6 +33,7 @@ import { fileURLToPath } from 'node:url';
 import { matchesAny, netExcludedEdits, ownExcludedEdits, scopeViolations } from './lib/scope-attribution.mjs';
 import { pickTaskForRole } from './lib/turn-order.mjs';
 import { commitStateTo } from './lib/state-commit.mjs';
+import { planScopeRefusal } from './lib/plan-files.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -178,6 +179,30 @@ function acceptanceCriteriaProblem(taskId, base = ROOT) {
     + '  T-027 lost a round to exactly this shape. Write each criterion as a checkbox line and register it again.';
 }
 
+/**
+ * A-124: the plan submit checks the files the plan declares against the submitting role's write scope. T-028 is the
+ * incident: its plan named the A1 golden at `tests/fixtures/...`, outside the Architect write scope, so the code round
+ * would have arrived with its central artifact unable to land. T-027's uncountable acceptance file is the same class of
+ * failure at the other end of the same round. Only the plan stage is checked here; a code round's files are the diff,
+ * and the diff has its own scope check below.
+ */
+function planScopeProblem(role, task) {
+  if (task.state !== 'PLAN') return null;
+  const wt = path.join(ROOT, CFG.roles[role].worktree);
+  const planFile = taskPath(CFG.roles[role].worktree, task.id, 'plan.md');
+  const text = readText(path.join(ROOT, planFile));
+  if (!text) return `Refused: ${task.id} has no plan.md to submit; the plan round writes one before it submits.`;
+  return planScopeRefusal({
+    role,
+    planText: text,
+    planFile,
+    include: CFG.roles[role].include,
+    exclude: CFG.roles[role].exclude,
+    protectedPaths: CFG.protectedPaths,
+    acceptance: ACCEPTANCE_FILE,
+  });
+}
+
 function loadBoard() {
   const board = readJson(BOARD_PATH, { version: 1, run: CFG.run, tasks: {} });
   let changed = false;
@@ -227,7 +252,7 @@ function activeTask(board, role = null, taskId = null) {
  * something, and it runs before the lock is taken so a broken turn order stops the loop instead of steering it.
  */
 function loopSelfCheck() {
-  const r = spawnSync(process.execPath, ['--test', 'loop/orchestrator-turn.test.mjs', 'loop/state-commit.test.mjs'], { cwd: ROOT, encoding: 'utf8' });
+  const r = spawnSync(process.execPath, ['--test', 'loop/orchestrator-turn.test.mjs', 'loop/state-commit.test.mjs', 'loop/plan-files.test.mjs'], { cwd: ROOT, encoding: 'utf8' });
   if (r.status !== 0) {
     const out = `${r.stdout || ''}${r.stderr || ''}`.trim().split('\n').slice(-25).join('\n');
     die(`Refused: the loop's own turn-order and state-commit tests fail, so neither the turn order nor the state record can be trusted.\n${out}`);
@@ -897,6 +922,9 @@ function cmdSubmit(role, opts) {
   // A-120: the same check as at registration and at the turn, before anything is written.
   const criteriaProblem = acceptanceCriteriaProblem(task.id);
   if (criteriaProblem) die(criteriaProblem);
+  // A-124: a plan names the files its round will write, and they must be paths this role could commit.
+  const planProblem = planScopeProblem(role, task);
+  if (planProblem) die(planProblem);
 
   const message = (opts.message || '').trim();
   if (!message) die('Refused: --message is required. It is the line the other side and the transcript will read.');
