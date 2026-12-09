@@ -19,7 +19,7 @@ before this plan is approved.
 | the old test is `economy-one-home.test.mjs`, shape only | `test('A1 the refused branch keeps its own arithmetic')` at 128, asserting `ok`, `idle` and `shortfall > 0` at 137-139 | yes |
 | the T-020c golden is balance 3472, gross 104, upkeep 28 | `tests/unit/ai-asks-the-engine.test.mjs:181` and `:197` | yes |
 
-## The measurement that decides this round
+## Evidence: the measurement that decides this round
 
 Because the plan's whole argument turns on what a refusal's number is, I took it rather than reading it. On this tree, a 24x18
 map, seed 7, p1 owning one city and left one gold short:
@@ -35,6 +35,9 @@ refused outcome: {"ok":true,"idle":true,"shortfall":1}
 
 The refused branch reports gold 2, the tiles' gold alone. `nationIncome` on the same state reports gold 1, the settlement's
 number. And the refused step moved gold from 3 to 5: the refused income is applied to the ledger, not merely reported.
+
+The gate on this branch, run rather than cited: `npm test`, 377 pass, 0 fail. The tests this review rests on were read at the
+candidate and are named in O-1 and O-2 with their line numbers; the numbers above are my own run, not the plan's prose.
 
 ## Why that rejects the plan
 
