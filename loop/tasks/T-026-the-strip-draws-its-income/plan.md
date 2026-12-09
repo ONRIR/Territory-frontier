@@ -102,14 +102,13 @@ Three tests restate the old branch to compute their expectation:
 | --- | --- | --- | --- |
 | `tests/unit/resource-bar.test.mjs` | 73 | `deltaOf`: yield for six, `hasOwn` for food | change the expectation to `nationIncome(...).income[id]` for every non-stock row |
 | `tests/unit/screen-no-placeholder.test.mjs` | 91 | the same restatement | same change |
-| `tests/adversarial/t025-bar-content.test.mjs` | 80 | the same restatement | **changed in the build round, under approvals entry A-125**, which names this exact path and no other, quotes the old text and the new text, and states why the current form is wrong |
+| `tests/adversarial/t025-bar-content.test.mjs` | 80 | the same restatement | **not touched by this plan or by any step before the owner's approval**: it is under `tests/adversarial/**`, which is the reviewer's. **WAITING STEP 1**, see section 8 |
 
 The first two are in the architect's scope and the plan names the exact assertion that changes in each, for line-by-line
-checking. The adversarial one is edited only under **A-125** in `loop/state/approvals.json` (Main, as the operator, 10:18
-EET): the old text, the new text (`delta = income.income[id]` for every non-stock row) and the reason are in the entry. The
-reason: it restates the exception, passes today only because `UPKEEP` carries gold and food, and would go red on the day a
-third charge lands against the correct drawing, which is the opposite of what it was written to catch. Every other
-assertion in that file stays. The edit is its own commit, and the build evidence names the lines.
+checking. The adversarial one is not edited until the owner approves that exact path (section 8, waiting step 1). The reason it needs
+editing: it restates the exception, passes today only because `UPKEEP` carries gold and food, and would go red on the day a
+third charge lands against the correct drawing, which is the opposite of what it was written to catch. Until it is edited it
+stays green and the drawn bar is correct; the only cost of waiting is that one test keeps the old shape.
 
 ## 6. Cost, counted
 
@@ -122,7 +121,7 @@ assertion in that file stays. The edit is its own commit, and the build evidence
 | unit test files edited | 2 (`resource-bar`, `screen-no-placeholder`) | `git grep -n "hasOwn(UPKEEP" -- tests` lists three restatements, one is adversarial |
 | adversarial test files edited | 0 | |
 | test files that import the snapshot or `buildSnapshot` | 14 | `git grep -l "snapshot.mjs\|buildSnapshot" -- tests \| wc -l` |
-| existing criteria re-baselined | 1: T-025 A3, conditionally (A-126) | see below |
+| existing criteria re-baselined | 1: T-025 A3, and only after the owner approves it (section 8, waiting step 2) | see below |
 
 **T-025 A3** (fixed, ticked, not mine to edit) says every delta is "the expression in the source table above", and that
 table (T-025 acceptance.md, lines 13-19) names `nationYield(...).yield.<id>` for the six gross rows and the `hasOwn` form for
@@ -145,16 +144,28 @@ Rollback is `git revert` of commit 2: the strip returns to today's code, commits
 shape and the identity of bytes the old shape also produces; 3 stays green, 1 goes red, which is the test doing its job).
 No stage touches `src/core/`, `tests/adversarial/**`, `loop/lib/gate-skip.mjs`, `docs/**` or a protected file.
 
-## 8. The two approvals, and what each is conditional on
+## 8. Two steps in the build wait for the owner, and the build stops there
 
-1. **A-125, the adversarial test.** Approved for `tests/adversarial/t025-bar-content.test.mjs` and no other path, as
-   section 5 says. The architect does not touch any other file under `tests/adversarial/**`.
-2. **A-126, the T-025 A3 re-baseline.** Approved **on a condition**: the drawn output is byte-identical on every state the
-   tree draws, parent against candidate. The capture in section 4 is that proof. A-126's `proof` field reads PENDING until
-   the build round fills it with the before and after outputs, the `cmp` exit code and the commits compared; until then
-   the entry authorises nothing, and if any drawn number differs on any state the re-baseline is void and T-025 A3 stays as
-   it is. The architect does not edit `loop/tasks/T-025-the-resource-bar/acceptance.md`: the entry records the approval, and
-   whoever may change that file does so after the proof is there.
+Two steps of the build are not mine, the operator's, or the reviewer's to take. **Neither has an approval today, and none is
+recorded in `loop/state/approvals.json` or anywhere else.** That file is the human's recorded approvals; the operator
+approved neither step in a way that belongs in it, and the owner has not been asked. Both wait for him.
+
+1. **WAITING STEP 1: editing `tests/adversarial/t025-bar-content.test.mjs`.** It needs the owner's approval of that exact
+   path and no other. The build does not touch any file under `tests/adversarial/**`. What the edit would be, so he can
+   judge it: line 80's per-resource branch (gold by income, food by a `hasOwn(UPKEEP, 'food')` question, the other six by
+   yield) becomes `delta = income.income[id]` for every non-stock row, with the stock row's null and every other assertion in
+   the file unchanged.
+2. **WAITING STEP 2: re-baselining T-025 A3** (`loop/tasks/T-025-the-resource-bar/acceptance.md`, a fixed and ticked file the
+   architect may not edit). A3's source table names the old expressions. The change is a re-baseline of that wording only if
+   the capture in section 4 proves the drawn output byte-identical on every state the tree draws; if any drawn number differs,
+   the re-baseline is void and the criterion stays as written. The build produces the capture and its result. Whether A3's
+   wording changes, and who changes it, is the owner's call after he has seen that result.
+
+**What the build does before it stops.** All five stages of section 7 (the failing test, the one-expression change, the
+identity test with its golden, the edit to the two unit tests in section 5, the evidence note), all inside the architect's
+scope. The build then stops: it does not edit the adversarial test, does not touch T-025's acceptance file, and reports to
+Main that the two steps are waiting and what each would change. With the adversarial test unedited it stays green after the
+strip change (food is charged, the other six equal their yield), so the gate stays green with both steps waiting.
 
 ## 9. Acceptance mapping
 
@@ -179,7 +190,5 @@ No stage touches `src/core/`, `tests/adversarial/**`, `loop/lib/gate-skip.mjs`, 
 - `loop/tasks/T-026-the-strip-draws-its-income/evidence/drawstate-after.txt`
 - `loop/tasks/T-026-the-strip-draws-its-income/evidence/t026-build-round.md`
 
-Not listed above on purpose: the T-025 bar-content adversarial test (tests/adversarial/t025-bar-content.test.mjs) and the
-loop's approvals file (loop/state/approvals.json). The plan-submit guard (A-124) checks the Files list against the role's
-scope and does not consult approvals, so it refuses both even though approvals entries A-125 and A-126 cover them. They are
-written in the build round under those entries; the entries themselves are in this round's diff.
+The adversarial test and T-025's acceptance file are not listed because this plan does not write them: they are the two waiting
+steps in section 8.
