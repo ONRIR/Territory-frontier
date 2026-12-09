@@ -1,0 +1,29 @@
+# root /tmp/tf/.worktrees/architect
+# HEAD 0ab839652db0001e60035d6c2dedd25e435641e8
+# tracked files clean
+demo-state 844x390	b8b9f7fe14943de754f8716d5fd9bddd19094b625496e08362a70389ee4eecad	175416	demo/build.mjs:102 (the page), tests/unit/{resource-bar,screen-step,screen-build,screen-no-placeholder,screen-a3-diff}.test.mjs, tests/adversarial/t025-bar-content.test.mjs:89
+demo-state 390x844	e89a0a8b0ebaa8bff8fc7fc627127cfbd91e595b13a86640a3553f9152340997	175172	tests/unit/{screen-arrangement,hud-draw}.test.mjs, tests/adversarial/t016-panels-on-a-real-board.test.mjs:18
+demo-state 393x852	837fa35cef4909deb1043553b1ef04c71628f4588a4d85fd6be8d41ef8312b73	175204	tests/unit/controls-validate.test.mjs:27, tests/adversarial/t025-bar-content.test.mjs:142
+demo-state 360x800	598b05bee6ba141858055ee2a4a4d360b1a78a47f58d70c362d42af08603c84f	174467	tests/unit/controls-validate.test.mjs:28, tests/unit/hud-layout.test.mjs:372
+demo-state 375x667	65ad37966b1718225acb3d6002236364b9c115d3f55bb25e900c1d6c0d141a2c	175287	tests/unit/hud-layout.test.mjs:458
+demo-state 320x568	9f3b036e54cd01b9c84eae6138d335a4e149521933bd5f1c70240f5ec6d54208	175149	tests/unit/hud-layout.test.mjs:458,487
+demo-state selected p2 844x390	e6a7e35d6af432e5fb4503b53a9eb3dc770ed3654286eda942bdcdf8d7a3a611	175418	tests/adversarial/t016-panels-on-a-real-board.test.mjs:236 (on richState; demo state here is the unfixtured form)
+divergence-fixture p1 844x390	a0534253cab471a5955811e1ff85acf8f8e633457cb9338d0d30b5e13323b634	175931	tests/unit/screen-divergence.test.mjs:73,112 and tests/unit/economy-one-home.test.mjs:55,97
+rich-state 390x844	a3655075a66e1712b33d15759d5ca9738e4e6bcc8608ec007f62c2c27a8f9a52	175684	tests/adversarial/t016-panels-on-a-real-board.test.mjs:131,194
+rich-state selected p2 390x844	5eae8f95ec647f8ac6295369de38169ead5d25fa4a13988e3e5a559856fb4210	175174	tests/adversarial/t016-panels-on-a-real-board.test.mjs:236
+rich-state end-step p1 390x844	3f989e4c8c7517c473e03bafe30cafe5e7b82b7055e9c704c57dc6bbcb786dff	175694	tests/adversarial/t016-panels-on-a-real-board.test.mjs:248
+rich-state end-step p2 390x844	638eca7960810162d77fa93ae862f218d7281f09e9b5ecb96043c688b7598085	175684	tests/adversarial/t016-panels-on-a-real-board.test.mjs:243
+rich-state 844x390	5b21d42db7738fb2edb5fe6ccf93c3f0c6ef4b8a48db5198d62a09635c8f18ae	175927	tests/adversarial/t016-panels-on-a-real-board.test.mjs:131,194
+rich-state selected p2 844x390	e3c757b880257c72f82ad813c5bde0be50005dd9c8f69ba3073eaa2ecfdd4838	175418	tests/adversarial/t016-panels-on-a-real-board.test.mjs:236
+rich-state end-step p1 844x390	e64689284f35a4cb1789761cfaa3e47a3fc0cf5058fcd49192c512d9c6e822d0	175937	tests/adversarial/t016-panels-on-a-real-board.test.mjs:248
+rich-state end-step p2 844x390	9c0dd55d4b66d1a2b899d1f096d780d2e1de0dcaaf831b9c94385feae269fe23	175927	tests/adversarial/t016-panels-on-a-real-board.test.mjs:243
+demo-state end-step (the turn-next control) 844x390	d18adcf0f4be84c6e30bf0a386e1336eff4aacb7a50e5215eaab466e3fd2b5e6	175426	tests/unit/screen-step.test.mjs:31-37
+demo-state build-city 844x390	20ab1fc0ed80582a403e01f83c0d34d93f942010e3cd54f9c5e962051a0081da	175671	tests/unit/screen-build.test.mjs:31-40
+demo-state build-city refused, zero gold 844x390	c0792b74f49cf252d3cf18a135e053f7ce4d44bff0ecca6e0bcb6c7af1e1fdb6	175422	tests/unit/screen-build.test.mjs:50-58
+demo-state end-step p2 844x390	15bbfb5f476bae430cb75dd1ce999b7ef00bd40cde4bb9a0f0dd6827dbfab8d0	175416	tests/unit/screen-divergence.test.mjs:75-80 (the p2 settlement the A4 test draws)
+legacy demoWorld seed 7 844x390	58e68244dc830593fa33f0f94995644088983c4605c3671a94dea5beeeeefbbe	175412	tests/unit/hud-draw.test.mjs:100, tests/adversarial/hud-screen.test.mjs:113
+legacy demoWorld seed 8 844x390	096be368832b6692717885cf83212f4d39da97871f06325e86489f275e103c7b	174833	tests/adversarial/hud-screen.test.mjs:141
+EXTRA divergence-fixture tax low 844x390	78514d4752f966fec7abdabed2ffc814276efbe8a7532f59002a36de9094aec6	175931	not drawn by a test: every tax level the engine takes
+EXTRA divergence-fixture tax medium 844x390	895044ffa6b2cfa80abae9280e0c349a6d9c32c6e2b221a3f5d295014869c164	175931	not drawn by a test: every tax level the engine takes
+EXTRA divergence-fixture tax high 844x390	a0534253cab471a5955811e1ff85acf8f8e633457cb9338d0d30b5e13323b634	175931	not drawn by a test: every tax level the engine takes
+# 25 states
