@@ -33,3 +33,19 @@ land tile refused, a landing onto a defended tile fought at 85).
 If the owner wants the crossing itself to be a moment a player can be caught in - an army in the water, interruptible -
 that is the embark/disembark step, it can be added on top of this without undoing it, and it is a second task with its own
 cost. This decision does not refuse it; it does not need it to make a landing work.
+
+## Amendment, 2026-12-09: no capture, and no troops ashore
+
+The owner narrowed this decision the same day, after the contradiction between D-006 and D-008 was put to him: **a fleet
+attacks the coast from water; it does not take the tile and it does not put troops ashore.** The fight this decision
+describes is therefore a fight against the stack on the coastal tile, not a fight for the ownership of it.
+
+- The attacker keeps **85%** of its power, which is what the 0.85 factor means: it loses 15%. `L = 85` for a fleet
+  attacking from water, `100` everywhere else.
+- A won fight at the coast reduces the defender's stack and enables a blockade of the source behind that coast. It does
+  not change ownership, in either direction.
+- No army ever enters a water tile, so D-008's "no transport" stands unchanged.
+- What is refused is unchanged: an attack onto water, and an attack onto an unowned land tile.
+
+The rest of this document stands: the reuse of `resolveFight` with the fifth factor, the refusal of the embark/disembark
+alternative, and the cost estimate. What changed is the outcome of a won fight at the coast.

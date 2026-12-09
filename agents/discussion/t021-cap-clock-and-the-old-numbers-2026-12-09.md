@@ -23,6 +23,9 @@ The cause is T-028's two commits: the owned-tile list is parsed once per change 
 numbers do not move, so the 3.794 to 1.825 step is box load, not code: this sandbox is one shared vCPU and the recorded
 range for that row was 3.506-4.289 s while the same commit measures 1.766-1.966 s now.
 
+> **Superseded on one point, 2026-12-09:** the owner approved the correction to **1** per tile and authorised the design
+document's edit; that edit is made. Everything else here stands.
+
 ---
 
 ## الجواب

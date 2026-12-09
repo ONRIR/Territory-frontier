@@ -33,6 +33,9 @@ four 374 ms / 62 orders, eight 674 ms / 209 orders.
 5. The page does not run the AI at all today: `decide` is called from `src/core/match.mjs` and the tests. Nothing that
    was measured here ever froze a player's screen.
 
+> **Superseded on one point, 2026-12-09:** the owner set `GARRISON_CAP_PER_TILE` at **1** per tile. The discussion of
+the number 3 below is the record of the question as it was asked, not the rule.
+
 ---
 
 ## الجواب، نقطة نقطة

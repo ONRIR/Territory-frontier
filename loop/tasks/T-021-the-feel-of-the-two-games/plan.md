@@ -78,7 +78,7 @@ not reopen it.
 | `src/core/commands.mjs` | `validateCommand` :64 | commands carry `at`, the tick they were issued on; a command naming an earlier tick is refused |
 | `src/core/economy.mjs` | `stepEconomy` | called at the step boundary from the clock instead of from the command |
 | `src/core/match.mjs` | :104, `STEP_LIMIT` | the harness's loop becomes a clock loop; the limit becomes match time |
-| `src/core/ai.mjs` | `decide` :135 | the AI decides on a cadence rather than once per step |
+| `src/core/ai.mjs` | `decide` :135 | when it decides does not change: once per 30-second cycle. Its cost is measured per nation, and the page never runs it on the render path (2.5) |
 | `src/ui/screen.mjs` | the page loop | the loop calls `advance` and draws; the play screen has **no time control of any kind** (the owner's ruling, revision 3) |
 | `demo/build.mjs` | the page's tail | becomes the loop |
 
@@ -139,6 +139,30 @@ log now carries the tick each command was issued on.
 - **Files:** `src/core/army.mjs`, `src/core/economy.mjs`, `src/core/simulation.mjs`, `src/core/commands.mjs`,
   `src/core/ai.mjs` (the AI sets a muster point). **Criteria:** T-013 A4 (the treasury is never negative), T-015 A2 (the
   chip's delta, the card's number and the ledger are one number).
+
+### 2.5 The four budgets, kept apart
+
+The owner's decision of 2026-12-09 removes the fixed distribution of the AI's decision over the clock's ticks - the "8
+candidates a tick" of the earlier note - and asks for four costs to stay separate instead of being folded into one "step
+budget". They repeat at different rates, so one number hides which of them is spending the time.
+
+| budget | what it is | how often it is spent | measured on this box (Node v22.23.5, 1 vCPU, 2026-12-09) |
+| --- | --- | --- | --- |
+| the tick | the engine's work for one 100 ms tick | ten times a second | **not measured: the clock does not exist yet.** The whole 30-second step is 7.09 ms at 432 cells and 77.13 ms at 16,000 (worst 125.24) |
+| the drawing | building and painting what is on screen | at the redraw rate, at most 4 map redraws and 1 HUD redraw a second (Q7) | 12.35 ms at 432 cells, 86.31 at 4,000, 164.86 at 8,000, 286.93 at 16,000, whole map fitted at 393x852; the page's own full redraw is 24.96 ms |
+| the AI's decision | one whole decision for one nation | once per 30-second cycle | 0.030 s at 432, 0.132 s at 4,000, 0.294 s at 8,000, 0.626 s at 16,000 |
+| the 30-second cycle | whether every nation's decision and orders completed inside the cycle with nothing carried over | once per cycle | 0.060 s for two nations at 432, 1.252 s for two at 16,000, against a 30-second cycle |
+
+- **The AI decides once per cycle, not spread over ticks.** The decision is computed on a clone (`ai.mjs` already does
+  that), and its orders are applied by the next `step`, which validates each one and refuses the ones the world has moved
+  past. Ordering and determinism are the generator test the earlier note proposed, now applied to the single call: the
+  same seed gives the same orders twice.
+- **The longest continuous block is the page's number, not the total.** Two nations deciding back to back in one loop
+  block the page for the sum; a yield between the two nations caps the block at the longer single decision. That is why
+  the table lists the per-nation figure and the cycle figure separately, and why stage 5's test measures the longest
+  block on the phone.
+- **Nothing in this table is a promise about the phone.** Every figure is Node on the loop's box. The phone measurement is
+  stage 6's, and these are the numbers it will be compared against.
 
 ### 2.4 The modules the change touches, counted
 
@@ -312,7 +336,7 @@ engine with a command log. The gap was never that these systems do not exist; it
 | 2 | the per-second rate with its remainder, the muster and the spill | the whole-match economy comparison against today's run, not a final-gold check: the measured net per step and per second, the lost-remainder figure, and a treasury that is never negative |
 | 3 | the share in the command, the log line, the floor of one | the share table reproduced from a fixture, the log round-trip with a share and a tick stamp, and a refusal for a line carrying both |
 | 4 | the march: path, hops, halt, cancel | a two-hop march on the middle tile at the halfway tick; a halt when ownership changes under it; a cancel; the pace dial watched at several distances while another force defends |
-| 5 | the page's loop, the AI's cadence, no time controls | the page plays a match from `demo/index.html` with no control that stops the clock; the AI still reaches an ending |
+| 5 | the page's loop, the AI's decision once per 30-second cycle, no time controls | the page plays a match from `demo/index.html` with no control that stops the clock; the AI still reaches an ending; the longest continuous block while a decision runs is measured on the owner's phone against the ceiling 2.5 states |
 | 6 | the phone: the drawing budget and the redraw rules | the measured redraw budget on the owner's phone, with the one-path-per-nation fallback if it does not hold |
 
 **The rollback**, per stage and for the arc: stage 1's `step()` keeps the old entry point, so a revert is a revert of the

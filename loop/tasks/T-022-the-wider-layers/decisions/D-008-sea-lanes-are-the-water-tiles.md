@@ -34,3 +34,6 @@ that is a generated route and it is the same new task.
 
 Transport. The moment an army can cross water, lanes stop being "where the water is" and become a capacity, a route, or
 both, and the map has to say where they are.
+
+**Amended 2026-12-09:** no sea transport, and no land captured from the sea. A fleet attacks and blockades the coast and
+does not take the tile (see D-006's amendment); the lanes are the water tiles the map already has.
