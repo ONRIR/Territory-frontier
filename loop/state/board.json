@@ -2047,14 +2047,14 @@
     },
     "T-021-the-feel-of-the-two-games": {
       "id": "T-021-the-feel-of-the-two-games",
-      "state": "PARKED",
+      "state": "ESCALATED",
       "round": 0,
       "returnTo": "IMPLEMENTING",
       "candidate": "0ba7fd2550f0abf6298b2d80df781febf06055a0",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-09T00:12:19.334Z",
-        "log": "loop/tasks/T-021-the-feel-of-the-two-games/gate/gate-manual-2026-12-09T00-11-37-771Z.log",
+        "at": "2026-12-09T00:16:43.242Z",
+        "log": "loop/tasks/T-021-the-feel-of-the-two-games/gate/gate-r0-architect.log",
         "summary": "pass=377 fail=0"
       },
       "history": [
@@ -2099,6 +2099,18 @@
           "event": "parked",
           "role": "architect",
           "note": "Main at 02:12 EET on 2026-12-09, on the owner's hold: T-021 leaves IMPLEMENTING so T-027 can take a turn. The approved plan, its five decisions and the 5/5 review are untouched and nothing under src/ or tests/ moves. returnTo records the state to restore when the owner gives his word."
+        },
+        {
+          "at": "2026-12-09T00:17:00.000Z",
+          "event": "gate-log-noted",
+          "role": "architect",
+          "note": "loop/tasks/T-021-the-feel-of-the-two-games/gate/gate-r0-architect.log is NOT a T-021 gate run. It is T-027's plan round (PASS 377/377), filed here because `gate architect` fell back to the lowest-sorted task it owns while T-021 was PARKED. Nothing in it was measured against T-021's plan."
+        },
+        {
+          "at": "2026-12-09T00:17:00.000Z",
+          "event": "escalated",
+          "role": "architect",
+          "note": "Main at 02:16 EET on 2026-12-09: T-021 becomes ESCALATED, not PARKED. It is the truth and not a dodge - the owner said no T-021 code until he approves, the plan is approved 5/5 and intact with its five decisions, and `resolve` is the way back. PARKED was a state no role owns, and a live task owned by nobody sorts first in the picker and blocks every other task; ESCALATED is the loop's own state for 'a human acts now' and is excluded from the live set. Nothing about the task's content changes."
         }
       ],
       "reviewBase": null
@@ -2900,15 +2912,31 @@
     },
     "T-027-one-home-for-the-nation-income": {
       "id": "T-027-one-home-for-the-nation-income",
-      "state": "PLAN",
+      "state": "PLAN_REVIEW",
       "round": 0,
       "returnTo": null,
-      "candidate": null,
+      "candidate": "3ef1d84dac43bc73ebf33ad5703ab08b1971f177",
       "gate": null,
       "history": [
         {
           "at": "2026-12-09T00:11:33.704Z",
           "event": "task-registered"
+        },
+        {
+          "at": "2026-12-09T00:15:53.328Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "PLAN",
+          "round": 0,
+          "branchHead": "6c652eb79f0594b71ac2d674ea9024924a1eb22c"
+        },
+        {
+          "at": "2026-12-09T01:05:37.781Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 0,
+          "state": "PLAN_REVIEW",
+          "branchHead": "3ef1d84dac43bc73ebf33ad5703ab08b1971f177"
         }
       ]
     }
