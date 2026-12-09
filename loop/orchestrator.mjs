@@ -32,6 +32,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { matchesAny, netExcludedEdits, ownExcludedEdits, scopeViolations } from './lib/scope-attribution.mjs';
 import { pickTaskForRole } from './lib/turn-order.mjs';
+import { commitStateTo } from './lib/state-commit.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -226,10 +227,10 @@ function activeTask(board, role = null, taskId = null) {
  * something, and it runs before the lock is taken so a broken turn order stops the loop instead of steering it.
  */
 function loopSelfCheck() {
-  const r = spawnSync(process.execPath, ['--test', 'loop/orchestrator-turn.test.mjs'], { cwd: ROOT, encoding: 'utf8' });
+  const r = spawnSync(process.execPath, ['--test', 'loop/orchestrator-turn.test.mjs', 'loop/state-commit.test.mjs'], { cwd: ROOT, encoding: 'utf8' });
   if (r.status !== 0) {
     const out = `${r.stdout || ''}${r.stderr || ''}`.trim().split('\n').slice(-25).join('\n');
-    die(`Refused: the loop's own turn-order tests fail, so the turn order cannot be trusted.\n${out}`);
+    die(`Refused: the loop's own turn-order and state-commit tests fail, so neither the turn order nor the state record can be trusted.\n${out}`);
   }
 }
 
@@ -1379,10 +1380,19 @@ function rollbackIntegrationTransaction() {
   console.error(`rolled back: ${INTEGRATION} is back at ${open.before.slice(0, 10)}; this submit had written ${now.slice(0, 10)} before it refused.`);
 }
 
+/**
+ * A-123: the state commit goes to INTEGRATION by name, not to whatever this checkout has checked out. A checkout on the
+ * wrong branch used to commit loop state there, the two boards then disagreed, and three submits were refused for it.
+ * `loop/lib/state-commit.mjs` builds the commit from INTEGRATION's own tree and moves the ref with a compare-and-swap,
+ * so the commit is the same commit wherever the checkout is; when it is somewhere else, this says so rather than
+ * leaving the next reader to discover it from a diverged board.
+ */
 function commitState(msg) {
-  git(['add', '-A', 'loop'], ROOT);
-  if (!git(['diff', '--cached', '--name-only'], ROOT).trim()) return;
-  git(['-c', 'user.name=orchestrator', '-c', 'user.email=orchestrator@territory-frontier.local', 'commit', '-q', '-m', msg], ROOT);
+  const r = commitStateTo({ root: ROOT, branch: INTEGRATION, paths: ['loop'], message: msg });
+  if (r.committed && r.elsewhere) {
+    console.error(`state committed to ${INTEGRATION} at ${r.commit.slice(0, 10)}; this checkout is on ${r.elsewhere}, whose index was left alone.`);
+  }
+  return r;
 }
 
 function writeEscalation(task, reason) {
