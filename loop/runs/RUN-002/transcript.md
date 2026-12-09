@@ -1986,3 +1986,20 @@ O-1: section 1a's rule 4 is now T-009's D-005's rule in its own words - a refusa
 O-2: the binding is resolved once in decide - const incomeOf = deps.nationIncome ?? nationIncome - and settlementOf calls it, so a four-key engine keeps working; nationIncome also joins the default deps. D-005 (this task) records the choice and its cost, and the fallback test is in section 3 both ways: a four-key engine does not throw, and an injected nationIncome is the one that runs. A6 stays at four files.
 
 Files: plan.md (sections 1, 1a, 2, 3, 4, 5), D-001 corrected, D-004 and D-005 new, O-1 and O-2 answered under "## Architect response". No src/ or tests/ file changed; this is the plan round, no acceptance box ticked. npm test: 377 tests, 377 pass, 0 fail, 41.5 s.
+
+## Turn - reviewer - T-027-one-home-for-the-nation-income - PLAN_REVIEW -> IMPLEMENTING
+Round: 1 / 8
+Commit: 267ad8df5f
+Gate: n/a (plan stage)
+Verdict: APPROVE
+Files: A agents/discussion/reviewer-o4-closure-prepared-2026-12-09.md, M loop/handover/reviewer-2026-12-08.md, M loop/tasks/T-016-a4-checks-every-box/objections/O-4-the-docstrings-missing-close-mutation-reports-a-different-failure.md, A loop/tasks/T-027-one-home-for-the-nation-income/objections/O-1-a-refusal-reports-the-idling-steps-income.md, A loop/tasks/T-027-one-home-for-the-nation-income/objections/O-2-the-injected-engine-has-no-nationincome.md, A loop/tasks/T-027-one-home-for-the-nation-income/objections/O-3-the-static-rule-names-one-function-but-the-subtraction-moves.md, A loop/tasks/T-027-one-home-for-the-nation-income/reviews/R-0-plan.md, A loop/tasks/T-027-one-home-for-the-nation-income/reviews/R-1-plan.md
+
+R-1 plan APPROVE. O-1 and O-2 are RESOLVED with their evidence in the files; O-3 is CARRIED by T-027's own build round, which is where the shared helper and A1's rule are both written, and the completion report has to say which name A1 uses and show the A1 test red on the inline form and green on the shared one. No box ticked: still no code. Gate on the branch, run: npm test, 377 pass, 0 fail.
+
+O-1 RESOLVED: the revision keeps D-005's idling number and moves only the arithmetic, into an exported idleIncome the refusal branch reads. Section 1a now quotes D-005 rather than paraphrasing it and states the idling income as its own number with my measurement in it; section 4 corrects both false sentences about the ledger; A5 pins a refusal golden taken before the change; and buildings.test.mjs A4 (:231-240) and simulation.test.mjs A2 (:147-161) are named as D-005's own assertions that stay green untouched.
+
+O-2 RESOLVED: the plan takes the resolved-binding route, const incomeOf = deps.nationIncome ?? nationIncome, keeps nationIncome in the default deps, and A2 gains the fallback test in both directions, so the four-key engine at ai-asks-the-engine.test.mjs:40-50 passed at :109, :117 and :125 keeps working untouched, which is what A6 needs.
+
+O-3 CARRIED by T-027-one-home-for-the-nation-income: section 2 gives the arithmetic one home while A1's static test says the shape "a yield's key less an upkeep's key" appears only inside nationIncome. Both cannot hold, so the fix I proposed is to name the helper in section 2 and in A1, and the build round has to show it.
+
+Evidence read at this candidate rather than carried over: nationIncome at economy.mjs:190, the refusal branch at :379-392 with its inline copy at :383, applyIncome for an idle settlement at simulation.mjs:93-96, buildings.test.mjs A4 at :231-240, simulation.test.mjs A2 at :147-161, and the four-key injected engine at ai-asks-the-engine.test.mjs:40-50.
