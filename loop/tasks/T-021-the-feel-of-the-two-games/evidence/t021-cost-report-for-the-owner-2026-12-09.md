@@ -113,6 +113,24 @@ is 38 ticks of the clock. If the AI decides on the frame path the game stops whi
 66.2% of a decide call is the expansion candidate scan (`ownedTiles`, `parseKey`, `expansionCost`), not the settlement,
 which is now 1.7-2.7%. That work is not in T-021's scope and no stage of the arc claims it.
 
+**How the AI runs alongside the clock, and what that costs.** The measurement is in
+`evidence/t021-ai-off-thread-cost-2026-12-09.md`. The AI decides in a **worker** that keeps its own copy of the state,
+built once by replaying the seed and the orders (**54.46 ms at 4,000 cells**, 77.15 ms at 8,000, 201.23 ms at 16,000,
+paid once at start) and then kept in step by sending each committed order across - about 50 bytes, no measured cost above
+0.05 ms. The state itself never crosses the boundary: it holds `Map`s, so `JSON.stringify` does not describe it, and
+`serializeState` writes bytes nothing in the tree reads back; sending the state per decision would cost 4.23 ms at 4,000
+cells (12.85 ms at 16,000) plus a new deserialiser no stage counts. Slicing `decide()` across frames was rejected because
+it keeps the 3.794 s on the page's thread - about 38 frames of it - and needs `decide()` made re-entrant, which no stage
+counts either. A coarser cadence was ruled out because it changes what the AI does.
+
+What the worker buys is the **freeze**: drawing and press handling keep running while it thinks, and a press during a
+decision lands. What it does not buy is the **wait** - the two nations still visibly do nothing for 3.794 s at 4,000 cells,
+because the expansion scan is 66.2% of a decide. That wait is the separate performance task's, not T-021's. The worker's
+own share of the frame budget is under 0.05 ms per hand-off; its one real cost is the single replay at start.
+
+One test in the arc's suite is added for this: with a decision in flight, a press is accepted and the render counter keeps
+advancing. On today's code that test fails, which is why it is worth having.
+
 **The phone.** Nothing in the arc is called playable on his phone before stage 6 measures it there. What is known: a full
 redraw is 24.96 ms on this box and a phone is slower; the geometry study of 2026-12-08 shows the ownership layer drawn as
 one path per nation cuts path bytes 97.0% at 3,997 cells, which is the lever if the redraw does not hold; and the
