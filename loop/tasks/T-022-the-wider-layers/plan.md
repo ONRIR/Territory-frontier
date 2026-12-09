@@ -47,8 +47,10 @@ The surfaces the three layers would sit on, as they are now:
   E (experience), with an engineer bonus capped at 30. `resolveFight` takes `from`, `to` and `bombard`.
 - **Attrition** - `src/core/attrition.mjs`: `homeOf`, `pocketTiles` (encirclement), `attritionFor`. The pocket is
   already the shape a blockade would use.
-- **Ownership** - `src/core/ownership.mjs` exports one constructor, `createOwnership`; a change of owner is written by
-  the fight in `combat.mjs`. There is no exported `transfer`.
+- **Ownership** - `src/core/ownership.mjs` exports one constructor, `createOwnership`, whose returned object carries
+  `transfer(tile, fromPlayerId, toPlayerId)` (defined at `ownership.mjs:74`, returned at `:127`). A change of owner is
+  written by `ownership.transfer`, which `combat.mjs:120` calls after a won fight. There is no relation between owners
+  and no client in the state.
 - **Commands** - `src/core/commands.mjs` `COMMAND_TYPES`: `expand, build, upgrade, end-step, recruit, move`, each with
   a token cost. The legality set the AI is held to (T-013 A2) is this list.
 - **The AI** - `src/core/ai.mjs` `decide`, six rungs spending what the rung above leaves.
@@ -107,8 +109,10 @@ as the functions that decide what a nation's tiles are worth.
 **What is new.** `src/core/occupation.mjs` holding the relation and its effects. This is the layer where the plan
 **cannot** finish without the owner: whether a client government keeps its tiles and owes a share (ownership
 unchanged, a relation added) or whether the occupier owns them and the client is a name on the record (ownership
-changed, a relation added) is the fork in section 5 Q10, and the two answers cost differently because one leaves
-`ownership.mjs` alone and the other gives it the exported transfer it does not have today.
+changed, a relation added) is the fork in section 5 Q10. Neither side needs a new write function: `transfer` exists and
+a conquest already uses it. The two answers differ in the model, not the surface: the first adds a relation and a share
+rule and leaves who owns a tile as it is; the second adds a relation and a rule about whose tiles a client's are, so
+every reader of an owner (supply, attrition, buildings, the AI's growth criterion) reads a changed meaning.
 
 **Which existing rules change.** Whichever fork the owner picks, three rules move: the income source list (`T-008
 A4`), the tax/stability lever (`T-008 A3`), and the upkeep of buildings in a region whose owner changed (`T-009 A4`).
@@ -229,10 +233,11 @@ one line. None of them is a question the tree can answer.
 
 9. **What the occupier gets.** A share of the region's yield, all of it, or nothing until it is administered? This is
    the source list in `T-008 A4`.
-10. **Who owns the tiles.** Does a client government keep ownership and owe a share (a relation added, `ownership.mjs`
-    untouched), or does the occupier own the tiles and the client is a name on the record (an exported transfer,
-    `ownership.mjs` extended)? **This is the fork in the layer**: the first is a rule over income, the second is a
-    change to ownership itself.
+10. **Who owns the tiles.** Does a client government keep ownership and owe a share (a relation added, the owner of a tile
+    unchanged), or does the occupier own the tiles and the client is a name on the record (`transfer` already moves the
+    tile, as a conquest does; what is new is a relation and a rule about what the client's name means)? **This is the
+    fork in the layer**: the first is a rule over income, the second changes what an owner means to every system that
+    reads one. The cost is in the model, not in a missing export.
 11. **Resistance, as what.** A rule on the occupier's forces (`attritionFor`), a number on the region (`stabilityOf`),
     or both? The first reuses the attrition machinery, the second the economy's, both is two changes.
 12. **Annexation.** The backlog records the idea with no task. Does annexation mean the tiles change owner permanently
@@ -309,3 +314,5 @@ section 5 are the owner's to answer before the first one is written.
 - `loop/tasks/T-022-the-wider-layers/decisions/D-004-naval-first-then-air-then-occupation.md`
 - `loop/tasks/T-022-the-wider-layers/evidence/t022-layers-output.txt`
 - `agents/muse/evidence/t022-layers.mjs`
+- `loop/tasks/T-022-the-wider-layers/objections/O-1-ownership-does-export-a-transfer.md`
+- `loop/tasks/T-022-the-wider-layers/objections/O-2-the-evidence-output-is-not-in-the-reviewed-tree.md`
