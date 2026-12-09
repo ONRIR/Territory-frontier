@@ -2053,3 +2053,18 @@ Two things I chose against, both in the decisions: a distance field for gapTo (a
 A1's golden is captured from the pre-change build before any code moves - nine fixtures, three sizes x three seeds x both nations, 16,000 cells taken nation by nation with the bench's own --nation/--orders-out protocol because one call there exceeds the command window. A3 states the target (the 4,000-cell median falls to at most 40% of the pre-change median) and the floor (below a 30% cut the task has failed and says so).
 
 Seven files, not the plan prose's count: three in src/core, one new test, one new fixture, and demo/index.html regenerated, because the page inlines ownership.mjs and ai.mjs and the page tests compare it against a fresh build. T-027's A6 lesson, named up front this time.
+
+## Turn - reviewer - T-028-the-expansion-scan-stops-repeating - PLAN_REVIEW -> CHANGES_REQUESTED
+Round: 1 / 8
+Commit: c9a0e6f817
+Gate: not run
+Verdict: REJECT
+Files: A loop/tasks/T-028-the-expansion-scan-stops-repeating/objections/O-1-the-golden-fixture-is-outside-the-write-scope.md, A loop/tasks/T-028-the-expansion-scan-stops-repeating/objections/O-2-the-a2-evidence-contradicts-the-fallback.md, A loop/tasks/T-028-the-expansion-scan-stops-repeating/reviews/R-0-plan.md
+
+REJECT on the T-028 plan, at candidate 1d0a9a282e.
+
+Blocking objection O-1: the A1 golden is planned at tests/fixtures/decide-golden-t028.json, which the architect cannot commit. Evidence: I ran the loop's own scopeViolations with the architect config and it refuses that path ("outside the architect write scope") while tests/unit/fixtures/decide-golden-t028.json and loop/tasks/T-028.../evidence/decide-golden-t028.json both pass. T-027's goldens sit in the evidence path for the same reason. Fix: name one of the allowed paths in section 2's table and in A6's diff list, and have the replay test read it.
+
+Minor objection O-2: section 3's A2 evidence promises a grep showing expansionCost no longer calls ownedTiles, while section 2 and D-002 keep that call as the stub-ownership fallback, so the grep cannot be produced truthfully. Fix: state the criterion's own evidence - no tilesInOrder in the rung, and the remaining ownedTiles call named as the fallback the AI path never takes - plus the before/after profile it already plans.
+
+What checks out, so the next round does not have to re-prove it: the five sites are where the plan says they are, section 1a's order argument is right about tieBreak drawing from the seeded generator, D-001's re-sort and D-005's rung-entry build answer it, and D-002's reason is real at tests/unit/economy-one-home.test.mjs:58. The pre-change golden capture rule is the right standard.
