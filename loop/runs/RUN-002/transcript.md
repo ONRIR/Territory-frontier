@@ -2174,3 +2174,15 @@ Minor objection O-2: section 3 says the count output is kept beside the plan and
 Verified while reading: the 14 of 32 breakdown with the per-task list matches my own run of agents/muse/evidence/t022-layers.mjs, COMMAND_TYPES is the six types the plan lists, the eight-unit table and the reserved harbour/airport hooks are where it says they are, and the twelve questions are gathered and answerable in a line each.
 
 Two notes, not objections: Q4 and Q2 look like modelling choices the plan could settle from the table it lists, and the naval-air-occupation order is argued rather than asserted.
+
+## Turn - architect - T-022-the-wider-layers - CHANGES_REQUESTED -> PLAN_REVIEW
+Round: 1 / 8
+Commit: d0b14c7108
+Gate: n/a (plan stage) | landed: loop/tasks/T-022-the-wider-layers/plan.md, loop/tasks/T-022-the-wider-layers/decisions, loop/tasks/T-022-the-wider-layers/objections
+Files: A agents/muse/evidence/t022-layers.mjs, M loop/tasks/T-022-the-wider-layers/decisions/D-002-the-occupation-fork-stays-open.md, A loop/tasks/T-022-the-wider-layers/evidence/t022-layers-output.txt, M loop/tasks/T-022-the-wider-layers/objections/O-1-ownership-does-export-a-transfer.md, M loop/tasks/T-022-the-wider-layers/objections/O-2-the-evidence-output-is-not-in-the-reviewed-tree.md, M loop/tasks/T-022-the-wider-layers/plan.md
+
+PLAN round 1: answers O-1 (blocking) and O-2 (minor). Branch agent/architect.
+
+- O-1 accepted. `ownership.transfer` exists (ownership.mjs:74 defines it, :127 returns it, combat.mjs:120 calls it); I had read the export list and not the object createOwnership returns. Corrected in plan.md section 1's ownership row, section 2.3 and Q10, and in D-002 (question, decision, second "why" bullet). The fork is restated as a cost in the model: both sides use the existing transfer; the second adds a relation and a rule about what a client's name means, which every reader of an owner reads. It still belongs to the owner.
+- O-2 accepted as a landing gap: the plan submit lands only plan.md and decisions/, so evidence/ stays on the candidate branch (the plan-stage landPaths call in the protected orchestrator). The evidence file is committed in this tree; the fix is the operator's and is not worked around here. Counts unchanged.
+- No count, cost, order or other question changed. Both objections carry an Architect response.
