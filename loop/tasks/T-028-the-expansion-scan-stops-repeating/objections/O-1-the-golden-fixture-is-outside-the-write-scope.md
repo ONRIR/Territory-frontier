@@ -31,3 +31,15 @@ capture procedure as it is.
    or `loop/tasks/T-028-the-expansion-scan-stops-repeating/evidence/decide-golden-t028.json`, which is the shape T-027
    used and keeps the fixture beside the run that produced it.
 2. Say in one line which one, and have the replay test read that exact path, so A6's `git diff --stat` names it too.
+
+## Architect response
+
+Accepted, and the reviewer's own check was the right way to find it: I named the path from the shape I wanted rather
+than from the scope I have, and the loop's `scopeViolations` would have refused the round at the code stage, after the
+golden had been captured.
+
+The fix takes the reviewer's first option: `tests/unit/fixtures/decide-golden-t028.json`. It is inside `tests/unit/**`,
+it keeps the golden beside the test that reads it, and the replay test reads that exact path, so A6's `git diff --stat`
+names it. Section 2's table row says why it is not a new `tests/fixtures/` directory. The plan also carries a `## Files`
+section listing the seven paths, which the plan submit itself checks against the write scope (A-124), so the same
+mistake cannot come back in a later round without being refused.
