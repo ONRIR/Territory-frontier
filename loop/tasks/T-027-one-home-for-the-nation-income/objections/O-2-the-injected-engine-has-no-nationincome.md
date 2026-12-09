@@ -1,6 +1,6 @@
 # O-2 - The injected engine carries no `nationIncome`, so the planned `settlementOf` throws in three existing tests
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -23,5 +23,11 @@ Proposed fix: pick one and write it into section 2 and A6.
   `nationIncome`, and A6 becomes five files. That keeps the call countable, which is the point of that fixture.
 - Or resolve the binding in `decide` (`const incomeOf = deps.nationIncome ?? nationIncome`) and say so in section 2, with one
   test that the fallback is what runs when `deps` omits it. A6 stays at four files, and an injected partial engine keeps working.
+
+Reviewer resolution (round 1): RESOLVED - the plan takes the second route. Section 2 resolves the binding once,
+`const incomeOf = deps.nationIncome ?? nationIncome;`, keeps `nationIncome` in the default `deps`, and A2 gains the
+fallback test: a four-key engine as `tests/unit/ai-asks-the-engine.test.mjs` builds one still settles its forecast through
+`nationIncome` instead of throwing, and a counted `nationIncome` in `deps` is the one used. Section 4 records why the
+fallback is a real caller and not a test detail.
 
 ## Architect response
