@@ -128,6 +128,25 @@ function enemyTiles(state, playerId) {
 const gapTo = (tile, tiles) => (tiles.length ? Math.min(...tiles.map((other) => distance(at(tile.q, tile.r), at(other.q, other.r)))) : 0);
 
 /**
+ * T-028 (D-005): whether a tile is one the expansion rung may consider - unowned land, touching a tile this nation
+ * already holds. It is exported because it is the rung's own filter and the test that pins it compares it with the
+ * inline form the rung used before T-028, on the same states, tile for tile.
+ */
+export function isExpansionCandidate(tile, { map, ownership, playerId }) {
+  if (tile.terrain === 'water') return false;
+  if (ownership.ownerOf(tile) !== null) return false;
+  return neighbors(tile.q, tile.r).some((neighbour) => {
+    const other = map.tiles.get(key(neighbour.q, neighbour.r));
+    return other ? ownership.ownerOf(other) === playerId : false;
+  });
+}
+
+/** The candidate set in `tilesInOrder` order, which is the order the rung iterates and the order ties are pushed in. */
+export function expansionCandidates({ map, ownership, playerId }) {
+  return tilesInOrder(map).filter((tile) => isExpansionCandidate(tile, { map, ownership, playerId }));
+}
+
+/**
  * The command list for one nation's step. `pending` is what the nations before it have already committed
  * this step; it is applied to the clone first, so this nation plans against the state it will actually
  * meet (D-002, D-004).
@@ -265,21 +284,51 @@ export function decide(state, playerId, seed = 0, pending = [], deps = {
   // every coin on land owns the map and has nothing left to take it with. Half the income stays for the army.
   const armyShare = () => Math.ceil(now.gross / 2);
   const landBudget = () => now.balance + now.income - armyShare();
+  // T-028 (D-003): `enemies` is captured once above and does not change during this decision, so a candidate's gap is
+  // computed at most once instead of once per pass per candidate.
+  const gapMemo = new Map();
+  const gapOf = (tile) => {
+    const k = key(tile.q, tile.r);
+    let gap = gapMemo.get(k);
+    if (gap === undefined) {
+      gap = gapTo(tile, enemies);
+      gapMemo.set(k, gap);
+    }
+    return gap;
+  };
+
+  // T-028 (D-001, D-005): a candidate is an unowned land tile adjacent to a tile this nation owns - exactly the filter
+  // the rung used to re-run over the whole map on every pass. The frontier holds those tiles and is maintained as orders
+  // are accepted, so a pass costs the frontier rather than the map. It is seeded the first time rung 3 is reached,
+  // because rung 2 can claim a walk-in tile, and it is iterated in `tilesInOrder` order, because `tieBreak` draws from
+  // the seeded generator: the order the tied candidates were pushed in is part of the order this nation issues.
+  const frontier = new Map(); // tile key -> tile
+  let frontierSeeded = false;
+  const isCandidate = (tile) => isExpansionCandidate(tile, { map: scratch.map, ownership: scratch.ownership, playerId });
+  const seedFrontier = () => {
+    frontier.clear();
+    for (const tile of expansionCandidates({ map: scratch.map, ownership: scratch.ownership, playerId })) {
+      frontier.set(key(tile.q, tile.r), tile);
+    }
+    frontierSeeded = true;
+  };
+  const growFrontier = (tile) => {
+    for (const neighbour of neighbors(tile.q, tile.r)) {
+      const other = scratch.map.tiles.get(key(neighbour.q, neighbour.r));
+      if (other && isCandidate(other)) frontier.set(key(other.q, other.r), other);
+    }
+  };
+  const frontierInMapOrder = () => [...frontier.values()].sort((a, b) => (a.q - b.q) || (a.r - b.r));
+
   let expandPass = 0;
   for (;;) {
+    if (!frontierSeeded) seedFrontier();
     const budget = landBudget();
     let best = null;
-    for (const tile of tilesInOrder(scratch.map)) {
-      if (tile.terrain === 'water') continue;
-      if (scratch.ownership.ownerOf(tile) !== null) continue;
-      const touching = neighbors(tile.q, tile.r).some((neighbour) => {
-        const other = scratch.map.tiles.get(key(neighbour.q, neighbour.r));
-        return other ? scratch.ownership.ownerOf(other) === playerId : false;
-      });
-      if (!touching) continue;
+    for (const tile of frontierInMapOrder()) {
       const cost = expansionCost({ map: scratch.map, ownership: scratch.ownership, playerId, tile });
       if (cost > budget) continue;
-      const score = cost * 4 + gapTo(tile, enemies);
+      const score = cost * 4 + gapOf(tile);
       if (!best || score < best.score) best = { score, tied: [{ tile }] };
       else if (score === best.score) best.tied.push({ tile });
     }
@@ -292,6 +341,8 @@ export function decide(state, playerId, seed = 0, pending = [], deps = {
     expandPass += 1;
     if (!affordable({ gold: chosenCost })) break;
     if (!accepted({ type: 'expand', playerId, tile: at(chosen.tile.q, chosen.tile.r) })) break;
+    frontier.delete(key(chosen.tile.q, chosen.tile.r));
+    growFrontier(chosen.tile);
   }
 
   // Rung 4: a building, when the treasury has more than the next two settlements need. The cheapest type
@@ -330,7 +381,7 @@ export function decide(state, playerId, seed = 0, pending = [], deps = {
   // does not know its ground, and every refused order is a refusal the harness counts.
   const pockets = pocketTiles({ map: scratch.map, ownership: scratch.ownership, playerId });
   const open = (tiles) => tiles.filter((tile) => !pockets.has(key(tile.q, tile.r)));
-  const targets = front.length > 0 ? open(front) : open([...ownedTiles()].sort((a, b) => (gapTo(a, enemies) - gapTo(b, enemies)) || (a.q - b.q) || (a.r - b.r)).slice(0, 3));
+  const targets = front.length > 0 ? open(front) : open([...ownedTiles()].sort((a, b) => (gapOf(a) - gapOf(b)) || (a.q - b.q) || (a.r - b.r)).slice(0, 3));
   const unit = losing ? HOLD_UNIT : LINE_UNIT;
   for (let pass = 0; pass < 64; pass += 1) {
     let placed = false;

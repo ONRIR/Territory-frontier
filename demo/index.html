@@ -321,6 +321,21 @@ function createOwnership() {
     return [...owners.entries()].filter(([, o]) => o === playerId).map(([k]) => parseKey(k));
   }
 
+  // T-028 (D-002): the expansion scan asks for a player's tiles once per candidate, and re-walking the owner map with a
+  // `parseKey` per entry was 30.1% and 18.3% of a decide() call (T-020c's profile). This keeps the parsed list per player
+  // and rebuilds it only when `version` moves, which is what `claim` and `transfer` bump - so a reader that caches it
+  // cannot hold a stale answer any more than T-018's pockets can. It is a separate reader rather than a cache inside
+  // `ownedTiles` because a caller sorts what `ownedTiles` returns (tests/unit/economy-one-home.test.mjs:58), and the
+  // array here is frozen so nobody can reorder it for the next reader.
+  const ownedCache = new Map(); // playerId -> { version, tiles }
+  function ownedIndex(playerId) {
+    const hit = ownedCache.get(playerId);
+    if (hit && hit.version === version) return hit.tiles;
+    const tiles = Object.freeze(ownedTiles(playerId));
+    ownedCache.set(playerId, { version, tiles });
+    return tiles;
+  }
+
   /**
    * Claim an unowned tile. Used by expansion; refuses a tile that already has an owner.
    * Pass the map and it also refuses a tile that is not on it and a water tile, so the
@@ -396,7 +411,7 @@ function createOwnership() {
   }
 
   return {
-    ownerOf, countFor, counts, ownedTiles, claim, transfer,
+    ownerOf, countFor, counts, ownedTiles, ownedIndex, claim, transfer,
     setStart, startOf, entries, startEntries,
     totalOwned: () => owners.size,
     version: () => version,
@@ -1521,10 +1536,17 @@ function expansionCost({ map, ownership, playerId, tile }) {
   const t = map.tiles.get(key(tile.q, tile.r));
   if (!t) throw new Error(`tile ${key(tile.q, tile.r)} is not on the map`);
 
-  const owned = ownership.ownedTiles(playerId);
+  // T-028 (D-002, D-004): the parsed owned list comes from `ownedIndex` when the ownership offers one, and falls back to
+  // `ownedTiles` when it does not, so a hand-built ownership in a test keeps working. The nearest distance is a loop
+  // rather than `Math.min(...spread)`: the same integers, no array per call, and no argument limit on a large board.
+  const owned = (ownership.ownedIndex ?? ownership.ownedTiles)(playerId);
   let nearest = 0; // a player's first tile is at distance 0 from the nearest tile it owns
   if (owned.length > 0) {
-    nearest = Math.min(...owned.map((o) => distance(o, t)));
+    nearest = Infinity;
+    for (const o of owned) {
+      const d = distance(o, t);
+      if (d < nearest) nearest = d;
+    }
   }
 
   const distanceFactor = 1 + 2 * Math.max(0, nearest - 1); // clamped: 0 and 1 cost the same
@@ -1543,7 +1565,7 @@ function canExpand({ map, ownership, ledger, playerId, tile }) {
   const held = ownership.ownerOf(t);
   if (held !== null) return { ok: false, reason: `tile ${k} is already owned by ${held}; expansion takes unowned tiles` };
 
-  const owned = ownership.ownedTiles(playerId);
+  const owned = (ownership.ownedIndex ?? ownership.ownedTiles)(playerId);
   if (owned.length === 0) {
     const start = ownership.startOf(playerId);
     if (!start) return { ok: false, reason: `${playerId} has no start tile and owns nothing` };
