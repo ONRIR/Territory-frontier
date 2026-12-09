@@ -34,6 +34,21 @@ export function createOwnership() {
     return [...owners.entries()].filter(([, o]) => o === playerId).map(([k]) => parseKey(k));
   }
 
+  // T-028 (D-002): the expansion scan asks for a player's tiles once per candidate, and re-walking the owner map with a
+  // `parseKey` per entry was 30.1% and 18.3% of a decide() call (T-020c's profile). This keeps the parsed list per player
+  // and rebuilds it only when `version` moves, which is what `claim` and `transfer` bump - so a reader that caches it
+  // cannot hold a stale answer any more than T-018's pockets can. It is a separate reader rather than a cache inside
+  // `ownedTiles` because a caller sorts what `ownedTiles` returns (tests/unit/economy-one-home.test.mjs:58), and the
+  // array here is frozen so nobody can reorder it for the next reader.
+  const ownedCache = new Map(); // playerId -> { version, tiles }
+  function ownedIndex(playerId) {
+    const hit = ownedCache.get(playerId);
+    if (hit && hit.version === version) return hit.tiles;
+    const tiles = Object.freeze(ownedTiles(playerId));
+    ownedCache.set(playerId, { version, tiles });
+    return tiles;
+  }
+
   /**
    * Claim an unowned tile. Used by expansion; refuses a tile that already has an owner.
    * Pass the map and it also refuses a tile that is not on it and a water tile, so the
@@ -109,7 +124,7 @@ export function createOwnership() {
   }
 
   return {
-    ownerOf, countFor, counts, ownedTiles, claim, transfer,
+    ownerOf, countFor, counts, ownedTiles, ownedIndex, claim, transfer,
     setStart, startOf, entries, startEntries,
     totalOwned: () => owners.size,
     version: () => version,
