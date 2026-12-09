@@ -2891,6 +2891,20 @@
           "note": "registered at Main's ruling of 09:20 EET on 2026-12-08 from T-020's review objection on snapshot.mjs:167-176. Position: after T-020c."
         }
       ]
+    },
+    "T-027-one-home-for-the-nation-income": {
+      "id": "T-027-one-home-for-the-nation-income",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-09T00:11:33.704Z",
+          "event": "task-registered"
+        }
+      ]
     }
   }
 }
