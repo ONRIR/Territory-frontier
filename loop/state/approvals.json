@@ -1741,6 +1741,23 @@
       "approvedBy": "Main, in his message to the architect at 05:39 EET",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 05:39 EET on 2026-12-09",
       "note": "The reviewer's third finding from T-027, relayed with the instruction to implement the safer half of it: commitState wrote with `git add -A loop` plus a plain `git commit`, so the state commit landed on whatever branch the checkout had checked out. A checkout that has to stand on the right branch for the state commit to be correct is a trap that already cost three refusals. The commit is now built from the integration branch's own tree with only loop/ taken from the working tree, and the ref is moved with a compare-and-swap (loop/lib/state-commit.mjs). The operator requirement - run the loop from a checkout standing on the integration branch - is recorded as advice in loop/README.md note 4, and the code no longer depends on it.\n"
+    },
+    {
+      "id": "A-124",
+      "kind": "protected-path change",
+      "paths": [
+        "loop/orchestrator.mjs",
+        "loop/lib/plan-files.mjs",
+        "loop/plan-files.test.mjs",
+        "loop/README.md",
+        "docs/protocol/implementation.md",
+        "loop/state/approvals.json"
+      ],
+      "commit": "the commit that carries this entry",
+      "date": "2026-12-09",
+      "approvedBy": "Main, in his message to the architect at 06:00 EET",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 06:00 EET on 2026-12-09",
+      "note": "The third guard, asked for as the same class of failure twice in a row: at the plan submit, validate the plan's declared file list against the submitting role's write scope with the loop's own scopeViolations, and refuse a plan that names a path its author could not commit. T-027's uncountable acceptance file and T-028's out-of-scope fixture path are the same defect wearing two coats, and both would have died at plan submit. Recorded as protocol section 7e and loop/README.md note 5, with both incidents named; exercised with a probe plan naming a forbidden path, refused with the board untouched.\n"
     }
   ]
 }

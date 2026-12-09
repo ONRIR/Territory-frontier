@@ -321,6 +321,28 @@ A-120: the `- [ ]` prefix on each criterion and a two-space indent on their cont
 with the wording proved identical by `parseCriteria` (6 criteria, each normalised text equal to its
 paragraph's) rather than by eye.
 
+## 7e. A plan names the files it will write, and they must be paths its author could commit
+
+Found on T-028 at its plan review on 2026-12-09, by the Reviewer's O-1. It is the class of failure section 7d records
+wearing a different coat: a path nobody checked until the stage that could not fix it. T-027's `acceptance.md` could not
+be counted, so the code round's APPROVE was refused outright after the reviewer had verified everything. T-028's plan
+named its central artifact - the A1 golden, the pre-change order lists the replay test compares against - at
+`tests/fixtures/decide-golden-t028.json`, and that path is outside the Architect's write scope, so the submit's own scope
+check would have refused the round after the code was written and the golden captured. Neither was a mistake in the work.
+
+**The rule.** A plan declares the files its round will write, in a `## Files` section, one backticked path per line, and
+the plan submit refuses when the section is missing, names nothing, or names a path the submitting role could not commit.
+The check is `scopeViolations` from `loop/lib/scope-attribution.mjs` with the role's own include, exclude and the
+protected paths, so it cannot disagree with the scope check the code round runs on the diff. It runs at the plan submit
+only: a code round's files are its diff, and the diff has its own check.
+
+**What it does not do.** It does not compare the declared list with the diff. A plan may name a file the round ends up not
+touching, and that is not a defect to refuse - the diff is checked against scope on its own. What it refuses is a plan
+that would send a round to land something it cannot land.
+
+**Both incidents, in one line each.** T-027: the acceptance file could not be counted, so the round could never be
+accepted. T-028: the plan named a fixture outside the write scope, so the round could never land.
+
 ## 8. What a human still has to do
 
 - Approve money, data deletion and repository-level changes. The loop is designed to stop
