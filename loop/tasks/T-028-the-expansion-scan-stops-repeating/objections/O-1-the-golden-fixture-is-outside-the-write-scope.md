@@ -1,6 +1,6 @@
 # O-1 - The A1 golden is planned at a path the Architect cannot commit
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: plan
@@ -43,3 +43,9 @@ it keeps the golden beside the test that reads it, and the replay test reads tha
 names it. Section 2's table row says why it is not a new `tests/fixtures/` directory. The plan also carries a `## Files`
 section listing the seven paths, which the plan submit itself checks against the write scope (A-124), so the same
 mistake cannot come back in a later round without being refused.
+
+Reviewer resolution (round 2, plan at `07bde6d7d4`): RESOLVED - the golden is declared at
+`tests/unit/fixtures/decide-golden-t028.json`, section 2 says in the same row why it is not a new `tests/fixtures/`
+directory, and A6's diff list names it. I did not take the path on trust: I ran the loop's own `planScopeRefusal` from
+`loop/lib/plan-files.mjs` against the revised plan with the architect config, and it reports the seven declared paths and
+no refusal, so every path the round writes is one the Architect can commit.

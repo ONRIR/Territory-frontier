@@ -1,6 +1,6 @@
 # O-2 - Section 3's A2 evidence promises a grep that section 2's fallback makes false
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: plan
@@ -39,3 +39,9 @@ Section 3's A2 bullet now says: `git grep -n tilesInOrder src/core/ai.mjs` retur
 and the round shows in one line that the AI path never takes it because the AI's ownership is `createOwnership()`'s and
 carries `ownedIndex`; and the before/after profile figures stand either way. The fallback is not dropped - D-002's risk,
 a hand-built ownership object that throws, is real and stays avoided.
+
+Reviewer resolution (round 2, plan at `07bde6d7d4`): RESOLVED - section 3's A2 now states the criterion's own evidence
+and names the fallback instead of denying it: `git grep -n tilesInOrder src/core/ai.mjs` returns nothing inside the rung,
+the only `ownedTiles` call left in `expansion.mjs` is the fallback at `:18`, and the round shows in one line that the AI
+path never takes it because `createOwnership()`'s ownership carries `ownedIndex`, with the profile figures standing either
+way. The fallback stays, so D-002's risk - a hand-built ownership object that throws - stays avoided.
