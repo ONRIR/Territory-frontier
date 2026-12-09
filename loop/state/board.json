@@ -3033,8 +3033,23 @@
           "round": 0,
           "state": "REVIEW",
           "branchHead": "90d728dfb54c5c3c37e2fbc0cd700dfe2cd93b48"
+        },
+        {
+          "at": "2026-12-09T08:46:09.843Z",
+          "event": "review-base",
+          "base": "d8f73725463a5ff49604cd2800f601fa69b02a6c",
+          "candidate": "90d728dfb54c5c3c37e2fbc0cd700dfe2cd93b48"
+        },
+        {
+          "at": "2026-12-09T08:46:09.843Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 0,
+          "branchHead": "d8f73725463a5ff49604cd2800f601fa69b02a6c"
         }
-      ]
+      ],
+      "reviewBase": "d8f73725463a5ff49604cd2800f601fa69b02a6c"
     },
     "T-027-one-home-for-the-nation-income": {
       "id": "T-027-one-home-for-the-nation-income",
