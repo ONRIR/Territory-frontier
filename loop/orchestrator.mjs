@@ -62,6 +62,7 @@ const CFG = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
 import { refusesReviewerFieldEdits, objectionFieldChanges, objectionStrayFields, OBJECTION_FILE, REVIEWER_REFUSAL } from './lib/objection-guard.mjs';
 import { refusesCriterionEdits, acceptanceFileChanges, ACCEPTANCE_FILE, ACCEPTANCE_REFUSAL } from './lib/acceptance-guard.mjs';
 import { landingRefusal, boardTransitionRefusal, stateSyncRefusal } from './lib/landing-guard.mjs';
+import { parseCriteria } from './lib/acceptance-guard.mjs';
 import { landReviewArtifacts, gateLogHeader } from './lib/review-landing.mjs';
 import { maySkipSecondGate, gateSkipLog } from './lib/gate-skip.mjs';
 
@@ -155,6 +156,27 @@ function pushUp(branches) {
 
 /* ------------------------------------------------------------------ board */
 
+/**
+ * A task whose acceptance.md yields no criteria cannot be judged. T-027 is the incident: its file was written as prose
+ * ("**A1. ...**" rather than "- [ ] ..."), the loop's own parser found zero boxes, and the code round's APPROVE was
+ * refused outright after the reviewer had already verified everything - a round lost to a file shape.
+ *
+ * The parser is the loop's own (`lib/acceptance-guard.mjs`), so this check cannot disagree with what a review reads.
+ * Registration refuses; so does a turn or a submit on such a task, because a round on it can never be accepted.
+ */
+function acceptanceCriteriaProblem(taskId, base = ROOT) {
+  const text = readText(taskPath(base, taskId, 'acceptance.md'));
+  if (!text) {
+    return `Refused: ${taskId} has no acceptance.md. A task is registered with the criteria it will be judged against, `
+      + 'and the loop reads a criterion from a "- [ ] ..." line.';
+  }
+  if (parseCriteria(text).length) return null;
+  return `Refused: ${taskId}'s acceptance.md yields no criteria.\n`
+    + `  ${taskPath(base, taskId, 'acceptance.md')} parses to zero boxes, so a review can never be accepted: the loop `
+    + 'reads a criterion from a "- [ ] ..." line, and a file written as prose ("**A1. ...**") reads as none.\n'
+    + '  T-027 lost a round to exactly this shape. Write each criterion as a checkbox line and register it again.';
+}
+
 function loadBoard() {
   const board = readJson(BOARD_PATH, { version: 1, run: CFG.run, tasks: {} });
   let changed = false;
@@ -162,6 +184,10 @@ function loadBoard() {
     for (const e of fs.readdirSync(TASKS_DIR, { withFileTypes: true })) {
       if (!e.isDirectory()) continue;
       if (!board.tasks[e.name] && fs.existsSync(taskPath(ROOT, e.name, 'task.md'))) {
+        // A-120: a task is registered with criteria the loop can read. This is the moment it joins the board, so it is
+        // the moment to refuse one that could never be judged.
+        const problem = acceptanceCriteriaProblem(e.name);
+        if (problem) die(problem);
         board.tasks[e.name] = { id: e.name, state: 'PLAN', round: 0, returnTo: null, candidate: null, gate: null, history: [{ at: nowIso(), event: 'task-registered' }] };
         changed = true;
       }
@@ -673,6 +699,9 @@ function cmdTurn(role, taskId = null) {
   });
   if (picked.error) die(picked.error);
   const task = board.tasks[picked.id];
+  // A-120: a round on a task whose criteria cannot be parsed can never be accepted, so it is not started.
+  const criteriaProblem = acceptanceCriteriaProblem(task.id);
+  if (criteriaProblem) die(criteriaProblem);
   const owner = roleOwner(task.state);
   if (owner !== role) {
     die(`Refused: it is not ${role}'s turn.\nTask ${task.id} is ${task.state}; the turn belongs to ${owner || 'nobody (a human decides)'}.`);
@@ -864,6 +893,9 @@ function cmdSubmit(role, opts) {
   const task = activeTask(board, role, typeof opts.task === 'string' ? opts.task : null);
   const owner = roleOwner(task.state);
   if (owner !== role) die(`Refused: ${role} has nothing to submit; ${task.id} is ${task.state} and belongs to ${owner || 'a human'}.`);
+  // A-120: the same check as at registration and at the turn, before anything is written.
+  const criteriaProblem = acceptanceCriteriaProblem(task.id);
+  if (criteriaProblem) die(criteriaProblem);
 
   const message = (opts.message || '').trim();
   if (!message) die('Refused: --message is required. It is the line the other side and the transcript will read.');
