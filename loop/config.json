@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "integrationBranch": "main",
+  "integrationBranch": "loop/main",
   "run": "RUN-002",
   "maxRounds": 8,
   "gate": {

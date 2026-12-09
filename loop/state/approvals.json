@@ -1672,6 +1672,20 @@
       "approvedBy": "the owner, through Main",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 02:16 EET on 2026-12-09",
       "note": "T-021 IMPLEMENTING -> PARKED -> ESCALATED, and a history line recording that T-021's gate directory holds T-027's plan-round log. The task's plan, decisions and review are untouched."
+    },
+    {
+      "id": "A-119",
+      "kind": "protected-path change",
+      "paths": [
+        "loop/config.json",
+        "loop/README.md",
+        "loop/state/approvals.json"
+      ],
+      "date": "2026-12-09",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "the owner, in his answer to the push question at 03:03 EET, through Main",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 03:03 EET on 2026-12-09",
+      "note": "The owner's six push rules written into the protocol (loop/README.md), and the integration branch moved to loop/main in loop/config.json so nothing lands on main without his word. main stays at origin 7dbc263."
     }
   ]
 }
