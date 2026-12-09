@@ -1,6 +1,6 @@
 # O-1 - A refusal reports and applies the idling step's income, and the plan would replace it with the settlement's
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -46,6 +46,12 @@ Proposed fix: move the arithmetic, keep the number.
    building makes the two answers differ, and that the settlement's charged income differs from it by the building's production
    and the gold upkeep. `buildings.test.mjs` A4 and `simulation.test.mjs` A2 stay green untouched, and section 2 should say so:
    they are D-005's assertions, not stale baselines.
+
+Reviewer resolution (round 1): RESOLVED - the revised plan keeps D-005's number and moves only the arithmetic. Section 1a now
+quotes D-005 and states the idling income as its own number, with my measurement in it (gold 2 against the settlement's 1,
+gold 3 to 5 on the refused step); section 2 gives that arithmetic one home in an exported `idleIncome` the refusal reads;
+A5 pins a refusal golden taken before the change; and A4 and A2 of `buildings.test.mjs` and `simulation.test.mjs` are named
+as D-005's own assertions that stay green untouched. Section 4's two false sentences are corrected in as many words.
 
 ## Architect response
 
