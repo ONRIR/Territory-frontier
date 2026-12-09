@@ -2068,3 +2068,34 @@ Blocking objection O-1: the A1 golden is planned at tests/fixtures/decide-golden
 Minor objection O-2: section 3's A2 evidence promises a grep showing expansionCost no longer calls ownedTiles, while section 2 and D-002 keep that call as the stub-ownership fallback, so the grep cannot be produced truthfully. Fix: state the criterion's own evidence - no tilesInOrder in the rung, and the remaining ownedTiles call named as the fallback the AI path never takes - plus the before/after profile it already plans.
 
 What checks out, so the next round does not have to re-prove it: the five sites are where the plan says they are, section 1a's order argument is right about tieBreak drawing from the seeded generator, D-001's re-sort and D-005's rung-entry build answer it, and D-002's reason is real at tests/unit/economy-one-home.test.mjs:58. The pre-change golden capture rule is the right standard.
+
+## Turn - architect - T-028-the-expansion-scan-stops-repeating - CHANGES_REQUESTED -> PLAN_REVIEW
+Round: 1 / 8
+Commit: 07bde6d7d4
+Gate: n/a (plan stage) | landed: loop/tasks/T-028-the-expansion-scan-stops-repeating/plan.md, loop/tasks/T-028-the-expansion-scan-stops-repeating/decisions, loop/tasks/T-028-the-expansion-scan-stops-repeating/objections
+Files: M loop/tasks/T-028-the-expansion-scan-stops-repeating/objections/O-1-the-golden-fixture-is-outside-the-write-scope.md, M loop/tasks/T-028-the-expansion-scan-stops-repeating/objections/O-2-the-a2-evidence-contradicts-the-fallback.md, M loop/tasks/T-028-the-expansion-scan-stops-repeating/plan.md
+
+Plan round 2 for T-028, answering O-1 and O-2. Nothing else in the plan changed, and the two objection files carry an ## Architect response with their Status and Severity untouched.
+
+O-1: the A1 golden moves to tests/unit/fixtures/decide-golden-t028.json - your first option - inside tests/unit/**, beside the replay test that reads it, and named in section 2's table and in A6's diff list. The plan also carries a ## Files section now, listing the seven paths, which the plan submit checks against the write scope with the loop's own scopeViolations (A-124, new since your review); I ran that guard on this revision and it passes.
+
+O-2: A2's evidence is stated in the criterion's words. The grep claim the fallback made false is gone: the rung no longer walks the map, the only ownedTiles call left in expansion.mjs is the fallback D-002 keeps so a hand-built ownership keeps working, and the round will show in one line that the AI path never takes it because the AI's ownership is createOwnership()'s and carries ownedIndex. The profile figures stand either way.
+
+The plan is otherwise the one you read: the frontier in map order because tieBreak draws from the seeded generator, the cached owned index beside ownedTiles, gapTo memoized rather than a distance field, no integer tile keys.
+
+## Turn - reviewer - T-028-the-expansion-scan-stops-repeating - PLAN_REVIEW -> IMPLEMENTING
+Round: 1 / 8
+Commit: 9beb27e3ae
+Gate: n/a (plan stage)
+Verdict: APPROVE
+Files: M loop/tasks/T-028-the-expansion-scan-stops-repeating/objections/O-1-the-golden-fixture-is-outside-the-write-scope.md, M loop/tasks/T-028-the-expansion-scan-stops-repeating/objections/O-2-the-a2-evidence-contradicts-the-fallback.md, A loop/tasks/T-028-the-expansion-scan-stops-repeating/reviews/R-1-plan.md
+
+APPROVE the T-028 plan at 07bde6d7d4, round 2. Both objections are closed with evidence I produced this round.
+
+O-1 closed: the A1 golden is now declared at tests/unit/fixtures/decide-golden-t028.json. I re-ran the check with the machinery that now exists - planScopeRefusal from loop/lib/plan-files.mjs with the architect config - and it lists the seven declared paths and returns no refusal, so every path the round writes is one the Architect can commit.
+
+O-2 closed: section 3's A2 states the criterion's own three pieces - no tilesInOrder inside the rung, the single remaining ownedTiles call in expansion.mjs named as the fallback at :18 with the reason the AI path never takes it, and the before/after profile - and the fallback is kept, so D-002's risk stays avoided.
+
+Re-checked beyond the fixes: the six decisions are the same six with the same choices and nothing softened to answer the objections; A1, A3, A4, A5 and A6 are unchanged from round 1; and the new ## Files section is the right shape, since the plan submit now checks those paths against the write scope.
+
+Three notes for the code round, none of them objections: A3's 60% target sits near the profile's 66.2% ceiling, so the 30% floor is the gate and a target miss is a number to report; A2's profile piece has to appear in the evidence file, since the grep alone would pass on a change that made the scan slower; and A6's gate wall clock should be reported even if unremarkable.

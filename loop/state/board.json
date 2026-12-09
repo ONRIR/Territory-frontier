@@ -3065,10 +3065,10 @@
     },
     "T-028-the-expansion-scan-stops-repeating": {
       "id": "T-028-the-expansion-scan-stops-repeating",
-      "state": "CHANGES_REQUESTED",
+      "state": "IMPLEMENTING",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "1d0a9a282eccf209e7eebbb5f3ddce6a91562324",
+      "candidate": "07bde6d7d4ba6b09d6527fee6643cfb093c8ae84",
       "gate": null,
       "history": [
         {
@@ -3106,6 +3106,38 @@
           "round": 1,
           "state": "CHANGES_REQUESTED",
           "branchHead": "c9a0e6f8170f078e90854900298bf23c0008948d"
+        },
+        {
+          "at": "2026-12-09T04:05:42.845Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "CHANGES_REQUESTED",
+          "round": 1,
+          "branchHead": "f655b680e16e02058a7d9babd36be854e6b37f1a"
+        },
+        {
+          "at": "2026-12-09T04:12:54.078Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 1,
+          "state": "PLAN_REVIEW",
+          "branchHead": "07bde6d7d4ba6b09d6527fee6643cfb093c8ae84"
+        },
+        {
+          "at": "2026-12-09T05:29:34.461Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 1,
+          "branchHead": "2925893887175893a94bdaf334b1d5105ca80d29"
+        },
+        {
+          "at": "2026-12-09T05:29:50.847Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 1,
+          "state": "IMPLEMENTING",
+          "branchHead": "9beb27e3ae900729f85fed2c05e3d1e08aa45515"
         }
       ],
       "reviewBase": null
