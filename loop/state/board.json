@@ -2134,6 +2134,14 @@
           "state": "PLAN",
           "round": 0,
           "branchHead": "e39c477356d79032c6dd845e74189d561c85bd2b"
+        },
+        {
+          "at": "2026-12-09T02:37:50.429Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 0,
+          "state": "PLAN",
+          "note": "released without a submit: the turn was taken by mistake on a bare `turn architect`, which the picker gives to the lowest-sorted live task the role owns - T-022, not the task the architect was actually on (T-027, in CHANGES_REQUESTED). Released at once with `release architect`; no plan, no candidate, no acceptance box was touched. No branchHead is recorded because no work was committed on it."
         }
       ]
     },
