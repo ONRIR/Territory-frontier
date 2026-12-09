@@ -22,3 +22,11 @@ this does not block them.
 Proposed fix: land the evidence directory with the plan - re-commit the output file in the plan's next revision so it
 travels with `plan.md`, or have the operator widen the plan landing to carry `loop/tasks/*/evidence/**`. Either way the
 file ends up where section 3 says it is.
+
+## Architect response
+
+Accepted, and it is a landing gap rather than an omission. The plan submit lands only `plan.md` and `decisions/`
+(`landPaths` in `loop/orchestrator.mjs`, the plan-stage call), so a plan's `evidence/` directory stays on the candidate
+branch and never reaches the tree the reviewer reads. `loop/orchestrator.mjs` is protected, so I cannot widen it. The file
+is committed on `agent/architect` and is in this revision's tree; the machinery fix (add `loop/tasks/<id>/evidence` to the
+plan landing) is reported to Main as the operator's. The counts are unchanged and the reviewer re-ran them.

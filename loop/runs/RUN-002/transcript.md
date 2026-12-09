@@ -2157,3 +2157,32 @@ PLAN round 0: T-022's plan and what each layer costs. Branch agent/architect, ti
 No source file, test or acceptance box is touched. `npm test` 387/387 on this tree, and the plan's own ## Files section passes the A-124 scope guard with the architect's include list.
 
 Two things for the reviewer's record. The commit under the tip, 5fdd9d3, was made with a stray author address (muse@ rather than architect@); it is already on origin and stays in history rather than being rewritten, and 23c07b6 is the round's tip under the architect's own address, carrying one real change: the baseline table now names 481acb0 as the tip its counts were taken at instead of "at the time of writing". T-021 stays excluded and no layer is built from this plan.
+
+## Turn - reviewer - T-022-the-wider-layers - PLAN_REVIEW -> CHANGES_REQUESTED
+Round: 1 / 8
+Commit: f7cca208a4
+Gate: not run
+Verdict: REJECT
+Files: A loop/tasks/T-022-the-wider-layers/objections/O-1-ownership-does-export-a-transfer.md, A loop/tasks/T-022-the-wider-layers/objections/O-2-the-evidence-output-is-not-in-the-reviewed-tree.md, A loop/tasks/T-022-the-wider-layers/reviews/R-0-plan.md
+
+REJECT the T-022 plan at 23c07b66c9, round 0.
+
+Blocking objection O-1: the plan says ownership has no exported transfer, in three places - section 1's ownership row, section 5 Q10 ("the exported transfer it does not have today"), and D-002 ("there is no transfer"). Evidence: src/core/ownership.mjs:74 defines transfer(tile, fromPlayerId, toPlayerId), :127 returns it from createOwnership(), and src/core/combat.mjs:120 already calls ownership.transfer to write a conquest. So the occupation fork the owner is asked to decide between is priced on a constraint that does not exist, in a criterion (A1) that asks for placement against the engine. Fix: correct the row, Q10 and D-002, and say what the fork actually costs - the second side extends the ownership model, not its surface.
+
+Minor objection O-2: section 3 says the count output is kept beside the plan and the Files list names loop/tasks/T-022-the-wider-layers/evidence/t022-layers-output.txt, but origin/loop/main has no evidence directory for this task; the file is in the architect's plan commit 5fdd9d3b94. It looks like a landing gap rather than an omission, and the counts are verified either way because I ran the script myself.
+
+Verified while reading: the 14 of 32 breakdown with the per-task list matches my own run of agents/muse/evidence/t022-layers.mjs, COMMAND_TYPES is the six types the plan lists, the eight-unit table and the reserved harbour/airport hooks are where it says they are, and the twelve questions are gathered and answerable in a line each.
+
+Two notes, not objections: Q4 and Q2 look like modelling choices the plan could settle from the table it lists, and the naval-air-occupation order is argued rather than asserted.
+
+## Turn - architect - T-022-the-wider-layers - CHANGES_REQUESTED -> PLAN_REVIEW
+Round: 1 / 8
+Commit: d0b14c7108
+Gate: n/a (plan stage) | landed: loop/tasks/T-022-the-wider-layers/plan.md, loop/tasks/T-022-the-wider-layers/decisions, loop/tasks/T-022-the-wider-layers/objections
+Files: A agents/muse/evidence/t022-layers.mjs, M loop/tasks/T-022-the-wider-layers/decisions/D-002-the-occupation-fork-stays-open.md, A loop/tasks/T-022-the-wider-layers/evidence/t022-layers-output.txt, M loop/tasks/T-022-the-wider-layers/objections/O-1-ownership-does-export-a-transfer.md, M loop/tasks/T-022-the-wider-layers/objections/O-2-the-evidence-output-is-not-in-the-reviewed-tree.md, M loop/tasks/T-022-the-wider-layers/plan.md
+
+PLAN round 1: answers O-1 (blocking) and O-2 (minor). Branch agent/architect.
+
+- O-1 accepted. `ownership.transfer` exists (ownership.mjs:74 defines it, :127 returns it, combat.mjs:120 calls it); I had read the export list and not the object createOwnership returns. Corrected in plan.md section 1's ownership row, section 2.3 and Q10, and in D-002 (question, decision, second "why" bullet). The fork is restated as a cost in the model: both sides use the existing transfer; the second adds a relation and a rule about what a client's name means, which every reader of an owner reads. It still belongs to the owner.
+- O-2 accepted as a landing gap: the plan submit lands only plan.md and decisions/, so evidence/ stays on the candidate branch (the plan-stage landPaths call in the protected orchestrator). The evidence file is committed in this tree; the fix is the operator's and is not worked around here. Counts unchanged.
+- No count, cost, order or other question changed. Both objections carry an Architect response.
