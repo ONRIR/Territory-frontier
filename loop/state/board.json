@@ -1167,10 +1167,10 @@
       "returnTo": "PLAN_REVIEW",
       "candidate": "214424d98d2e668f38b56e495c6365d3f8bbb8fa",
       "gate": {
-        "status": "FAIL",
+        "status": "INCOMPLETE",
         "at": "2026-12-07T16:48:58.118Z",
         "log": "loop/tasks/T-016-a4-checks-every-box/gate/gate-r1-main.log",
-        "summary": "pass=? fail=?"
+        "summary": "truncated at the harness cap: 227 ok, 0 not-ok, no verdict line"
       },
       "history": [
         {
@@ -1230,6 +1230,11 @@
           "event": "human-resolve",
           "decision": "DONE",
           "note": "Operator verified independently on d6c5dd8: npm test, the project's own script, ran 246 tests, 246 pass, 0 fail in 70s. The escalated gate log was truncated at 227 tests with no summary, which is not a red test. The reviewer's 246/246 is confirmed. Note for the record: a bare node --test over the whole tree reports one extra failure, loop/tasks/T-012-land-combat/reviewer-tests/army-combat-boundaries.test.mjs, which is outside the project's test scope - package.json runs tests/**/*.test.mjs - and must not be counted as a gate result."
+        },
+        {
+          "at": "2026-12-09T00:15:00.000Z",
+          "event": "gate-record-corrected",
+          "note": "A-114: the round-1 gate was recorded FAIL with pass=? fail=?. The log holds 227 ok lines, zero not-ok lines and no verdict line, so the run was truncated at the sandbox command cap, not failed. A-032 (6326b8b) made that state read INCOMPLETE and refuse a submit; the gate at main f1d85e9224 is PASS 377/377 (3f70075). The task's acceptance 4/4 was closed by the owner's escalation (f238c84)."
         }
       ],
       "reviewBase": "e5dcd7d7ae30f8a3a0fbf84fe4b83966a5d50df2",
@@ -2042,14 +2047,14 @@
     },
     "T-021-the-feel-of-the-two-games": {
       "id": "T-021-the-feel-of-the-two-games",
-      "state": "PLAN_REVIEW",
+      "state": "PARKED",
       "round": 0,
-      "returnTo": null,
+      "returnTo": "IMPLEMENTING",
       "candidate": "0ba7fd2550f0abf6298b2d80df781febf06055a0",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-08T09:51:41.965Z",
-        "log": "loop/tasks/T-021-the-feel-of-the-two-games/gate/gate-r0-architect.log",
+        "at": "2026-12-09T00:12:19.334Z",
+        "log": "loop/tasks/T-021-the-feel-of-the-two-games/gate/gate-manual-2026-12-09T00-11-37-771Z.log",
         "summary": "pass=377 fail=0"
       },
       "history": [
@@ -2072,8 +2077,31 @@
           "round": 0,
           "state": "PLAN_REVIEW",
           "branchHead": "0ba7fd2550f0abf6298b2d80df781febf06055a0"
+        },
+        {
+          "at": "2026-12-08T09:52:43.288Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 0,
+          "branchHead": "73244ff433fa8d36dc01b3f27539d0d70380de50"
+        },
+        {
+          "at": "2026-12-08T09:53:19.827Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 0,
+          "state": "IMPLEMENTING",
+          "branchHead": "5af862abb452771197cbfa31ab49364b6e60c596"
+        },
+        {
+          "at": "2026-12-09T00:20:00.000Z",
+          "event": "parked",
+          "role": "architect",
+          "note": "Main at 02:12 EET on 2026-12-09, on the owner's hold: T-021 leaves IMPLEMENTING so T-027 can take a turn. The approved plan, its five decisions and the 5/5 review are untouched and nothing under src/ or tests/ moves. returnTo records the state to restore when the owner gives his word."
         }
-      ]
+      ],
+      "reviewBase": null
     },
     "T-022-the-wider-layers": {
       "id": "T-022-the-wider-layers",
@@ -2867,6 +2895,20 @@
           "at": "2026-12-08T07:21:00.000Z",
           "event": "task-registered",
           "note": "registered at Main's ruling of 09:20 EET on 2026-12-08 from T-020's review objection on snapshot.mjs:167-176. Position: after T-020c."
+        }
+      ]
+    },
+    "T-027-one-home-for-the-nation-income": {
+      "id": "T-027-one-home-for-the-nation-income",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-09T00:11:33.704Z",
+          "event": "task-registered"
         }
       ]
     }
