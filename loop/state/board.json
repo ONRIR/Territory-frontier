@@ -3173,6 +3173,14 @@
           "state": "REVIEW",
           "round": 1,
           "branchHead": "93d451676c31951bc8531b17489805cadfb1abcf"
+        },
+        {
+          "at": "2026-12-09T07:51:38.754Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 1,
+          "state": "DONE",
+          "branchHead": "b6987a8b11797908caeb5389d9cd09d4fe202390"
         }
       ],
       "reviewBase": "93d451676c31951bc8531b17489805cadfb1abcf",
