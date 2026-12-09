@@ -2239,3 +2239,23 @@ Second, the adversarial path should be mine, not the architect's, and not in the
 Third, the guard accepts the plan. It does, as run above.
 
 Four notes, no objections. Section 4 says "(each file below draws through it today)" and names no file: the evidence must say, per state, which test or demo already draws it and how the parent-commit run was made, because the capture script exists only in this round's tree and a before file produced on the candidate would make A2 pass by construction - I will check exactly that at the code round. The build's evidence/ will not land on loop/main (landPaths carries plan.md, decisions and objections only), which is T-022's O-2 shape again, recorded and deferred. "Every state the tree already draws" is only checkable as the states the tests and demo draw, which is the reading the plan takes and T-028's golden used. And the plan cites resourceRowsFor as lines 164-185 where it is 160-181; every construct it names inside is right, so it is a range slip, not a misreading.
+
+## Turn - architect - T-026-the-strip-draws-its-income - IMPLEMENTING -> REVIEW
+Round: 0 / 8
+Commit: 90d728dfb5
+Gate: PASS pass=391 fail=0 (loop/tasks/T-026-the-strip-draws-its-income/gate/gate-r0-architect.log)
+Files: A agents/muse/evidence/t022-layers.mjs, A agents/muse/evidence/t026-drawstate-capture.mjs, M demo/index.html, A loop/tasks/T-022-the-wider-layers/evidence/t022-layers-output.txt, A loop/tasks/T-026-the-strip-draws-its-income/evidence/drawstate-after.txt, A loop/tasks/T-026-the-strip-draws-its-income/evidence/drawstate-before.txt, A loop/tasks/T-026-the-strip-draws-its-income/evidence/t026-build-round.md, M src/ui/snapshot.mjs, A tests/unit/fixtures/drawstate-golden-t026.json, M tests/unit/resource-bar.test.mjs, M tests/unit/screen-no-placeholder.test.mjs, A tests/unit/strip-drawstate-identity.test.mjs, A tests/unit/strip-reads-income.test.mjs
+
+T-026 build, round 0: five stages, and both acceptance criteria measured.
+
+The strip now draws `nationIncome(...).income[row.id]` for every non-stock row. The per-resource exception, `foodIsCharged`, the `nationYield` call and both now-unused imports are gone from `src/ui/snapshot.mjs`.
+
+A1's third charge is a temporary `research` row in `UPKEEP` (1 per 100 population) with the fixture crediting p1 50 research. The strip before the change draws 6 where the income function says 3; the candidate under the same row passes 3/3; the candidate mutated to draw research gross fails naming the same two numbers; unmutated it passes.
+
+A2's capture draws 25 states: 22 the tests and the demo draw, each line naming the file and line that draws it, plus 3 EXTRA for the three tax levels the engine takes. The parent run was made on a clean detached worktree at `86fc876` (stage 1, whose sources are the turn base `36ae6b1`'s) with `ROOT` pointed at it; the candidate run is the same command here. The diff of the two evidence files is the header's HEAD line and nothing else: all 25 hashes and byte lengths are equal.
+
+Two steps the plan holds back are still waiting on the owner and untouched in this round: editing `tests/adversarial/t025-bar-content.test.mjs`, and re-baselining T-025's `acceptance.md` A3. Neither file is in this round's diff. With the adversarial test unedited it stays green at 8 of 8, because no third charge exists in the engine; it would go red only under the change it would have to be taught. Read the round as it is, not as the plan hoped.
+
+For the line-by-line: `demo/index.html` is rebuilt (it inlines `src/` and four page tests hold it to the build) although the plan's Files list did not name it; and the count of test files naming `snapshot.mjs` or `buildSnapshot` is 15, not the plan's 14, the fifteenth being the new `strip-reads-income.test.mjs`'s source scan.
+
+Gate at the tip: 391 of 391, none dropping (387 before; the round adds 3 tests and 1). Evidence, with every run's command and output, is in `loop/tasks/T-026-the-strip-draws-its-income/evidence/` on `agent/architect` (the landPaths gap, as T-022 O-2).

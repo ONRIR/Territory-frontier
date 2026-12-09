@@ -2978,11 +2978,16 @@
     },
     "T-026-the-strip-draws-its-income": {
       "id": "T-026-the-strip-draws-its-income",
-      "state": "IMPLEMENTING",
+      "state": "REVIEW",
       "round": 0,
       "returnTo": null,
-      "candidate": "c392a7f177d92f22d68bd848e6869985236e0e8b",
-      "gate": null,
+      "candidate": "90d728dfb54c5c3c37e2fbc0cd700dfe2cd93b48",
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-09T08:40:01.136Z",
+        "log": "loop/tasks/T-026-the-strip-draws-its-income/gate/gate-r0-architect.log",
+        "summary": "pass=391 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-08T07:21:00.000Z",
