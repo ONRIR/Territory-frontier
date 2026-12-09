@@ -4,7 +4,7 @@ Verdict: APPROVE
 
 Approved with one minor objection carried into the implementation round. O-1 and O-2 are resolved and the revision is sound.
 O-3 is a contradiction inside the plan between section 2's one shared subtraction and A1's static rule; it is one sentence
-to settle and it blocks nothing that the round has to build, but it must not be settled silently, so it stays OPEN and the
+to settle and it blocks nothing that the round has to build, but it must not be settled silently, so it is CARRIED by this task's own build round and the
 completion report has to say which helper A1 names. The loop's own rule settles the shape of this review: a minor finding is
 noted in an approval, not carried as a rejection.
 

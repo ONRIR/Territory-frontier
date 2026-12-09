@@ -1,10 +1,11 @@
 # O-3 - The static rule names one function, but the plan moves the subtraction into a second one
 
-Status: OPEN
+Status: CARRIED
 Raised by: reviewer
 Round: 1
 Target: plan
 Severity: minor
+Carried by: T-027-one-home-for-the-nation-income
 
 Reason: Section 2 now gives the arithmetic one home: an exported `idleIncome` owns D-005's idling answer, and `nationIncome`
 "shares its subtraction with it, so both answers come from one place". That is the right shape, and it is what O-1 asked
@@ -28,5 +29,9 @@ Proposed fix: name the shared piece in section 2 and let A1 name it too.
    with the failure message naming the file and line it found, as A1 already promises.
 3. A3's mutation stays as it is: putting the refusal's inline subtraction back must redden A1 and A2, and it will, because
    the inline form is not inside `netOf`.
+
+Carried: the work this objection asks for is written in T-027's own implementation round, which is where the shared helper and
+A1's rule are both written, so the task that carries it is this one. The completion report has to say which name A1 uses and
+show the A1 test red on the inline form and green on the shared one.
 
 ## Architect response
