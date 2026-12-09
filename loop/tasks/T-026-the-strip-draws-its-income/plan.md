@@ -102,13 +102,14 @@ Three tests restate the old branch to compute their expectation:
 | --- | --- | --- | --- |
 | `tests/unit/resource-bar.test.mjs` | 73 | `deltaOf`: yield for six, `hasOwn` for food | change the expectation to `nationIncome(...).income[id]` for every non-stock row |
 | `tests/unit/screen-no-placeholder.test.mjs` | 91 | the same restatement | same change |
-| `tests/adversarial/t025-bar-content.test.mjs` | 80 | the same restatement | **not touched**: it is under `tests/adversarial/**`, which needs an approvals entry naming the path |
+| `tests/adversarial/t025-bar-content.test.mjs` | 80 | the same restatement | **changed in the build round, under approvals entry A-125**, which names this exact path and no other, quotes the old text and the new text, and states why the current form is wrong |
 
 The first two are in the architect's scope and the plan names the exact assertion that changes in each, for line-by-line
-checking. They pass today and after, because only gold and food are charged. The adversarial one also passes after (food is
-charged, the other six equal their yield). **It would turn red the day a third charge lands**, because it restates the old
-shape; that is the same latent failure as the code's, found in a test the architect cannot edit. It is reported, not worked
-around (see section 8, point 2).
+checking. The adversarial one is edited only under **A-125** in `loop/state/approvals.json` (Main, as the operator, 10:18
+EET): the old text, the new text (`delta = income.income[id]` for every non-stock row) and the reason are in the entry. The
+reason: it restates the exception, passes today only because `UPKEEP` carries gold and food, and would go red on the day a
+third charge lands against the correct drawing, which is the opposite of what it was written to catch. Every other
+assertion in that file stays. The edit is its own commit, and the build evidence names the lines.
 
 ## 6. Cost, counted
 
@@ -121,7 +122,7 @@ around (see section 8, point 2).
 | unit test files edited | 2 (`resource-bar`, `screen-no-placeholder`) | `git grep -n "hasOwn(UPKEEP" -- tests` lists three restatements, one is adversarial |
 | adversarial test files edited | 0 | |
 | test files that import the snapshot or `buildSnapshot` | 14 | `git grep -l "snapshot.mjs\|buildSnapshot" -- tests \| wc -l` |
-| existing criteria re-baselined | 1: T-025 A3 | see below |
+| existing criteria re-baselined | 1: T-025 A3, conditionally (A-126) | see below |
 
 **T-025 A3** (fixed, ticked, not mine to edit) says every delta is "the expression in the source table above", and that
 table (T-025 acceptance.md, lines 13-19) names `nationYield(...).yield.<id>` for the six gross rows and the `hasOwn` form for
@@ -144,13 +145,16 @@ Rollback is `git revert` of commit 2: the strip returns to today's code, commits
 shape and the identity of bytes the old shape also produces; 3 stays green, 1 goes red, which is the test doing its job).
 No stage touches `src/core/`, `tests/adversarial/**`, `loop/lib/gate-skip.mjs`, `docs/**` or a protected file.
 
-## 8. Two things for Main, not decisions
+## 8. The two approvals, and what each is conditional on
 
-1. **T-025 A3's table names the old expressions.** After the change the strip draws what the table says on every state the
-   tree draws, with a different expression behind it. The file is protected and ticked.
-2. **`tests/adversarial/t025-bar-content.test.mjs:80` restates the exception.** It stays green today and goes red under a
-   third charge, which is the wrong direction for a test written to catch it. Editing it needs an approvals entry naming
-   that exact path. I will not edit it without one.
+1. **A-125, the adversarial test.** Approved for `tests/adversarial/t025-bar-content.test.mjs` and no other path, as
+   section 5 says. The architect does not touch any other file under `tests/adversarial/**`.
+2. **A-126, the T-025 A3 re-baseline.** Approved **on a condition**: the drawn output is byte-identical on every state the
+   tree draws, parent against candidate. The capture in section 4 is that proof. A-126's `proof` field reads PENDING until
+   the build round fills it with the before and after outputs, the `cmp` exit code and the commits compared; until then
+   the entry authorises nothing, and if any drawn number differs on any state the re-baseline is void and T-025 A3 stays as
+   it is. The architect does not edit `loop/tasks/T-025-the-resource-bar/acceptance.md`: the entry records the approval, and
+   whoever may change that file does so after the proof is there.
 
 ## 9. Acceptance mapping
 
@@ -174,3 +178,8 @@ No stage touches `src/core/`, `tests/adversarial/**`, `loop/lib/gate-skip.mjs`, 
 - `loop/tasks/T-026-the-strip-draws-its-income/evidence/drawstate-before.txt`
 - `loop/tasks/T-026-the-strip-draws-its-income/evidence/drawstate-after.txt`
 - `loop/tasks/T-026-the-strip-draws-its-income/evidence/t026-build-round.md`
+
+Not listed above on purpose: the T-025 bar-content adversarial test (tests/adversarial/t025-bar-content.test.mjs) and the
+loop's approvals file (loop/state/approvals.json). The plan-submit guard (A-124) checks the Files list against the role's
+scope and does not consult approvals, so it refuses both even though approvals entries A-125 and A-126 cover them. They are
+written in the build round under those entries; the entries themselves are in this round's diff.
