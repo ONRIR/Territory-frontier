@@ -1,6 +1,6 @@
 # O-3 - The static rule names one function, but the plan moves the subtraction into a second one
 
-Status: CARRIED
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: plan
@@ -56,3 +56,12 @@ which is what A3 asks.
 
 The runs, with their commands and outputs, are in `evidence/t027-build-round-2026-12-09.md`; the refusal golden before and
 after the change is beside it as two JSON files that `diff` clean.
+
+Reviewer resolution (round 1, code round at `40b7712565`): RESOLVED - the build named the helper in both places, as the fix
+asked. `netOf(gross, upkeep)` at `src/core/economy.mjs:172` is the one place an upkeep key is subtracted from a yield key,
+and A1's rule names it, strips comments first, and reports the file and line it found. I proved the rule bites rather than
+trusting the recorded run: putting the refusal branch back exactly as it stood at `e1c002edc2` reddens A1 with "an upkeep
+key is subtracted from a yield key outside src/core/economy.mjs:172's netOf", and the other six tests in those two files
+stay green, which is the architect's recorded finding and D-003's premise. One blind spot, recorded in R-1.md rather than
+objected to: a dot-notation copy (`inc.food = tiles.yield.food - bill.upkeep.food`) stays green, because the rule matches
+index expressions and compound assignments against `.upkeep`.
