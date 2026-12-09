@@ -68,3 +68,32 @@ state/approvals.json  the human's recorded approvals for destructive changes
 tasks/<id>/           task.md, acceptance.md, plan.md, decisions/, objections/, reviews/, gate/, escalation.md
 runs/<run>/           transcript.md
 ```
+
+## The owner's push rules, and the integration branch (2026-12-09)
+
+On 2026-12-09 the owner set the conditions under which work may leave a checkout. They are his rules, recorded here
+because the protocol is the place they belong. In his words:
+
+1. **Automatic pushes go to the current task branch only, never to `main`.**
+2. **No merging to `main` without his explicit word.**
+3. **No force push, no deleting or rewriting history.**
+4. **Stop and do not push if a test fails, a log is `INCOMPLETE`, there is a conflict, or a change falls outside the
+   task's scope.**
+5. **After every push, report the branch, the commit, the changed files, the tests and the result.**
+6. **The credential stays a limited one, out of the project files and out of logs.**
+
+**What that changes in this loop.** The integration branch is **`loop/main`**, not `main` - `loop/config.json`'s
+`integrationBranch`. Every command that reads or writes the integration branch follows it: `status`, `next`, `turn` and
+`submit` read the board from `origin/loop/main`, the worktrees sync from `loop/main`, and a landing merges into
+`loop/main`.
+
+**`main` is frozen where it stands on origin (`7dbc263`) until the owner says merge.** Nothing in the loop pushes to it,
+and the two roles' branches (`agent/architect`, `agent/reviewer`) are unchanged.
+
+**Why it is a config value and not a hardcode.** The orchestrator reads the branch from `loop/config.json`
+(`const INTEGRATION = CFG.integrationBranch`), and no code path names `main`: the only literal occurrence is a comment.
+The loop's own turn-order tests build their own fixtures, so they are unaffected by the real value.
+
+**Pushing.** This checkout has no credentials. A bundle is handed to the owner's push channel, which takes the current
+task branch and `loop/main`; `git push` from here still fails asking for a username, and rule 6 is why no token is placed
+in the project.
