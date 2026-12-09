@@ -1,6 +1,7 @@
 # T-028 - The expansion scan stops repeating itself: the plan
 
-**Date:** 2026-12-09. **Author:** Muse, Architect. **Round:** plan, round 1. **Requester:** the owner, at 03:03 EET on
+**Date:** 2026-12-09. **Author:** Muse, Architect. **Round:** plan, round 2 - revised after the reviewer's REJECT on
+round 1 and its two objections, O-1 and O-2. **Requester:** the owner, at 03:03 EET on
 2026-12-09 through Main, item 6 of his ordered list, after the cost was measured.
 **State of the tree this plan is written against:** `loop/main` `fed8f7f`. No `src/` or `tests/` file has moved for this
 task; T-027 (`40b7712`, DONE) is in the base and this task does not touch the income path.
