@@ -4,16 +4,19 @@
 
 ## The choice
 
-`stepEconomy`'s refusal branch (`src/core/economy.mjs:379-390`) stops rebuilding the income and reports `nationIncome`'s
-`income`, `yield` and `upkeep`. The reason and `short` stay computed from the balance and `full.upkeep.gold`, because that
-is what the refusal is about.
+`stepEconomy`'s refusal branch (`src/core/economy.mjs:379-390`) stops building the idling arithmetic itself and reads it
+from one home, `idleIncome(...)`, which `nationIncome` shares its subtraction with. The reason and `short` stay computed
+from the balance and `full.upkeep.gold`, because that is what the refusal is about. **Revised in plan round 1 after O-1:**
+the branch reports the *idling* income, not the settlement's - D-005's rule - and the arithmetic moves while the number
+stays.
 
 ## What changes, and what does not
 
-- **The ledger does not move on a refusal**, before or after. No stock, no balance, no tile.
-- **What the refusal reports changes** wherever a nation owns a building: today the branch calls `nationYield` without
-  `buildings`, so it understates the income it reports. That is the divergence O-7 describes, and it is the reason this
-  is a correctness fix rather than tidying.
+- **The ledger does move on a refusal**, before and after: `src/core/simulation.mjs:93-96` applies the idling income for
+  an idle settlement. The reviewer measured gold moving 3 to 5 on a refused step. This decision's first version said the
+  ledger does not move; that was false and is recorded here as corrected.
+- **What the refusal reports does not change.** The number is D-005's and stays; what changes is that it is computed in
+  one home instead of two. Two homes for one arithmetic is the defect O-7 names - the *number* was never the defect.
 
 ## The alternative, and why it is refused
 
