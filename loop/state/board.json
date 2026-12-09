@@ -2939,6 +2939,20 @@
           "branchHead": "3ef1d84dac43bc73ebf33ad5703ab08b1971f177"
         }
       ]
+    },
+    "T-028-the-expansion-scan-stops-repeating": {
+      "id": "T-028-the-expansion-scan-stops-repeating",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-09T01:12:30.945Z",
+          "event": "task-registered"
+        }
+      ]
     }
   }
 }
