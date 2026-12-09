@@ -31,8 +31,13 @@
  *    it. "Drop one `</g>`" is not this recipe and this line used to say it was: the result group's close (:402), the
  *    map-offset group's (:467) and the `<g data-hud="1">` group's (:471) can each be dropped on its own, and this file
  *    stays green - 6 pass, 0 fail;
- *  - drop the minimap panel's own close, the `group('minimap', ...)` call (draw.mjs:419), and the `<g data-hud="1">`
- *    group's close (draw.mjs:471) together: every failure reads "the minimap panel's group never closes";
+ *  - drop the minimap panel's own close, the `</g>` that `group('minimap', ...)` emits (draw.mjs:419), and the
+ *    `<g data-hud="1">` group's close (draw.mjs:471) together: every failure reads "the minimap panel's group never
+ *    closes" - 6 failures, 0 pass, at both viewports, run on 2026-12-09. The wording this line used to carry, "the
+ *    `group('minimap', ...)` call", named the wrong thing and was measured producing a different run: dropping the
+ *    call instead of the `</g>` it emits also gives 6 failures, but four read "the drawing has no group for the
+ *    minimap panel" and two read "the screen did not draw all eight panels", which is not the failure this recipe
+ *    claims;
  *  - start `layoutCard`'s contents 30 px above their own panel (O-11's own mutation), or draw a string as a path
  *    instead of a `<text>`.
  */

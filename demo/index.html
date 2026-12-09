@@ -1073,6 +1073,16 @@ function nationUpkeep({ map, ownership, playerId, buildings, units }) {
   return { ok: true, upkeep };
 }
 
+/**
+ * The net: a yield less an upkeep, key for key. **The one place an upkeep key is subtracted from a yield key** - T-027's
+ * A1 and O-3 name this function, and `tests/unit/income-one-home.test.mjs` fails if the shape appears anywhere else.
+ */
+function netOf(gross, upkeep) {
+  const income = { ...gross };
+  for (const resource of Object.keys(upkeep)) income[resource] = gross[resource] - upkeep[resource];
+  return income;
+}
+
 /** The net: the yield less the upkeep, for the two resources upkeep covers. */
 function nationIncome({ map, ownership, playerId, taxLevel, buildings, units }) {
   const gross = nationYield({ map, ownership, playerId, taxLevel, buildings });
@@ -1082,9 +1092,29 @@ function nationIncome({ map, ownership, playerId, taxLevel, buildings, units }) 
   // a nation owned a unit.
   const cost = nationUpkeep({ map, ownership, playerId, buildings, units });
   if (!cost.ok) return cost;
-  const income = { ...gross.yield };
-  for (const resource of Object.keys(cost.upkeep)) income[resource] = gross.yield[resource] - cost.upkeep[resource];
-  return { ok: true, income, yield: gross.yield, upkeep: cost.upkeep };
+  return { ok: true, income: netOf(gross.yield, cost.upkeep), yield: gross.yield, upkeep: cost.upkeep };
+}
+
+/**
+ * What a step that cannot pay its bill produces (T-009's D-005): the tiles' yield alone - every building's production is
+ * zero - with the food upkeep still charged, because it is the population's and not the buildings', and the gold upkeep
+ * not charged, because the buildings and the army are what idled. `upkeep` is the full bill the refusal is about, which
+ * is what the refusal reports and what its `short` is measured against.
+ *
+ * T-027: this is the idling answer's one home. The refusal branch reads it instead of writing a second copy of the
+ * arithmetic, and the number it produces is the number the branch produced before the change, byte for byte.
+ */
+function idleIncome({ map, ownership, playerId, taxLevel, buildings, units }) {
+  const tiles = nationYield({ map, ownership, playerId, taxLevel });
+  if (!tiles.ok) return tiles;
+  const bill = nationUpkeep({ map, ownership, playerId, buildings, units });
+  if (!bill.ok) return bill;
+  return {
+    ok: true,
+    income: netOf(tiles.yield, { food: bill.upkeep.food }),
+    yield: tiles.yield,
+    upkeep: bill.upkeep,
+  };
 }
 
 /**
@@ -1264,18 +1294,19 @@ function stepEconomy({ map, ownership, ledger, treasury, buildings, units, playe
   if (!full.ok) return full;
   const balance = ledger.balanceOf(playerId);
   if (balance < full.upkeep.gold) {
-    const tilesOnly = nationYield({ map, ownership, playerId, taxLevel });
-    if (!tilesOnly.ok) return tilesOnly;
-    const income = { ...tilesOnly.yield };
-    income.food -= full.upkeep.food;
+    // T-027: the idling answer comes from its one home (`idleIncome`) rather than from a second copy of the arithmetic
+    // written here (T-015's O-7). The number is unchanged: it is D-005's rule, and the refusal golden in
+    // `tests/unit/income-one-home.test.mjs` is what proves it did not move.
+    const idle = idleIncome({ map, ownership, playerId, taxLevel, buildings, units });
+    if (!idle.ok) return idle;
     return {
       ok: false,
       reason: `${playerId} has ${balance} gold, cannot pay ${full.upkeep.gold} upkeep`,
       idle: true,
       short: full.upkeep.gold - balance,
-      upkeep: full.upkeep,
-      yield: tilesOnly.yield,
-      income,
+      upkeep: idle.upkeep,
+      yield: idle.yield,
+      income: idle.income,
     };
   }
   // T-015: the upkeep is charged once, inside the income below, and `applyIncome` credits that net. There used
