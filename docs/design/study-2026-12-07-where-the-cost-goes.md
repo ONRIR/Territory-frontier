@@ -192,8 +192,11 @@ engine runs the commands. The decide call is three orders of magnitude larger an
 | 8,100 | 17.36 | - | - | - |
 | 16,000 | **63.664** | - | 16.29 | 4,193 |
 
-**The smallest size that breaks the design's budget is 8,000, not 16,000.** One decide call at 8,100 cells is 17.36 s
-for one nation, so two nations is **34.7 s a tick** against the 30 seconds the design allows. The budget breaks there.
+**On this table's own numbers the smallest size that breaks the design's budget is 8,000, not 16,000.** One decide call
+at 8,100 cells is 17.36 s for one nation, so two nations is **34.7 s a tick** against the 30 seconds the design allows.
+**That conclusion no longer holds, and section 4a-2 withdraws it:** it was measured before T-020c, and the same cases
+measured after T-020c put 8,000 cells at 12.3 s for both nations. What survives is that 16,000 cells is not a playable
+tick.
 
 **The 16,000 row is complete, in three parts.** Decide **158.2 s a tick** - 63.7 s for the first nation plus 94.5 s
 for the second, two separate calls. Apply **102.57 ms median, 109.34 ms worst** over three reps, with the caveat that
@@ -207,6 +210,40 @@ it is now a measurement rather than an extrapolation.
 **The settle scan is a whole-map cost, not a per-nation one.** At 4,000 cells with the same 56% of the land owned and
 only the nation count varying, the settle commands read the map 8,392 / 8,392 / 8,400 / 8,416 times at 1 / 2 / 4 / 8
 nations: flat, about 2.1 reads per cell. The earlier per-nation floor caveat on that row is withdrawn.
+
+## 4a-2. After T-020c: the same cases measured again, on a slower box
+
+T-020c (the AI asks the engine) landed after this study was written. Its bench
+(`loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-bench.md`) measured decision, apply and draw before and after on
+**one** box, ten reps a side, so its two columns are comparable to each other and to nothing else.
+
+**The box difference, stated before the table.** That bench ran on a 1 vCPU sandbox about **1.6x slower** than the
+2026-12-07 box this study measured on: the same 4,096-cell decide call that took **6.169 s** here took **25.8-27.8 s**
+there on the parent commit. A 2026-12-07 figure and a bench figure must therefore never be put in one ratio - the box
+difference is larger than most of the changes being compared.
+
+| cells | decision before (s) | decision after (s) | ratio | apply ms, before -> after | draw ms, before -> after |
+| --- | --- | --- | --- | --- | --- |
+| 432 | 0.899 | 0.166 | 5.4x | 6.7 -> 7.2 | 1.5 -> 3.2 |
+| 4,000 | 27.403 | 3.794 | 7.2x | 85.0 -> 58.6 | 46.2 -> 20.2 |
+| 8,000 | 68.540 | 12.325 | 5.6x | 183.0 -> 146.0 | 71.2 -> 33.8 |
+| 16,000, one nation | 99.694 | 9.527 | 10.5x | 201.9 -> 162.5 | 123.6 -> 72.3 |
+| 16,000, both nations | not measurable on that box | 26.602 | - | - -> 275.8 | - -> 80.2 |
+
+Every figure is the median of ten reps; the ranges are in the bench document.
+
+**What that does to the budget claim.** On the slower box, after T-020c, **8,000 cells is 12.3 s for both nations** - under
+the 30 s the design allows - and **16,000 is 26.6 s**, still inside 30 s on that box and still not a playable tick. So the
+breach moved off 8,000 and the conclusion this study drew from it is withdrawn; what remains true is that a decide call
+grows faster than the board and that 16,000 cells is not playable at 26.6 s.
+
+**Where a decide call's time actually goes, now that it has been profiled.** The counters behind section 4b left 11% (and,
+on the post-fix code, 69%) unattributed. A CPU profile has no such remainder: at 4,096, 8,000 and 16,000 cells the
+**expansion candidate scan is 66.2%** of a decide call at every size (`ownedTiles`, `parseKey`, `expansionCost`), `ai.mjs`
+itself 15-17%, the garbage collector 7-13%, and **the settlement 1.7-2.7%** - down from the 84-86% section 4b measured,
+which is T-020c's change showing up in the profile. The evidence is
+`loop/tasks/T-020c-the-ai-asks-the-engine/evidence/t020c-profile-where-the-time-goes.md`; nothing was optimised on the
+strength of it.
 
 **Cautions that stand.** The apply row's three reps with a worst-to-median ratio of 1.57 is not stable; ten reps or a
 GC-free run are owed. Per-cell apply cost falls with size (14.3 / 7.1 / 5.3 microseconds at 432 / 4,000 / 8,000), which
@@ -373,19 +410,21 @@ test that the guard and the implementation return the same verdict and that chan
 
 ## 5. What is still open
 
-Three items, and they are the whole list:
-
-- **The zoom answer** - the visible-cell count at the zoom the game is actually played at, which is what the draw column
-  costs against.
-- **Ten reps, or a GC-free run, on the apply rows**, which are three reps today with a worst-to-median ratio of 1.57.
-- **The expansion-versus-apply reconciliation** - *closed by NEXT.md*: the 0.365 ms cold single-command figure is
-  withdrawn in favour of the in-tick 0.208 ms, and the 4,000-cell apply row is 22.98 ms over ten reps.
+- **The 30 s budget claim is withdrawn** (section 4a-2): after T-020c, 8,000 cells is 12.3 s for both nations on a box
+  1.6x slower than this one. 16,000 cells at 26.6 s is still not a playable tick, and that is the figure to carry.
+- **Ten reps on the 432 and 8,000 real-tick rows have still not run.** Both rows are three reps in `results.md`; only the
+  4,000-cell tick has its ten (22.98 ms median, 38.98 worst). `scripts/bench/NEXT.md` carries this as open, and it is
+  still open.
+- **The 32,000 decide/apply/draw row** needs 8-12 minutes of decide and has not been run.
+- **The play-zoom `buildScene`** waits on the zoom the owner actually plays at; the draw column is measured at fit camera.
+- **The phone page importing the real module** (single file, five clocks) is not built, so nothing here has run on a
+  device.
+- **The wall-time split of settlement and gapTo is closed**, not open: the CPU profile in section 4a-2 attributes 100% of
+  a decide call, and settlement is 1.7-2.7% of it.
 
 **`scripts/bench/NEXT.md`** tracks where the measurement stands and what is open, and `scripts/bench/results.md` is the
-file every number here is cited from. NEXT.md carries the ten-rep 4,000-cell tick (22.98 ms median, 38.98 worst) which
-supersedes the three-rep 28.55 ms, and records that the 0.365 ms cold single-command expand figure is withdrawn in favour
-of the in-tick 0.208 ms - which is what reconciles the expansion column with the apply row, and closes the third open
-item below.
+file every 2026-12-07 number here is cited from. The 2026-12-08 and 2026-12-09 figures come from the T-020c evidence
+directory and are named where they appear.
 
 ## 6. What this document does not do
 
