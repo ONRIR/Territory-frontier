@@ -1647,6 +1647,18 @@
       "approvedBy": "the owner, in his ordered review of the project state at 02:08 EET, relayed to the Architect",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 02:08 EET on 2026-12-09",
       "note": "The five entries above, recorded here as A-002 and A-003 were: after the changes landed as direct orchestrator commits, because a protected path never passes either role's scope check."
+    },
+    {
+      "id": "A-117",
+      "kind": "protected-path change",
+      "paths": [
+        "loop/state/board.json"
+      ],
+      "date": "2026-12-09",
+      "commit": "the commit that carries this entry",
+      "approvedBy": "the owner, through Main",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 02:12 EET on 2026-12-09",
+      "note": "Park T-021: state IMPLEMENTING -> PARKED with returnTo IMPLEMENTING, so the approved plan stays intact, no code starts, and T-027 can take the architect's turn. The owner's hold on T-021 stands either way."
     }
   ]
 }

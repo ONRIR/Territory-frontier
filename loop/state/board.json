@@ -2047,9 +2047,9 @@
     },
     "T-021-the-feel-of-the-two-games": {
       "id": "T-021-the-feel-of-the-two-games",
-      "state": "IMPLEMENTING",
+      "state": "PARKED",
       "round": 0,
-      "returnTo": null,
+      "returnTo": "IMPLEMENTING",
       "candidate": "0ba7fd2550f0abf6298b2d80df781febf06055a0",
       "gate": {
         "status": "PASS",
@@ -2093,6 +2093,12 @@
           "round": 0,
           "state": "IMPLEMENTING",
           "branchHead": "5af862abb452771197cbfa31ab49364b6e60c596"
+        },
+        {
+          "at": "2026-12-09T00:20:00.000Z",
+          "event": "parked",
+          "role": "architect",
+          "note": "Main at 02:12 EET on 2026-12-09, on the owner's hold: T-021 leaves IMPLEMENTING so T-027 can take a turn. The approved plan, its five decisions and the 5/5 review are untouched and nothing under src/ or tests/ moves. returnTo records the state to restore when the owner gives his word."
         }
       ],
       "reviewBase": null
