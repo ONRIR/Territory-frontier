@@ -1,6 +1,6 @@
 {
-  "holder": null,
-  "task": null,
-  "acquiredAt": null,
-  "expiresAt": null
+  "holder": "architect",
+  "task": "T-027-one-home-for-the-nation-income",
+  "acquiredAt": "2026-12-09T03:01:27.007Z",
+  "expiresAt": "2026-12-09T05:01:27.003Z"
 }
