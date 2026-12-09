@@ -2117,10 +2117,10 @@
     },
     "T-022-the-wider-layers": {
       "id": "T-022-the-wider-layers",
-      "state": "PLAN",
-      "round": 0,
-      "returnTo": null,
-      "candidate": null,
+      "state": "CHANGES_REQUESTED",
+      "round": 1,
+      "returnTo": "PLAN_REVIEW",
+      "candidate": "23c07b66c92a8b5d4180cb89d7d2dc945e7f870e",
       "gate": null,
       "history": [
         {
@@ -2142,8 +2142,41 @@
           "round": 0,
           "state": "PLAN",
           "note": "released without a submit: the turn was taken by mistake on a bare `turn architect`, which the picker gives to the lowest-sorted live task the role owns - T-022, not the task the architect was actually on (T-027, in CHANGES_REQUESTED). Released at once with `release architect`; no plan, no candidate, no acceptance box was touched. No branchHead is recorded because no work was committed on it."
+        },
+        {
+          "at": "2026-12-09T07:52:36.117Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "PLAN",
+          "round": 0,
+          "branchHead": "481acb034c66c63bad70d47c0ba9753f267dc55c"
+        },
+        {
+          "at": "2026-12-09T08:00:33.143Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 0,
+          "state": "PLAN_REVIEW",
+          "branchHead": "23c07b66c92a8b5d4180cb89d7d2dc945e7f870e"
+        },
+        {
+          "at": "2026-12-09T08:09:12.690Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 0,
+          "branchHead": "642d7b40da97eb6832296447146b5a67b64d095b"
+        },
+        {
+          "at": "2026-12-09T08:09:53.354Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 1,
+          "state": "CHANGES_REQUESTED",
+          "branchHead": "f7cca208a46964248202b900cf38a93e8796aa16"
         }
-      ]
+      ],
+      "reviewBase": null
     },
     "T-023-drawing-on-the-map": {
       "id": "T-023-drawing-on-the-map",
