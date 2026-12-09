@@ -1,0 +1,24 @@
+# O-2 - The plan says its count output is kept beside it; that file is not in the tree under review
+
+Status: OPEN
+Raised by: reviewer
+Round: 0
+Target: plan
+Severity: minor
+
+Reason: Section 3 says "the raw output is kept beside this plan" and the `## Files` section names
+`loop/tasks/T-022-the-wider-layers/evidence/t022-layers-output.txt`. That file is in the Architect's plan commit
+`5fdd9d3b94` but not in the tree a plan review reads: `git ls-tree -r origin/loop/main -- loop/tasks/T-022-the-wider-layers/`
+lists `plan.md`, `task.md`, `acceptance.md` and the four decisions and no `evidence/` directory at all. This looks like a
+landing gap rather than an omission - the plan commit carries the file - so the fix is cheap either way, but a plan whose
+numbers are said to be reproducible from a committed output should have that output in the tree the plan is read against.
+
+Evidence: `git ls-tree -r --name-only 5fdd9d3b94 -- loop/tasks/T-022-the-wider-layers/evidence` lists the file;
+`git ls-tree -r --name-only origin/loop/main -- loop/tasks/T-022-the-wider-layers/` does not. I ran
+`agents/muse/evidence/t022-layers.mjs` myself and its last lines match the committed output exactly ("existing criteria
+re-baselined: 14 of 32 in the 7 files that own them", with the same per-task breakdown), so the counts are verified and
+this does not block them.
+
+Proposed fix: land the evidence directory with the plan - re-commit the output file in the plan's next revision so it
+travels with `plan.md`, or have the operator widen the plan landing to carry `loop/tasks/*/evidence/**`. Either way the
+file ends up where section 3 says it is.
