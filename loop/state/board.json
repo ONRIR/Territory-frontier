@@ -2928,11 +2928,16 @@
     },
     "T-027-one-home-for-the-nation-income": {
       "id": "T-027-one-home-for-the-nation-income",
-      "state": "IMPLEMENTING",
+      "state": "REVIEW",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "e1c002edc2a67126519e6e04bbbb76edf0cffa6e",
-      "gate": null,
+      "candidate": "40b77125654720087db8c75bc0aaa223352216ab",
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-09T03:25:34.869Z",
+        "log": "loop/tasks/T-027-one-home-for-the-nation-income/gate/gate-r1-architect.log",
+        "summary": "pass=382 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-09T00:11:33.704Z",
@@ -3001,9 +3006,39 @@
           "round": 1,
           "state": "IMPLEMENTING",
           "branchHead": "267ad8df5f7a4258c098ff7c5895457cb2a03806"
+        },
+        {
+          "at": "2026-12-09T03:01:27.007Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "IMPLEMENTING",
+          "round": 1,
+          "branchHead": "9542ac718b471ac99db98cc64395c3c9351986aa"
+        },
+        {
+          "at": "2026-12-09T03:25:34.898Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 1,
+          "state": "REVIEW",
+          "branchHead": "40b77125654720087db8c75bc0aaa223352216ab"
+        },
+        {
+          "at": "2026-12-09T03:29:15.115Z",
+          "event": "review-base",
+          "base": "40b77125654720087db8c75bc0aaa223352216ab",
+          "candidate": "40b77125654720087db8c75bc0aaa223352216ab"
+        },
+        {
+          "at": "2026-12-09T03:29:15.118Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 1,
+          "branchHead": "40b77125654720087db8c75bc0aaa223352216ab"
         }
       ],
-      "reviewBase": null
+      "reviewBase": "40b77125654720087db8c75bc0aaa223352216ab"
     },
     "T-028-the-expansion-scan-stops-repeating": {
       "id": "T-028-the-expansion-scan-stops-repeating",

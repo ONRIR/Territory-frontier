@@ -1686,6 +1686,45 @@
       "approvedBy": "the owner, in his answer to the push question at 03:03 EET, through Main",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 03:03 EET on 2026-12-09",
       "note": "The owner's six push rules written into the protocol (loop/README.md), and the integration branch moved to loop/main in loop/config.json so nothing lands on main without his word. main stays at origin 7dbc263."
+    },
+    {
+      "id": "A-120",
+      "kind": "protected-path change",
+      "paths": [
+        "loop/tasks/T-027-one-home-for-the-nation-income/acceptance.md",
+        "loop/state/approvals.json"
+      ],
+      "commit": "the commit that carries this entry",
+      "date": "2026-12-09",
+      "approvedBy": "Main, in his answer to the Reviewer at 05:33 EET, having read the diff and the parser proof",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 05:33 EET on 2026-12-09",
+      "note": "The shape of T-027's acceptance file, not its words. The file was written as six prose paragraphs and carried no checkbox line, so readAcceptance counted 0 criteria, the board showed 0/0, and the code-round APPROVE was refused with 'acceptance.md is missing or has no checkboxes' - a state neither role could leave, because loop/lib/acceptance-guard.mjs refuses a prose-to-criteria conversion from both roles and only an orchestrator commit inside the diff base can make it. This commit adds the '- [ ] ' prefix and the two-space continuation indent to each of the six criteria and changes nothing else. The wording is proved identical by the loop's own parser rather than by eye: acceptance-guard's parseCriteria returns 6 criteria for the new file, and each one's whitespace-normalised text equals the corresponding paragraph's. Main's condition for landing it without the owner: nothing about what T-027 has to satisfy changes, and if a criterion's meaning had moved it would have gone to him. It did not.\n"
+    },
+    {
+      "id": "A-121",
+      "kind": "record",
+      "paths": [
+        "docs/protocol/implementation.md",
+        "loop/state/approvals.json"
+      ],
+      "commit": "the commit that carries this entry",
+      "date": "2026-12-09",
+      "approvedBy": "Main, in his message to the Reviewer at 05:33 EET",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 05:33 EET on 2026-12-09",
+      "note": "The first of the two machinery findings from T-027, recorded in docs/protocol/implementation.md section 7d because Main asked for both in the same shape as A-051 and A-060: a task's acceptance.md must parse at least one criterion at registration, and registration should refuse a task whose file cannot be counted. T-027 was written as six prose paragraphs, registered with 0 criteria, and nobody noticed until the code round refused the APPROVE. Recorded, not implemented - the registration check is still the next operator's work.\n"
+    },
+    {
+      "id": "A-122",
+      "kind": "record",
+      "paths": [
+        "docs/protocol/implementation.md",
+        "loop/state/approvals.json"
+      ],
+      "commit": "the commit that carries this entry",
+      "date": "2026-12-09",
+      "approvedBy": "Main, in his message to the Reviewer at 05:33 EET",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 05:33 EET on 2026-12-09",
+      "note": "The second machinery finding from T-027, same section 7d: the plan stage skips the acceptance check entirely (submit's atPlan branch never reads the file), which is why R-1 approved T-027's plan cleanly over a file with no criteria and the refusal only appeared at the code round. Either the plan stage validates the shape or the check moves earlier; the current split lets a plan approve a file the code round cannot. Recorded, not implemented.\n"
     }
   ]
 }

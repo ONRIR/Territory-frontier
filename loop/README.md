@@ -94,6 +94,27 @@ and the two roles' branches (`agent/architect`, `agent/reviewer`) are unchanged.
 (`const INTEGRATION = CFG.integrationBranch`), and no code path names `main`: the only literal occurrence is a comment.
 The loop's own turn-order tests build their own fixtures, so they are unaffected by the real value.
 
+## Two protocol gaps closed (2026-12-09)
+
+Both were found by the reviewer in T-027's plan round, and both will recur every round. They change nothing about how the
+loop decides things: one is a rule about where a finding is recorded, the other is a rule about what a refusal leaves
+behind. In the same shape as the owner's push rules above:
+
+1. **A minor finding is a note on an APPROVE, not an objection.** A blocking finding is an objection: it carries a
+   reason, evidence and a proposed fix, and it rejects the round. A minor finding is recorded as a note on the approved
+   round and carried into the build round **by name**, and the build round's completion report says what it did about it.
+   The loop already refuses the two wrong shapes - a REJECT with no blocking objection, and an APPROVE with an open
+   blocking objection - so a reviewer that has only a minor finding approves and notes it. Before this note the reviewer
+   had to invent a carried state to say that, which is what T-027's R-1 did with O-3.
+
+2. **A submit that refuses leaves nothing landed.** A submit stages and validates before it writes, and from the first
+   write it is a transaction: if it refuses after that, the local integration branch goes back to the commit the submit
+   found, and it says so - `rolled back: loop/main is back at <sha>; this submit had written <sha> before it refused`.
+   The refusals that write an escalation first keep what they wrote, because that record is the point of them. Only
+   local, unpushed commits are ever reset; nothing that reached origin is rewritten. The incident behind it is T-027's
+   plan round 0: that submit wrote its own plan onto `loop/main` and then refused, and the next submit met an add/add
+   conflict on files it had created itself.
+
 **Pushing.** This checkout has no credentials. A bundle is handed to the owner's push channel, which takes the current
 task branch and `loop/main`; `git push` from here still fails asking for a username, and rule 6 is why no token is placed
 in the project.

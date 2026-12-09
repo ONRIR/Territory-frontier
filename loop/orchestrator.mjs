@@ -858,6 +858,7 @@ function cmdRevise(role, opts) {
 function cmdSubmit(role, opts) {
   if (!CFG.roles[role]) die(`Unknown role "${role}".`);
   syncFromOrigin();
+  beginIntegrationTransaction();
 
   const board = loadBoard();
   const task = activeTask(board, role, typeof opts.task === 'string' ? opts.task : null);
@@ -1103,6 +1104,7 @@ function cmdSubmit(role, opts) {
           saveBoard(board);
           commitState(`loop(${task.id}): reviewer gate failed in round ${task.round}`);
           pushUp([INTEGRATION]);
+keepIntegrationWrites();
           die(`Refused: the gate fails on your machine (${gate.logRel}, ${gate.summary}). APPROVE is impossible while it does.\n\n${gate.out.split('\n').slice(-40).join('\n')}`);
         }
         gateNote = `PASS ${gate.summary} (${gate.logRel})`;
@@ -1163,6 +1165,7 @@ function cmdSubmit(role, opts) {
           saveBoard(board);
           commitState(`loop(${task.id}): escalated - the landing did not carry the candidate`);
           pushUp([INTEGRATION]);
+keepIntegrationWrites();
           die(`Refused: ${landingProblem}.\nThe task is ESCALATED; the candidate is intact on ${branch} and the operator must land it.`);
         }
         task.gate = { status: mainGate.ok ? 'PASS' : 'FAIL', at: nowIso(), log: mainGate.logRel, summary: mainGate.summary };
@@ -1174,6 +1177,7 @@ function cmdSubmit(role, opts) {
           saveBoard(board);
           commitState(`loop(${task.id}): escalated - gate failed on ${INTEGRATION}`);
           pushUp([INTEGRATION]);
+keepIntegrationWrites();
           die(`Gate failed on ${INTEGRATION} after merge (${mainGate.logRel}). Task ESCALATED; a human must look.`);
         }
         gateNote += ` | ${INTEGRATION}: PASS ${mainGate.summary}${mainGate.skipped ? ' (same tree as the reviewer gated, not run twice)' : ''}`;
@@ -1251,6 +1255,7 @@ function cmdSubmit(role, opts) {
   if (verdictNote) console.log(`verdict: ${verdictNote}`);
   const nr = roleOwner(task.state);
   console.log(nr ? `next turn: ${nr}  ->  node loop/orchestrator.mjs turn ${nr}` : `task ${task.id} is ${task.state}`);
+  endIntegrationTransaction();
 }
 
 /** Copy only the reviewer's shared artifacts onto main - never rejected code. */
@@ -1302,6 +1307,44 @@ function landReviewOnly(task, reviewerHead) {
   if (landed.length) git(['add', '--', ...landed], ROOT);
   if (landed.length) console.log(`landed on ${INTEGRATION}: ${landed.join(', ')}`);
   return landed;
+}
+
+/**
+ * A submit lands files on the integration branch before it finishes, so a refusal after that point used to leave them
+ * there. T-027's plan round 0 is the incident: its submit wrote the plan onto loop/main and then refused, and the next
+ * submit met an add/add conflict on files it had itself created.
+ *
+ * The submit is now a transaction. It begins when the submit starts, the refusals that deliberately record an
+ * escalation keep what they wrote, and every other refusal rolls the local integration branch back to the commit the
+ * submit found. Only local, unpushed commits are ever reset - nothing that reached origin is rewritten.
+ */
+let integrationTransaction = null;
+
+function beginIntegrationTransaction() {
+  integrationTransaction = { before: git(['rev-parse', 'HEAD'], ROOT).trim(), keep: false };
+}
+
+/** Called by the refusals that write an escalation first: what they wrote is the record and stays. */
+function keepIntegrationWrites() {
+  if (integrationTransaction) integrationTransaction.keep = true;
+}
+
+function endIntegrationTransaction() {
+  integrationTransaction = null;
+}
+
+function rollbackIntegrationTransaction() {
+  const open = integrationTransaction;
+  integrationTransaction = null;
+  if (!open || open.keep) return;
+  const now = git(['rev-parse', 'HEAD'], ROOT).trim();
+  if (now === open.before) return;
+  const r = git(['reset', '--hard', open.before], ROOT, { allowFail: true });
+  if (r.failed) {
+    console.error(`could not roll ${INTEGRATION} back to ${open.before.slice(0, 10)}: ${r.out}`);
+    return;
+  }
+  console.error(`rolled back: ${INTEGRATION} is back at ${open.before.slice(0, 10)}; this submit had written ${now.slice(0, 10)} before it refused.`);
 }
 
 function commitState(msg) {
@@ -1470,6 +1513,8 @@ try {
   roles: ${ROLE_NAMES.join(', ')}`);
   }
 } catch (err) {
+  // A submit that refuses leaves nothing landed (see beginIntegrationTransaction).
+  rollbackIntegrationTransaction();
   if (err instanceof Refusal) { console.error(`\n${err.message}\n`); process.exitCode = 2; }
   else throw err;
 }

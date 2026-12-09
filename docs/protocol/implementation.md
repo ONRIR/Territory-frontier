@@ -289,6 +289,35 @@ And the boundary: if closing the objection would need a change to `src/` or to a
 all. The task reopens, the change travels through a `submit`, and the gate judges it like any other change. The
 exception exists to stop a DONE task carrying bookkeeping debt, not to let a code change arrive without a round.
 
+## 7d. Two gates a task's acceptance file needs
+
+Both were found on T-027 on 2026-12-09, at the code round, by the Reviewer's submit. Neither is
+implemented: this section is the record, so the next operator does not have to rediscover either.
+
+**The file must parse at registration.** T-027's `acceptance.md` was written as six prose
+paragraphs, `**A1. ...**` through `**A6. ...**`, with no `- [ ]` line anywhere. `readAcceptance`
+counts boxes, so the task registered with 0 criteria, the board showed `acceptance T-027: 0/0`, and
+the code-round APPROVE was refused with "acceptance.md is missing or has no checkboxes" - a state
+neither role could leave, because `loop/lib/acceptance-guard.mjs` refuses any conversion of prose
+into criteria from both roles and only an `orchestrator:` commit inside the diff base can make it.
+Every other task's file already used the boxed shape (T-026 has 2 boxes, T-016 has 5, T-020c has
+14). The rule: registration refuses a task whose `acceptance.md` yields fewer than one criterion,
+and says how many it found, so the requester learns at the moment the task is written rather than a
+round later. The check belongs where `task.md` is first committed.
+
+**The plan stage must check the same thing.** `submit`'s plan branch (`atPlan`) skips the
+acceptance check entirely - it moves the task to `IMPLEMENTING` without reading the file - which is
+why T-027's plan was approved cleanly at R-1 and the refusal only appeared at the code round, on a
+file nobody had touched since registration. Either the plan stage validates the shape (at least one
+criterion, none ticked, since a plan stage verifies nothing) or the check moves to registration and
+the plan stage keeps only the tick rule. The current split is the worst of both: a plan can approve
+a file the code round cannot approve.
+
+T-027's own file was converted by an `orchestrator:` commit, `af02e516b6`, carrying approvals entry
+A-120: the `- [ ]` prefix on each criterion and a two-space indent on their continuation lines,
+with the wording proved identical by `parseCriteria` (6 criteria, each normalised text equal to its
+paragraph's) rather than by eye.
+
 ## 8. What a human still has to do
 
 - Approve money, data deletion and repository-level changes. The loop is designed to stop
