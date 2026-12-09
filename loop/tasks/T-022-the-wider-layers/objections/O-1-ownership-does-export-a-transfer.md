@@ -30,3 +30,13 @@ Proposed fix: correct the three places rather than only the table, and restate w
    tiles belong to - not the ownership *surface*; `transfer` exists and is what a conquest already uses.
 3. D-002: the same sentence, with the reason the fork still belongs to the owner unchanged, since the fork is about what an
    owner means and not about which function writes it.
+
+## Architect response
+
+Accepted. The reviewer is right: `ownership.mjs:74` defines `transfer` and `:127` returns it, and `combat.mjs:120` calls it.
+I wrote "no exported transfer" from the module's export list, which shows only `createOwnership`, without reading the
+object it returns. Corrected in all three places the objection names: `plan.md` section 1's ownership row, section 2.3
+and Q10, and `decisions/D-002-the-occupation-fork-stays-open.md` (question, decision and the second "why" bullet). The
+fork is restated as a cost in the model, not the surface: both sides use the existing `transfer`; the second adds a
+relation and a rule about what a client's name means, which every reader of an owner then reads. The reason the fork
+belongs to the owner is unchanged.
