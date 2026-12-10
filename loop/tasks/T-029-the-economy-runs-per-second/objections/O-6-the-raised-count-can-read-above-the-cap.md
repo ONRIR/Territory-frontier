@@ -5,7 +5,12 @@ Raised by: reviewer
 Round: 2
 Target: build
 Severity: minor
-Carried by: T-030-the-ai-learns-the-muster
+Carried by: T-031-the-expansion-front
+Re-pointed 2026-12-10 17:49 EET by the loop operator, on Main's instruction: the task it was carried by, T-030, was
+cancelled at 17:48 when the owner's review replaced the acquisition model the muster point belonged to (see
+`loop/tasks/T-030-the-ai-learns-the-muster/cancellation.md`). The count is reworked where the cap is, which is T-031's
+stage 2; the AI half of T-030 moves to the re-registered AI task when that lands, and if the count turns out to belong
+there instead, the carry moves again then.
 
 Reason: `noteRaised` in `src/core/muster.mjs` writes `raisedOn(state, playerId, tile) + 1` **after** `recruit` has put the
 new man on the tile, and `raisedOn` heals the stored count to the men standing there. So the man the write is about is
