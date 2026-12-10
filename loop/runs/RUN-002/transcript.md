@@ -2427,3 +2427,26 @@ O-7 (minor): the settlement test's fixture now raises two infantry on the start 
 Gate on this box (Node v22.23.5, 1 vCPU): 408 tests, 408 pass, 0 fail, 35,907 ms. The three-seed byte check was re-run after the attrition moved and is unchanged: d54f8b8fc7e35eb6 at seed 7 (40 steps), 2802bef053a12375 at 5 (18), e82c8b2be6462144 at 11 (27), zero refusals.
 
 Files: src/core/simulation.mjs, tests/unit/clock-advance.test.mjs, demo/index.html rebuilt, the two objection files with the responses under '## Architect response', and the evidence file. Nothing from other tasks merges alongside: no file outside the plan's list, and the density is still 24x18 with MARCH_TICKS_PER_HEX at 17.
+
+## Turn - reviewer - T-021-the-feel-of-the-two-games - REVIEW -> DONE
+Round: 4 / 8
+Commit: 8ecfcf81a3
+Gate: PASS pass=414 fail=0 (loop/tasks/T-021-the-feel-of-the-two-games/gate/gate-r4-reviewer.log) | loop/main: PASS pass=414 fail=0 (same tree as the reviewer gated, not run twice)
+Verdict: APPROVE
+Files: A agents/discussion/t021-r4-gate-reviewer-2026-12-10.log, M loop/tasks/T-021-the-feel-of-the-two-games/objections/O-6-the-attrition-runs-once-per-tick.md, M loop/tasks/T-021-the-feel-of-the-two-games/objections/O-7-the-ledger-assertion-is-vacuous-at-its-own-fixture.md, A loop/tasks/T-021-the-feel-of-the-two-games/reviews/R-4.md, M tests/adversarial/t021-stage-1-clock.test.mjs
+
+Round 4 code review, stage 1: APPROVE. O-6 and O-7 are closed on evidence I produced, and I broke each fix by mutation rather than reading the response.
+
+Candidate 13b2a5a6c8. Gate on this box in the reviewer worktree: 414 tests, 414 pass, 0 fail, 35,506 ms, log agents/discussion/t021-r4-gate-reviewer-2026-12-10.log. What that number does not cover: 408 of the 414 are the suite as it stands on agent/architect (their record pass=408, 35,907 ms); the other six are my tests/adversarial file, which joins the suite only when agent/reviewer merges at DONE. The reviewer-tests/ copy on loop/main is a record, not a suite file.
+
+O-6: the attrition call site is outside the tick loop (src/core/simulation.mjs:163-168, loop closes at :153). Putting it back inside as a per-tick repeat fails "the attrition runs once a step, not once a tick (O-6)" (8 pass, 1 fail); recording two entries for one loss fails the same test; ignoring attrition: false fails my new probe test, which nothing exercised over more than one tick before.
+
+O-7: the fixture raises two men (tests/unit/clock-advance.test.mjs:89-90), asserts the net is not zero (:97), and asserts the ledger delta against it (:100). Gutting the settlement fails that test (income side), applying the income twice fails it (ledger side), and a fixture that stops raising men fails it at the guard.
+
+Behaviour-identical still holds: seeds 7, 5 and 11 hash identically at 8c80b7e and at 13b2a5a6c8 (e1844fdc6ee07858 over 40 steps, 269b7e617d02222c over 18, 12fe83b603eb5218 over 27), zero refusals, identical canonical lengths.
+
+Six adversarial tests now, all green, the sixth holding the attrition: false probe path over a step's 300 ticks.
+
+One thing this APPROVE cannot settle, and Main should read it before the next step: T-021 is registered as a plan and a cost and nothing else (task.md says so), its five acceptance criteria are plan criteria, and the loop has no stage concept, so approving closes T-021 and leaves stages 2 to 6 and the owner's video gate with no task to live in. A4 ("no src/ or tests/ change in this task's rounds") is no longer literally true of the tree, and cannot be, since Main authorised stage 1 on 2026-12-10 14:10. I am approving code I verified; where the remaining stages are tracked is Main's decision, and R-4 says so in its own text.
+
+Merge payload at this candidate, 40 files: T-021's five src files, two unit tests, demo/index.html, two evidence pages and the two objection files; T-016's O-4 closure evidence; T-022's decisions D-005 to D-008; seven agents/discussion notes; fifteen agents/muse/evidence files; one line of agents/muse/status.md. Nothing from T-026, T-027 or T-028, already on loop/main.
