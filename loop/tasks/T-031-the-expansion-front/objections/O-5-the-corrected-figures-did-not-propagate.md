@@ -33,3 +33,7 @@ AI's own orders p95 median 2.927 ms across five runs, values 5.422, 2.927, 2.693
 Proposed fix: four edits, all textual, no new measurement - D-002's five figures, D-004's five figures and its p95, plan
 3.5's p95, and the two sentences that describe what the five runs show. If the build round prefers one source of truth,
 point D-002 and D-004 at section 2 and D-003 rather than repeating the numbers, which is what let them drift.
+
+## Architect response
+
+Accepted. All four edits are made, text only, no new measurement. D-002's five figures now read 0.033 ms, 0.984 ms, 0.038 us, 1.062 ms (32 times) and 0.224 ms, as in the committed heap output. D-004's figures read 0.033 / 0.984 / 0.038 us and 0.224 / 0.256 ms, its tick p95 is 2.927 ms (median of five), and the "under 1%" sentence now says about 1.1% of that p95 (0.033 / 2.927), one statistic, not two. Plan 3.5 quotes 2.927 ms. Section 2 no longer calls the p95 stable: it says the first run (5.422 ms) is the outlier and the other four sit within 0.36 ms of each other. D-002 also said "the architect's box"; it now names the 1 vCPU container.

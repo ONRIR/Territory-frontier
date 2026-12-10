@@ -36,7 +36,7 @@ EPYC 9655 vCPU, 2.09 GB. **This is a 1 vCPU container, not his phone and not his
 phone figure.
 
 **A tick costs little today, so the front can live inside it.** `front-probe-tick.mjs`, five runs of 300 single ticks at
-the current density (432 map tiles, seed 7). p95 is stable across the five and is quoted as its median; the worst tick
+the current density (432 map tiles, seed 7). p95 is quoted as its median across the five (the first run is the outlier, 5.422 ms, and the other four sit within 0.36 ms of each other); the worst tick
 moved between runs, so it is quoted as a range and never as one run's number:
 
 | run | p95, no commands | p95, the AI's own orders | worst, no commands | worst, the AI's own orders |
@@ -136,7 +136,7 @@ spent.
 
 **Inside the simulation tick**, in `advance`'s tick loop, after the tick's commands and beside the muster, for the reason
 T-029's O-6 established: a rule written per tick and run per step is green only while a step is one tick. The measurement
-in section 2 is why that is affordable: the front adds microseconds to a tick whose p95 is 4.6 ms with the AI's own
+in section 2 is why that is affordable: the front adds microseconds to a tick whose p95 is 2.927 ms (median of five runs) with the AI's own
 orders in it, and the drawing - 70 ms at 3,888 hexes on his server measurement - is the budget that is actually tight, in
 stage 3.
 
