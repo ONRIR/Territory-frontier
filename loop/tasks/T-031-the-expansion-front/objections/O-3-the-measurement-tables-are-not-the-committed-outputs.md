@@ -1,6 +1,6 @@
 # O-3 - The plan's two measurement tables are not the numbers in the outputs committed beside them
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan

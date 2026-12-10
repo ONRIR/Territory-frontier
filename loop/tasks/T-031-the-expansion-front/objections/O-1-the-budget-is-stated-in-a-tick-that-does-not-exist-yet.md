@@ -1,6 +1,6 @@
 # O-1 - The budget's timing is computed at the dials' tick, and the engine runs a 30-second tick
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan

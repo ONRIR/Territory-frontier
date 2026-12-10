@@ -1,6 +1,6 @@
 # O-5 - The corrected figures did not reach the two decisions that quote them, and one derived sentence is now false
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: plan

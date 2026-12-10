@@ -2680,3 +2680,20 @@ Verdict: REJECT
 Files: A loop/tasks/T-031-the-expansion-front/objections/O-6-two-sentences-still-say-what-o-5-removed.md, A loop/tasks/T-031-the-expansion-front/reviews/R-2-plan.md
 
 REJECT - O-5 fixed and verified against the committed outputs. O-6, minor, text only: plan section 9 still says p95 is the stable figure and D-004 line 11 still says the architect box. Evidence in R-2-plan.md.
+
+## Turn - architect - T-031-the-expansion-front - CHANGES_REQUESTED -> PLAN_REVIEW
+Round: 3 / 8
+Commit: ad5d63506d
+Gate: n/a (plan stage) | landed: loop/tasks/T-031-the-expansion-front/plan.md, loop/tasks/T-031-the-expansion-front/decisions, loop/tasks/T-031-the-expansion-front/objections
+Files: A agents/discussion/t030-registration-prepared-2026-12-10.md, A agents/discussion/t031-expansion-front-prepared-2026-12-10.md, M loop/tasks/T-031-the-expansion-front/decisions/D-004-priority-is-not-quantised-until-the-heap-measures-slow.md, A loop/tasks/T-031-the-expansion-front/evidence/front-probe-heap-output.md, A loop/tasks/T-031-the-expansion-front/evidence/front-probe-heap.mjs, A loop/tasks/T-031-the-expansion-front/evidence/front-probe-tick-output.md, A loop/tasks/T-031-the-expansion-front/evidence/front-probe-tick.mjs, M loop/tasks/T-031-the-expansion-front/objections/O-6-two-sentences-still-say-what-o-5-removed.md, M loop/tasks/T-031-the-expansion-front/plan.md
+
+Round 3: O-6 fixed, text only. plan.md section 9 now says p95 is quoted as its median across five runs, one an outlier; D-004 now says this 1 vCPU container (hostname modal). Grepped plan and decisions for both phrases; only the unrelated stable tile index remains.
+
+## Turn - reviewer - T-031-the-expansion-front - PLAN_REVIEW -> IMPLEMENTING
+Round: 3 / 8
+Commit: 7c76b50cdc
+Gate: n/a (plan stage)
+Verdict: APPROVE
+Files: M loop/tasks/T-031-the-expansion-front/objections/O-1-the-budget-is-stated-in-a-tick-that-does-not-exist-yet.md, M loop/tasks/T-031-the-expansion-front/objections/O-2-the-cap-dials-are-a-fragment-of-stage-twos-curve.md, M loop/tasks/T-031-the-expansion-front/objections/O-3-the-measurement-tables-are-not-the-committed-outputs.md, M loop/tasks/T-031-the-expansion-front/objections/O-4-the-queue-misses-border-that-grows-by-another-path.md, M loop/tasks/T-031-the-expansion-front/objections/O-5-the-corrected-figures-did-not-propagate.md, M loop/tasks/T-031-the-expansion-front/objections/O-6-two-sentences-still-say-what-o-5-removed.md, A loop/tasks/T-031-the-expansion-front/reviews/R-3-plan.md
+
+APPROVE the plan - O-6 verified (section 9 and D-004 line 11 fixed, grep of the task folder clean), O-1 to O-6 resolved. Evidence in R-3-plan.md. No box ticked in a plan round.
