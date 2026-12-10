@@ -1199,7 +1199,8 @@ answers all five in the document, with a table at the top mapping each condition
 1. **The muster and its capacity.** Chosen: the muster point is a distribution centre whose men spill outward to
    neighbouring owned tiles in a fixed order, not a cap on one tile. Capacity is three men a tile, which at the measured
    258 tiles is 774 men while the measured gold pays for about 394, so gold binds first and the capacity is a backstop,
-   not a throttle.
+   not a throttle. *(Superseded 2026-12-09: the owner set the capacity at one man per owned tile. At 1 the capacity binds
+   before gold does, so the last clause of this entry is the record of a withdrawn argument, not the rule.)*
 2. **The march's path.** A path of adjacent hexes over the mover's own ground, at most the unit's speed, one hop every
    `300 / speed` ticks, standing on the hex it has reached; enemy ground only as the final hop; an ownership change
    mid-march halts it where it stands and it fights nobody; terrain and supply do not change march speed in this stage;
