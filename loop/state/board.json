@@ -3716,15 +3716,15 @@
     },
     "T-031-the-expansion-front": {
       "id": "T-031-the-expansion-front",
-      "state": "CHANGES_REQUESTED",
+      "state": "REVIEW",
       "round": 6,
       "returnTo": "REVIEW",
-      "candidate": "9e42e96284e8d4e56d9154f68ba819fe93d1267e",
+      "candidate": "d8fa2b52c5d3fdfb41289ac8af42f6bea17c78ae",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-10T19:44:28.767Z",
-        "log": "loop/tasks/T-031-the-expansion-front/gate/gate-r5-architect.log",
-        "summary": "pass=479 fail=0"
+        "at": "2026-12-10T20:45:40.536Z",
+        "log": "loop/tasks/T-031-the-expansion-front/gate/gate-r6-architect.log",
+        "summary": "pass=480 fail=0"
       },
       "history": [
         {
