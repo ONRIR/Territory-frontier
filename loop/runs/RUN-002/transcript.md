@@ -2342,3 +2342,12 @@ O-3 accepted. Stage 1 no longer carries the density switch - it lands dials.mjs 
 O-4 accepted, and the arithmetic is right. The cap test is three owned tiles with all three men on one tile, not two: the ceiling is 3, the stack is 3, and the nation is exactly at its total, where the per-tile mode refuses the second and third man. Two tiles are a ceiling of 2, so the state the first version named cannot exist. Corrected in D-008 with the reason, in plan 2.3, and named in stage 2's row as the test that passes under 'area' and fails under 'per-tile'.
 
 The stage table, 2.5, 2.6, 5, 8, 10, 13, Q7 and D-011 all carry the new numbering. No src/ or tests/ file moves in this round.
+
+## Turn - reviewer - T-021-the-feel-of-the-two-games - PLAN_REVIEW -> CHANGES_REQUESTED
+Round: 3 / 8
+Commit: 47234bb90e
+Gate: last gate: PASS pass=377 fail=0
+Verdict: REJECT
+Files: A agents/discussion/measurement-audit-2026-12-10-design-documents-and-t021-plan.md, A agents/discussion/renderer-border-stroke-does-not-scale-2026-12-10.md, A agents/discussion/t021-r1-gate-reviewer-2026-12-10.log, M loop/handover/reviewer-2026-12-08.md, M loop/tasks/T-016-a4-checks-every-box/objections/O-4-the-docstrings-missing-close-mutation-reports-a-different-failure.md, M loop/tasks/T-021-the-feel-of-the-two-games/objections/O-3-stage-1-carries-the-density-and-says-the-suite-is-unchanged.md, M loop/tasks/T-021-the-feel-of-the-two-games/objections/O-4-the-test-that-proves-o-1-cannot-pass.md, A loop/tasks/T-021-the-feel-of-the-two-games/objections/O-5-three-sentences-still-let-the-density-land-in-stage-1.md, A loop/tasks/T-021-the-feel-of-the-two-games/reviews/R-2-plan.md
+
+REJECT, round 3. O-3 and O-4 verified and closed: stage 1 now lands dials.mjs with the density at 24x18 and its suite claim is true, the switch to 72x54 lands in stage 4 in one commit with the worker, the cadence and the per-order payment (D-012), and the three-tile test replaces the impossible two-tile one. The owner's video gate is at the end of stage 5 in all four places and no sentence places it at stage 4. New, O-5 (major): plan.md:104, :248-250 and :551-554 still say the density arrives at 72 and 54 in dials.mjs or is a one-line change he can ask for at any time with the tests moving with it - the ordering D-012 forbids, at a measured 61,385 ms for a 40-step match at 72x54 against 1,237 ms at 24x18. Three sentences, no new decision, exact wording in the objection file.
