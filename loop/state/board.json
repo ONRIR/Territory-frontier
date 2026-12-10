@@ -3716,11 +3716,16 @@
     },
     "T-031-the-expansion-front": {
       "id": "T-031-the-expansion-front",
-      "state": "IMPLEMENTING",
+      "state": "REVIEW",
       "round": 3,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "ad5d63506d0023336b9803c5d9b0c09b89ec5ec4",
-      "gate": null,
+      "candidate": "524e0e67800fdb38dcf713005d03806459ecfdf7",
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-10T19:22:28.731Z",
+        "log": "loop/tasks/T-031-the-expansion-front/gate/gate-r3-architect.log",
+        "summary": "pass=467 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-10T15:43:14.791Z",
