@@ -150,7 +150,7 @@ and this task's own documents and evidence.
 the muster's arithmetic, the density (24x18), `MARCH_TICKS_PER_HEX` (17), the AI's decisions, and the page's behaviour
 beyond carrying the new module.
 
-## 6. Files
+## Files
 
 Every path this plan would write, all inside the architect's write scope:
 
