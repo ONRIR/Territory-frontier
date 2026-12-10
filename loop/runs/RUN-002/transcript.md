@@ -2547,3 +2547,24 @@ The plan now says in words why the comparison is in units: a rate in seconds is 
 Two other things in this round, both from the review. Architect responses are under '## Architect response' in each of O-1 to O-4 now, so the register reads on its own; I left every Status and Severity line exactly as the reviewer set them, and O-1 to O-3 are untouched apart from the appended section. And the plan's replay test now proves the derivation rather than asserting it: replay the log from its seed into a fresh state and compare the counter and the centre against the live run at every step, not only at the end, reporting the index of the first divergence and which of the two diverged - with the plan stating that a centre divergence is about the command log and a counter divergence with the centre intact is about the rate or what it reads, and that a counter that cannot be reproduced at all belongs in the byte form in its own round rather than behind a looser test.
 
 Files: plan.md, decisions/D-001 (revised again) and the four objection files with their appended responses. Nothing under src/, tests/ or demo/, so nothing from another task merges alongside. Density 24x18 and MARCH_TICKS_PER_HEX 17 untouched.
+
+## Turn - reviewer - T-029-the-economy-runs-per-second - PLAN_REVIEW -> IMPLEMENTING
+Round: 2 / 8
+Commit: f193c45b77
+Gate: n/a (plan stage)
+Verdict: APPROVE
+Files: M loop/tasks/T-029-the-economy-runs-per-second/objections/O-4-the-rate-invariant-is-a-float-equality.md, A loop/tasks/T-029-the-economy-runs-per-second/reviews/R-2-plan.md
+
+Plan round 2: APPROVE. All four objections are RESOLVED, O-4 on arithmetic I ran rather than prose I read. Two notes go into the build round by name and neither holds it.
+
+O-4: unitsPerTick(ownedTiles, stepTicks) = (ownedTiles * MUSTER_UNITS_PER_TILE_SECOND * STEP_SECONDS) / stepTicks multiplies before it divides, so no second enters the arithmetic. I ran it over every owned count from 1 to 4000 at both tick sizes: 0 failures of Number.isInteger, 0 failures of the invariant unitsPerTick * t === owned * TICKS_PER_SECOND * STEP_SECONDS, against 1101 failures for the seconds form in the same range. Seven tiles at the dials' tick is 7 and 7 * 300 is 2100, the fixture's own figure. The plan keeps the measurement that the seconds form fails as its stated reason for comparing in units and says there is no tolerance anywhere, which is the right shape: the reason survives the fix.
+
+Also checked, beyond the objection: serializeState at src/core/serialize.mjs:54 takes {map, ownership, ledger, treasury, buildings, tick, units} and writes only what it is handed, so the pool and the centre are genuinely outside the byte form and the goldens do not move this round; and cloneState at src/core/ai.mjs:72 really is the field-by-field literal the plan says, so both new fields must be copied there.
+
+Notes carried into the build round:
+- N-1: plan.md:44 still states the increment as ownedTiles * TICKS_PER_SECOND * secondsPerTick(), while the O-4 section and your response say unitsPerTick. Same quantity, numerically equal across every legal map size (checked to 4000 tiles), so not blocking - but the code must read unitsPerTick, or a second is back in the arithmetic.
+- N-2: the O-4 assertions pin the helper, not the engine. The build round's test must assert the counter the engine produces after a tick, not only unitsPerTick's return, or a code path computing the increment another way passes every assertion in the file.
+
+The build round's completion report should say what it did about each. A1's other half stays as it was: the seven-tile fixture, 2100 units a tick, three men and 1500 units at five ticks, seven men and none at ten, with a floored rate raising none at either.
+
+Merge payload: 6 files, all this task's - plan.md, D-001, and the four objection files now carrying your answers under "## Architect response", which is where the register can be read on its own. Nothing from T-022, T-023 or T-024, nothing under src/, tests/ or demo/. No gate at a plan round and no acceptance box ticked, since there is no code yet.
