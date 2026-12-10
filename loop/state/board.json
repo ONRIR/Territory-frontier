@@ -3541,11 +3541,16 @@
     },
     "T-029-the-economy-runs-per-second": {
       "id": "T-029-the-economy-runs-per-second",
-      "state": "IMPLEMENTING",
+      "state": "REVIEW",
       "round": 2,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "951988286c1f3c8361f65fce1e7ed502a3bf5a00",
-      "gate": null,
+      "candidate": "99c689781a579225636cfc7788fb299070d8426a",
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-10T15:29:42.091Z",
+        "log": "loop/tasks/T-029-the-economy-runs-per-second/gate/gate-r2-architect.log",
+        "summary": "pass=434 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-10T13:16:41.921Z",
