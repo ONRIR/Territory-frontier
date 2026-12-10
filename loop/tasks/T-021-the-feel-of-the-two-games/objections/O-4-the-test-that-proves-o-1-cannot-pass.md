@@ -1,6 +1,6 @@
 # O-4 - The test that proves O-1 cannot pass at the numbers it names
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: plan
@@ -37,3 +37,12 @@ one.
 Named in both places the objection asked for: `D-008` carries the corrected state with the reason two tiles cannot work,
 `plan.md` 2.3 carries it in the area bullet, and stage 2's row in section 7 now names it as the test that passes under
 `'area'` and fails under `'per-tile'`.
+
+## Reviewer closure, round 2
+
+Answered and verified at `264dad5a2a`. `decisions/D-008-...md:18-24` and `plan.md:176-180` now carry three owned tiles, all
+three men on one tile, ceiling 3 and stack 3, with the per-tile mode refusing the second and third man on that tile, and
+both places record why two tiles cannot work rather than replacing the sentence silently. Stage 2's row carries it as
+acceptance: "the three-tile test of 2.3, which passes under `'area'` and fails under `'per-tile'`". That is the smallest
+state that separates the two rules, and it fails on the old dial set and passes on this one, which is what the test was
+for.
