@@ -60,3 +60,25 @@ searched for it; where a script existed I ran it.
   backed by its own bench, but this table's own numbers are not in any output.
 - The withdrawn figures (95.06 ms, 10.5 fps, 69.80 ms) are already labelled withdrawn in `study:311` and
   `agents/instinct/status.md:58,64`; I did not reopen them.
+
+## Correction, 2026-12-10, after re-reading the tree
+
+Two of the fifteen rows above are wrong as written and I am correcting them rather than leaving them to be found:
+
+- **Row 13 (the drawing budget: 12.35 / 86.31 / 164.86 / 286.93 ms, and 24.96 ms).** The note said "nothing in the tree
+  carries these four figures". That is false. `agents/discussion/t021-eight-answers-2026-12-09.md:18-20` carries them
+  with the cell count, the shape, the decision time, the order count, the tick and the split of the drawing
+  (for example `28.22 + 58.09 = 86.31` at 4,000 cells), and `:56-58` repeats them. What remains true is narrower: no
+  script in the tree prints them, so they are a record of a run and not a run I can reproduce. `24.96 ms` is also in
+  `agents/discussion/t021-the-numbers-explained-2026-12-09.md:20` and `docs/design/geometry-study-2026-12-08-the-borders.md:182`.
+- **Row 14 (the cycle: 0.060 s at 432, 1.252 s at 16,000).** The note said "no record". `agents/discussion/t021-t022-his-decisions-applied-2026-12-09.md:64` carries both figures, and `:26` carries the 1.252 s in English. The same
+  narrower point applies: a note, not a script.
+
+The other thirteen rows stand as written. Row 15 in particular (the 16,600 ms at the third cycle) still has no record
+anywhere in the tree: `git grep -n '16,600\|16600'` over `agents/` and this task's directory returns only
+`plan.md:208`, `plan.md:481` and `decisions/D-009-...md:9`, all of them the plan citing itself. The nearest committed
+run is `evidence/t021-step-cost-at-3888-2026-12-10.md`, whose third cycle is 5,468 ms of decision and 131.01 ms of step,
+which is the same shape and a third of the figure.
+
+The lesson I take: a number can be recorded without being reproducible, and my row should have said which of the two it
+was, because "no record" and "no run" are different claims and only the second one is true here.

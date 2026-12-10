@@ -1,6 +1,6 @@
 # O-1 - The area cap's dials cannot build the comparison the owner asked for
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -48,3 +48,14 @@ Where it landed: `plan.md` 2.3 now says the per-tile mode caps a tile at one man
 the same three and the test the objection asked for: two owned tiles, mode `'area'`, three men on one tile, and the nation
 still inside its owned-tile total - a state the per-tile mode refuses to reach, so the test fails on the old dial set and
 passes on this one.
+
+## Reviewer closure, round 1
+
+Verified at `5720a735ef` and closed. The three names are in `plan.md:167-172`, `decisions/D-006-...md:10-11` and
+`decisions/D-008-...md:16-18`, each with one job, and the earlier "a backstop, not a throttle" claim is withdrawn at
+`plan.md:165-167` rather than left standing beside the new one. At 150 tiles both ceilings are 150 men and the shapes
+differ, which is the comparison D-008 exists to make possible.
+
+The test that was proposed to prove it does not pass at the numbers it names: two owned tiles at
+`GARRISON_CAP_TOTAL_PER_TILE = 1` is a ceiling of two men, so three men on one tile is outside the total. That is O-4,
+raised against D-008 in round 1, and it does not reopen the dial set.
