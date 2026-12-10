@@ -1058,6 +1058,7 @@ function cmdSubmit(role, opts) {
     if (task.state === 'PLAN' || returningToPlan) {
       task.state = 'PLAN_REVIEW';
       task.candidate = head;
+      if (previousGate) task.history.push({ at: nowIso(), event: 'gate-cleared', role, round: task.round, state: task.state, dropped: previousGate });
       task.gate = null;
       gateNote = noGateThisRound;
       const landed = landPaths(head, [
@@ -1148,6 +1149,7 @@ function cmdSubmit(role, opts) {
       let candidateGateSummary = null;
       if (atPlan) {
         task.state = 'IMPLEMENTING';
+        if (previousGate) task.history.push({ at: nowIso(), event: 'gate-cleared', role, round: task.round, state: task.state, dropped: previousGate });
         task.gate = null;
         gateNote = noGateThisRound;
       } else {
