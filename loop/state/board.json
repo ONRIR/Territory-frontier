@@ -2048,14 +2048,14 @@
     "T-021-the-feel-of-the-two-games": {
       "id": "T-021-the-feel-of-the-two-games",
       "state": "REVIEW",
-      "round": 3,
-      "returnTo": "PLAN_REVIEW",
-      "candidate": "09e4cd4979a2e5a0e42cc34f83ed88c0c9a5b008",
+      "round": 4,
+      "returnTo": "REVIEW",
+      "candidate": "13b2a5a6c805f8fe9604eae4e9a2830dd874eb35",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-10T12:20:26.773Z",
-        "log": "loop/tasks/T-021-the-feel-of-the-two-games/gate/gate-r3-architect.log",
-        "summary": "pass=407 fail=0"
+        "at": "2026-12-10T12:51:34.775Z",
+        "log": "loop/tasks/T-021-the-feel-of-the-two-games/gate/gate-r4-architect.log",
+        "summary": "pass=408 fail=0"
       },
       "history": [
         {
@@ -2269,9 +2269,47 @@
           "round": 3,
           "state": "REVIEW",
           "branchHead": "09e4cd4979a2e5a0e42cc34f83ed88c0c9a5b008"
+        },
+        {
+          "at": "2026-12-10T12:39:21.537Z",
+          "event": "review-base",
+          "base": "9afa816b0794e2832ba93b3e471ee40c28efd61f",
+          "candidate": "09e4cd4979a2e5a0e42cc34f83ed88c0c9a5b008"
+        },
+        {
+          "at": "2026-12-10T12:39:21.540Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 3,
+          "branchHead": "9afa816b0794e2832ba93b3e471ee40c28efd61f"
+        },
+        {
+          "at": "2026-12-10T12:46:09.354Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 4,
+          "state": "CHANGES_REQUESTED",
+          "branchHead": "55329cfa96f64c7c8271c8c38e8bda1a7d4de3e9"
+        },
+        {
+          "at": "2026-12-10T12:49:40.600Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "CHANGES_REQUESTED",
+          "round": 4,
+          "branchHead": "866d426d726d9a99babd42701f27eabb220bb365"
+        },
+        {
+          "at": "2026-12-10T12:51:34.835Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 4,
+          "state": "REVIEW",
+          "branchHead": "13b2a5a6c805f8fe9604eae4e9a2830dd874eb35"
         }
       ],
-      "reviewBase": null
+      "reviewBase": "9afa816b0794e2832ba93b3e471ee40c28efd61f"
     },
     "T-022-the-wider-layers": {
       "id": "T-022-the-wider-layers",
