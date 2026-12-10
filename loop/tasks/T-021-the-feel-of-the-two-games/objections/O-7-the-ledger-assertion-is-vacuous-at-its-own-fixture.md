@@ -1,0 +1,23 @@
+# O-7 - The new clock test's ledger assertion is vacuous at its own fixture
+
+Status: OPEN
+Raised by: reviewer
+Round: 3
+Target: code (stage 1)
+Severity: minor
+
+Reason: `tests/unit/clock-advance.test.mjs:51` asserts that the ledger moves by the settlement's net. At that file's own
+fixture - `MATCH_SETUP` with `budget: 4000` (`:25`), one owned tile, no units and no buildings - the net is gold 0, so
+the assertion is `0 === 0`. It passes with the settlement gutted, which means the one test that states stage 1's
+settlement claim does not actually state it. Filed as an objection rather than a note because a note cannot refuse the
+next APPROVE, and this fixture would otherwise slide into stage 2 with the claim unheld.
+
+Evidence: I replaced `applyIncome` with `{ ok: true }` in `src/core/clock.mjs` and ran the file: 8 of 8 pass. The whole
+suite then fails 14 tests elsewhere (393 pass / 14 fail), so the rule is held by other files and by nothing in this one.
+Measured at the candidate: the balance is 3997 before the opening `end-step` and 3997 after, and
+`outcomes[0].income.gold` is 0 (`/tmp/inc.mjs`).
+
+Proposed fix: build the state the assertion needs - a unit and a building, as T-015's tests do, so the net is non-zero -
+assert the ledger delta against that net, and add one line that fails loudly if the fixture drifts back to degenerate
+(`assert.notEqual(outcomes[0].income.gold, 0)`), so a fixture that loses its income cannot quietly disarm the assertion
+again.
