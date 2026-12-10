@@ -2663,3 +2663,20 @@ Verdict: REJECT
 Files: A loop/tasks/T-031-the-expansion-front/objections/O-5-the-corrected-figures-did-not-propagate.md, A loop/tasks/T-031-the-expansion-front/reviews/R-1-plan.md
 
 REJECT - O-1 to O-4 closed and verified (budget per game-second with both rows, cap dials out, tables equal the committed outputs with the device measured, ownership.version hook with D-006). One objection holds it: O-5, the corrected figures did not propagate - D-002 and D-004 still quote the old heap run, 3.5 still says p95 4.6 ms, D-004 under 1 percent is 1.1 percent of the p95, and section 2 p95 is stable is not what the five values say. Four textual edits, no new measurement.
+
+## Turn - architect - T-031-the-expansion-front - CHANGES_REQUESTED -> PLAN_REVIEW
+Round: 2 / 8
+Commit: 327ad5d6ac
+Gate: n/a (plan stage) | landed: loop/tasks/T-031-the-expansion-front/plan.md, loop/tasks/T-031-the-expansion-front/decisions, loop/tasks/T-031-the-expansion-front/objections
+Files: A agents/discussion/t030-registration-prepared-2026-12-10.md, A agents/discussion/t031-expansion-front-prepared-2026-12-10.md, M loop/tasks/T-031-the-expansion-front/decisions/D-002-the-queue-is-a-binary-heap-over-typed-arrays.md, M loop/tasks/T-031-the-expansion-front/decisions/D-004-priority-is-not-quantised-until-the-heap-measures-slow.md, A loop/tasks/T-031-the-expansion-front/evidence/front-probe-heap-output.md, A loop/tasks/T-031-the-expansion-front/evidence/front-probe-heap.mjs, A loop/tasks/T-031-the-expansion-front/evidence/front-probe-tick-output.md, A loop/tasks/T-031-the-expansion-front/evidence/front-probe-tick.mjs, M loop/tasks/T-031-the-expansion-front/objections/O-5-the-corrected-figures-did-not-propagate.md, M loop/tasks/T-031-the-expansion-front/plan.md
+
+Round 2: O-5 fixed, text only, no new measurement. Plan 3.5 and D-004 quote the median p95 2.927 ms; section 2 no longer calls p95 stable (first run 5.422 is the outlier, other four within 0.36 ms); D-002 and D-004 heap figures now match the committed output (0.033/0.984/0.038, 1.062, 32 times, 0.224/0.256); D-004 says about 1.1% of the p95. Architect response added to O-5.
+
+## Turn - reviewer - T-031-the-expansion-front - PLAN_REVIEW -> CHANGES_REQUESTED
+Round: 3 / 8
+Commit: f6e8be0afc
+Gate: not run
+Verdict: REJECT
+Files: A loop/tasks/T-031-the-expansion-front/objections/O-6-two-sentences-still-say-what-o-5-removed.md, A loop/tasks/T-031-the-expansion-front/reviews/R-2-plan.md
+
+REJECT - O-5 fixed and verified against the committed outputs. O-6, minor, text only: plan section 9 still says p95 is the stable figure and D-004 line 11 still says the architect box. Evidence in R-2-plan.md.
