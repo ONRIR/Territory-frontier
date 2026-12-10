@@ -122,10 +122,21 @@ log now carries the tick each command was issued on.
 - **The spill.** The man is raised at the first tile with room in a breadth-first walk outward from the centre over the
   nation's own land, ordered by hex distance from the centre and then by tile key `q,r`, so the order is fixed and a
   replay reproduces it. A single muster point therefore never throttles growth.
-- **The capacity, and why it does not bite.** A tile holds at most `GARRISON_CAP_PER_TILE = 3` men of the raised kind.
-  Gold binds first at every measured point: the measured net income is 372.08 gold a step, about 12.4 a second, which
-  pays for about 12 men a second at 1 gold a man a second, against 0.5 men a second the tiles raise at 150 tiles. The
-  capacity is a backstop, not a throttle.
+- **The capacity: one man per tile, the owner's decision of 2026-12-09.** A tile holds at most
+  `GARRISON_CAP_PER_TILE = 1` man of the raised kind. He ruled this over the 3 this plan and
+  `docs/design/plan-2026-12-07-the-real-time-arc.md` both carried, and 1 is the number the build implements. The constant
+  lives in no engine file today: `src/core/army.mjs` has no per-tile stack cap at all, so this is a rule the build adds
+  rather than one it changes. What it costs, said plainly: the raised army's ceiling is one man per owned tile, so at 150
+  tiles the muster fills every tile in about five minutes at 0.5 men a second and then stops. The capacity, not gold, is
+  what binds first; the claim that the cap is "a backstop, not a throttle" was true of 3 and is not true of 1, and it is
+  withdrawn.
+  > **Superseded, kept for the record.** This bullet read, on 2026-12-07: "A tile holds at most
+  > `GARRISON_CAP_PER_TILE = 3` men of the raised kind. Gold binds first at every measured point: the measured net income
+  > is 372.08 gold a step, about 12.4 a second, which pays for about 12 men a second at 1 gold a man a second, against 0.5
+  > men a second the tiles raise at 150 tiles. The capacity is a backstop, not a throttle." That was true of 3 and is not
+  > true of 1: at 1 the ceiling is 150 men at 150 tiles, and the tiles raise 0.5 a second, so the ceiling is reached in
+  > about five minutes and gold is never the binding limit. The owner set the cap at 1 on 2026-12-09, so the argument is
+  > withdrawn; the arithmetic above it is his to revisit if he moves the cap.
 - **No banked burst.** If every owned tile is full, the pool stops at one man's worth instead of accumulating.
 - **What is raised:** `infantry`, the cheapest line unit. Everything else still comes from `recruit`.
 - **Files:** `src/core/army.mjs`, `src/core/economy.mjs`, `src/core/simulation.mjs`, `src/core/commands.mjs`,
