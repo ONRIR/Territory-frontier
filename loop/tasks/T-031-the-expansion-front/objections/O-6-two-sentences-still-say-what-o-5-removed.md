@@ -1,6 +1,6 @@
 # O-6 - Two places still carry the claims O-5 removed: section 9 calls p95 stable, D-004 names the architect's box
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 2
 Target: plan

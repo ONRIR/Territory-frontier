@@ -1,6 +1,6 @@
 # O-4 - The queue is filled incrementally from the front's own captures, and `expand` still grows the border
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
