@@ -1835,6 +1835,20 @@
       "approvedBy": "the owner, by his message of 2026-12-10 17:47 EET, relayed by Main",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 17:48 EET on 2026-12-10",
       "note": "Both changes are his words, not ours: A6's split of drawing time from the worst tick, and the slower-than-area force cap curve as a changeable setting calibrated against video - carried as A9 so no plan, diff or comment can present the linear baseline as the curve. They came after he read our exchange against the repository himself and corrected it. The correction is recorded in the task file as well: Main's earlier description of the 'area' mode as 'already in the code and tested, it needs a curve not new machinery' overstated it, because that mode's ceiling is one man per owned tile and therefore linear in area - it is the baseline the curve has to beat, not the curve. The reviewer confirmed the baseline in the code: garrisonLimits under 'area' gives perTile 3 and total ceil(ownedTiles x 1)."
+    },
+    {
+      "id": "A-130",
+      "kind": "protected-path change",
+      "paths": [
+        "loop/tasks/T-030-the-ai-learns-the-muster/cancellation.md",
+        "loop/state/board.json",
+        "loop/state/approvals.json"
+      ],
+      "commit": "the commit that carries this entry",
+      "date": "2026-12-10",
+      "approvedBy": "Main, at 17:48 EET on 2026-12-10, relaying the owner's direction change of 17:41",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 17:48 EET on 2026-12-10",
+      "note": "T-030 was registered at 17:31 from a measurement and cancelled by Main seventeen minutes later, before any plan existed, because the owner's review replaces the acquisition model the muster point belonged to. Recorded with its reasoning rather than as 'no longer needed': the A6 finding is real and is what made the prerequisite argument for the front, and the AI work returns after stage 1 shaped by the front."
     }
   ]
 }

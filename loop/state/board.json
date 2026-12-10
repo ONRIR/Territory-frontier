@@ -3696,7 +3696,7 @@
     },
     "T-030-the-ai-learns-the-muster": {
       "id": "T-030-the-ai-learns-the-muster",
-      "state": "PLAN",
+      "state": "CANCELLED",
       "round": 0,
       "returnTo": null,
       "candidate": null,
@@ -3705,6 +3705,12 @@
         {
           "at": "2026-12-10T15:32:17.638Z",
           "event": "task-registered"
+        },
+        {
+          "at": "2026-12-10T17:48:00+02:00",
+          "event": "task-cancelled",
+          "by": "Main",
+          "reason": "The owner's 17:41 direction change replaces how tiles are acquired: the AI's order becomes a target plus a force ratio, not a muster point. Half of T-030 would be built against a model that is about to change, and the other half cannot take its shape until the front exists. See loop/tasks/T-030-the-ai-learns-the-muster/cancellation.md."
         }
       ]
     },
