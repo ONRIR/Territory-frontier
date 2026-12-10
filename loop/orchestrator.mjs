@@ -1479,7 +1479,7 @@ function cmdGate(role) {
   // writes a timestamped log of its own and is not the log a submit looks for.
   if (!role) {
     const g = runGate(ROOT, task.id, `gate-manual-${nowIso().replace(/[:.]/g, '-')}`);
-    task.gate = { status: g.ok ? 'PASS' : 'FAIL', at: nowIso(), log: g.logRel, summary: g.summary };
+    task.gate = { status: g.ok ? 'PASS' : 'FAIL', at: nowIso(), log: g.logRel, summary: g.summary, round: task.round, role: 'manual' };
     saveBoard(board);
     commitState(`loop(${task.id}): manual gate ${g.ok ? 'PASS' : 'FAIL'}`);
     console.log(`${g.ok ? 'PASS' : 'FAIL'} ${g.summary} -> ${g.logRel}${g.reused ? ' (reused: the same tree already gated)' : ''}`);
@@ -1494,7 +1494,7 @@ function cmdGate(role) {
   const wt = path.join(ROOT, cfg.worktree);
   if (!fs.existsSync(wt)) die(`Worktree ${cfg.worktree} is missing. Run: node loop/orchestrator.mjs init`);
   const g = runGate(wt, task.id, `gate-r${task.round}-${who}`);
-  task.gate = { status: g.ok ? 'PASS' : 'FAIL', at: nowIso(), log: g.logRel, summary: g.summary };
+  task.gate = { status: g.ok ? 'PASS' : 'FAIL', at: nowIso(), log: g.logRel, summary: g.summary, round: task.round, role: who };
   saveBoard(board);
   commitState(`loop(${task.id}): manual gate ${g.ok ? 'PASS' : 'FAIL'} on ${cfg.branch}`);
   console.log(`${g.ok ? 'PASS' : 'FAIL'} ${g.summary} -> ${g.logRel}${g.reused ? ' (reused: the same tree already gated)' : ''}`);
