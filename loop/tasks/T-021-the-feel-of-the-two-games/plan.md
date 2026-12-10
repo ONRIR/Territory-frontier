@@ -101,7 +101,7 @@ not reopen it.
 
 | file | call site | change |
 | --- | --- | --- |
-| `src/core/dials.mjs` (new) | - | the dials in one place and nothing else: `MAP_WIDTH` and `MAP_HEIGHT` (72 and 54, his density of 3,888 hexes, D-010), `MARCH_TICKS_PER_HEX`, `TILE_SECONDS_PER_MAN`, `GARRISON_CAP_PER_TILE` with `GARRISON_CAP_STACK_PER_TILE`, `GARRISON_CAP_MODE` and `GARRISON_CAP_TOTAL_PER_TILE`, `AI_DECISION_SECONDS`, plus `TICKS_PER_SECOND` and `TICKS_PER_STEP` which each of them is measured in |
+| `src/core/dials.mjs` (new) | - | the dials in one place and nothing else: `MAP_WIDTH` and `MAP_HEIGHT` (declared here; 24 and 18 until stage 4, 72 and 54 after it, D-010, D-012), `MARCH_TICKS_PER_HEX`, `TILE_SECONDS_PER_MAN`, `GARRISON_CAP_PER_TILE` with `GARRISON_CAP_STACK_PER_TILE`, `GARRISON_CAP_MODE` and `GARRISON_CAP_TOTAL_PER_TILE`, `AI_DECISION_SECONDS`, plus `TICKS_PER_SECOND` and `TICKS_PER_STEP` which each of them is measured in |
 | `src/core/clock.mjs` (new) | - | the settlement window and march arrivals, read from `dials.mjs` |
 | `src/core/simulation.mjs` | `step()` at :112, the `end-step` branch at :82 | `advance({ state, commands, ticks })` becomes the primitive; `step()` becomes `advance` over one step so the harness and every existing scenario test keep working; the economy is reached from the clock |
 | `src/core/commands.mjs` | `validateCommand` :64 | commands carry `at`, the tick they were issued on; a command naming an earlier tick is refused |
@@ -245,11 +245,11 @@ the step at 3,888 cells puts half of it in `expansionCost` recomputed per claim 
 ### 2.6 The density he set, and the two conditions he attached
 
 **The density is a dial (D-010).** On 2026-12-10 the owner set the target at **72x54, 3,888 hexes**, and said the density
-must be a changeable constant rather than a buried number. So `MAP_WIDTH = 72` and `MAP_HEIGHT = 54` join `dials.mjs`,
-`src/core/match.mjs:19` reads them instead of its own literal (today `MATCH_SETUP` carries `width: 24, height: 18`, 432
-cells), and the guard test that fails if a dial is declared anywhere but `dials.mjs` covers both names. At 72 columns
-across the 393-pixel phone a cell is **5.5 pixels wide**, which is the drawing's problem and stage 6's, named here so it
-is not discovered there.
+must be a changeable constant rather than a buried number. `MAP_WIDTH` and `MAP_HEIGHT` are declared in `dials.mjs` in
+stage 1 at today's 24 and 18, `src/core/match.mjs:19` reads them instead of its own literal, and the switch to 72 and 54 is
+stage 4's (D-012). The guard test that fails if a dial is declared anywhere but `dials.mjs` covers both names. At 72
+columns across the 393-pixel phone a cell is **5.5 pixels wide**, which is the drawing's problem and stage 6's, named here
+so it is not discovered there.
 
 **Condition one: the step itself comes down, not only the AI.** Measured at 3,888 cells, two nations, on this box (Node
 v22.23.5, 1 vCPU, 2026-12-10) with `node agents/muse/evidence/t021-cost-table.mjs 432 3888 4000` and the split run in
@@ -548,9 +548,13 @@ already being built, because the simulation is deterministic, the RNG is seeded 
 4. **`step()` staying the entry point.** It is what makes the arc reversible, and it constrains the clock to remain a
    function of the state rather than of the wall.
 
-What is **not** on that list, deliberately: the march pace, the growth rate, the cap and the density. They are constants
-in `src/core/dials.mjs` precisely so that moving one is a one-line change he can ask for at any time, and the tests that
-read them are written to move with them rather than to pin them.
+What is **not** on that list, deliberately: the march pace, the growth rate and the cap. They are constants in
+`src/core/dials.mjs` precisely so that moving one is a one-line change he can ask for at any time, and the tests that read
+them are written to move with them rather than to pin them. The density is a dial in the same module and it is not on that
+list either, but it is not the same kind of change: moving it changes what the map costs - a 40-step match is 1,237 ms at
+24x18 and 61,385 ms at 3,888, and one decision at 3,888 is seconds - so it moves in the commit that pays for it (D-012),
+and the two match tests hold their own 24x18 setup so that a future density change does not re-baseline assertions about
+the AI and the ending.
 
 ## 12. Acceptance mapping
 
