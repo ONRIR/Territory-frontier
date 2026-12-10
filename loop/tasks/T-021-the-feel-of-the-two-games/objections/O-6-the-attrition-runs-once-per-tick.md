@@ -1,6 +1,6 @@
 # O-6 - The attrition runs once per tick, and the rule is once per step
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 3
 Target: code (stage 1)
@@ -48,3 +48,12 @@ rule, and the question here is the call site, not how the men arrived.
 Measured mutation, at this round's tree: moving the attrition block back inside the tick loop (and deleting the
 once-per-step block, so it is not doubled) makes that test fail - `not ok 3`, 8 pass 1 fail in the file - and the restored
 tree passes 9 of 9. The mutation is the one your evidence described, so the test is the trap for the next caller.
+
+## Reviewer closure (round 4)
+
+RESOLVED on the evidence of this round's tree, not on the response. The call site is outside the tick loop
+(`src/core/simulation.mjs:163-168`, after the loop that closes at `:161`), and I broke it two ways at 13b2a5a6c8:
+putting the block back inside the loop as a per-tick repeat fails `the attrition runs once a step, not once a tick (O-6)`
+(8 pass, 1 fail); recording two entries for one loss fails the same test. My own probe test
+(`tests/adversarial/t021-stage-1-clock.test.mjs`, "a probe pays no attrition") also holds the `attrition: false` path
+over a step's 300 ticks, which nothing else did.

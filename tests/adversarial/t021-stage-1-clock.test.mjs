@@ -18,6 +18,8 @@ import { fileURLToPath } from 'node:url';
 import { createState, advance, step } from '../../src/core/simulation.mjs';
 import { MATCH_SETUP } from '../../src/core/match.mjs';
 import { TICKS_PER_STEP } from '../../src/core/dials.mjs';
+import { tilesInOrder } from '../../src/core/map.mjs';
+import { key, neighborsOnGrid } from '../../src/core/hex.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const SRC = join(ROOT, 'src');
@@ -109,4 +111,32 @@ test('a settlement window is a window, not a tick: 299 ticks close none and the 
   assert.equal(almost.windowsClosed, 0, 'the window closed early');
   const last = advance({ state, commands: [], ticks: 1 });
   assert.equal(last.windowsClosed, 1, 'the window did not close on its own boundary');
+});
+
+test("a probe pays no attrition, whatever the tick count (T-018's escape hatch survives the step)", () => {
+  // `attrition: false` is the AI's own probe path (src/core/ai.mjs:159, :168). With the attrition's call site now
+  // outside the tick loop, a probe over a step's ticks must still cost nothing: a probe that attrited would drain the
+  // force the AI is reasoning about and make an order it had just proved legal illegal a probe later.
+  const state = createState({ ...MATCH_SETUP, budget: 4000 });
+  const start = state.ownership.ownedTiles('p1')[0];
+  const touching = new Set([key(start.q, start.r)]);
+  for (const n of neighborsOnGrid(start.q, start.r, state.map.width, state.map.height)) touching.add(key(n.q, n.r));
+  // The tile has to come AFTER the start tile in map order: home is the largest component and ties break to the lowest
+  // tile id, so an isolated tile earlier in the order would BE the home component and the unit would sit on home, where
+  // there is nothing to attrit. That is a trap for the next fixture, and the assertions below fail loudly if it happens.
+  const order = tilesInOrder(state.map);
+  const startAt = order.findIndex((tile) => key(tile.q, tile.r) === key(start.q, start.r));
+  const far = order.slice(startAt + 1).find((tile) => !touching.has(key(tile.q, tile.r)));
+  assert.ok(far, 'the map has a tile after the start tile that touches nothing the nation owns');
+  state.ownership.claim(far, 'p1', state.map);
+  state.units.push({ playerId: 'p1', q: far.q, r: far.r, type: 'infantry', count: 20, points: 0 });
+  const men = () => state.units.find((u) => u.q === far.q && u.r === far.r).count;
+
+  const probed = advance({ state, commands: [], ticks: TICKS_PER_STEP, attrition: false });
+  assert.equal(probed.attrition.length, 0, 'a probe is charged no attrition, whatever the tick count');
+  assert.equal(men(), 20, 'and the probe keeps every man it was reasoning about');
+
+  const real = advance({ state, commands: [], ticks: TICKS_PER_STEP, attrition: true });
+  assert.equal(real.attrition.length, 1, 'a real step over the same ticks charges the attrition once');
+  assert.equal(men(), 19, 'one man, not one a tick');
 });

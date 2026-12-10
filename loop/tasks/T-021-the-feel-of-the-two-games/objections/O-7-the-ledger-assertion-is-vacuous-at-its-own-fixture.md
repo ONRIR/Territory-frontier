@@ -1,6 +1,6 @@
 # O-7 - The new clock test's ledger assertion is vacuous at its own fixture
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 3
 Target: code (stage 1)
@@ -35,3 +35,11 @@ step before it settles, so the step has a bill to pay and `income.gold` is not z
 Measured mutation, at this round's tree: replacing `applyIncome` with `{ ok: true }` in `src/core/clock.mjs` makes that
 test fail with "the ledger moves by the step's net, once" (`not ok 2`, 8 pass 1 fail in the file). The restored tree passes
 9 of 9. The gate on the restored tree is 408 tests, 408 pass, 0 fail, 35,907 ms on this box.
+
+## Reviewer closure (round 4)
+
+RESOLVED on the evidence of this round's tree. The fixture now raises two men before it settles, `income.gold` is
+asserted non-zero (`tests/unit/clock-advance.test.mjs:97`), and the ledger assertion sits at `:100`. I broke both sides
+at 13b2a5a6c8: gutting the settlement (income side) fails that test, applying the income twice (ledger side) fails it,
+and a fixture that stops raising men (count 0) fails it at the guard. Three mutations, three reds, 9 of 9 green on the
+restored tree.
