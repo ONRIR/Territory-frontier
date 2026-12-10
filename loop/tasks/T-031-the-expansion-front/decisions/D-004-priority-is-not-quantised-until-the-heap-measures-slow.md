@@ -10,11 +10,11 @@ needed.
 
 Measured on the architect's box, 2026-12-10 (`evidence/front-probe-heap.mjs`, 20 rounds, median and worst):
 
-- 432 entries: 0.034 ms p50, 1.012 ms worst, 0.039 us per push-or-pop;
-- 3,888 entries: 0.223 ms p50, 0.266 ms worst, 0.029 us per push-or-pop.
+- 432 entries: 0.033 ms p50, 0.984 ms worst, 0.038 us per push-or-pop;
+- 3,888 entries: 0.224 ms p50, 0.256 ms worst, 0.029 us per push-or-pop.
 
-Against a tick's p95 of 4.615 ms with the AI's own orders in it (D-003), a whole map's queue work is under 1% of the
-tick's median. There is nothing to buy.
+Against a tick's p95 of 2.927 ms (median of five runs) with the AI's own orders in it (D-003), a whole map's queue work is about 1.1% of that
+p95 (0.033 / 2.927). There is nothing to buy.
 
 **What would change this decision:** a measurement showing the queue's share of a tick above 10% at the density in force,
 or a heap operation above 5 us. The probe is committed, so the check is a run rather than an argument, and the change, if
