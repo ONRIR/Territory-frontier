@@ -3670,6 +3670,20 @@
         }
       ],
       "reviewBase": null
+    },
+    "T-030-the-ai-learns-the-muster": {
+      "id": "T-030-the-ai-learns-the-muster",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-10T15:32:17.638Z",
+          "event": "task-registered"
+        }
+      ]
     }
   }
 }

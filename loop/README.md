@@ -41,6 +41,25 @@ at 08:45 in a worktree that predated T-018's landing and saw the task in REVIEW 
 and held a turn on a state that had already finished. Anywhere else you read the board, read
 `git show origin/main:loop/state/board.json`.
 
+## Credentials: the orchestrator pushes too (2026-12-10)
+
+`submit` pushes what it landed (`pushUp`), and it shells out to `git` with the environment it inherited. A turn run
+without `GIT_ASKPASS` therefore advances the board locally, prints `WARNING: could not push to origin`, and leaves origin
+behind - the stale-checkout problem the section above describes, caused by the turn itself.
+
+It is fixable without a code change: export the askpass into the orchestrator's environment.
+
+```bash
+GIT_ASKPASS=/path/to/askpass.sh GIT_TERMINAL_PROMPT=0 node loop/orchestrator.mjs submit architect --task <id> --message "..."
+```
+
+Standing step until that is the habit: a submit whose output carries `could not push to origin` is not finished. Push
+`loop/main` and the role's branch by hand with the same askpass, and check `git rev-parse origin/loop/main` against local
+before the turn is reported.
+
+Incident: T-029's build round, 2026-12-10 17:28 - the board advanced to REVIEW at `b40f701` and neither branch reached
+origin; both were pushed by hand a minute later, and origin then matched local.
+
 ## What the orchestrator refuses, and why it matters
 
 | Refusal | Rule it enforces |
