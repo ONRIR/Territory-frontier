@@ -116,3 +116,23 @@ test('A2 (D-006): a tile bought by gold joins the queue on the tick the ownershi
   const joined = ['2,1', '1,2', '0,2', '1,0'].filter((k) => after.includes(k) || state.ownership.ownerOf(list[tileIndexOf(map).at.get(k)]) !== null);
   assert.equal(joined.length, 4, `the bought tile's neighbours are queued or taken, got ${after.join(' ')}`);
 });
+
+test('A2 (R-3): a queued hex someone else took leaves the queue without being claimed again, counted, or charged', () => {
+  const map = board();
+  const state = stateWith(map, [{ q: 4, r: 4 }]);
+  assert.equal(setAttack({ state, playerId: P1, target: { q: 5, r: 4 }, ratio: 100 }).ok, true);
+  frontTick({ state, playerId: P1, stepTicks: 15 });
+  const front = state.front[P1];
+  const { list } = tileIndexOf(map);
+  const head = list[front.heap.peek()];
+  // The gold road takes the hex at the head of the queue.
+  state.ownership.claim(head, P1, map);
+  const captured = front.captured;
+  const owned = state.ownership.countFor(P1);
+  // Fifteen hexes of budget walk well past the head, so the head is certainly considered this tick.
+  const ran = frontTick({ state, playerId: P1, stepTicks: 1 });
+  assert.equal(ran.taken.some((tile) => tile.q === head.q && tile.r === head.r), false, 'the hex is not reported as taken by the front');
+  assert.equal(front.captured - captured, ran.taken.length, 'and it is not counted as a capture');
+  assert.equal(state.ownership.countFor(P1) - owned, ran.taken.length, 'every hex the front reports is a hex it added');
+  assert.equal(ran.taken.length, 15, 'its whole budget went on hexes it really took, none on the one already owned');
+});

@@ -168,7 +168,8 @@ export function setAttack({ state, playerId, target, ratio }) {
   front.stalled = null;
   front.spent = 0;
   front.committed = Math.ceil((armyOf(state.units, playerId) * ratio) / 100);
-  front.credit = 0;
+  // The credit is carried across a re-order, not zeroed (R-3 note): at the dials' 0.1 s tick an order re-sent every tick would
+  // otherwise keep the credit at 0.05 and never take a hex. An idle front's credit is already 0, so no burst is bought.
   front.seen = -1; // the next tick walks the border once, so the order is applied to the border as it stands
   return { ok: true, target: front.target, ratio, committed: front.committed };
 }
@@ -248,6 +249,14 @@ export function frontTick({ state, playerId, stepTicks = STEP_TICKS_NOW }) {
   if (!front || front.target === null) return { taken, idle: true };
   const { map, ownership } = state;
   const { list } = tileIndexOf(map);
+  // O-7: an order is over when its target is ours, whichever road made it so. The capture branch below ends it for the front's
+  // own capture; this ends it when the gold path (`expand`) claimed the target first, so the front does not run on across the map.
+  if (ownership.ownerOf(front.target) !== null) {
+    front.target = null;
+    front.credit = 0;
+    front.seen = ownership.version();
+    return { taken, idle: false };
+  }
   // D-006: the border also grows by gold (`expand`), and the queue learns of it from the ownership's own version, once.
   if (front.seen !== ownership.version()) walkBorder(state, front, playerId);
   front.credit += budgetPerTick(stepTicks);

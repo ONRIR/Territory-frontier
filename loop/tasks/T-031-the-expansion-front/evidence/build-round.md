@@ -29,8 +29,9 @@ not his phone and not his server, and no figure here is a drawing figure.
   line the ruling set, by a small margin (9.1% to 9.6%). Its worst walks ranged up to 5.273 ms across runs. At 200 owned tiles
   the p95 is 0.176 / 0.1469 ms, and at 50 it is 0.0378 / 0.025 ms. The hook stays; the fallback of turning `expand` off is not
   taken.
-- `front-mutations.py`: four rules removed or inverted, each caught by the front tests (heap order 2 failures, budget ignored 6,
-  loss zeroed 5, neighbours not joined 3).
+- `front-mutations.py`: nine rules removed or inverted, each caught by the front tests. Round 3's three survivors (EPSILON in the
+  budget compare, the credit reset when the queue empties, skipping a queued hex already owned) are now pinned, with the O-7
+  check and the credit carried across a re-order. Output: `front-mutations-output.md`.
 
 ## What is not claimed
 - `FRONT_HEXES_PER_GAME_SECOND = 0.5` is a hypothesis with no video behind it. Stage 2 calibrates it.
@@ -45,3 +46,8 @@ not his phone and not his server, and no figure here is a drawing figure.
 ## Licence
 No file in the diff reads like a translation of OpenFront's source. `src/core/front.mjs` was written from the plan and section 9
 of his review; the heap is a textbook binary heap and the hash is a generic integer mix.
+
+## Round 4 (O-7)
+- `frontTick` ends an order whose target is ours by any road, so a target bought with gold no longer lets the front run on.
+- `setAttack` no longer zeroes the credit, so an order re-sent every tick at the dials' 0.1 s tick does not starve the front. An idle front's credit is already 0, so no burst is bought. This was the reviewer's note and it was two lines and testable.
+- New tests are added to `tests/unit/front-budget.test.mjs`, `tests/unit/front-heap.test.mjs` and `tests/unit/front-stage-one.test.mjs`. The reviewer's `R3-1` passes (11 of 11 with its file added).

@@ -86,3 +86,46 @@ test('A3: with no target the front is idle and the budget is not banked', () => 
   const first = frontTick({ state, playerId: P1, stepTicks: 10 });
   assert.equal(first.taken.length, 1);
 });
+
+test('A3 (R-3): the budget compare tolerates float drift - ten ticks of 0.3 take exactly three plain hexes, not two', () => {
+  const state = nation('plains');
+  state.front[P1].target = { q: 14, r: 14 };
+  // stepTicks 50 is 0.6 s a tick, so 0.3 hexes a tick; ten of them are three hexes, and the float sum is 2.9999999999999996.
+  assert.ok([...Array(10)].reduce((sum) => sum + budgetPerTick(50), 0) < 3, 'the fixture is a sum that falls a hair short of three');
+  let taken = 0;
+  for (let tick = 0; tick < 10; tick += 1) {
+    state.tick = tick;
+    taken += frontTick({ state, playerId: P1, stepTicks: 50 }).taken.length;
+  }
+  assert.equal(taken, 3, 'three game-seconds at 0.5 hexes a second is three hexes, and a sum a hair under three must not cost one');
+});
+
+test('A3 (R-3): the credit is zero once the queue empties or the order ends, so a spare budget is not banked for the next order', () => {
+  const state = nation('plains');
+  // Leave one unowned land tile: the front takes it with fourteen of its fifteen budget units to spare.
+  const { map, ownership } = state;
+  const last = { q: 14, r: 14 };
+  for (const tile of map.tiles.values()) if (!(tile.q === last.q && tile.r === last.r)) ownership.claim(tile, P1, map);
+  assert.equal(setAttack({ state, playerId: P1, target: last, ratio: 100 }).ok, true);
+  const ran = frontTick({ state, playerId: P1, stepTicks: 1 });
+  assert.equal(ran.taken.length, 1);
+  assert.equal(state.front[P1].heap.size(), 0);
+  assert.equal(state.front[P1].credit, 0, 'fourteen units were left over and none is kept');
+});
+
+test('A3 (R-3 note): re-sending the order every tick at the dials\' tick does not starve the front, because the credit carries', () => {
+  const state = nation('plains');
+  let taken = 0;
+  let resent = 0;
+  for (let tick = 0; tick < 40; tick += 1) {
+    state.tick = tick;
+    // The order is re-sent every tick at an unowned hex on the border, far from the start where there is one.
+    const border = [...state.map.tiles.values()].filter((t) => state.ownership.ownerOf(t) === null
+      && [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]].some(([dq, dr]) => state.ownership.ownerOf({ q: t.q + dq, r: t.r + dr }) === P1));
+    const far = border.sort((a, b) => (Math.abs(b.q - 7) + Math.abs(b.r - 7)) - (Math.abs(a.q - 7) + Math.abs(a.r - 7)))[0];
+    if (setAttack({ state, playerId: P1, target: far, ratio: 100 }).ok) resent += 1;
+    taken += frontTick({ state, playerId: P1, stepTicks: 300 }).taken.length;
+  }
+  assert.equal(resent, 40, 'the order was accepted every tick');
+  assert.ok(taken >= 1, `forty ticks of 0.05 are two hexes of budget; a re-sent order that zeroed it took ${taken}`);
+});

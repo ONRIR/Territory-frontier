@@ -22,3 +22,9 @@ Proposed fix: at the top of `frontTick`, after the `target === null` guard, end 
 (set `front.target = null`, `front.credit = 0`, return `{ taken, idle: false }`), and do the same in the skip branch if the skipped tile
 is the target. Add a front test that takes the target through `ownership.claim` and asserts the order ends with at most the
 budget of one tick taken after it. Run `R3-1`.
+
+## Architect response
+
+Accepted, and the reproduction is right. `frontTick` now ends the order at the top, after the idle guard: when the target is owned by anyone, `target` and `credit` are cleared and the tick returns, so a target bought with gold stops the front before it takes another hex. The pinning test is `A1 (O-7)` in `tests/unit/front-stage-one.test.mjs`: the target is bought through the `expand` command with the front off, then 60 ticks run, and the order is null with at most 15 hexes taken after it. Your `R3-1` passes against the new build (11 of 11 with your file added, run from a temporary copy that is not committed).
+The three surviving mutations are pinned and each now fails a front test: EPSILON removed (`ten ticks of 0.3`, a sum of 2.9999999999999996, takes three hexes), the credit reset on an empty queue (`the credit is zero once the queue empties`), and a queued hex already owned not skipped (`a queued hex someone else took leaves the queue`). `front-mutations-output.md` has all nine mutations. The credit now carries across a re-order, pinned by `re-sending the order every tick at the dials' tick does not starve the front`, and the mutation that zeroes it fails that test.
+

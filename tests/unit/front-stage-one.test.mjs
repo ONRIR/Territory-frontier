@@ -58,3 +58,18 @@ test('A9: the module states the area mode as a baseline and never as the curve',
   assert.match(FRONT, /linear `'area'` cap mode is the baseline a slower curve has to beat/);
   assert.ok(!/answers? (his )?item 4|area\^0\.6/.test(FRONT), 'the module does not claim the curve');
 });
+
+test('A1 (O-7): an order whose target is taken by the gold path ends, and the front does not run on across the map', () => {
+  const state = createState({ width: 24, height: 18, seed: 7, players: ['p1'], budget: 5000 });
+  const home = state.ownership.ownedTiles('p1')[0];
+  const near = neighbors(home.q, home.r).find((n) => state.map.tiles.get(key(n.q, n.r))?.terrain !== 'water' && state.map.tiles.has(key(n.q, n.r)));
+  assert.equal(step({ state, commands: [{ type: 'attack', playerId: 'p1', target: near, ratio: 100 }], front: false }).outcomes[0].ok, true);
+  assert.deepEqual(state.front.p1.target, near, 'the order stands while the front is off');
+  // The target is bought the way `expand` buys it, before the front has taken a single hex.
+  const bought = step({ state, commands: [{ type: 'expand', playerId: 'p1', tile: near }], front: false });
+  assert.equal(bought.outcomes[0].ok, true, JSON.stringify(bought.outcomes[0]));
+  const before = state.ownership.countFor('p1');
+  for (let tick = 0; tick < 60; tick += 1) step({ state, commands: [] });
+  assert.equal(state.front.p1.target, null, 'the order is over once its target is ours');
+  assert.ok(state.ownership.countFor('p1') - before <= 15, `at most one tick's budget after the target was ours, got ${state.ownership.countFor('p1') - before}`);
+});
