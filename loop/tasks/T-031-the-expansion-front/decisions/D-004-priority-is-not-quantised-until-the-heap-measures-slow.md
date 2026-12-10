@@ -8,7 +8,7 @@ forbids the mirror image: no optimisation enters the code because something migh
 classic version of that change - it trades exactness for speed - and it is only honest if the measurement says the speed is
 needed.
 
-Measured on the architect's box, 2026-12-10 (`evidence/front-probe-heap.mjs`, 20 rounds, median and worst):
+Measured on this 1 vCPU container (hostname modal), 2026-12-10 (`evidence/front-probe-heap.mjs`, 20 rounds, median and worst):
 
 - 432 entries: 0.033 ms p50, 0.984 ms worst, 0.038 us per push-or-pop;
 - 3,888 entries: 0.224 ms p50, 0.256 ms worst, 0.029 us per push-or-pop.

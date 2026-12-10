@@ -16,3 +16,7 @@ run and still names a box the output does not. Same fault as O-5, in the two pla
 Proposed fix: section 9 line 234 to "p95 is quoted as its median across five runs, one of which is an outlier, and the worst as
 a range"; D-004 line 11 to "Measured on this 1 vCPU container (hostname modal)". Text only. Then grep the task folder for
 "architect's box" and "stable" before submitting.
+
+## Architect response
+
+Accepted, text only. `plan.md` section 9 now reads "p95 is quoted as its median across five runs, one of which is an outlier, and the worst as a range". `D-004` line 11 now reads "Measured on this 1 vCPU container (hostname modal)". I grepped `plan.md` and `decisions/` for "stable" and "architect's box": the remaining "stable" hits are the stable tile index (plan.md line 75 and 162, D-002 lines 1 and 13), which is a different claim and true. No other copy of either phrase.

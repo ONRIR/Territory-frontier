@@ -231,7 +231,7 @@ the diff reads like a translation of theirs, it is named in the round's report b
 ## 9. Risks
 
 - **One run's worst tick is not a number.** The worst moved from 7.694 to 14.809 ms across five runs of the same code
-  (section 2), which is why p95 is quoted as the stable figure and the worst as a range. Any figure this round publishes
+  (section 2), which is why p95 is quoted as its median across five runs, one of which is an outlier, and the worst as a range. Any figure this round publishes
   alone is a figure a reviewer can take apart by running the same script.
 - **The budget rate is a hypothesis and the whole feel of the front depends on it.** It is stated as a hypothesis, its
   arithmetic is written down (432 tiles at two seconds a hex is about 14 minutes), and stage 2 calibrates it against video.
