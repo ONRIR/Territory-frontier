@@ -156,3 +156,15 @@ test('R3-11: a queued hex taken by another road leaves the queue without being r
 
 import { tilesInOrder } from '../../src/core/map.mjs';
 function tileFromIndex(state, i) { return tilesInOrder(state.map)[i]; }
+
+test('R4-1: an order ended by the gold path leaves no credit to carry into the next order', () => {
+  const { state, home, land } = fresh();
+  const t = neighbors(home.q, home.r).find(land);
+  assert.equal(setAttack({ state, playerId: 'p1', target: t, ratio: 100 }).ok, true);
+  for (let i = 0; i < 10; i += 1) frontTick({ state, playerId: 'p1', stepTicks: 300 }); // 0.5 of a hex in the credit
+  assert.ok(state.front.p1.credit > 0.4);
+  state.ownership.claim(t, 'p1', state.map); // the gold path takes the target
+  frontTick({ state, playerId: 'p1', stepTicks: 300 });
+  assert.equal(state.front.p1.target, null);
+  assert.equal(state.front.p1.credit, 0, 'the half hex is not banked for the next order');
+});
