@@ -3541,17 +3541,50 @@
     },
     "T-029-the-economy-runs-per-second": {
       "id": "T-029-the-economy-runs-per-second",
-      "state": "PLAN",
-      "round": 0,
-      "returnTo": null,
-      "candidate": null,
+      "state": "CHANGES_REQUESTED",
+      "round": 1,
+      "returnTo": "PLAN_REVIEW",
+      "candidate": "1adf8f64c6a8c432df9c2c2431d0968026e9a9ec",
       "gate": null,
       "history": [
         {
           "at": "2026-12-10T13:16:41.921Z",
           "event": "task-registered"
+        },
+        {
+          "at": "2026-12-10T13:18:08.819Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "PLAN",
+          "round": 0,
+          "branchHead": "f6c62454b06e16b61891135af2c81e09900a6fc8"
+        },
+        {
+          "at": "2026-12-10T13:20:07.415Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 0,
+          "state": "PLAN_REVIEW",
+          "branchHead": "1adf8f64c6a8c432df9c2c2431d0968026e9a9ec"
+        },
+        {
+          "at": "2026-12-10T14:35:13.884Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 0,
+          "branchHead": "0bcfc87f69033d3d857e87132f321e6dc171bf6a"
+        },
+        {
+          "at": "2026-12-10T14:37:39.442Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 1,
+          "state": "CHANGES_REQUESTED",
+          "branchHead": "455c39f656614a80dcffbd523e3619b39a957faf"
         }
-      ]
+      ],
+      "reviewBase": null
     }
   }
 }
