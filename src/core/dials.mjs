@@ -3,8 +3,8 @@
  *
  * The numbers the owner asked to be able to change, in one module and nowhere else: the map's
  * density, the march pace, the growth rate, the cap, the decision cadence, and the clock each of
- * them is measured in. Constants only - no function, no state, no import - because almost every
- * module depends on this one, and the moment it reads a state it becomes a cycle in the import
+ * them is measured in. Constants only - no function, no state, no dependencies - because almost every
+ * module depends on this one, and the moment it reads a state it becomes a cycle in the module
  * graph (D-006).
  *
  * A test holds the rule rather than the numbers: it reads every file under `src/` and fails if any

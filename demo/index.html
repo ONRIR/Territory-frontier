@@ -17,6 +17,57 @@
 <body>
 <div id="map"></div>
 <script type="module">
+/* ---- src/core/dials.mjs ---- */
+/**
+ * The dials (T-021, D-006, D-010, D-012).
+ *
+ * The numbers the owner asked to be able to change, in one module and nowhere else: the map's
+ * density, the march pace, the growth rate, the cap, the decision cadence, and the clock each of
+ * them is measured in. Constants only - no function, no state, no dependencies - because almost every
+ * module depends on this one, and the moment it reads a state it becomes a cycle in the module
+ * graph (D-006).
+ *
+ * A test holds the rule rather than the numbers: it reads every file under `src/` and fails if any
+ * of these eleven names is declared anywhere but here, and it checks the arithmetic the owner's
+ * points imply so that a dial moved without its consequence being thought about is a red gate.
+ */
+
+/**
+ * His density, as a changeable constant and not a buried number (D-010). 24 and 18 until stage 4
+ * moves both to 72 and 54 in the commit that pays for them - the worker, the cadence and the
+ * step's per-order payment (D-012) - so that the suite's cost does not follow the game's density.
+ */
+const MAP_WIDTH = 24;
+const MAP_HEIGHT = 18;
+
+/** The clock every dial below is measured in: ten 100 ms ticks a second, 300 to a 30-second step. */
+const TICKS_PER_SECOND = 10;
+const TICKS_PER_STEP = 300;
+
+/** One hop of a march every 17 ticks: a 72-wide map is crossed in about two minutes (D-007). */
+const MARCH_TICKS_PER_HEX = 17;
+
+/** Tile-seconds one man costs to raise: at the measured 150 tiles, half a man a second (2.3). */
+const TILE_SECONDS_PER_MAN = 300;
+
+/**
+ * His cap of 2026-12-09: one raised man per tile. The area alternative is three names beside it, so
+ * the two can be played side by side instead of argued about (D-008): `GARRISON_CAP_TOTAL_PER_TILE`
+ * is the area mode's ceiling per owned tile, `GARRISON_CAP_STACK_PER_TILE` the stack it allows, and
+ * `GARRISON_CAP_MODE` chooses between them.
+ */
+const GARRISON_CAP_PER_TILE = 1;
+const GARRISON_CAP_STACK_PER_TILE = 3;
+const GARRISON_CAP_MODE = 'per-tile';
+const GARRISON_CAP_TOTAL_PER_TILE = 1;
+
+/**
+ * How often one nation's decision runs, in seconds (D-009). The cadence in force until he sets it is
+ * the 30-second cycle the economy already settles on; the floor is the measured worst decision, 3.4
+ * to 5.5 seconds once the AI's own orders have grown the nation.
+ */
+const AI_DECISION_SECONDS = 30;
+
 /* ---- src/core/hex.mjs ---- */
 /**
  * Axial hex coordinates (D-001).
@@ -1340,6 +1391,322 @@ function stepEconomy({ map, ownership, ledger, treasury, buildings, units, playe
   return { ok: true, idle: false, upkeep: net.upkeep, yield: net.yield, income: net.income };
 }
 
+/* ---- src/core/clock.mjs ---- */
+/**
+ * The clock (T-021, D-003, D-012).
+ *
+ * Time enters the engine here and nowhere else. The tick counter is the only clock - nothing in this
+ * module reads a wall clock, so a replay is still `(seed, log)` (D-003) - and every duration is read
+ * from `dials.mjs` rather than written into whichever module happens to need it.
+ *
+ * Today one step is one tick (T-011 A1: a step advances the tick by exactly one), so `step()` is
+ * `advance` over a single tick and the tick counter is the step counter. `TICKS_PER_STEP` names the
+ * window a step is measured in once the tick becomes the 100 ms tick the dials describe; the
+ * settlement below is already written against that window rather than against the step counter, so
+ * the split moves one call site instead of moving the economy's reach.
+ *
+ * The march's arrival arithmetic joins this module with the march itself (stage 5).
+ */
+
+
+
+
+/** One tick, and one step, in seconds. */
+const TICK_SECONDS = 1 / TICKS_PER_SECOND;
+const STEP_SECONDS = TICKS_PER_STEP / TICKS_PER_SECOND;
+
+/**
+ * How many ticks one step is today (T-011 A1: a step advances the tick by exactly one). It is a constant rather than a
+ * literal in `step()` so that the day the tick stops being the step, one number moves and every per-second rate follows
+ * instead of every rate being re-derived by hand (T-029, D-001).
+ */
+const STEP_TICKS_NOW = 1;
+
+/**
+ * How much game time one tick is, in seconds (T-029, D-001): 30 today, and 0.1 when the tick is the dials' 100 ms tick.
+ * Every per-second rate reads the tick through this function rather than assuming a tick is a second, and `stepTicks` is
+ * how many ticks a step is - `STEP_TICKS_NOW` for the match as it is played - so both sizes are reachable from a test
+ * today rather than only on the day the constant moves. It is derived from `STEP_SECONDS` and the dials rather than
+ * written as a second home for the same conversion.
+ */
+function secondsPerTick(stepTicks = STEP_TICKS_NOW) {
+  if (!Number.isInteger(stepTicks) || stepTicks < 1) {
+    throw new Error(`secondsPerTick needs a positive whole number of ticks a step, got ${JSON.stringify(stepTicks)}`);
+  }
+  return STEP_SECONDS / stepTicks;
+}
+
+/** Whole ticks for a duration in seconds, to the nearest tick the engine can represent. */
+function ticksFor(seconds) {
+  if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds < 0) {
+    throw new Error(`ticksFor needs a finite, non-negative number of seconds, got ${JSON.stringify(seconds)}`);
+  }
+  return Math.round(seconds * TICKS_PER_SECOND);
+}
+
+/** A tick count as seconds. The inverse of `ticksFor`, and exact for the dials' own values. */
+function secondsFor(ticks) {
+  if (!Number.isInteger(ticks) || ticks < 0) {
+    throw new Error(`secondsFor needs a non-negative integer tick count, got ${JSON.stringify(ticks)}`);
+  }
+  return ticks / TICKS_PER_SECOND;
+}
+
+/** Is this tick the close of a settlement window? Tick 0 starts the first window; it does not close one. */
+function isStepBoundary(tick) {
+  return tick > 0 && tick % TICKS_PER_STEP === 0;
+}
+
+/** Which step a tick falls in, counting from zero. */
+function stepOf(tick) {
+  if (!Number.isInteger(tick) || tick < 0) {
+    throw new Error(`stepOf needs a non-negative integer tick, got ${JSON.stringify(tick)}`);
+  }
+  return Math.floor(tick / TICKS_PER_STEP);
+}
+
+/**
+ * Settle one nation, once, at the step's boundary (D-003): the economy is reached from the clock
+ * rather than from the command that asked for it, and a nation that has already settled this step
+ * is refused rather than settled twice. Returns the outcome the caller records for that command.
+ */
+function settleStep({ state, playerId, settled }) {
+  if (!settled || typeof settled.has !== 'function') throw new Error("settleStep needs the step's settled set");
+  if (settled.has(playerId)) return { ok: false, reason: `${playerId} has already settled this step` };
+  const economy = stepEconomy({
+    map: state.map,
+    ownership: state.ownership,
+    ledger: state.ledger,
+    treasury: state.treasury,
+    buildings: state.buildings,
+    units: state.units,
+    playerId,
+    taxLevel: state.taxLevels[playerId],
+  });
+  if (!economy.ok && !economy.idle) return { ok: false, reason: economy.reason };
+  const applied = applyIncome(
+    { map: state.map, ownership: state.ownership, ledger: state.ledger, treasury: state.treasury, playerId },
+    economy.income,
+  );
+  if (!applied.ok) return { ok: false, reason: applied.reason };
+  settled.add(playerId);
+  return economy.idle
+    ? { ok: true, idle: true, shortfall: economy.short, income: economy.income, upkeep: economy.upkeep }
+    : { ok: true, idle: false, income: economy.income, upkeep: economy.upkeep };
+}
+
+/* ---- src/core/muster.mjs ---- */
+/**
+ * The muster (T-029, D-001 to D-004).
+ *
+ * Forces grow with territory and resources over time: each tick a nation's pool gains `unitsPerTick(ownedTiles)`, a man
+ * costs `MUSTER_UNITS_PER_MAN` of them, and the man is raised at the first tile with room in a walk outward from the
+ * nation's muster point. The pool's unit is a tenth of a tile-second and not a whole one (D-001), so the increment is a
+ * whole number at both tick sizes the dials describe - `300 * ownedTiles` today and `ownedTiles` at the 100 ms tick - and
+ * nothing is floored per tick: the remainder below a man stays in the counter.
+ *
+ * The rate is compared in these units and never in seconds (O-4): a second is a float at the dials' tick, and the counter
+ * exists so that the comparison can be exact.
+ *
+ * The cap is the owner's one man a tile (2026-12-09), with the area alternative he asked to compare against beside it
+ * behind `GARRISON_CAP_MODE` (D-008) - one branch over three dials, so the two modes can be played side by side instead of
+ * argued about. `mode` is that branch made explicit: it defaults to the dial, and a caller that passes one is playing the
+ * other mode, which is what lets A4 run both against the same fixture. The cap counts the men the MUSTER raised on a tile,
+ * not every man standing there (2.3: "of the raised kind"): a recruited stack is a different road to an army, and counting
+ * it would leave the muster with nothing to do in a match where the AI recruits first - measured, and it did.
+ *
+ * The pool holds at most one man's worth and never banks a burst (D-004): while every owned tile is full the counter stops
+ * at `MUSTER_UNITS_PER_MAN`, and the tick a tile frees the banked man goes out and the count resumes from zero.
+ */
+
+// One statement per line: the page's build strips these line by line, and a multi-line one is a statement it cannot strip.
+
+
+
+
+
+
+/** What the muster raises: the cheapest line unit, exactly as a `recruit` would (2.3). Everything else still comes from `recruit`. */
+const MUSTER_UNIT = 'infantry';
+
+/** The counter's unit: a tenth of a tile-second, so that one tick's growth is a whole number at both tick sizes (D-001). */
+const MUSTER_UNITS_PER_TILE_SECOND = TICKS_PER_SECOND;
+
+/** One raised man, in the counter's units: 300 tile-seconds is 3000 of them. */
+const MUSTER_UNITS_PER_MAN = TILE_SECONDS_PER_MAN * MUSTER_UNITS_PER_TILE_SECOND;
+
+/**
+ * What one tick adds to a nation's pool, in the counter's units (D-001, O-1, O-4).
+ *
+ * It is the same quantity as `ownedTiles * MUSTER_UNITS_PER_TILE_SECOND * secondsPerTick(stepTicks)`, evaluated in the
+ * order that keeps it exact: multiply before dividing, so neither 0.1 nor any other second enters the arithmetic. That is
+ * what makes it a whole number at both tick sizes, and it is the only place the increment is computed - a second path
+ * that multiplied by a seconds figure would put the float back without any test looking at it (N-1).
+ */
+function unitsPerTick(ownedTiles, stepTicks = STEP_TICKS_NOW) {
+  if (!Number.isInteger(ownedTiles) || ownedTiles < 0) {
+    throw new Error(`unitsPerTick needs a non-negative whole number of owned tiles, got ${JSON.stringify(ownedTiles)}`);
+  }
+  if (!Number.isInteger(stepTicks) || stepTicks < 1) {
+    throw new Error(`unitsPerTick needs a positive whole number of ticks a step, got ${JSON.stringify(stepTicks)}`);
+  }
+  return (ownedTiles * MUSTER_UNITS_PER_TILE_SECOND * STEP_SECONDS) / stepTicks;
+}
+
+/** The men the player holds on one tile, of every type. */
+function menAt(units, playerId, tile) {
+  return recordsAt(units, playerId, tile).reduce((sum, record) => sum + record.count, 0);
+}
+
+/**
+ * How many men the MUSTER raised on a tile - the cap's own subject (2.3: "one man per tile, of the raised kind").
+ *
+ * A recruited stack on a tile is not the muster's business, so it does not fill the tile for the muster; the two grow a
+ * nation's army by different roads. The stored count is read through the men actually standing there, so a raised man who
+ * dies or marches off frees his tile by himself rather than leaving a count that says otherwise for ever.
+ */
+function raisedOn(state, playerId, tile) {
+  const stored = state.musterRaised?.[playerId]?.[key(tile.q, tile.r)] ?? 0;
+  return Math.min(stored, menAt(state.units, playerId, tile));
+}
+
+/** Record one man the muster raised on a tile, healing the count against the men present first. */
+function noteRaised(state, playerId, tile) {
+  if (!state.musterRaised) state.musterRaised = {};
+  if (!state.musterRaised[playerId]) state.musterRaised[playerId] = {};
+  state.musterRaised[playerId][key(tile.q, tile.r)] = raisedOn(state, playerId, tile) + 1;
+}
+
+/**
+ * The ceilings the mode in force puts on this nation (2.3, D-008): how many men one tile may hold, and how many the
+ * nation may hold in total. Under `'per-tile'` the ceiling is per tile and the nation's total is unbounded, because the
+ * tiles bound it; under `'area'` the total is `ceil(ownedTiles * GARRISON_CAP_TOTAL_PER_TILE)` and one tile may stack up
+ * to `GARRISON_CAP_STACK_PER_TILE`.
+ */
+function garrisonLimits({ ownership, playerId, mode = GARRISON_CAP_MODE }) {
+  if (mode === 'area') {
+    return {
+      perTile: GARRISON_CAP_STACK_PER_TILE,
+      total: Math.ceil(ownership.countFor(playerId) * GARRISON_CAP_TOTAL_PER_TILE),
+    };
+  }
+  return { perTile: GARRISON_CAP_PER_TILE, total: Number.POSITIVE_INFINITY };
+}
+
+/**
+ * The nation's own land, nearest the centre first and then by tile key (A3, D-002): a breadth-first walk stated as an
+ * order rather than as a queue, so a replay reproduces it exactly and a full centre tile never throttles the army.
+ */
+function spillOrder({ ownership, playerId, centre }) {
+  if (!centre) return [];
+  return ownership
+    .ownedTiles(playerId)
+    .map(({ q, r }) => ({ q, r }))
+    .sort((a, b) => (distance(centre, a) - distance(centre, b)) || (a.q - b.q) || (a.r - b.r));
+}
+
+/**
+ * Set or move a nation's muster point (A2, D-003). One owned land tile; the refusal is this rule's own words, so a tile
+ * the nation does not own and a water tile are told apart from a malformed command.
+ */
+function setMusterPoint({ map, ownership, playerId, tile }) {
+  const land = map?.tiles?.get(key(tile?.q, tile?.r));
+  if (!land) return { ok: false, reason: `tile ${tile?.q},${tile?.r} is not on the map` };
+  if (land.terrain === 'water') return { ok: false, reason: `tile ${key(tile.q, tile.r)} is water; a muster point is a land tile` };
+  const owner = ownership.ownerOf(tile);
+  if (owner !== playerId) {
+    return {
+      ok: false,
+      reason: owner === null
+        ? `${playerId} does not own ${key(tile.q, tile.r)}, so it cannot muster there`
+        : `${key(tile.q, tile.r)} is ${owner}'s, so ${playerId} cannot muster there`,
+    };
+  }
+  return { ok: true, tile: { q: tile.q, r: tile.r } };
+}
+
+/** Which of the nation's tiles will take a man now, and how many men it holds in total. */
+function roomFor({ state, playerId, mode }) {
+  const centre = state.musterCentre?.[playerId] ?? null;
+  const limits = garrisonLimits({ ownership: state.ownership, playerId, mode });
+  const tiles = spillOrder({ ownership: state.ownership, playerId, centre });
+  let total = 0;
+  const open = [];
+  for (const tile of tiles) {
+    const raised = raisedOn(state, playerId, tile);
+    total += raised;
+    if (raised < limits.perTile) open.push(tile);
+  }
+  return { open, total, limits };
+}
+
+/**
+ * Raise one man at the first tile with room in the spill order, paid for through the recruit the engine already has
+ * (2.3: "paying the recruit price through the same `spend`"). A tile the engine refuses - no people left to raise from, a
+ * pocket cut off from home - is passed over rather than ending the walk, so a nation is not stalled for ever by the tile
+ * nearest its centre.
+ */
+function placeOne({ state, playerId, mode }) {
+  const { open, total, limits } = roomFor({ state, playerId, mode });
+  if (total >= limits.total) return { ok: false, reason: `${playerId} is at its ceiling of ${limits.total} men` };
+  for (const tile of open) {
+    const raised = recruit(state, { type: 'recruit', playerId, tile: { q: tile.q, r: tile.r }, unit: MUSTER_UNIT, count: 1 });
+    if (raised.ok) {
+      noteRaised(state, playerId, tile);
+      return { ok: true, tile: { q: tile.q, r: tile.r }, cost: raised.cost };
+    }
+  }
+  return { ok: false, reason: `${playerId} has no tile that will take a man` };
+}
+
+/**
+ * One tick of growth for one nation (A1, A5). The pool gains `unitsPerTick`, a man goes out whenever the pool holds a
+ * man's worth and a tile will take him, and while every owned tile is full the pool stops at one man's worth.
+ *
+ * A nation with no muster point grows nothing: the point is a command, and a nation that never sent one has not said
+ * where its army should gather (D-003).
+ */
+function musterTick({ state, playerId, mode = GARRISON_CAP_MODE }) {
+  const centre = state.musterCentre?.[playerId] ?? null;
+  if (!centre) return { raised: 0, tile: null, counter: state.muster?.[playerId] ?? 0, reason: `${playerId} has no muster point` };
+  const increment = unitsPerTick(state.ownership.countFor(playerId));
+  if (!state.muster) state.muster = {};
+  let counter = state.muster[playerId] ?? 0;
+  let raised = 0;
+  let tile = null;
+
+  const { open, total, limits } = roomFor({ state, playerId, mode });
+  if (open.length === 0 || total >= limits.total) {
+    // Nothing will take a man: the pool holds at one man's worth rather than banking a burst (D-004).
+    counter = Math.min(counter + increment, MUSTER_UNITS_PER_MAN);
+  } else if (counter >= MUSTER_UNITS_PER_MAN) {
+    // A tile has freed: the banked man goes out and the count resumes from zero (A5, D-004).
+    const placed = placeOne({ state, playerId, mode });
+    if (placed.ok) {
+      raised += 1;
+      tile = placed.tile;
+      counter = 0;
+    } else {
+      counter = Math.min(counter, MUSTER_UNITS_PER_MAN);
+    }
+  } else {
+    counter += increment;
+    while (counter >= MUSTER_UNITS_PER_MAN) {
+      const placed = placeOne({ state, playerId, mode });
+      if (!placed.ok) {
+        counter = Math.min(counter, MUSTER_UNITS_PER_MAN);
+        break;
+      }
+      counter -= MUSTER_UNITS_PER_MAN;
+      raised += 1;
+      tile = placed.tile;
+    }
+  }
+
+  state.muster[playerId] = counter;
+  return { raised, tile, counter };
+}
+
 /* ---- src/core/buildings.mjs ---- */
 /**
  * Buildings (T-009, A1-A4): the design document's twelve types, five levels each, what they cost and
@@ -1619,8 +1986,8 @@ function expand({ map, ownership, ledger, playerId, tile }) {
 
 
 
-/** D-002: the six types whose rules exist. `recruit` and `move` landed with T-012. */
-const COMMAND_TYPES = Object.freeze(['expand', 'build', 'upgrade', 'end-step', 'recruit', 'move']);
+/** D-002: the seven types whose rules exist. `recruit` and `move` landed with T-012, `muster` with T-029. */
+const COMMAND_TYPES = Object.freeze(['expand', 'build', 'upgrade', 'end-step', 'recruit', 'move', 'muster']);
 
 const KEYS = Object.freeze({
   expand: 'playerId,tile,type',
@@ -1629,10 +1996,11 @@ const KEYS = Object.freeze({
   'end-step': 'playerId,type',
   recruit: 'count,playerId,tile,type,unit',
   move: 'count,from,playerId,to,type,unit',
+  muster: 'playerId,tile,type',
 });
 
 /** The tokens a line of each type carries, counting the command word (T-012's D-007: 5 and 6). */
-const COMMAND_TOKENS = Object.freeze({ expand: 3, upgrade: 3, build: 5, 'end-step': 2, recruit: 5, move: 6 });
+const COMMAND_TOKENS = Object.freeze({ expand: 3, upgrade: 3, build: 5, 'end-step': 2, recruit: 5, move: 6, muster: 3 });
 
 function malformed(what) {
   return { ok: false, reason: `malformed: ${what}` };
@@ -1719,6 +2087,9 @@ function commandLine(command) {
       return `recruit ${command.playerId} ${tile} ${command.unit} ${command.count}`;
     case 'move':
       return `move ${command.playerId} ${from} ${command.to.q},${command.to.r} ${command.unit} ${command.count}`;
+    case 'muster':
+      // T-029 (D-003): the muster point is a command like the rest, so it round-trips through the log's own line.
+      return `muster ${command.playerId} ${tile}`;
     default:
       return `end-step ${command.playerId}`;
   }
@@ -1740,7 +2111,7 @@ function parseCommandLine(line) {
     return { q: Number(q), r: Number(r) };
   };
   let command;
-  if (type === 'expand' || type === 'upgrade') {
+  if (type === 'expand' || type === 'upgrade' || type === 'muster') {
     command = { type, playerId, tile: tileAt(parts[2] ?? '') };
   } else if (type === 'build') {
     command = { type, playerId, tile: tileAt(parts[2] ?? ''), building: parts[3], level: Number(parts[4]) };
@@ -1780,6 +2151,7 @@ function parseCommandLine(line) {
 
 
 
+
 /** The tax level every nation starts at, until a later command changes it (D-001). */
 const DEFAULT_TAX = 'medium';
 
@@ -1807,7 +2179,15 @@ function createState({ width, height, seed, players, budget }) {
   });
 
   const taxLevels = Object.fromEntries(players.map((playerId) => [playerId, DEFAULT_TAX]));
-  return { map, ownership, ledger, treasury, buildings, units: [], taxLevels, tick: 0 };
+  // T-029 (D-001, D-003): the muster pool in the counter's units, and the muster point each nation chose - null until it
+  // sends one, so a nation that never sent the command grows nothing. Both are derived from (seed, log) and the tick, so
+  // neither is in the byte form (serialize.mjs), and the replay test proves that rather than assuming it.
+  const muster = Object.fromEntries(players.map((playerId) => [playerId, 0]));
+  const musterCentre = Object.fromEntries(players.map((playerId) => [playerId, null]));
+  // How many men the muster raised on each tile: the cap's own subject (2.3, "of the raised kind"). Empty until the first
+  // man is raised, and read back through the men standing there so a raised man who dies or marches off frees his tile.
+  const musterRaised = Object.fromEntries(players.map((playerId) => [playerId, {}]));
+  return { map, ownership, ledger, treasury, buildings, units: [], taxLevels, muster, musterCentre, musterRaised, tick: 0 };
 }
 
 /** Apply one well-formed command through the module that owns its rule. */
@@ -1829,6 +2209,15 @@ function applyCommand(state, command, settled) {
       });
     case 'recruit':
       return recruit(state, command);
+    case 'muster': {
+      // T-029 (D-003): the centre is player intent, so it is a command like the rest - validated here, logged like the
+      // rest, and reproduced by a replay from (seed, log) with nothing else.
+      const set = setMusterPoint({ map: state.map, ownership: state.ownership, playerId, tile: command.tile });
+      if (!set.ok) return set;
+      if (!state.musterCentre) state.musterCentre = {};
+      state.musterCentre[playerId] = set.tile;
+      return { ok: true, centre: set.tile };
+    }
     case 'move':
       return move(state, command);
     case 'upgrade':
@@ -1865,7 +2254,7 @@ function applyCommand(state, command, settled) {
  * step's worth of ticks. Nothing settles on that count yet - the end-step command asks for its own
  * settlement - and it is what the page's loop will read when the tick stops being the step (D-012).
  */
-function advance({ state, commands = [], ticks = 1, attrition: attritionEnabled = true }) {
+function advance({ state, commands = [], ticks = 1, attrition: attritionEnabled = true, muster: musterEnabled = true }) {
   if (!state || typeof state !== 'object') throw new Error('advance needs a state');
   if (!Array.isArray(commands)) throw new Error('advance needs an array of commands');
   if (!Number.isInteger(ticks) || ticks < 1) {
@@ -1876,6 +2265,7 @@ function advance({ state, commands = [], ticks = 1, attrition: attritionEnabled 
   const last = first + ticks;
   const outcomes = [];
   const attrition = [];
+  const mustered = [];
   let windowsClosed = 0;
 
   // Where each command belongs: its own tick when it carries a well-formed `at` that is not in the
@@ -1909,6 +2299,14 @@ function advance({ state, commands = [], ticks = 1, attrition: attritionEnabled 
       outcomes.push({ index, playerId: command.playerId, ...applied, type: command.type });
     }
 
+    // T-029 (A1, A5): the muster grows once a tick, after the tick's commands, so a `muster` sent on a tick is the point
+    // that tick's growth spills from. It is inside the loop rather than beside the step for exactly the reason O-6 gave:
+    // a rule that runs per step when it is written per tick is green only while a step is one tick.
+    // `muster: false` is for the AI's own probes, for the same reason `attrition: false` is: a probe asks what one order
+    // does, not what a whole tick grows, and a probe that mustered would hand the AI men the live state has not raised -
+    // which is exactly how its move orders came to be refused (measured at seed 7).
+    if (musterEnabled) for (const playerId of players) mustered.push({ playerId, ...musterTick({ state, playerId }) });
+
     state.tick += 1;
     if (isStepBoundary(state.tick)) windowsClosed += 1;
   }
@@ -1926,7 +2324,7 @@ function advance({ state, commands = [], ticks = 1, attrition: attritionEnabled 
     if (lost.lost > 0) attrition.push({ playerId, ...lost });
   }
 
-  return { state, outcomes, tick: state.tick, attrition, windowsClosed, pending };
+  return { state, outcomes, tick: state.tick, attrition, mustered, windowsClosed, pending };
 }
 
 /**
@@ -1934,8 +2332,8 @@ function advance({ state, commands = [], ticks = 1, attrition: attritionEnabled 
  * that same object with the outcome of every command, in order; the tick advances by exactly one
  * whatever happened.
  */
-function step({ state, commands = [], attrition: attritionEnabled = true }) {
-  return advance({ state, commands, ticks: 1, attrition: attritionEnabled });
+function step({ state, commands = [], attrition: attritionEnabled = true, muster: musterEnabled = true }) {
+  return advance({ state, commands, ticks: STEP_TICKS_NOW, attrition: attritionEnabled, muster: musterEnabled });
 }
 
 /**
