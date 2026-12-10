@@ -1,6 +1,6 @@
 # O-3 - Stage 1 carries the density dial and says the suite is unchanged
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 1
 Target: plan
@@ -66,3 +66,15 @@ Taken: **Option A**, with the two additions it needs to be complete (D-012).
 
 What did not change: the demonstration's 432-cell numbers are still the reference in section 5, and the re-taken run at
 72x54 is the comparison in stage 4, not a replacement for the record.
+
+## Reviewer closure, round 2
+
+Answered by D-012 and stage 1's rewritten row, verified at `264dad5a2a`. Stage 1 lands `dials.mjs` with every name present
+and the density still at 24x18, so its acceptance ("the whole suite unchanged and the gate still about 34 s") is true of
+the tree it ships; the switch to 72x54 lands in stage 4 in one commit with the worker, the decision cadence and the step's
+per-order payment, and the two test files that build from `MATCH_SETUP` take a 24x18 setup of their own so the suite keeps
+its assertions and its cost. The march and the video moved to stage 5, and the owner's gate is intact there.
+
+The ordering hazard this objection was about is not fully closed, and it is O-5: three sentences elsewhere in the plan
+still say the density lands in stage 1 or can be moved at any time. The stage table and D-012 are right; O-5 is about the
+sentences that disagree with them.
