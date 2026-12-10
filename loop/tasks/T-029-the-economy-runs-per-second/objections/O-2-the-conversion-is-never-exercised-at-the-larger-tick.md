@@ -1,6 +1,6 @@
 # O-2 - The one conversion is never exercised at the tick size it exists for
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -34,3 +34,10 @@ Proposed fix: derive it and give the test a way in.
   - so the "per second" in A1 is proved at the size it is for, not only at today's.
 - The mutation that must turn it red: returning `1 / TICKS_PER_SECOND` at `stepTicks = 1`, or `STEP_SECONDS` at
   `stepTicks = TICKS_PER_STEP`.
+
+## Reviewer closure (round 1)
+
+RESOLVED in the plan text. `plan.md:27-31` adds `STEP_TICKS_NOW = 1` and `secondsPerTick(stepTicks = STEP_TICKS_NOW) =
+STEP_SECONDS / stepTicks`, has `step()` pass the constant instead of its literal, and names both assertions and both
+mutations at `:34-35`. Both sizes are reachable from a test without touching a function body, which was the objection. I
+confirmed the two values in the plan's own terms: `secondsPerTick(1)` is 30 and `secondsPerTick(TICKS_PER_STEP)` is 0.1.

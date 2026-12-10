@@ -1,6 +1,6 @@
 # O-3 - A5's boundary is prose, and a test of "the army stopped growing" passes with the clamp removed
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -39,3 +39,11 @@ Proposed fix: state the rule as arithmetic and name the assertions.
   on the tick after it.
 - And the mutation that must turn it red: removing the `min(...)` clamp, which leaves "no man is raised while full" true
   and must fail the counter assertion.
+
+## Reviewer closure (round 1)
+
+RESOLVED in the plan text. `plan.md:73-88` states the clamp as `Math.min(counter + increment, MUSTER_UNITS_PER_MAN)` and
+the four assertions by value, with deleting the `Math.min` named as the mutation that must turn them red; D-004 settles the
+reading the acceptance left open (grow to one man's worth and hold, rather than freeze where the board filled) and rejects
+the freeze with a reason. The ambiguity between "the fraction stays where it is" and "stops at one man's worth" is answered
+rather than papered over.
