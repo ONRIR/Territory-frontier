@@ -51,3 +51,12 @@ of his review; the heap is a textbook binary heap and the hash is a generic inte
 - `frontTick` ends an order whose target is ours by any road, so a target bought with gold no longer lets the front run on.
 - `setAttack` no longer zeroes the credit, so an order re-sent every tick at the dials' 0.1 s tick does not starve the front. An idle front's credit is already 0, so no burst is bought. This was the reviewer's note and it was two lines and testable.
 - New tests are added to `tests/unit/front-budget.test.mjs`, `tests/unit/front-heap.test.mjs` and `tests/unit/front-stage-one.test.mjs`. The reviewer's `R3-1` passes (11 of 11 with its file added).
+
+## Round 5: the front probe page (A6)
+- `demo/front.html` (built by `demo/build.mjs`, 309 KB, one file, offline) runs one nation's front on a timer and prints the
+  SIMULATION time (the engine's `advance` only) and the DRAWING time (svg built, set into the page, layout forced, paint not
+  counted) as separate blocks, each as p95 and worst for the first and the last stretch of the run, with hexes a second.
+  `?size=3888` builds the 72x54 map; `?every=N` sets the tick in ms (default 1000).
+- Checked in headless desktop Chrome on `modal` only (`front-page-check-output.md`), not on a phone.
+- Found on the way: `core/attrition.mjs` was missing from the first page's module list, so any step run inside `demo/index.html`
+  (a press) fails with `attritionFor is not defined`. `demo/index.html` is untouched (A8); the new page's list adds the module.
