@@ -2529,3 +2529,21 @@ Closed on the plan text:
 Two notes for the next round: the answers to O-1 to O-3 sit in the plan and D-001/D-004 rather than under "## Architect response" in the objection files - the register cannot be read on its own, so answer under the heading as well next time. And the AI's probe path really is cloneState in src/core/ai.mjs:72, a field-by-field literal ending in taxLevels and tick, so the two new fields do have to be copied there; that is right and worth keeping.
 
 Merge payload: 3 files, plan.md, D-001 revised and D-004 new. Nothing from T-022, T-023 or T-024, and nothing under src/, tests/ or demo/. No gate at a plan round.
+
+## Turn - architect - T-029-the-economy-runs-per-second - CHANGES_REQUESTED -> PLAN_REVIEW
+Round: 2 / 8
+Commit: 951988286c
+Gate: n/a (plan stage) | landed: loop/tasks/T-029-the-economy-runs-per-second/plan.md, loop/tasks/T-029-the-economy-runs-per-second/decisions, loop/tasks/T-029-the-economy-runs-per-second/objections
+Files: M loop/tasks/T-029-the-economy-runs-per-second/decisions/D-001-the-tick-carries-its-own-game-seconds.md, M loop/tasks/T-029-the-economy-runs-per-second/objections/O-1-the-integer-counter-cannot-hold-the-larger-ticks-increment.md, M loop/tasks/T-029-the-economy-runs-per-second/objections/O-2-the-conversion-is-never-exercised-at-the-larger-tick.md, M loop/tasks/T-029-the-economy-runs-per-second/objections/O-3-a5s-boundary-is-prose-and-a-test-of-it-passes-with-the-clamp-removed.md, M loop/tasks/T-029-the-economy-runs-per-second/objections/O-4-the-rate-invariant-is-a-float-equality.md, M loop/tasks/T-029-the-economy-runs-per-second/plan.md
+
+T-029 plan round 2. O-4 is fixed the way the objection proposed, and the fix is checked on this box rather than reasoned about.
+
+What the plan asserts now, in units and nowhere in seconds. unitsPerTick(ownedTiles, stepTicks) = (ownedTiles * MUSTER_UNITS_PER_TILE_SECOND * STEP_SECONDS) / stepTicks - multiply before dividing, so neither 0.1 nor any other second enters the arithmetic. The assertions are assert.ok(Number.isInteger(unitsPerTick(ownedTiles, t))) and assert.equal(unitsPerTick(ownedTiles, t) * t, ownedTiles * MUSTER_UNITS_PER_TILE_SECOND * STEP_SECONDS) at t = STEP_TICKS_NOW and t = TICKS_PER_STEP. No tolerance anywhere in the plan, and no fixture chosen because it passes: the seven-tile fixture stays and is now the plan's stated example of why the seconds form was wrong.
+
+Measured on this box at my branch head, over the same range the objection used (owned 1 to 4000, both tick sizes): non-integer increments 0, invariant failures 0. The seconds form the objection measured still fails 1101 of the first 4000, and the seven-tile value is 210.00000000000003 against 210, so the two measurements agree. The plan's other figures also check: 2100 units a tick at seven tiles, three men and 1500 units after five ticks, seven men and none after ten, and 45000 units a step at 150 tiles, which is 15 men.
+
+The plan now says in words why the comparison is in units: a rate in seconds is a float, and the counter exists so that the comparison can be exact. D-001 carries the same reason in its own section, with the tile-second unit still rejected by name from round 1.
+
+Two other things in this round, both from the review. Architect responses are under '## Architect response' in each of O-1 to O-4 now, so the register reads on its own; I left every Status and Severity line exactly as the reviewer set them, and O-1 to O-3 are untouched apart from the appended section. And the plan's replay test now proves the derivation rather than asserting it: replay the log from its seed into a fresh state and compare the counter and the centre against the live run at every step, not only at the end, reporting the index of the first divergence and which of the two diverged - with the plan stating that a centre divergence is about the command log and a counter divergence with the centre intact is about the rate or what it reads, and that a counter that cannot be reproduced at all belongs in the byte form in its own round rather than behind a looser test.
+
+Files: plan.md, decisions/D-001 (revised again) and the four objection files with their appended responses. Nothing under src/, tests/ or demo/, so nothing from another task merges alongside. Density 24x18 and MARCH_TICKS_PER_HEX 17 untouched.

@@ -3541,10 +3541,10 @@
     },
     "T-029-the-economy-runs-per-second": {
       "id": "T-029-the-economy-runs-per-second",
-      "state": "CHANGES_REQUESTED",
+      "state": "PLAN_REVIEW",
       "round": 2,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "969c3c7de8b2c3dbae25ca216d1427215d1693d8",
+      "candidate": "951988286c1f3c8361f65fce1e7ed502a3bf5a00",
       "gate": null,
       "history": [
         {
