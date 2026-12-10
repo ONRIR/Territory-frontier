@@ -2047,7 +2047,7 @@
     },
     "T-021-the-feel-of-the-two-games": {
       "id": "T-021-the-feel-of-the-two-games",
-      "state": "ESCALATED",
+      "state": "PLAN",
       "round": 0,
       "returnTo": "IMPLEMENTING",
       "candidate": "0ba7fd2550f0abf6298b2d80df781febf06055a0",
@@ -2111,6 +2111,12 @@
           "event": "escalated",
           "role": "architect",
           "note": "Main at 02:16 EET on 2026-12-09: T-021 becomes ESCALATED, not PARKED. It is the truth and not a dodge - the owner said no T-021 code until he approves, the plan is approved 5/5 and intact with its five decisions, and `resolve` is the way back. PARKED was a state no role owns, and a live task owned by nobody sorts first in the picker and blocks every other task; ESCALATED is the loop's own state for 'a human acts now' and is excluded from the live set. Nothing about the task's content changes."
+        },
+        {
+          "at": "2026-12-10T09:31:30.381Z",
+          "event": "human-resolve",
+          "decision": "PLAN",
+          "note": "Owner, 2026-12-10, relayed by the operator: start T-021. Mandate is the feel of the two games, not preserving the role-system numbers. Six points: (1) march speed, growth rate and the cap become constants in one place that is easy to change; (2) march target: infantry cross the map in about two minutes, not twelve, final number his after he sees it; (3) recruit cap 1 per tile for now, plan and design doc corrected (landed e1287d1), and an area-linked global cap prepared as an alternative to compare; (4) the AI decision must not run on the render thread - worker or split - worst case measured with the machine named; (5) a video on his Realme 10 after the march phase before anything else; (6) main stays frozen, no merge."
         }
       ],
       "reviewBase": null
