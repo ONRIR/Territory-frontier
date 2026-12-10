@@ -3681,6 +3681,14 @@
           "state": "REVIEW",
           "round": 2,
           "branchHead": "1faa7ffbe5e1cf80050985e4fa4201278f8886ae"
+        },
+        {
+          "at": "2026-12-10T15:47:06.363Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 2,
+          "state": "DONE",
+          "branchHead": "60a2dd63f2b96cb85792fc9d8c66404f57b8225d"
         }
       ],
       "reviewBase": "1faa7ffbe5e1cf80050985e4fa4201278f8886ae",
