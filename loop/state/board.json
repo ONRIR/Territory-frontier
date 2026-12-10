@@ -3667,9 +3667,23 @@
           "round": 2,
           "state": "REVIEW",
           "branchHead": "99c689781a579225636cfc7788fb299070d8426a"
+        },
+        {
+          "at": "2026-12-10T15:35:55.889Z",
+          "event": "review-base",
+          "base": "1faa7ffbe5e1cf80050985e4fa4201278f8886ae",
+          "candidate": "99c689781a579225636cfc7788fb299070d8426a"
+        },
+        {
+          "at": "2026-12-10T15:35:55.890Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 2,
+          "branchHead": "1faa7ffbe5e1cf80050985e4fa4201278f8886ae"
         }
       ],
-      "reviewBase": null
+      "reviewBase": "1faa7ffbe5e1cf80050985e4fa4201278f8886ae"
     },
     "T-030-the-ai-learns-the-muster": {
       "id": "T-030-the-ai-learns-the-muster",
