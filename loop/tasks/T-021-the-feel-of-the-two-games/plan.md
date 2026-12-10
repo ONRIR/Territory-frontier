@@ -3,14 +3,38 @@
 **Author:** Muse, Architect. **Requester:** Main, on the owner's direction in
 `docs/design/direction-2026-12-07-the-feel-of-the-two-games.md`. **Round:** plan round 0.
 
-**Status: a plan and a cost, and nothing else.** No file under `src/` or `tests/` moves with this task (A4). The owner
-approves the direction; that is not permission to start, and this round asks for Main's word in the record and the
-owner's sight of the cost before any engine file moves.
+**Status: authorised on 2026-12-10, and this round is the rewritten plan.** The owner authorised T-021 and set its
+mandate in six points, recorded below. No file under `src/` or `tests/` moves in this round (A4): the plan is reviewed
+first, and the code travels stage by stage in `IMPLEMENTING` with the gate green at each submit.
 
 The longer argument, revision 3, is `docs/design/plan-2026-12-07-the-real-time-arc.md`. This document is the plan of
 record for the task: it re-measures every number it uses against the tree as it stands today, answers the seven
 questions in the requester's order, and maps each acceptance criterion to the section that satisfies it. Where today's
 numbers differ from revision 3's, this document says so and uses today's.
+
+## The owner's mandate of 2026-12-10
+
+He authorised T-021 and said what it is for: **the feel of the two games, not preserving the role-system numbers.** His
+six points, and where this plan answers each:
+
+| # | his point | where this plan answers it |
+| --- | --- | --- |
+| 1 | march speed, growth rate and the cap become constants in one place that is easy to change | 2.1, `src/core/dials.mjs`, D-006 |
+| 2 | infantry cross the map in about two minutes, not twelve, and the final number is his after he sees it | Q4, D-007 |
+| 3 | recruit cap 1 per tile for now, with an area-linked global cap prepared as an alternative to compare | 2.3, D-008 |
+| 4 | the AI decision must not run on the render thread - a worker or a split - worst case measured, machine named | 2.5, Q7, D-009 |
+| 5 | a video on his Realme 10 after the march phase, before anything else proceeds | 7, the gate at the end of stage 4 |
+| 6 | `main` stays frozen, no merge | 13 |
+
+He also corrected the record and he is right: this plan passed review at 5/5 while carrying a cap of 3 against his rule of
+1. The combination was the failure - a plan can be internally consistent and still contradict the person who owns the
+game. The cap is 1 in this plan, and in `docs/design/plan-2026-12-07-the-real-time-arc.md` on **`loop/main` since
+`e1287d1`**. `main` itself is still `7dbc2638` and still carries 3; nothing is merged to it (his sixth point), and no
+number below reopens a number he set.
+
+**Which ref every number below was read from.** The tree counts and the file line numbers are from
+`.worktrees/architect` at `a23d90d`, which is `agent/architect` with `loop/main` at `e1287d1` merged in. The timings are
+from the runs named beside them, on the box named beside them, and never carried across from another box or another ref.
 
 ## 0. The three rules, in one paragraph each
 
@@ -22,7 +46,11 @@ numbers differ from revision 3's, this document says so and uses today's.
    buys a number of them.
 3. **Growth with territory and resources.** A nation raises men over time: a muster point counts tile-seconds, one man
    per 300 tile-seconds, paid for through the same `spend` the recruit uses, spilling outward from the centre when its
-   tile is full.
+   tile is full, to a ceiling of one man a tile.
+
+His first point cuts across all three: the march pace, the growth rate and the cap are **three constants in one module**
+(`src/core/dials.mjs`, D-006), so changing one is a one-line change with its unit in the name and its consequence in the
+tests, instead of a number to hunt for in three files.
 
 Each rule is placed in section 2, with the modules and call sites it changes and the criteria it re-baselines.
 
@@ -57,8 +85,8 @@ node agents/muse/evidence/t021-criteria.mjs             # the criteria the chang
 
 **Drift from revision 3, said plainly.** Revision 3's table was taken on 2026-12-07 22:15: 31 source modules, 62 test
 files, 42 criteria in the eight files, 43.6 orders a step, 79.5 µs a command, 1065 stack observations, a 182 KB and 19 ms
-redraw. Today: **34 source modules, 76 test files, 45 criteria in those files, 49.25 orders a step, 64.4 µs a command,
-1190 stack observations, 201 KB and 24.96 ms.** The shapes hold and the counts moved; every figure this document uses is
+redraw. Today, read at `a23d90d`: **34 source modules, 80 test files, 45 criteria in those files, 49.25 orders a step,
+64.4 µs a command, 1190 stack observations, 201 KB and 24.96 ms.** The shapes hold and the counts moved; every figure this document uses is
 the one measured today, and the section below says where each came from.
 
 ## 2. The three rules, placed
@@ -73,12 +101,16 @@ not reopen it.
 
 | file | call site | change |
 | --- | --- | --- |
-| `src/core/clock.mjs` (new) | - | `TICKS_PER_SECOND = 10`, `TICKS_PER_STEP = 300`, the settlement window, march arrivals |
+| `src/core/dials.mjs` (new) | - | the three dials in one place and nothing else: `MARCH_TICKS_PER_HEX`, `TILE_SECONDS_PER_MAN`, `GARRISON_CAP_PER_TILE` (with `GARRISON_CAP_MODE` and `GARRISON_CAP_TOTAL_PER_TILE` beside it), plus `TICKS_PER_SECOND` and `TICKS_PER_STEP` which each of them is measured in |
+| `src/core/clock.mjs` (new) | - | the settlement window and march arrivals, read from `dials.mjs` |
 | `src/core/simulation.mjs` | `step()` at :112, the `end-step` branch at :82 | `advance({ state, commands, ticks })` becomes the primitive; `step()` becomes `advance` over one step so the harness and every existing scenario test keep working; the economy is reached from the clock |
 | `src/core/commands.mjs` | `validateCommand` :64 | commands carry `at`, the tick they were issued on; a command naming an earlier tick is refused |
 | `src/core/economy.mjs` | `stepEconomy` | called at the step boundary from the clock instead of from the command |
 | `src/core/match.mjs` | :104, `STEP_LIMIT` | the harness's loop becomes a clock loop; the limit becomes match time |
-| `src/core/ai.mjs` | `decide` :135 | the AI decides on a cadence rather than once per step |
+| `src/core/ai.mjs` | `decide` :135 | the function stays pure and synchronous; where it runs changes. The page hands it a clone of the state and receives orders, so `decide` needs no change beyond the request shape (2.5, D-009) |
+| `src/core/ai-request.mjs` (new) | - | the message the decision travels in, pure and cloneable, so the worker and the fallback cannot disagree about its shape |
+| `src/core/ai-worker.mjs` (new) | - | the worker's entry: one request in, one order set out, no state of its own |
+| `src/ui/ai-offthread.mjs` (new) | the page's decision call | builds the worker from the page's own inlined engine, falls back to the same call on the main thread when it cannot, and reports which path ran |
 | `src/ui/screen.mjs` | the page loop | the loop calls `advance` and draws; the play screen has **no time control of any kind** (the owner's ruling, revision 3) |
 | `demo/build.mjs` | the page's tail | becomes the loop |
 
@@ -112,7 +144,7 @@ log now carries the tick each command was issued on.
 - **Files:** `src/core/commands.mjs`, `src/core/army.mjs` (the `move` resolution at :149), `src/core/commandlog.mjs`,
   `src/ui/snapshot.mjs`. **Criteria:** T-011 A3 (the log round-trips through its own serialisation).
 
-### 2.3 Growth with territory and resources, and why a cap cannot throttle it
+### 2.3 Growth with territory and resources, and the cap the owner set at one
 
 - **The centre.** A `muster` command names one owned land tile as the nation's muster point. It is sent once and can be
   changed by sending it again.
@@ -122,36 +154,86 @@ log now carries the tick each command was issued on.
 - **The spill.** The man is raised at the first tile with room in a breadth-first walk outward from the centre over the
   nation's own land, ordered by hex distance from the centre and then by tile key `q,r`, so the order is fixed and a
   replay reproduces it. A single muster point therefore never throttles growth.
-- **The capacity, and why it does not bite.** A tile holds at most `GARRISON_CAP_PER_TILE = 3` men of the raised kind.
-  Gold binds first at every measured point: the measured net income is 372.08 gold a step, about 12.4 a second, which
-  pays for about 12 men a second at 1 gold a man a second, against 0.5 men a second the tiles raise at 150 tiles. The
-  capacity is a backstop, not a throttle.
-- **No banked burst.** If every owned tile is full, the pool stops at one man's worth instead of accumulating.
+- **The capacity: one man per tile, his rule of 2026-12-09.** A tile holds at most `GARRISON_CAP_PER_TILE = 1` man of
+  the raised kind, in this plan and in `docs/design/plan-2026-12-07-the-real-time-arc.md` on `loop/main` since `e1287d1`.
+  The constant lives in no engine file today: `src/core/army.mjs` has no per-tile stack cap at all, so this is a rule the
+  build adds rather than one it changes. What it costs, said plainly: the raised army's ceiling is one man per owned tile,
+  so at 150 tiles the muster fills every tile in about five minutes at 0.5 men a second and then stops. The capacity, not
+  gold, binds first; the earlier claim here that the cap is "a backstop, not a throttle" was true of 3 and is not true of
+  1, and it is withdrawn.
+- **The area-linked alternative he asked to compare against, built as a dial and not a second system (D-008).**
+  `GARRISON_CAP_MODE` reads `'per-tile'` today. Set to `'area'`, the nation's ceiling becomes
+  `ceil(ownedTiles * GARRISON_CAP_TOTAL_PER_TILE)` men in total - the same 150 men at 150 tiles - and a tile may then hold
+  up to `GARRISON_CAP_PER_TILE` of them (3, the number this plan used to carry). Same ceiling, different distribution:
+  under `'per-tile'` the army is spread thin by construction, under `'area'` it can mass on one front and leave another
+  bare. That is the comparison he asked for, and it is one constant plus one branch in the muster, so the two can be
+  played side by side in the demonstration instead of argued about.
+- **No banked burst, and the pool resumes the moment there is room.** If every owned tile is full, the pool stops at one
+  man's worth - 300 tile-seconds - instead of accumulating, and the fraction below a man stays where it is. The moment a
+  tile frees, the banked man is placed there and the count resumes from zero: nothing raised is lost, and nothing
+  accumulates without a limit.
 - **What is raised:** `infantry`, the cheapest line unit. Everything else still comes from `recruit`.
 - **Files:** `src/core/army.mjs`, `src/core/economy.mjs`, `src/core/simulation.mjs`, `src/core/commands.mjs`,
   `src/core/ai.mjs` (the AI sets a muster point). **Criteria:** T-013 A4 (the treasury is never negative), T-015 A2 (the
   chip's delta, the card's number and the ledger are one number).
 
+### 2.5 The four budgets, kept apart
+
+The owner's decision of 2026-12-09 removes the fixed distribution of the AI's decision over the clock's ticks - the "8
+candidates a tick" of the earlier note - and asks for four costs to stay separate instead of being folded into one "step
+budget". They repeat at different rates, so one number hides which of them is spending the time.
+
+| budget | what it is | how often it is spent | measured on this box (Node v22.23.5, 1 vCPU; the decision row on 2026-12-10, the rest on 2026-12-09) |
+| --- | --- | --- | --- |
+| the tick | the engine's work for one 100 ms tick | ten times a second | **not measured: the clock does not exist yet.** The whole 30-second step is 7.09 ms at 432 cells and 77.13 ms at 16,000 (worst 125.24) |
+| the drawing | building and painting what is on screen | at the redraw rate, at most 4 map redraws and 1 HUD redraw a second (Q7) | 12.35 ms at 432 cells, 86.31 at 4,000, 164.86 at 8,000, 286.93 at 16,000, whole map fitted at 393x852; the page's own full redraw is 24.96 ms |
+| the AI's decision | one whole decision for one nation | once per 30-second cycle, in a worker (D-009) | **worst case, not the median**: 4,834 ms at 4,000 cells once the AI's own orders have grown the nation, against 138 ms on the bench's fresh state (Node v22.23.5, 1 vCPU, 2026-12-10, `agents/muse/evidence/t021-freeze-harness.mjs`) |
+| the 30-second cycle | whether every nation's decision and orders completed inside the cycle with nothing carried over | once per cycle | 0.060 s for two nations at 432, 1.252 s for two at 16,000, against a 30-second cycle |
+
+- **The AI decides once per cycle, and the cost follows owned tiles, not map size.** The figure on the record until
+  2026-12-10 was 132 ms at 4,000 cells: one decision on the bench's prepared state, before any of the AI's own orders had
+  landed. In a loop the AI expands - 738 expand orders in one cycle, the nation going from 1,048 owned tiles to 1,833 -
+  and the next decision costs **4,834 ms** on the same box, with 16,600 ms measured at the third cycle of a longer run.
+  So the number that matters is the worst decision in a running match, and it is seconds. That is why the decision moves
+  off the render thread instead of being squeezed, and why the plan's rule is worst case on a named machine.
+- **The decision leaves the render thread (D-009).** `decide` is a pure function of a state and a seed, so it runs in a
+  worker: the page posts a clone of the state, the worker answers with an order set, and the next `step` applies it and
+  validates every command as it always does. A worker built from a Blob of the page's own inlined engine was verified to
+  construct and answer from a `file://` page before this was written (`blob-ok 42`, Chrome 157 headless), because a page
+  that opens from a file manager with no server is the owner's requirement (D-006). Where a worker cannot be constructed,
+  the page makes the same call on the main thread, and that fallback is a tested path rather than an accident: the
+  measurement reports which of the two ran.
+- **The longest continuous block is the page's number, not the total.** Two nations deciding back to back in one loop
+  block the page for the sum; a yield between the two nations caps the block at the longer single decision. That is why
+  the table lists the per-nation figure and the cycle figure separately, and why stage 5's test measures the longest
+  block on the phone.
+- **Nothing in this table is a promise about the phone.** Every figure is Node on the loop's box. The phone measurements
+  are stage 5's (the decision and the frame gap) and stage 6's (the drawing budget), and these are the numbers they will be
+  compared against.
+
 ### 2.4 The modules the change touches, counted
 
-**Eleven source modules, nine existing and two new**, and one demo file:
+**Fifteen source modules, nine existing and six new**, and the two demo files:
 
-`src/core/clock.mjs` (new), `src/core/march.mjs` (new), `src/core/simulation.mjs`, `src/core/economy.mjs`,
+`src/core/dials.mjs` (new), `src/core/clock.mjs` (new), `src/core/march.mjs` (new), `src/core/ai-request.mjs` (new),
+`src/core/ai-worker.mjs` (new), `src/ui/ai-offthread.mjs` (new), `src/core/simulation.mjs`, `src/core/economy.mjs`,
 `src/core/army.mjs`, `src/core/commands.mjs`, `src/core/commandlog.mjs`, `src/core/match.mjs`, `src/core/ai.mjs`,
-`src/ui/screen.mjs`, `src/ui/snapshot.mjs`, and `demo/build.mjs`.
+`src/ui/screen.mjs`, `src/ui/snapshot.mjs`, `demo/build.mjs` and the `demo/index.html` it generates.
+
+The four his first and fourth points add are why the count moved from eleven: one module exists so the three numbers are
+in one place, and the decision leaves the render thread through three small modules rather than by rewriting `ai.mjs`.
 
 ## 3. The cost, counted today
 
 | what | count | the command that produces it |
 | --- | --- | --- |
 | source modules in the tree | 34 | `find src -name '*.mjs' \| wc -l` |
-| lines in `src/core` | 2745 | `wc -l src/core/*.mjs \| tail -1` |
-| lines in all of `src` | 6429 | `find src -name '*.mjs' -exec wc -l {} + \| tail -1` |
-| **source modules the change touches** | **11** (9 existing, 2 new) | the table in 2.4 |
-| demo files | 1 | `demo/build.mjs` |
-| test files in the tree | 76 | `find tests -name '*.test.mjs' \| wc -l` |
-| **test files that import a touched module** | **43** | `git grep -l -E "(simulation\|match\|ai\|commands\|commandlog\|army\|economy\|snapshot\|screen)\.mjs" -- tests \| wc -l` |
-| test files that import none of them, and must pass unchanged | 33 | 76 minus 43 |
+| lines in all of `src` | 6541 | `find src -name '*.mjs' -exec wc -l {} + \| tail -1` |
+| **source modules the change touches** | **15** (9 existing, 6 new) | the table in 2.4 |
+| demo files | 2 | `demo/build.mjs` and the `demo/index.html` it generates |
+| test files in the tree | 80 | `find tests -name '*.test.mjs' \| wc -l` |
+| **test files that import a touched module** | **46** | `git grep -l -E "(simulation\|match\|ai\|commands\|commandlog\|army\|economy\|snapshot\|screen)\.mjs" -- tests \| wc -l` |
+| test files that import none of them, and must pass unchanged | 34 | 80 minus 46 |
 | files that reference the tick, the settlement or the step today | 8 | `git grep -l -E "\.tick\|stepEconomy\|end-step\|\bstep\(" -- src \| wc -l` |
 | **existing criteria re-baselined** | **14**, of 45 in the 8 files that own them | `node agents/muse/evidence/t021-criteria.mjs` |
 
@@ -192,9 +274,12 @@ reproducing the match. Cost: 4 modules, 1 re-baselined criterion (T-011 A3).
 - **A march is a path of adjacent hexes.** `state.marches` holds `{ playerId, from, to, path, unit, count, points,
   departTick, arriveTick }`. The path is a breadth-first search from `from` to `to` over the mover's own land, with the
   last hop allowed onto the destination, and it is at most the unit's `speed` in hexes.
-- **The force walks.** Each hop takes `MARCH_TICKS_PER_HEX = TICKS_PER_STEP / speed` ticks and the march stands on the
-  hex it has reached. At speed 1 that is 300 ticks a hex, one hex per 30 seconds: today's pace, so no balance number
-  moves by default.
+- **The force walks, and how fast is one constant (D-007).** Each hop takes `MARCH_TICKS_PER_HEX` ticks and the march
+  stands on the hex it has reached. Today's arithmetic is `TICKS_PER_STEP / speed` = 300 ticks a hex, one hex per 30
+  seconds, which crosses the 24-column map (`MATCH_SETUP.width = 24` in `src/core/match.mjs:19`) in **12 minutes**. His
+  target is **about two minutes**: 120 seconds over 24 hexes is 5 seconds a hex, which at 10 ticks a second is
+  **`MARCH_TICKS_PER_HEX = 50`**. The six-fold change is authorised, it is one constant in `src/core/dials.mjs`, and the
+  final number is his after he watches a force march at several distances.
 - **It may not cross enemy ground.** Only the final hop may land on another nation's tile, which is the attack, so the
   fight happens in one place. A path that would need to cross an enemy tile is refused when the order is given, with a
   reason. That is a temporary limit, named in Q5.
@@ -208,9 +293,10 @@ reproducing the match. Cost: 4 modules, 1 re-baselined criterion (T-011 A3).
 - **No redirection in flight.** A new order is a new march from the hex the force holds; the force can be **cancelled**
   at any tick, and its men stop where they reached. One march, one departure, one arrival or one halt, so the log stays
   unambiguous.
-- **Files:** `src/core/march.mjs` (new), `src/core/simulation.mjs`, `src/core/army.mjs`, `src/core/commands.mjs`,
-  `src/ui/snapshot.mjs`. **The two dials** stay at the proposed 300 and 3; the owner judges them after watching a force
-  march at several distances while another force defends.
+- **Files:** `src/core/march.mjs` (new), `src/core/dials.mjs` (new), `src/core/simulation.mjs`, `src/core/army.mjs`,
+  `src/core/commands.mjs`, `src/ui/snapshot.mjs`. **The pace** is 50 ticks a hex from D-007 and the cap is his 1 from
+  2026-12-09; both are read from `dials.mjs`, and he judges the pace after watching a force march at several distances
+  while another force defends.
 
 ### Q5. How opposing forces interact when they meet
 
@@ -254,6 +340,9 @@ The measurements say the simulation is not the problem and the drawing is.
 - **The budget the plan sets**: 10 ticks a second of simulation, at most **4 map redraws a second** (about 100 ms of work a
   second), one HUD redraw a second. None of these is a control the player gets: they are constants in the page, not
   settings, so nothing here reintroduces a speed control by the back door.
+- **The AI's decision is not on the render thread** (2.5, D-009): the frame draws, the worker decides, and the orders
+  land on a later step. A worst case of 4,834 ms at 4,000 cells is survivable as a late order set and is a five-second
+  freeze on the render thread, which is the whole reason for the worker.
 - **The fallback if that is still too slow on his phone**: draw the ownership layer as one path per nation instead of
   one per tile, which is where the 201 KB comes from. It changes `render/scene.mjs` and is not in this plan's count.
 - **What decides it is his phone**, and that is stage 6, with its own tests and its own rollback.
@@ -303,9 +392,9 @@ engine with a command log. The gap was never that these systems do not exist; it
 | 1 | the clock, `advance`, `step()` as one step, commands carrying `at` | the whole suite unchanged; a step still advances the tick by one; a settlement still happens once per step, so stage 1 is provably behaviour-identical |
 | 2 | the per-second rate with its remainder, the muster and the spill | the whole-match economy comparison against today's run, not a final-gold check: the measured net per step and per second, the lost-remainder figure, and a treasury that is never negative |
 | 3 | the share in the command, the log line, the floor of one | the share table reproduced from a fixture, the log round-trip with a share and a tick stamp, and a refusal for a line carrying both |
-| 4 | the march: path, hops, halt, cancel | a two-hop march on the middle tile at the halfway tick; a halt when ownership changes under it; a cancel; the pace dial watched at several distances while another force defends |
-| 5 | the page's loop, the AI's cadence, no time controls | the page plays a match from `demo/index.html` with no control that stops the clock; the AI still reaches an ending |
-| 6 | the phone: the drawing budget and the redraw rules | the measured redraw budget on the owner's phone, with the one-path-per-nation fallback if it does not hold |
+| 4 | the march: path, hops, halt, cancel, and the pace dial at 50 ticks a hex | a two-hop march on the middle tile at the halfway tick; a halt when ownership changes under it; a cancel; the pace watched at several distances while another force defends. **Then the gate his fifth point sets: a screen recording of infantry crossing the map on his Realme 10, sent to him. Nothing past this stage proceeds without that video.** |
+| 5 | the page's loop, the decision in a worker with a tested fallback, no time controls | the page plays a match from `demo/index.html` with no control that stops the clock; the AI still reaches an ending; the worker path and the fallback path each return the same orders as `decide` for the same state and seed; the worst-case decision and the longest frame gap while one runs, both measured on his phone with the machine named |
+| 6 | the drawing budget and the redraw rules | the measured redraw budget on his phone, with the one-path-per-nation fallback if it does not hold |
 
 **The rollback**, per stage and for the arc: stage 1's `step()` keeps the old entry point, so a revert is a revert of the
 clock; no save format changes, and nothing persisted needs migrating. The irreversible part is the command log's shape -
@@ -320,6 +409,11 @@ than discovered later.
 - **The second risk** is the drawing, not the simulation: 24.96 ms a redraw is 40 redraws a second of headroom at best,
   and a phone is slower than this box. The redraw budget in Q7 is the answer, and stage 6 is where it is measured on his
   device rather than assumed.
+- **The third risk, and the one his fourth point names**: the decision in a running match is seconds, not milliseconds -
+  4,834 ms worst case at 4,000 cells on Node v22.23.5, 1 vCPU, measured on 2026-12-10, with 16,600 ms at the third cycle of
+  a longer run - because the AI's own orders grow the nation it is deciding for. On the render thread that is a
+  five-second freeze; in a worker it is a late order set. The rule this plan holds itself to is **the worst decision on a
+  named machine**, never the median and never a figure carried across from another box.
 - **The estimate**: 10 ticks a second of simulation at 0.16 AI orders a tick and 64.4 µs a command is under a
   millisecond a tick of engine work; the page's cost is the drawing, which is bounded by the redraw budget. Nothing in
   the plan is called playable on a phone before stage 6 measures it.
@@ -341,11 +435,12 @@ already being built, because the simulation is deterministic, the RNG is seeded 
   remainder that keeps 4.3% of the income that flooring would lose, 0.5 men a second raised at 150 tiles against gold
   that pays for far more, and a share table that shows exactly how often a share would send nothing without the floor.
 - **Is the movement actually implementable?** It is a breadth-first search over the mover's own tiles bounded by the
-  unit's speed, one hop per 300 ticks at speed 1, with a halt rule and a cancel. Nothing in it needs the hex modules to
-  change, and the default pace moves no balance number.
+  unit's speed, one hop per `MARCH_TICKS_PER_HEX` ticks - 300 today, 50 under his two-minute target - with a halt rule and
+  a cancel. Nothing in it needs the hex modules to change, and the pace is one constant, which is what his first point
+  asked for.
 - **Will it really give the feel of the two games?** The three rules are the three the owner named, each placed, and
   the demonstration shows their cost in play rather than in a table. Whether it feels right is his judgement when he
-  sees a march, which is why the dials stay where they are until he does.
+  watches a march on his phone, which is the video gate at the end of stage 4.
 - **Are there decisions that would force a rebuild later?** Yes, and they are named in section 11 rather than left to be
   discovered.
 
@@ -362,6 +457,10 @@ already being built, because the simulation is deterministic, the RNG is seeded 
 4. **`step()` staying the entry point.** It is what makes the arc reversible, and it constrains the clock to remain a
    function of the state rather than of the wall.
 
+What is **not** on that list, deliberately: the march pace, the growth rate and the cap. They are constants in
+`src/core/dials.mjs` precisely so that moving one is a one-line change he can ask for at any time, and the tests that
+read them are written to move with them rather than to pin them.
+
 ## 12. Acceptance mapping
 
 | criterion | where it is answered |
@@ -372,8 +471,40 @@ already being built, because the simulation is deterministic, the RNG is seeded 
 | A4 no `src/` or `tests/` change; nothing past the plan without Main's word | the whole document; section 0 states it, and this round's commit touches no source |
 | A5 the seven questions, in his order, each with its counted cost | 4, Q1 to Q7 |
 
-## 13. What approval means
+## 13. What approval means, and what is already in the record
 
-This plan asks for two things and no more: **Main's word in the record** that the plan is what the arc should be built
-from, and **the owner's sight of the cost** in section 5. Neither is given by this document, and no `src/` file moves
-until both are in the record.
+The plan used to ask for two things: Main's word in the record, and the owner's sight of the cost. **Both are now in the
+record.** The owner authorised T-021 on 2026-12-10 and set its mandate in six points, recorded at the top of this
+document; the escalation's human decision carries the same words; and Main relayed it as his. So this round asks for the
+reviewer's reading of the rewritten plan, and no `src/` file moves in it.
+
+The gate that is still ahead is his: **the video of a march on his Realme 10 at the end of stage 4.** Nothing past that
+stage is built, called good, or reported as released before he has seen it. And `main` stays at `7dbc2638`: every commit
+of this task lands on `loop/main` through the loop, and nothing is merged to `main` (his sixth point).
+
+## Files
+
+Every path this plan would write, all inside the architect's write scope:
+
+- `src/core/dials.mjs` (new) - the one place the march pace, the growth rate and the cap live
+- `src/core/clock.mjs` (new) - the tick, the settlement window, march arrivals
+- `src/core/march.mjs` (new) - the path, the hops, the halt, the cancel
+- `src/core/ai-request.mjs` (new) - the decision's message, pure and cloneable
+- `src/core/ai-worker.mjs` (new) - the worker's entry
+- `src/ui/ai-offthread.mjs` (new) - the page's worker, its fallback, and which one ran
+- `src/core/simulation.mjs`, `src/core/economy.mjs`, `src/core/army.mjs`, `src/core/commands.mjs`,
+  `src/core/commandlog.mjs`, `src/core/match.mjs`, `src/core/ai.mjs`
+- `src/ui/screen.mjs`, `src/ui/snapshot.mjs`
+- `demo/build.mjs`, `demo/index.html` (generated)
+- `tests/unit/` and `tests/property/` - the tests named in each stage
+- `loop/tasks/T-021-the-feel-of-the-two-games/plan.md` (this file)
+- `loop/tasks/T-021-the-feel-of-the-two-games/decisions/D-006-the-three-dials-in-one-module.md`,
+  `loop/tasks/T-021-the-feel-of-the-two-games/decisions/D-007-the-march-pace-is-fifty-ticks-a-hex.md`,
+  `loop/tasks/T-021-the-feel-of-the-two-games/decisions/D-008-the-cap-is-per-tile-with-an-area-alternative-behind-a-dial.md`,
+  `loop/tasks/T-021-the-feel-of-the-two-games/decisions/D-009-the-decision-runs-in-a-worker-with-a-tested-fallback.md`
+- `loop/tasks/T-021-the-feel-of-the-two-games/evidence/` - the runs behind every number above
+
+Everything in this list is inside the architect's write scope, and the submit checks it against the list. What this plan
+deliberately does not write, in words rather than paths because each is a protected place: the design documents (already
+carrying his cap on the integration branch at `e1287d1`), the adversarial test suite, the loop's own state, and the
+orchestrator itself. Each of those is a separate round with its own owner.
