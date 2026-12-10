@@ -3888,6 +3888,14 @@
           "state": "REVIEW",
           "round": 3,
           "branchHead": "2e07cf2d7c79b5f16924eecd2d05ae7ef4d9bb42"
+        },
+        {
+          "at": "2026-12-10T19:26:34.052Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 4,
+          "state": "CHANGES_REQUESTED",
+          "branchHead": "46c59dc8e3af1f1f630718399dc5debbed88e2a3"
         }
       ],
       "reviewBase": "2e07cf2d7c79b5f16924eecd2d05ae7ef4d9bb42"
