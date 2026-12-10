@@ -76,6 +76,30 @@ failure and not an idleness, written here so the next person does not invent a d
 The operator reports the state to Main, and Main asks him. The board keeps the task where it is; nothing about
 ready-and-waiting moves a task between roles.
 
+## The measurement rule (2026-12-10, binding from the next round)
+
+His rule, and it applies to every figure in this repository, his own research included:
+
+1. **No number enters a document without a script, its output, the device and the date.** A figure with no script behind it
+   is a claim: it is labelled as one or it is left out.
+2. **Measure p95 and the worst tick.** An average never stands in for the worst.
+3. **Existing pages are not retroactively wrong, they are unverified.** Any figure reused from one of them is re-measured
+   before it is cited as evidence. T-029's evidence page is in that class: its figures are its own measurement on the
+   architect's box, and anything reused from it is measured again.
+
+A 🧠 item in his 2026-12-10 review is his own judgement, a starting hypothesis rather than a measurement, and it gets the
+same treatment as any other number: measured before it appears in a document.
+
+## Two facts for the record (2026-12-10)
+
+1. **His section 5 is stale on both halves.** `GARRISON_CAP_PER_TILE` now exists in `src/core/dials.mjs` as `1`: the design
+   document no longer says three per tile, and `src/` no longer has none. The dial, the area alternative behind
+   `GARRISON_CAP_MODE` and the tests that pin both landed with T-029.
+2. **The 1.6 px border is a real rendering defect, and it is stage 3's.** The width is fixed at `stroke-width="1.6"` in
+   `src/ui/draw.mjs` and `src/render/overlay-svg.mjs`, so at 3,888 hexes it takes 29.5% of a cell and at 15,552 it takes
+   59%: any frame-rate figure measured at high density measures the line, not the shape. It is fixed before any stage 3
+   number is trusted, not after.
+
 ## What the orchestrator refuses, and why it matters
 
 | Refusal | Rule it enforces |

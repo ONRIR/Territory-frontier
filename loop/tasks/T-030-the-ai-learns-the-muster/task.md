@@ -12,8 +12,8 @@ the men the rule gives it, so it keeps buying what it is already being given and
 already committed.
 
 T-029's A6 measured the consequence at seed 7 over forty steps, the treasury never negative in either run: with the match
-sending the muster, 870 men and gold +217 / -58, which is +5.425 / -1.45 a step and +0.1808 / -0.0483 a second, lowest gold
-30 / 7; without it, 507 men and +1405 / +755, which is +35.125 / +18.875 a step and +1.1708 / +0.6292 a second, lowest
+sending the muster, 870 men and gold +214 / -68, which is +5.35 / -1.7 a step and +0.1783 / -0.0567 a second, lowest gold
+30 / 7; without it, 507 men and +1402 / +745, which is +35.05 / +18.625 a step and +1.1683 / +0.6208 a second, lowest
 130 / 99.
 
 That is a fact about an AI that does not know the muster exists. It is not a verdict on the rule: the rule is doing what

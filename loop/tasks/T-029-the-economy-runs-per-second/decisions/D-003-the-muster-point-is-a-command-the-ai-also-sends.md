@@ -16,6 +16,10 @@ that. Rewriting that golden inside a task about the economy's arithmetic would h
 task's evidence, and a forecast that knew about the muster would break the same golden and more. An AI understanding the
 muster, forecasting the men it raises and updating its own golden is its own task, with its own evidence.
 
+**Whose decision this is.** The narrowing is Main's, the agent running the loop, taken at 17:23 EET on
+2026-12-10 and recorded here as that: a decision by the operator of the loop, not the owner's and not the reviewer's. It
+was not verifiable from the owner's own words because it does not come from them, and it should not be read as if it did.
+
 Off by default: the harness's measured record (T-014's drawn set, A3) is a record of this match as it was, and a rule
 added later does not silently rewrite it.
 

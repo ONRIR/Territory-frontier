@@ -15,7 +15,7 @@
 
 - [ ] **A4. The comparison with T-029's A6 is measured and set beside it.** Seed 7, forty steps, the treasury never
   negative, the men and the gold per step and per second stated with the box that produced them, next to T-029's 870 men
-  and +5.425 / -1.45 a step, so the effect of knowing is visible rather than asserted.
+  and +5.35 / -1.7 a step, so the effect of knowing is visible rather than asserted.
 
 - [ ] **A5. The change is confined.** The rate, the counter's unit, the cap and the spill are untouched, the density is
   still 24x18, and `MARCH_TICKS_PER_HEX` is unchanged.
