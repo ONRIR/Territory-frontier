@@ -9,14 +9,19 @@
  * deterministic, so a replay needs the arguments and nothing else.
  */
 
-import { createState, step, mapController } from './simulation.mjs';
+import { createState, advance, mapController } from './simulation.mjs';
+import { MAP_WIDTH, MAP_HEIGHT } from './dials.mjs';
 import { decide } from './ai.mjs';
 import { key, neighbors } from './hex.mjs';
 import { nationUpkeep, nationYield } from './economy.mjs';
 import { powerOf } from './combat.mjs';
 import { recordsAt, UNIT_TYPES } from './army.mjs';
 
-export const MATCH_SETUP = Object.freeze({ width: 24, height: 18, seed: 7, players: ['p1', 'p2'], budget: 150 });
+/**
+ * The density is the dials' and not the harness's (T-021, D-010, D-012): `dials.mjs` is the one place
+ * `MAP_WIDTH` and `MAP_HEIGHT` are declared, and the harness reads them from there.
+ */
+export const MATCH_SETUP = Object.freeze({ width: MAP_WIDTH, height: MAP_HEIGHT, seed: 7, players: ['p1', 'p2'], budget: 150 });
 export const STEP_LIMIT = 40;
 
 /**
@@ -104,7 +109,10 @@ export function runMatch({ seed = MATCH_SETUP.seed, steps = STEP_LIMIT, setup = 
   for (let round = 0; round < steps; round += 1) {
     const orders = [];
     for (const playerId of players) orders.push(...decide(state, playerId, seed, orders));
-    const { outcomes } = step({ state, commands: orders });
+    // One step is one tick until the tick stops being the step (T-021, D-012): the harness advances the
+    // match through the clock rather than calling the step engine directly, so the loop that plays a
+    // match is the same call the page's loop will make.
+    const { outcomes } = advance({ state, commands: orders, ticks: 1 });
     for (const outcome of outcomes) if (!outcome.ok) refusals.push(outcome);
     // Each nation's gold as it stands after the step, so a test can assert "never negative at any step"
     // against the step it happened in rather than against the final state. Gold is the LEDGER's balance

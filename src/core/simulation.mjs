@@ -12,7 +12,8 @@ import { generateMap, tilesInOrder } from './map.mjs';
 import { createOwnership } from './ownership.mjs';
 import { createLedger } from './ledger.mjs';
 import { createBuildings } from './buildings.mjs';
-import { createTreasury, stepEconomy, applyIncome } from './economy.mjs';
+import { createTreasury } from './economy.mjs';
+import { settleStep, isStepBoundary } from './clock.mjs';
 import { expand } from './expansion.mjs';
 import { validateCommand } from './commands.mjs';
 import { recruit, move } from './army.mjs';
@@ -79,67 +80,98 @@ function applyCommand(state, command, settled) {
         tile: command.tile,
       });
     default: {
-      // end-step (D-003): one settlement per nation per step.
+      // end-step (D-003): one settlement per nation per step. The command asks for it and the tick loop
+      // performs it through the clock (T-021, 2.1), so the economy is reached from the clock rather than
+      // from the command that requested it; the refusal and the outcome it produces are unchanged.
       if (settled.has(playerId)) return { ok: false, reason: `${playerId} has already settled this step` };
-      const economy = stepEconomy({
-        map: state.map,
-        ownership: state.ownership,
-        ledger: state.ledger,
-        treasury: state.treasury,
-        buildings: state.buildings,
-        units: state.units,
-        playerId,
-        taxLevel: state.taxLevels[playerId],
-      });
-      if (!economy.ok && !economy.idle) return { ok: false, reason: economy.reason };
-      const applied = applyIncome(
-        { map: state.map, ownership: state.ownership, ledger: state.ledger, treasury: state.treasury, playerId },
-        economy.income,
-      );
-      if (!applied.ok) return { ok: false, reason: applied.reason };
-      settled.add(playerId);
-      return economy.idle
-        ? { ok: true, idle: true, shortfall: economy.short, income: economy.income, upkeep: economy.upkeep }
-        : { ok: true, idle: false, income: economy.income, upkeep: economy.upkeep };
+      return { ok: true, settlement: playerId };
     }
   }
 }
 
 /**
- * One step (A1, A2, D-003, D-004). Mutates `state` in place and returns that same object with the
- * outcome of every command, in order; the tick advances by exactly one whatever happened.
+ * The clock's primitive (T-021, 2.1): run `ticks` ticks of one match, applying each tick's commands in
+ * order and settling the nations that ended their step. `step()` is this over a single tick, so the
+ * harness, the AI's probes and every scenario test keep the call they already had.
+ *
+ * A command's `at` is the tick it was issued on: it is applied on that tick, and a command naming an
+ * earlier tick is refused rather than applied late - a command is validated before anything is
+ * written (D-002). A command with no `at` was issued now and is applied on the first tick of the call.
+ * A command whose tick has not come yet is left for a later call and counted in `pending`, so nothing
+ * is dropped in silence.
+ *
+ * `windowsClosed` counts the settlement windows this call closed: zero for a single tick, one for a
+ * step's worth of ticks. Nothing settles on that count yet - the end-step command asks for its own
+ * settlement - and it is what the page's loop will read when the tick stops being the step (D-012).
  */
-export function step({ state, commands = [], attrition: attritionEnabled = true }) {
-  if (!state || typeof state !== 'object') throw new Error('step needs a state');
-  if (!Array.isArray(commands)) throw new Error('step needs an array of commands');
+export function advance({ state, commands = [], ticks = 1, attrition: attritionEnabled = true }) {
+  if (!state || typeof state !== 'object') throw new Error('advance needs a state');
+  if (!Array.isArray(commands)) throw new Error('advance needs an array of commands');
+  if (!Number.isInteger(ticks) || ticks < 1) {
+    throw new Error(`advance needs a positive whole number of ticks, got ${JSON.stringify(ticks)}`);
+  }
   const players = Object.keys(state.taxLevels ?? {});
-  const settled = new Set();
+  const first = state.tick;
+  const last = first + ticks;
   const outcomes = [];
-  commands.forEach((command, index) => {
-    const checked = validateCommand(command, { players });
-    if (!checked.ok) {
-      outcomes.push({ index, type: command?.type ?? null, playerId: command?.playerId ?? null, ok: false, reason: checked.reason });
-      return;
-    }
-    const applied = applyCommand(state, command, settled);
-    // `applied` is spread first: a rule's return carries its own facts (`unit`, `count`, `attacked`),
-    // and `type` in an outcome means the type of the command at this index, for every outcome.
-    outcomes.push({ index, playerId: command.playerId, ...applied, type: command.type });
-  });
-
-  // T-018 (D-001, as revised): a force with no friendly path home loses a man a step. One call site, after the commands and
-  // before the tick, so every rule that moves a unit sees the attrition of the step it was ordered in.
-  // `attrition: false` is for the AI's own probes: a probe asks what one order does, not what a whole step does, and a
-  // probe that ran the per-step attrition would strip a man from every pocket tile on every candidate it considered,
-  // draining the force it was reasoning about and making orders it had just proved legal illegal a probe later.
   const attrition = [];
-  for (const playerId of attritionEnabled ? players : []) {
-    const lost = attritionFor({ map: state.map, ownership: state.ownership, playerId, units: state.units });
-    if (lost.lost > 0) attrition.push({ playerId, ...lost });
+  let windowsClosed = 0;
+
+  // Where each command belongs: its own tick when it carries a well-formed `at` that is not in the
+  // past, otherwise the first tick of this call - so a malformed or stale `at` is refused by the
+  // validator, in the tick it was meant for, rather than dropped by the scheduler.
+  const scheduled = commands.map((command, index) => {
+    const at = command?.at;
+    if (Number.isInteger(at) && at >= last) return { command, index, at: null };
+    const usable = Number.isInteger(at) && at >= first;
+    return { command, index, at: usable ? at : first };
+  });
+  const pending = scheduled.filter((entry) => entry.at === null).length;
+
+  for (let tick = first; tick < last; tick += 1) {
+    const settled = new Set();
+    for (const { command, index, at } of scheduled) {
+      if (at !== tick) continue;
+      const checked = validateCommand(command, { players, tick });
+      if (!checked.ok) {
+        outcomes.push({ index, type: command?.type ?? null, playerId: command?.playerId ?? null, ok: false, reason: checked.reason });
+        continue;
+      }
+      const applied = applyCommand(state, command, settled);
+      if (applied.settlement !== undefined) {
+        const settlement = settleStep({ state, playerId: applied.settlement, settled });
+        outcomes.push({ index, playerId: command.playerId, ...settlement, type: command.type });
+        continue;
+      }
+      // `applied` is spread first: a rule's return carries its own facts (`unit`, `count`, `attacked`),
+      // and `type` in an outcome means the type of the command at this index, for every outcome.
+      outcomes.push({ index, playerId: command.playerId, ...applied, type: command.type });
+    }
+
+    // T-018 (D-001, as revised): a force with no friendly path home loses a man a step. One call site, after the commands and
+    // before the tick, so every rule that moves a unit sees the attrition of the step it was ordered in.
+    // `attrition: false` is for the AI's own probes: a probe asks what one order does, not what a whole step does, and a
+    // probe that ran the per-step attrition would strip a man from every pocket tile on every candidate it considered,
+    // draining the force it was reasoning about and making orders it had just proved legal illegal a probe later.
+    for (const playerId of attritionEnabled ? players : []) {
+      const lost = attritionFor({ map: state.map, ownership: state.ownership, playerId, units: state.units });
+      if (lost.lost > 0) attrition.push({ playerId, ...lost });
+    }
+
+    state.tick += 1;
+    if (isStepBoundary(state.tick)) windowsClosed += 1;
   }
 
-  state.tick += 1;
-  return { state, outcomes, tick: state.tick, attrition };
+  return { state, outcomes, tick: state.tick, attrition, windowsClosed, pending };
+}
+
+/**
+ * One step (A1, A2, D-003, D-004): `advance` over a single tick. Mutates `state` in place and returns
+ * that same object with the outcome of every command, in order; the tick advances by exactly one
+ * whatever happened.
+ */
+export function step({ state, commands = [], attrition: attritionEnabled = true }) {
+  return advance({ state, commands, ticks: 1, attrition: attritionEnabled });
 }
 
 /**
