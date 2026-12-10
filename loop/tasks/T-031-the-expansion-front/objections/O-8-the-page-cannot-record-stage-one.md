@@ -1,6 +1,6 @@
 # O-8 - No page can produce A6: demo/index.html sends no attack and measures nothing
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 4
 Target: code
