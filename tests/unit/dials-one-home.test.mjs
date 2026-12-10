@@ -2,7 +2,7 @@
  * T-021 stage 1 - the dials live in one module and nowhere else (D-006, D-010, D-012).
  *
  * The rule this file holds is the owner's first point: the numbers he asked to be able to change are
- * constants in one place. So it reads every file under `src/` and fails if any of the eleven names is
+ * constants in one place. So it reads every file under `src/` and fails if any of the dial names is
  * declared anywhere but `src/core/dials.mjs` - the difference between a convention and a property -
  * and then checks the arithmetic his points imply, so that a dial moved without its consequence being
  * thought about is a red gate rather than a quiet change.
@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 import * as dials from '../../src/core/dials.mjs';
 import { MATCH_SETUP } from '../../src/core/match.mjs';
 
-/** The eleven names, listed here so that a name added to the module without a line here is visible. */
+/** The sixteen names (T-031 adds the front's five), listed here so that a name added to the module without a line here is visible. */
 const DIAL_NAMES = [
   'MAP_WIDTH',
   'MAP_HEIGHT',
@@ -34,6 +34,11 @@ const DIAL_NAMES = [
   'GARRISON_CAP_MODE',
   'GARRISON_CAP_TOTAL_PER_TILE',
   'AI_DECISION_SECONDS',
+  'FRONT_HEXES_PER_GAME_SECOND',
+  'FRONT_HEX_COST',
+  'FRONT_LOSS_SHARE',
+  'NEIGHBOUR_WEIGHT',
+  'FRONT_TERRAIN_COST',
 ];
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -49,12 +54,14 @@ function sourceFiles(dir = SRC, found = []) {
   return found;
 }
 
-test('the module exports the eleven dials and every one of them is a constant', () => {
+test('the module exports the sixteen dials and every one of them is a constant', () => {
   assert.deepEqual(Object.keys(dials).sort(), [...DIAL_NAMES].sort());
   for (const name of DIAL_NAMES) {
     const value = dials[name];
+    // FRONT_TERRAIN_COST is one frozen table of numbers (T-031), the only dial that is not a single value.
+    const table = name === 'FRONT_TERRAIN_COST' && Object.isFrozen(value) && Object.values(value).every((v) => typeof v === 'number');
     assert.ok(
-      typeof value === 'number' || typeof value === 'string',
+      typeof value === 'number' || typeof value === 'string' || table,
       `${name} is a constant, got ${typeof value}`,
     );
   }

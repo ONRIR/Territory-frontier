@@ -11,9 +11,9 @@ import { COMMAND_TYPES, COMMAND_TOKENS, validateCommand, commandLine, parseComma
 const PLAYERS = ['p1', 'p2'];
 const tile = { q: 3, r: 4 };
 
-test('the seven types are in the list and nothing else is', () => {
-  // T-029 (D-003): `muster` is the seventh, and the guard moves with the list it holds.
-  assert.deepEqual([...COMMAND_TYPES], ['expand', 'build', 'upgrade', 'end-step', 'recruit', 'move', 'muster']);
+test('the eight types are in the list and nothing else is', () => {
+  // T-029 (D-003): `muster` is the seventh. T-031 (D-001): `attack` is the eighth, and the guard moves with the list it holds.
+  assert.deepEqual([...COMMAND_TYPES], ['expand', 'build', 'upgrade', 'end-step', 'recruit', 'move', 'muster', 'attack']);
   const refused = validateCommand({ type: 'siege', playerId: 'p1', tile });
   assert.equal(refused.ok, false);
   assert.match(refused.reason, /^malformed: /);
@@ -63,7 +63,7 @@ test('every malformed command is refused with a reason that starts malformed:', 
   }
 });
 
-test('the text line reads back as the same command, for all seven types', () => {
+test('the text line reads back as the same command, for all eight types', () => {
   const commands = [
     { type: 'expand', playerId: 'p1', tile: { q: 3, r: 4 } },
     { type: 'build', playerId: 'p2', tile: { q: -2, r: 7 }, building: 'iron-mine', level: 5 },
@@ -72,6 +72,7 @@ test('the text line reads back as the same command, for all seven types', () => 
     { type: 'recruit', playerId: 'p1', tile: { q: 3, r: 4 }, unit: 'artillery', count: 2 },
     { type: 'move', playerId: 'p2', from: { q: -2, r: 7 }, to: { q: -1, r: 7 }, unit: 'special-forces', count: 1 },
     { type: 'muster', playerId: 'p1', tile: { q: 5, r: -3 } },
+    { type: 'attack', playerId: 'p1', target: { q: 4, r: -2 }, ratio: 50 },
   ];
   for (const command of commands) {
     assert.deepEqual(parseCommandLine(commandLine(command)), command);
