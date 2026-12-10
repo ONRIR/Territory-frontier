@@ -11,12 +11,13 @@ import { COMMAND_TYPES, COMMAND_TOKENS, validateCommand, commandLine, parseComma
 const PLAYERS = ['p1', 'p2'];
 const tile = { q: 3, r: 4 };
 
-test('the six types are in the list and nothing else is', () => {
-  assert.deepEqual([...COMMAND_TYPES], ['expand', 'build', 'upgrade', 'end-step', 'recruit', 'move']);
+test('the seven types are in the list and nothing else is', () => {
+  // T-029 (D-003): `muster` is the seventh, and the guard moves with the list it holds.
+  assert.deepEqual([...COMMAND_TYPES], ['expand', 'build', 'upgrade', 'end-step', 'recruit', 'move', 'muster']);
   const refused = validateCommand({ type: 'siege', playerId: 'p1', tile });
   assert.equal(refused.ok, false);
   assert.match(refused.reason, /^malformed: /);
-  assert.match(refused.reason, /not one of expand, build, upgrade, end-step, recruit, move/);
+  assert.match(refused.reason, /not one of expand, build, upgrade, end-step, recruit, move, muster/);
 });
 
 test('a well-formed command of each type passes, with and without the match\'s nation list', () => {
@@ -27,6 +28,7 @@ test('a well-formed command of each type passes, with and without the match\'s n
     { type: 'end-step', playerId: 'p2' },
     { type: 'recruit', playerId: 'p1', tile, unit: 'infantry', count: 3 },
     { type: 'move', playerId: 'p2', from: tile, to: { q: 4, r: 4 }, unit: 'tanks', count: 2 },
+    { type: 'muster', playerId: 'p1', tile },
   ];
   for (const command of commands) {
     assert.deepEqual(validateCommand(command), { ok: true }, JSON.stringify(command));
@@ -61,7 +63,7 @@ test('every malformed command is refused with a reason that starts malformed:', 
   }
 });
 
-test('the text line reads back as the same command, for all six types', () => {
+test('the text line reads back as the same command, for all seven types', () => {
   const commands = [
     { type: 'expand', playerId: 'p1', tile: { q: 3, r: 4 } },
     { type: 'build', playerId: 'p2', tile: { q: -2, r: 7 }, building: 'iron-mine', level: 5 },
@@ -69,6 +71,7 @@ test('the text line reads back as the same command, for all six types', () => {
     { type: 'end-step', playerId: 'p2' },
     { type: 'recruit', playerId: 'p1', tile: { q: 3, r: 4 }, unit: 'artillery', count: 2 },
     { type: 'move', playerId: 'p2', from: { q: -2, r: 7 }, to: { q: -1, r: 7 }, unit: 'special-forces', count: 1 },
+    { type: 'muster', playerId: 'p1', tile: { q: 5, r: -3 } },
   ];
   for (const command of commands) {
     assert.deepEqual(parseCommandLine(commandLine(command)), command);
@@ -79,6 +82,7 @@ test('the text line reads back as the same command, for all six types', () => {
   // T-012's D-007: the tile is one token, so a recruit is 5 and a move is 6, counting the command word.
   assert.equal(commandLine(commands[4]), 'recruit p1 3,4 artillery 2');
   assert.equal(commandLine(commands[5]), 'move p2 -2,7 -1,7 special-forces 1');
+  assert.equal(commandLine(commands[6]), 'muster p1 5,-3');
   assert.equal(COMMAND_TOKENS.recruit, 5);
   assert.equal(COMMAND_TOKENS.move, 6);
   for (const command of commands) {

@@ -13,7 +13,8 @@ import { createOwnership } from './ownership.mjs';
 import { createLedger } from './ledger.mjs';
 import { createBuildings } from './buildings.mjs';
 import { createTreasury } from './economy.mjs';
-import { settleStep, isStepBoundary } from './clock.mjs';
+import { settleStep, isStepBoundary, STEP_TICKS_NOW } from './clock.mjs';
+import { musterTick, setMusterPoint } from './muster.mjs';
 import { expand } from './expansion.mjs';
 import { validateCommand } from './commands.mjs';
 import { recruit, move } from './army.mjs';
@@ -46,7 +47,15 @@ export function createState({ width, height, seed, players, budget }) {
   });
 
   const taxLevels = Object.fromEntries(players.map((playerId) => [playerId, DEFAULT_TAX]));
-  return { map, ownership, ledger, treasury, buildings, units: [], taxLevels, tick: 0 };
+  // T-029 (D-001, D-003): the muster pool in the counter's units, and the muster point each nation chose - null until it
+  // sends one, so a nation that never sent the command grows nothing. Both are derived from (seed, log) and the tick, so
+  // neither is in the byte form (serialize.mjs), and the replay test proves that rather than assuming it.
+  const muster = Object.fromEntries(players.map((playerId) => [playerId, 0]));
+  const musterCentre = Object.fromEntries(players.map((playerId) => [playerId, null]));
+  // How many men the muster raised on each tile: the cap's own subject (2.3, "of the raised kind"). Empty until the first
+  // man is raised, and read back through the men standing there so a raised man who dies or marches off frees his tile.
+  const musterRaised = Object.fromEntries(players.map((playerId) => [playerId, {}]));
+  return { map, ownership, ledger, treasury, buildings, units: [], taxLevels, muster, musterCentre, musterRaised, tick: 0 };
 }
 
 /** Apply one well-formed command through the module that owns its rule. */
@@ -68,6 +77,15 @@ function applyCommand(state, command, settled) {
       });
     case 'recruit':
       return recruit(state, command);
+    case 'muster': {
+      // T-029 (D-003): the centre is player intent, so it is a command like the rest - validated here, logged like the
+      // rest, and reproduced by a replay from (seed, log) with nothing else.
+      const set = setMusterPoint({ map: state.map, ownership: state.ownership, playerId, tile: command.tile });
+      if (!set.ok) return set;
+      if (!state.musterCentre) state.musterCentre = {};
+      state.musterCentre[playerId] = set.tile;
+      return { ok: true, centre: set.tile };
+    }
     case 'move':
       return move(state, command);
     case 'upgrade':
@@ -104,7 +122,7 @@ function applyCommand(state, command, settled) {
  * step's worth of ticks. Nothing settles on that count yet - the end-step command asks for its own
  * settlement - and it is what the page's loop will read when the tick stops being the step (D-012).
  */
-export function advance({ state, commands = [], ticks = 1, attrition: attritionEnabled = true }) {
+export function advance({ state, commands = [], ticks = 1, attrition: attritionEnabled = true, muster: musterEnabled = true }) {
   if (!state || typeof state !== 'object') throw new Error('advance needs a state');
   if (!Array.isArray(commands)) throw new Error('advance needs an array of commands');
   if (!Number.isInteger(ticks) || ticks < 1) {
@@ -115,6 +133,7 @@ export function advance({ state, commands = [], ticks = 1, attrition: attritionE
   const last = first + ticks;
   const outcomes = [];
   const attrition = [];
+  const mustered = [];
   let windowsClosed = 0;
 
   // Where each command belongs: its own tick when it carries a well-formed `at` that is not in the
@@ -148,6 +167,14 @@ export function advance({ state, commands = [], ticks = 1, attrition: attritionE
       outcomes.push({ index, playerId: command.playerId, ...applied, type: command.type });
     }
 
+    // T-029 (A1, A5): the muster grows once a tick, after the tick's commands, so a `muster` sent on a tick is the point
+    // that tick's growth spills from. It is inside the loop rather than beside the step for exactly the reason O-6 gave:
+    // a rule that runs per step when it is written per tick is green only while a step is one tick.
+    // `muster: false` is for the AI's own probes, for the same reason `attrition: false` is: a probe asks what one order
+    // does, not what a whole tick grows, and a probe that mustered would hand the AI men the live state has not raised -
+    // which is exactly how its move orders came to be refused (measured at seed 7).
+    if (musterEnabled) for (const playerId of players) mustered.push({ playerId, ...musterTick({ state, playerId }) });
+
     state.tick += 1;
     if (isStepBoundary(state.tick)) windowsClosed += 1;
   }
@@ -165,7 +192,7 @@ export function advance({ state, commands = [], ticks = 1, attrition: attritionE
     if (lost.lost > 0) attrition.push({ playerId, ...lost });
   }
 
-  return { state, outcomes, tick: state.tick, attrition, windowsClosed, pending };
+  return { state, outcomes, tick: state.tick, attrition, mustered, windowsClosed, pending };
 }
 
 /**
@@ -173,8 +200,8 @@ export function advance({ state, commands = [], ticks = 1, attrition: attritionE
  * that same object with the outcome of every command, in order; the tick advances by exactly one
  * whatever happened.
  */
-export function step({ state, commands = [], attrition: attritionEnabled = true }) {
-  return advance({ state, commands, ticks: 1, attrition: attritionEnabled });
+export function step({ state, commands = [], attrition: attritionEnabled = true, muster: musterEnabled = true }) {
+  return advance({ state, commands, ticks: STEP_TICKS_NOW, attrition: attritionEnabled, muster: musterEnabled });
 }
 
 /**

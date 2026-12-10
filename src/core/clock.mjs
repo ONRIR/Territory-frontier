@@ -21,6 +21,27 @@ import { stepEconomy, applyIncome } from './economy.mjs';
 export const TICK_SECONDS = 1 / TICKS_PER_SECOND;
 export const STEP_SECONDS = TICKS_PER_STEP / TICKS_PER_SECOND;
 
+/**
+ * How many ticks one step is today (T-011 A1: a step advances the tick by exactly one). It is a constant rather than a
+ * literal in `step()` so that the day the tick stops being the step, one number moves and every per-second rate follows
+ * instead of every rate being re-derived by hand (T-029, D-001).
+ */
+export const STEP_TICKS_NOW = 1;
+
+/**
+ * How much game time one tick is, in seconds (T-029, D-001): 30 today, and 0.1 when the tick is the dials' 100 ms tick.
+ * Every per-second rate reads the tick through this function rather than assuming a tick is a second, and `stepTicks` is
+ * how many ticks a step is - `STEP_TICKS_NOW` for the match as it is played - so both sizes are reachable from a test
+ * today rather than only on the day the constant moves. It is derived from `STEP_SECONDS` and the dials rather than
+ * written as a second home for the same conversion.
+ */
+export function secondsPerTick(stepTicks = STEP_TICKS_NOW) {
+  if (!Number.isInteger(stepTicks) || stepTicks < 1) {
+    throw new Error(`secondsPerTick needs a positive whole number of ticks a step, got ${JSON.stringify(stepTicks)}`);
+  }
+  return STEP_SECONDS / stepTicks;
+}
+
 /** Whole ticks for a duration in seconds, to the nearest tick the engine can represent. */
 export function ticksFor(seconds) {
   if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds < 0) {

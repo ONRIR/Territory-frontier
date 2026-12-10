@@ -13,8 +13,8 @@
 
 import { BUILDING_TYPES, MAX_LEVEL } from './buildings.mjs';
 
-/** D-002: the six types whose rules exist. `recruit` and `move` landed with T-012. */
-export const COMMAND_TYPES = Object.freeze(['expand', 'build', 'upgrade', 'end-step', 'recruit', 'move']);
+/** D-002: the seven types whose rules exist. `recruit` and `move` landed with T-012, `muster` with T-029. */
+export const COMMAND_TYPES = Object.freeze(['expand', 'build', 'upgrade', 'end-step', 'recruit', 'move', 'muster']);
 
 const KEYS = Object.freeze({
   expand: 'playerId,tile,type',
@@ -23,10 +23,11 @@ const KEYS = Object.freeze({
   'end-step': 'playerId,type',
   recruit: 'count,playerId,tile,type,unit',
   move: 'count,from,playerId,to,type,unit',
+  muster: 'playerId,tile,type',
 });
 
 /** The tokens a line of each type carries, counting the command word (T-012's D-007: 5 and 6). */
-export const COMMAND_TOKENS = Object.freeze({ expand: 3, upgrade: 3, build: 5, 'end-step': 2, recruit: 5, move: 6 });
+export const COMMAND_TOKENS = Object.freeze({ expand: 3, upgrade: 3, build: 5, 'end-step': 2, recruit: 5, move: 6, muster: 3 });
 
 function malformed(what) {
   return { ok: false, reason: `malformed: ${what}` };
@@ -113,6 +114,9 @@ export function commandLine(command) {
       return `recruit ${command.playerId} ${tile} ${command.unit} ${command.count}`;
     case 'move':
       return `move ${command.playerId} ${from} ${command.to.q},${command.to.r} ${command.unit} ${command.count}`;
+    case 'muster':
+      // T-029 (D-003): the muster point is a command like the rest, so it round-trips through the log's own line.
+      return `muster ${command.playerId} ${tile}`;
     default:
       return `end-step ${command.playerId}`;
   }
@@ -134,7 +138,7 @@ export function parseCommandLine(line) {
     return { q: Number(q), r: Number(r) };
   };
   let command;
-  if (type === 'expand' || type === 'upgrade') {
+  if (type === 'expand' || type === 'upgrade' || type === 'muster') {
     command = { type, playerId, tile: tileAt(parts[2] ?? '') };
   } else if (type === 'build') {
     command = { type, playerId, tile: tileAt(parts[2] ?? ''), building: parts[3], level: Number(parts[4]) };
