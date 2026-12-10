@@ -3538,6 +3538,20 @@
       ],
       "reviewBase": "93d451676c31951bc8531b17489805cadfb1abcf",
       "mergedSha": "54ff3919c5fb0f32ae2a0e685e8e9d31c48ccd58"
+    },
+    "T-029-the-economy-runs-per-second": {
+      "id": "T-029-the-economy-runs-per-second",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-10T13:16:41.921Z",
+          "event": "task-registered"
+        }
+      ]
     }
   }
 }
