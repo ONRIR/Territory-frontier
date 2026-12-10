@@ -1,6 +1,6 @@
 # O-7 - A target taken by another road does not end the front, and the front then takes every hex on the map
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 3
 Target: code
