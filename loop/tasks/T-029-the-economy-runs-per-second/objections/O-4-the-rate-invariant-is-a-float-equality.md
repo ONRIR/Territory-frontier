@@ -1,0 +1,37 @@
+# O-4 - The rate invariant is a float equality, and it fails for a quarter of the tile counts it covers
+
+Status: OPEN
+Raised by: reviewer
+Round: 1
+Target: plan
+Severity: major
+
+Reason: the plan prescribes the assertion `ownedTiles * secondsPerTick(t) * t === ownedTiles * STEP_SECONDS` at `t = 1` and
+`t = TICKS_PER_STEP`. At `t = TICKS_PER_STEP`, `secondsPerTick` is 0.1 - the double nearest to it, not the number - so the
+left side rounds and the assertion is false for most tile counts, including the plan's own seven-tile fixture. A test
+written as specified is red for the wrong reason on those fixtures and green on 150 tiles, so the two likely repairs are to
+pick a tile count that happens to pass, or to loosen `===` into a tolerance. Either leaves A1's per-second claim resting on
+an assertion that no longer says what it says, which is the class of fault the objection exists to prevent.
+
+Evidence, measured on this box at the candidate with the plan's own definitions (`STEP_SECONDS = 30`,
+`secondsPerTick(t) = STEP_SECONDS / t`, `TICKS_PER_STEP = 300`, `TICKS_PER_SECOND = 10`):
+
+- seven tiles at `t = TICKS_PER_STEP`: `7 * 0.1 * 300` is `210.00000000000003`, and `7 * 30` is `210` - not equal;
+- 150 tiles at the same `t`: `4500 === 4500` - equal, so the plan's measured figure is one of the counts where the float
+  happens to come out exact;
+- of the first 4000 tile counts, **1101** fail the invariant: 3, 6, 7, 12, 14, 17, 23, 24, 28, 29, 33, 34, and so on;
+- the same arithmetic in the counter's own units is exact: `unitsPerTick(7, 300)` is `7`, and `7 * 300` is `2100`, which
+  is `7 * TICKS_PER_SECOND * STEP_SECONDS`;
+- the per-tick increment itself is an integer for every owned count from 1 to 4000 at both sizes (checked), so O-1's fix
+  holds; it is the invariant's float form that does not.
+
+`plan.md:56-57` is the sentence that prescribes it.
+
+Proposed fix: assert the invariant in units, where both sides are integers.
+
+- `assert.equal(unitsPerTick(ownedTiles, t) * t, ownedTiles * TICKS_PER_SECOND * STEP_SECONDS)` for
+  `t = STEP_TICKS_NOW` and `t = TICKS_PER_STEP`;
+- `assert.ok(Number.isInteger(unitsPerTick(ownedTiles, t)))` beside it, which is the property that makes the first line
+  exact;
+- and one sentence in the plan saying why: the rate is compared in the counter's units and not in seconds, because a rate
+  in seconds is a float and the counter exists so that the comparison can be exact.

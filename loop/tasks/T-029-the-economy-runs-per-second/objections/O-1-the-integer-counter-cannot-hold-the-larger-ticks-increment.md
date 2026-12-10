@@ -1,6 +1,6 @@
 # O-1 - The integer counter cannot hold the larger tick's increment
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -36,3 +36,13 @@ of `1 / TICKS_PER_SECOND` tile-seconds (tile-tenths):
 - and one line in `muster-rate.test.mjs` that fails if the per-tick increment is not an integer at either size.
 
 That keeps D-001's decision (integer counter, no float) and makes it hold at the size the decision exists for.
+
+## Reviewer closure (round 1)
+
+RESOLVED in the plan text. `plan.md:38-60` makes the counter's unit a tenth of a tile-second
+(`MUSTER_UNITS_PER_TILE_SECOND = TICKS_PER_SECOND`), the man `MUSTER_UNITS_PER_MAN = 3000` units, and the growth
+`ownedTiles * TICKS_PER_SECOND * secondsPerTick()`. I checked the arithmetic rather than the prose: the increment is an
+integer for every owned count from 1 to 4000 at both tick sizes, and the plan's seven-tile fixture works by value - 2100
+units a tick, three men and 1500 units left at five ticks, seven men and none at ten. A rate floored to whole men a tick
+raises none at either, so the fixture separates carried from floored. The code-level proof is the build round's, and O-4 is
+where its invariant still needs repairing.
