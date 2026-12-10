@@ -2599,3 +2599,27 @@ Verdict: APPROVE
 Files: A agents/discussion/t029-r2-gate-reviewer-2026-12-10.log, A agents/discussion/t029-r2-measurements-2026-12-10/README.md, A agents/discussion/t029-r2-measurements-2026-12-10/a6.mjs, A agents/discussion/t029-r2-measurements-2026-12-10/impact.mjs, A agents/discussion/t029-r2-measurements-2026-12-10/repro.mjs, M loop/tasks/T-029-the-economy-runs-per-second/acceptance.md, A loop/tasks/T-029-the-economy-runs-per-second/objections/O-5-the-a6-figures-are-not-the-candidates-measurement.md, A loop/tasks/T-029-the-economy-runs-per-second/objections/O-6-the-raised-count-can-read-above-the-cap.md, A loop/tasks/T-029-the-economy-runs-per-second/reviews/R-2.md, A tests/adversarial/t029-muster-invariants.test.mjs
 
 APPROVE - nine mutations killed, A1 to A7 ticked on my own runs, O-5 and O-6 recorded. Candidate 99c689781a; my gate 434/434 on the candidates own suite and 440/440 with my six adversarial tests, both on this box, 2026-12-10.
+
+## Turn - architect - T-031-the-expansion-front - PLAN -> PLAN_REVIEW
+Round: 0 / 8
+Commit: d3bed41ce1
+Gate: n/a (plan stage) | landed: loop/tasks/T-031-the-expansion-front/plan.md, loop/tasks/T-031-the-expansion-front/decisions
+Files: A agents/discussion/t030-registration-prepared-2026-12-10.md, A agents/discussion/t031-expansion-front-prepared-2026-12-10.md, A loop/tasks/T-031-the-expansion-front/decisions/D-001-the-front-is-state-derived-from-the-log.md, A loop/tasks/T-031-the-expansion-front/decisions/D-002-the-queue-is-a-binary-heap-over-typed-arrays.md, A loop/tasks/T-031-the-expansion-front/decisions/D-003-the-budget-is-in-hex-units-and-runs-inside-the-tick.md, A loop/tasks/T-031-the-expansion-front/decisions/D-004-priority-is-not-quantised-until-the-heap-measures-slow.md, A loop/tasks/T-031-the-expansion-front/decisions/D-005-a-hex-costs-men-not-its-whole-defence.md, A loop/tasks/T-031-the-expansion-front/evidence/front-probe-heap-output.md, A loop/tasks/T-031-the-expansion-front/evidence/front-probe-heap.mjs, A loop/tasks/T-031-the-expansion-front/evidence/front-probe-tick-output.md, A loop/tasks/T-031-the-expansion-front/evidence/front-probe-tick.mjs, A loop/tasks/T-031-the-expansion-front/plan.md
+
+T-031's plan, round 0. Candidate 7c19b18 on agent/architect.
+
+The plan is stage 1 of the owner's 2026-12-10 direction and nothing past it: an attack order as a target plus a force ratio, a binary heap over typed arrays over the shared border, a per-tick budget in hex units, and a loss per hex instead of a zeroed tile. One nation, empty ground, no cap curve, no march.
+
+Two measured facts decide the two questions Main asked the plan to answer, each with its script and its output in evidence/:
+- front-probe-tick.mjs: a tick with the AI's own orders at 432 tiles costs 1.310 ms p50, 4.615 ms p95, 10.389 ms worst. The front's whole map of queue work is 0.034 ms, so the front runs inside the simulation tick rather than in a second scheduler, and the tick is not the budget that is tight - the drawing is, in stage 3.
+- front-probe-heap.mjs: 432 pushes and pops cost 0.034 ms p50 in a binary heap over typed arrays against 1.108 ms for objects pushed and re-sorted, and 0.223 ms at 3,888 entries. Priority is not quantised: the heap is not the bottleneck, and quantising because it might be slow is the fault the owner named. D-004 records the measurement that would change it.
+
+The budget's constant and the priority's coefficients are stated as hypotheses with their arithmetic - one plain hex every 20 ticks, two seconds at ten ticks a second, about 14 minutes for the 432-tile map - and are labelled as what stage 2 calibrates against video. No video exists for either.
+
+The force cap's curve: stage 1 states the setting (FRONT_CAP_CURVE, FRONT_CAP_COEFFICIENT) and carries no curve; the 'area' mode is recorded as the linear baseline the curve has to beat, with its actual shape - perTile 3, total ceil(ownedTiles x 1) - so nothing reads as item 4 of his section 10 answered.
+
+D-001 to D-005 record: the front as derived state with the replay as its proof; the heap's shape, stable tile index and total order; the budget's unit and its placement inside the tick, for T-029's O-6 reason; the no-quantisation rule; and the loss per hex with the defender's men reduced rather than decided, including the stall when the committed men run out.
+
+Licence: nothing from OpenFront. Section 9 of his review is his own description in words, and the two probes are written from that description. If any file in the build round's diff reads like a translation of theirs, I name it before submit.
+
+One risk stated in the plan rather than hidden: the old model stays beside the new one this stage - `expand` still buys tiles with gold - and two acquisition paths at once is an ambiguity for the AI and the player that stage 2 or the AI task has to resolve.
