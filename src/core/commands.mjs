@@ -3,7 +3,12 @@
  *
  * A command is a plain object with a type, a player and its arguments. This module validates the shape
  * and writes the canonical text line; it never touches a state, so a malformed command and a rule's
- * refusal stay distinguishable - the validator's reasons all start `malformed:`.
+ * refusal stay distinguishable - a shape the engine cannot read starts `malformed:`, and a command
+ * naming a tick the match has already left is refused in its own words rather than called malformed.
+ *
+ * A command may carry `at`, the tick it was issued on (T-021, 2.1): it is applied on that tick and a
+ * command naming an earlier one is refused. The text line does not carry the tick yet - the log's own
+ * shape change is stage 3's, and until then a line is the command without its stamp.
  */
 
 import { BUILDING_TYPES, MAX_LEVEL } from './buildings.mjs';
@@ -31,9 +36,9 @@ function malformed(what) {
  * Check a command's shape before anything is applied. `players` is the match's nation list when the
  * caller has one; a command for a nation the match does not know is malformed, not refused.
  */
-export function validateCommand(command, { players } = {}) {
+export function validateCommand(command, { players, tick } = {}) {
   if (!command || typeof command !== 'object' || Array.isArray(command)) return malformed('a command must be an object');
-  const { type, playerId } = command;
+  const { type, playerId, at } = command;
   if (!COMMAND_TYPES.includes(type)) {
     return malformed(`${JSON.stringify(type)} is not one of ${COMMAND_TYPES.join(', ')}`);
   }
@@ -41,9 +46,19 @@ export function validateCommand(command, { players } = {}) {
   if (players !== undefined && (!Array.isArray(players) || !players.includes(playerId))) {
     return malformed(`${playerId} is not a nation in this match`);
   }
-  const keys = Object.keys(command).sort().join(',');
+  // `at` is the tick the command was issued on, and it is not one of the type's own keys.
+  if (at !== undefined && (!Number.isInteger(at) || at < 0)) {
+    return malformed(`\`at\` is the tick a command was issued on, a whole number from 0, got ${JSON.stringify(at)}`);
+  }
+  const { at: _at, ...payload } = command;
+  const keys = Object.keys(payload).sort().join(',');
   if (keys !== KEYS[type]) {
     return malformed(`${type} takes ${KEYS[type]}, got ${keys}`);
+  }
+  // A command is applied on its own tick; one naming a tick the match has left is refused, not applied
+  // late (T-021, 2.1). This is a refusal rather than a shape error: the command is well formed and late.
+  if (at !== undefined && Number.isInteger(tick) && at < tick) {
+    return { ok: false, reason: `${playerId}'s ${type} was issued at tick ${at} and the match is at tick ${tick}` };
   }
   if (type === 'end-step') return { ok: true };
 
