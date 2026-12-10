@@ -3765,6 +3765,14 @@
           "state": "CHANGES_REQUESTED",
           "round": 1,
           "branchHead": "0b3231ec885d818b349df684ad6c983c7c7b4f2c"
+        },
+        {
+          "at": "2026-12-10T16:20:02.613Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 1,
+          "state": "PLAN_REVIEW",
+          "branchHead": "83d261614f06563ddb53d7a069999eb39c5e2dc8"
         }
       ],
       "reviewBase": null
