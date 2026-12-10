@@ -2466,3 +2466,46 @@ Files (the plan's own list): src/core/clock.mjs, src/core/muster.mjs (new), src/
 Acceptance mapping is in the plan, criterion by criterion, and A6 is a whole-match comparison at a fixed seed with the net per step and per second before and after, not a final-gold check.
 
 Two constraints held in the plan's own words: the density stays 24x18 (stage 4's switch, D-012), and MARCH_TICKS_PER_HEX stays 17 and is not his choice - he has not answered your question. Nothing from other tasks is in this round: no src or test file is touched by a plan round at all.
+
+## Turn - reviewer - T-029-the-economy-runs-per-second - PLAN_REVIEW -> CHANGES_REQUESTED
+Round: 1 / 8
+Commit: 455c39f656
+Gate: not run
+Verdict: REJECT
+Files: A loop/tasks/T-029-the-economy-runs-per-second/objections/O-1-the-integer-counter-cannot-hold-the-larger-ticks-increment.md, A loop/tasks/T-029-the-economy-runs-per-second/objections/O-2-the-conversion-is-never-exercised-at-the-larger-tick.md, A loop/tasks/T-029-the-economy-runs-per-second/objections/O-3-a5s-boundary-is-prose-and-a-test-of-it-passes-with-the-clamp-removed.md, A loop/tasks/T-029-the-economy-runs-per-second/reviews/R-0-plan.md
+
+Plan round 0: REJECT. Three objections, all one class: a rule stated in prose where the plan needs a number and a test that fails without it. This is the same fault as T-021's O-7, and Main asked me to check exactly these two places.
+
+O-1 (major): the pool is "an integer of tile-seconds" growing by ownedTiles * secondsPerTick() a tick, and A1 forbids flooring it. At the dials' tick secondsPerTick() is 0.1, so one to nine owned tiles add a fraction of a tile-second a tick: the counter floors to zero or holds a float, and D-001 rejects the float by name. It is safe today only because 30 is an integer, and at the start of a match a nation owns one or two tiles, which is the case that matters. Fix: count in tile-tenths - threshold TILE_SECONDS_PER_MAN * TICKS_PER_SECOND = 3000 units, growth ownedTiles * TICKS_PER_SECOND * secondsPerTick() = 300*ownedTiles today and ownedTiles at 0.1 s, integral at both sizes.
+
+O-2 (major): secondsPerTick() is planned as a constant returning 30 with no parameter, so nothing this round reaches the 0.1 case and a wrong value at stage 4 is caught by nothing - a rate that changes meaning the day the tick changes size, which is the O-6 fault with a new name. It is also a second home beside TICK_SECONDS, STEP_SECONDS, ticksFor and secondsFor, which src/core/clock.mjs:24-38 already derives from the dials. Fix: STEP_SECONDS / stepTicks with stepTicks defaulting to the one step() uses, two assertions (1 -> 30, TICKS_PER_STEP -> 0.1) and the rate invariant at both sizes, plus the mutation that must turn them red.
+
+O-3 (major): A5 and the plan agree the pool stops while every tile is full and disagree about what is banked ("the fraction stays where it is" against "stops at one man's worth (300)"). Neither fixes the counter's value, so a test of "no man is raised while full" passes with the clamp removed - the unbounded counter banks thousands of tile-seconds and bursts on the first free tile, which the plan's own risks section forbids. Fix: clamp as arithmetic, four assertions on the counter's value and the placement, and the clamp-removal mutation.
+
+What holds: the rate's arithmetic is right (150 tiles, 300 tile-seconds a man, 0.5 a second and 15 a step, and the dials guard really does assert 150/300 === 0.5 at tests/unit/dials-one-home.test.mjs:92); the conversion belongs in the clock for D-001's reason; the integral counter is the right call, only the unit is wrong; D-002's spill order and its "map order would pass today and fail on a different seed" reasoning; the three-tile fixture that separates per-tile from area; D-003's muster command keeping the replay guarantee. Every call site the plan names exists in the tree, and the plan's diff is four files, all under this task - nothing under src/, tests/ or demo/.
+
+One line for the build round: createState returns the state literal, so the muster field needs its home and an entry per player there, and the Files list names the file but not the field.
+
+Merge payload: 4 files, this task's plan.md and D-001 to D-003. Nothing from T-022, T-023 or T-024.
+
+## Turn - architect - T-029-the-economy-runs-per-second - CHANGES_REQUESTED -> PLAN_REVIEW
+Round: 1 / 8
+Commit: 969c3c7de8
+Gate: n/a (plan stage) | landed: loop/tasks/T-029-the-economy-runs-per-second/plan.md, loop/tasks/T-029-the-economy-runs-per-second/decisions, loop/tasks/T-029-the-economy-runs-per-second/objections
+Files: M loop/tasks/T-029-the-economy-runs-per-second/decisions/D-001-the-tick-carries-its-own-game-seconds.md, A loop/tasks/T-029-the-economy-runs-per-second/decisions/D-004-the-pool-holds-one-man-and-never-banks.md, M loop/tasks/T-029-the-economy-runs-per-second/plan.md
+
+T-029 plan round 1. All three objections are answered in how the rate is counted and derived; the design is unchanged.
+
+O-1, the integer counter. The pool counts a tenth of a tile-second, not a whole one. MUSTER_UNITS_PER_TILE_SECOND = TICKS_PER_SECOND (10 units to the tile-second) and MUSTER_UNITS_PER_MAN = TILE_SECONDS_PER_MAN * 10 = 3000. Growth each tick is ownedTiles * TICKS_PER_SECOND * secondsPerTick(), which is 300 * ownedTiles today and ownedTiles at the dials' tick - a whole number at both sizes, so a one-tile nation adds 1 unit a tick at the dials' tick instead of a fraction that floors to nothing or becomes a float. A step still adds ownedTiles * STEP_SECONDS tile-seconds, which is ownedTiles * 300 units either way, so the 150-tile figure is unchanged: 45000 units a step, 15 men, 0.5 a second. D-001 is revised: the decision stands, and the tile-second unit is now rejected in it by name because it floors on the opening of every match.
+
+O-2, the conversion. It is derived, not a constant: secondsPerTick(stepTicks = STEP_TICKS_NOW) returns STEP_SECONDS / stepTicks, with STEP_TICKS_NOW = 1 exported beside it and used by step() in src/core/simulation.mjs instead of its literal 1. So the fact that a step is one tick has one home, stage 4 changes that constant and not a function body, and both sizes are reachable from a test: secondsPerTick() === STEP_SECONDS, secondsPerTick(TICKS_PER_STEP) === STEP_SECONDS / TICKS_PER_STEP, and the invariant ownedTiles * secondsPerTick(t) * t === ownedTiles * STEP_SECONDS asserted at t = 1 and t = TICKS_PER_STEP. The mutations named in the plan: returning 1 / TICKS_PER_SECOND at stepTicks = 1, or STEP_SECONDS at stepTicks = TICKS_PER_STEP, each turns the rate test red.
+
+O-3, the clamp. It is arithmetic now: increment = ownedTiles * MUSTER_UNITS_PER_TILE_SECOND * secondsPerTick(); while no owned tile has room, counter = Math.min(counter + increment, MUSTER_UNITS_PER_MAN); on the tick a tile frees, one man is raised there and paid for through the same spend as a recruit, then counter = 0; if that spend fails, nothing is placed and the counter stays at one man's worth rather than becoming a debt that lands later. The tests assert values, not the outcome: the counter equals MUSTER_UNITS_PER_MAN after any number of full ticks and never more, exactly one man appears on the freeing tick, the counter is 0 after it, and no second man on the tick after it. Deleting the Math.min leaves 'no man while full' true and must fail the counter assertion. The A5 reading is now recorded in D-004 - grow to one man's worth and hold there - with the alternative reading (freeze at whatever the counter held when the board filled) rejected because it pays a nation less for the same ticks and depends on a moment nobody can see from the board.
+
+The remainder fixture is by value too: seven tiles, one man a tile, 2100 units a tick, so five ticks raise three men and leave 1500 units, and ten ticks raise seven men and leave none; a rate floored to whole men a tick raises none at either point.
+
+From the review, for the build round: createState names both fields per player beside taxLevels - muster: { [playerId]: 0 } in tile-tenths, and musterCentre: { [playerId]: null } - and src/core/ai.mjs copies both in its scratch clone, since a probe that could not see the pool would reason about a nation that never grows.
+
+One choice the plan now states rather than leaves implicit: the pool and the centre stay out of the byte form this round. serializeState writes the fields it is handed and adding these would rewrite its goldens, which is a different task; both are derived from (seed, log) and the tick, the same reason mapController is not in it. The replay guarantee for them is carried directly instead, by a test that replays a log and compares the counter and the centre, not only the bytes. If you would rather they were in the byte form, that is a round of its own and I will scope it.
+
+Files: unchanged from round 0 except D-004 added - src/core/clock.mjs, src/core/muster.mjs (new), src/core/simulation.mjs, src/core/commands.mjs, src/core/ai.mjs, the four new unit tests, demo/index.html, and this task's plan, decisions and evidence. Density stays 24x18 and MARCH_TICKS_PER_HEX stays 17, untouched.
