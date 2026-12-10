@@ -16,7 +16,7 @@ A profile of that run (`node --cpu-prof`, 10,442 samples) puts **49.2% of the sa
 a function of the nation's border and the tick, and it is being recomputed for every claim.
 
 So: **the target is three numbers, and the phone is what checks them.** At 3,888 cells on his Realme 10, the fixed step at
-most **5 ms**, a command at most **50 µs** (a third of today's), and a cycle of 800 orders at most **45 ms**. Stage 5 runs
+most **5 ms**, a command at most **50 µs** (a third of today's), and a cycle of 800 orders at most **45 ms**. Stage 4 runs
 the same harness on the phone and reports the three with the machine named; the loop's box is the reference, not the
 verdict. The 122.5 ms he was shown is this same quantity - a step carrying a grown nation's order set - and not a property
 of the map's size.
@@ -36,6 +36,6 @@ the measurement asks for; if the phone misses the target after the fix, this is 
 numbers.
 
 Consequences: the tick at 3,888 can only hold the orders and the drawing inside 100 ms if the drawing is incremental, which
-is why the redraw rules and the one-path-per-nation fallback stay in Q7 and stage 6 measures them. If stage 5 or 6 misses,
+is why the redraw rules and the one-path-per-nation fallback stay in Q7 and stage 6 measures them. If stage 4 or 6 misses,
 the plan stops there with the three measured numbers and the two ways to hold a tick at this density - a longer tick, or
 fewer drawn cells - and the owner picks; neither is decided here.

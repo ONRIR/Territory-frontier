@@ -15,8 +15,11 @@ stack as `GARRISON_CAP_PER_TILE`, the same name the owner's rule fixes at 1. At 
 under another name, and at 3 the default would hold three men a tile, so the comparison measured nothing either way. The
 three are `GARRISON_CAP_PER_TILE = 1` (the per-tile mode's ceiling, his number of 2026-12-09), `GARRISON_CAP_TOTAL_PER_TILE
 = 1` (the area mode's men per owned tile) and `GARRISON_CAP_STACK_PER_TILE = 3` (the area mode's stack, read only when the
-mode is `'area'`). The test that fails without the third name: two owned tiles, mode `'area'`, three men on one tile and
-the nation still inside its owned-tile total - a state the per-tile mode refuses to reach.
+mode is `'area'`). The test that fails without the third name, and that O-4 corrected: **three** owned tiles, mode `'area'`, all three men on
+one tile - the ceiling is 3, the stack is 3, the nation is exactly at its total, and the per-tile mode refuses the second
+and third man on that tile. The first version of this paragraph said two owned tiles, which cannot work: with
+`GARRISON_CAP_TOTAL_PER_TILE = 1` two tiles are a ceiling of 2, so three men on one tile is outside the total by
+construction and the assertion would fail against correct code.
 
 Why a dial and not a second system: the muster already has to answer "is there room" once per man raised, and both modes
 answer it from the same two numbers - the nation's owned tiles and the men it already holds. A branch of two lines covers

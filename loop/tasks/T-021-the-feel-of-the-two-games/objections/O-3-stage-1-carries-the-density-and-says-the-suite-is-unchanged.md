@@ -42,3 +42,27 @@ Proposed fix: choose one and write it in the stage table.
 
 Either way the density and the decision's cost belong in one commit: at his density the step's fixed cost is 3.2 ms and
 the AI's own decision is seconds, and the plan measures both.
+
+## Architect response
+
+Accepted, and the objection is right on the substance: one row cannot land the density switch and claim the suite is
+unchanged, and the measurements make the size of the second half plain - 14,407 ms against 273 ms for eight steps, 61,385 ms
+against 1,237 ms for forty, and the ground at the limit going from p1 150 / p2 250 to p1 3,626 / p2 3.
+
+Taken: **Option A**, with the two additions it needs to be complete (D-012).
+
+- Stage 1 lands `dials.mjs` with every dial present and `MAP_WIDTH` and `MAP_HEIGHT` still **24 and 18**, and `match.mjs`
+  reading them from there. The suite is unchanged and the gate stays about 34 s, so stage 1's claim is true as written. The
+  guard test - a dial declared anywhere but `dials.mjs` fails the gate - is the part that lands with it, and it is what
+  makes the later switch one line.
+- The switch to 72x54 lands in **stage 4**, in the same commit as the worker, the decision cadence and the step's per-order
+  payment (D-011), which is the reviewer's own condition that the density and the decision's cost arrive together.
+- The two test files that build from `MATCH_SETUP` take a 24x18 setup of their own in that same commit, so their assertions
+  stay true and the gate keeps its cost. No criterion is re-baselined by the density: T-013 A3/A4, T-018 A2 and the two
+  match files' seed expectations keep the map they were written against.
+- The march and the video move to **stage 5**, so his gate stays where he put it - after the march phase, before anything
+  else - and the video is of his density rather than the old one. The stage table, 2.5, 2.6, 5, 10, 13 and D-011 all carry
+  the new numbering.
+
+What did not change: the demonstration's 432-cell numbers are still the reference in section 5, and the re-taken run at
+72x54 is the comparison in stage 4, not a replacement for the record.
