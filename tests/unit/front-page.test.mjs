@@ -100,6 +100,16 @@ test('A6: the page runs the front to the end of the land on its own and prints s
   assert.ok(els.map.innerHTML.includes('<svg'), 'the map was drawn into the page');
 });
 
+test('A6: the 3,888 variant is the same page with the big map already chosen, and the reviewed page is untouched', () => {
+  const variant = readFileSync(join(root, 'demo', 'front-3888.html'), 'utf8');
+  assert.equal(variant, buildFrontPage({ root, size: 'large' }), 'demo/front-3888.html differs from what demo/build.mjs produces; run node demo/build.mjs');
+  assert.ok(variant.includes("mountFrontProbe({ window, document, search: '?size=3888' });"), 'the variant hands the probe the address a file opened from a file manager cannot carry');
+  assert.ok(!/\bimport\b/i.test(variant), 'no import statement survives in the page');
+  assert.ok(statSync(join(root, 'demo', 'front-3888.html')).size < 400 * 1024);
+  // The reviewed page is the small build to the byte, so adding the variant changed nothing he already has.
+  assert.equal(readFileSync(join(root, 'demo', 'front.html'), 'utf8'), buildFrontPage({ root }));
+});
+
 test('A6: the 3,888-hex switch builds the 72 by 54 map', () => {
   const { els } = harness('?size=3888');
   assert.match(els.readout.textContent, /^FRONT 72x54 3888 hexes/);

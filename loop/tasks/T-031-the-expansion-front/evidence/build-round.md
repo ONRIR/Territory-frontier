@@ -60,3 +60,11 @@ of his review; the heap is a textbook binary heap and the hash is a generic inte
 - Checked in headless desktop Chrome on `modal` only (`front-page-check-output.md`), not on a phone.
 - Found on the way: `core/attrition.mjs` was missing from the first page's module list, so any step run inside `demo/index.html`
   (a press) fails with `attritionFor is not defined`. `demo/index.html` is untouched (A8); the new page's list adds the module.
+
+## Round 6: the 3,888 page he can open (O-9)
+- `demo/front-3888.html` (309,497 bytes, sha256 `65022aaa5e3dd0c162407041aa8d3a5b1deec91aea9951178b0ce062973ee038`) is
+  `demo/build.mjs`'s own output beside the other two pages: the front probe with the 72x54 map chosen, so a file manager tap gives
+  the density A6 names without an address bar. It differs from `demo/front.html` by one argument, `search: '?size=3888'`.
+- `demo/front.html` is unchanged byte for byte (sha256 `ddce4c5d...`), and a test asserts it.
+- Opened with no query in headless desktop Chrome on `modal`, 2026-12-10: `FRONT 72x54 3888 hexes`, 51 of 3,631 land hexes after
+  4.7 s at the default tick. Not a phone figure.

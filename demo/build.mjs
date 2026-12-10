@@ -152,13 +152,19 @@ export const FRONT_PAGE_MODULES = Object.freeze([
   'ui/front-probe.mjs',
 ]);
 
-export function buildFrontPage({ root }) {
+export function buildFrontPage({ root, size = 'small' }) {
   const page = buildPage({ root });
   const script = pageScript(root, {
     modules: FRONT_PAGE_MODULES,
-    tail: `
+    // The small build is the reviewed page to the byte. Only the large build differs, and it differs by the one argument the
+    // probe already takes for the address: a file opened from a file manager carries no query string, so the variant hands the
+    // probe the address it would have had.
+    tail: size === 'small' ? `
 /* ---- the front probe ---- */
 mountFrontProbe({ window, document });
+` : `
+/* ---- the front probe ---- */
+mountFrontProbe({ window, document, search: '?size=3888' });
 `,
   });
   const before = page.slice(0, page.indexOf('<script type="module">'));
@@ -180,4 +186,9 @@ if (isMain) {
   const frontTarget = join(root, 'demo', 'front.html');
   writeFileSync(frontTarget, frontPage, 'utf8');
   process.stdout.write(`wrote ${frontTarget} (${Buffer.byteLength(frontPage, 'utf8')} bytes)\n`);
+  // The same page with the 3,888-hex map already chosen, for a phone that cannot put a query string on a file address.
+  const largePage = buildFrontPage({ root, size: 'large' });
+  const largeTarget = join(root, 'demo', 'front-3888.html');
+  writeFileSync(largeTarget, largePage, 'utf8');
+  process.stdout.write(`wrote ${largeTarget} (${Buffer.byteLength(largePage, 'utf8')} bytes)\n`);
 }

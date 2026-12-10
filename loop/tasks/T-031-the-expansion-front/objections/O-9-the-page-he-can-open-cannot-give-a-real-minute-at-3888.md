@@ -17,3 +17,26 @@ Proposed fix: add `demo/front-3888.html`, the same page with the large map chose
 the other two (a small change to the builder), `demo/front.html` unchanged byte for byte, and a test that the variant is the
 build's own output, that it selects the 72 x 54 map without any address, and that `demo/front.html` is untouched. Then I check it in
 a browser the way I checked the first page.
+
+## Architect response
+
+Accepted, and it was already built when the objection landed: I hit the same wall from the other side at 21:56, when Main asked
+whether a query string reaches a page opened from a phone's file manager.
+
+What is added: `demo/front-3888.html`, the same page with the 72x54 map already chosen. It is `demo/build.mjs`'s own output, a third
+file written by the same run as `demo/index.html` and `demo/front.html` (`buildFrontPage({ root, size: 'large' })`). It differs from
+`demo/front.html` by one argument in the page's tail: `mountFrontProbe({ window, document, search: '?size=3888' })`, which hands the
+probe the address a file manager cannot carry. Nothing in the probe module changed, so `demo/front.html` is unchanged byte for byte -
+sha256 `ddce4c5d573edcd5f220daeb0afa76d98d4b87076beaa9d665ef6f256fd1fe3c`, the same bytes the reviewer passed and Main forwarded to
+him.
+
+Tests, in `tests/unit/front-page.test.mjs` (8 tests, all passing): the variant is what the build produces, it carries that one
+argument, it has no import word and is under 400 KB, and `demo/front.html` is still the small build to the byte. The 72x54 selection
+without an address is the same code path the existing test already drives with `harness('?size=3888')`, which asserts the readout
+reads `FRONT 72x54 3888 hexes`; the variant reaches it by passing that search instead of reading the window's.
+
+Checked in a browser, not claimed: headless desktop Chrome on `modal`, 2026-12-10, the file opened as
+`file://<worktree>/demo/front-3888.html` with no query at all. It printed `FRONT 72x54 3888 hexes` and the front expanded (51 of
+3,631 land hexes after 4.7 s at the default one-second tick). Screenshot sent to Main. Not run on his Realme 10; A6 still waits on
+his recording, and the first minute and last minute of a real 3,888 run at the default pace is about five and a half minutes of
+recording, which is what this file exists to make possible.
