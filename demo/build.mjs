@@ -35,6 +35,7 @@ export const PAGE_MODULES = Object.freeze([
   'core/economy.mjs',
   'core/clock.mjs',
   'core/muster.mjs',
+  'core/front.mjs',
   'core/buildings.mjs',
   'core/expansion.mjs',
   'core/commands.mjs',
