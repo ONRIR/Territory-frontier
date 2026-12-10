@@ -1787,6 +1787,23 @@
       "approvedBy": "Main, at 17:31 EET, as part of the owner's standing authorisation of the T-021 arc - not a per-item review by the owner",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 17:31 EET on 2026-12-10",
       "note": "T-030 was not requested by the owner. It came out of a measurement during T-029: an AI that does not know the muster exists spends gold on men it did not choose, and the A6 comparison shows it costing the nation more than its own recruiting buys. That is a gap in the arc's economy work, not a new direction. The owner has not seen T-030's five criteria and has not been asked to approve them individually. If he wants this to wait, cancelling T-030 costs nothing but the plan round."
+    },
+    {
+      "id": "A-127",
+      "kind": "protected-path change",
+      "paths": [
+        "loop/tasks/T-031-the-expansion-front/task.md",
+        "loop/tasks/T-031-the-expansion-front/acceptance.md",
+        "loop/README.md",
+        "docs/reviews/2026-12-10-territory-frontier-review.md",
+        "loop/state/approvals.json",
+        "loop/state/board.json"
+      ],
+      "commit": "the commit that carries this entry",
+      "date": "2026-12-10",
+      "approvedBy": "the owner: by his 2026-12-10 17:41 review, section 10 and section 12 stage 1, for T-031's files; and by his instruction to add that review to the repository as received, for the document itself - relayed by Main",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 17:43 EET on 2026-12-10",
+      "note": "Not a per-item review. He set the direction and the stage order in his own document; the eight criteria are ours and he has not seen them. If he wants a different first stage, cancelling T-031 costs the plan round and nothing else. The review document is his own bytes, added untranslated and untidied, checked byte-identical against the attachment he sent (27868 bytes, sha256 774521530ee189b4d596635308f32a0647cafab7a54a347081ea5cbaa78f345e); it is the source of T-031's direction and its criticism of the project is part of what it is for."
     }
   ]
 }

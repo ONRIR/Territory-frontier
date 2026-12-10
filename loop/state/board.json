@@ -3698,6 +3698,20 @@
           "event": "task-registered"
         }
       ]
+    },
+    "T-031-the-expansion-front": {
+      "id": "T-031-the-expansion-front",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-10T15:43:14.791Z",
+          "event": "task-registered"
+        }
+      ]
     }
   }
 }

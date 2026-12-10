@@ -60,6 +60,22 @@ before the turn is reported.
 Incident: T-029's build round, 2026-12-10 17:28 - the board advanced to REVIEW at `b40f701` and neither branch reached
 origin; both were pushed by hand a minute later, and origin then matched local.
 
+## A stage that waits on his video (2026-12-10)
+
+Every stage of the front ends with a screen recording on his Realme 10 and measured numbers (his 2026-12-10 review,
+section 12). The video is his; no role can produce it and no role can tick its box. So the loop has a state that is not a
+failure and not an idleness, written here so the next person does not invent a different answer:
+
+**Ready-and-waiting.** The code, the gate and the numbers are done and the video is the only thing missing. The stage then:
+
+1. reports itself as ready-and-waiting, in its evidence and in the turn's report, naming what is missing and who owes it;
+2. does not close itself - a criterion is only ticked with his recording behind it, and roles may not tick boxes;
+3. does not go idle silently - a stage that stops talking reads as finished or abandoned, and both are wrong;
+4. does not start the next stage and does not reorder the stages. Only his word changes the order.
+
+The operator reports the state to Main, and Main asks him. The board keeps the task where it is; nothing about
+ready-and-waiting moves a task between roles.
+
 ## What the orchestrator refuses, and why it matters
 
 | Refusal | Rule it enforces |
