@@ -1,70 +1,55 @@
-# Review R-0 - T-021-the-feel-of-the-two-games, plan round
+# Review R-0 - T-021-the-feel-of-the-two-games, plan round, the rewritten plan
 
-Verdict: APPROVE
+Verdict: REJECT
 
-The plan is what the acceptance asks for and every number in it holds against the tree at `0ba7fd2550`. Approval of a plan is
-not approval to build: this round moves no source file, and the plan itself asks for Main's word in the record and the owner's
-sight of the cost before any `src/` file moves. I read it that way and my approval is of the document.
+Two objections, both open: O-1 (major) - the area cap's dials cannot build the comparison the owner asked for - and O-2 (minor) - four claims about the tree are from the tree before this round. Everything else in this document holds, and the sections below are what I re-ran rather than read. This file replaces the R-0 APPROVE of 2026-12-08 (`5af862abb4`); that review was of a different plan, and its text is in the history.
 
-## The counts, re-run rather than read
+Candidate under review: `2298008c5d`. Every number below was taken at that commit, on this box (AMD EPYC 9655, 1 vCPU, 1,993 MB, Node v22.23.5), today, 2026-12-10.
 
-Every count in section 3, taken at this candidate:
+## The counts, re-run
 
 | claim | the plan says | I got | command |
 | --- | --- | --- | --- |
 | source modules | 34 | 34 | `find src -name '*.mjs' \| wc -l` |
-| lines in `src/core` | 2745 | 2745 | `wc -l src/core/*.mjs \| tail -1` |
-| lines in all of `src` | 6429 | 6429 | `find src -name '*.mjs' -exec wc -l {} + \| tail -1` |
-| test files | 76 | 76 | `find tests -name '*.test.mjs' \| wc -l` |
-| test files importing a touched module | 43 | 43 | `git grep -l -E '(simulation\|match\|ai\|commands\|commandlog\|army\|economy\|snapshot\|screen)\.mjs' -- tests \| wc -l` |
+| lines in all of `src` | 6541 | 6541 | `find src -name '*.mjs' -exec wc -l {} + \| tail -1` |
+| test files | 80 | 80 | `find tests -name '*.test.mjs' \| wc -l` |
+| test files importing a touched module | 46 | 46 | `git grep -l -E '(simulation\|match\|ai\|commands\|commandlog\|army\|economy\|snapshot\|screen)\.mjs' -- tests \| wc -l` |
 | files referencing the tick, the settlement or the step | 8 | 8 | `git grep -l -E '\.tick\|stepEconomy\|end-step\|\bstep\(' -- src \| wc -l` |
-| re-baselined criteria | 14 of 45 in 8 files | 14 of 45 in 8 files | `node agents/muse/evidence/t021-criteria.mjs` |
+| re-baselined criteria | 14 of 45 in 8 files | 14 of 45, same names | `node agents/muse/evidence/t021-criteria.mjs` |
 
-The fourteen names in the plan's section 3 and the fourteen the script prints are the same fourteen, task by task and letter by
-letter: T-003 A6 and A10, T-011 A1 and A3, T-013 A3 and A4, T-014 A2 and A6, T-015 A1, A2 and A3, T-016 A4, T-017b A2, T-018 A2.
-The script also fails if a named criterion is not in its file, so the names are not merely consistent with the plan, they exist.
+Section 3's table is right at this candidate, including the fourteen criteria named by task and letter: T-003 A6 and A10, T-011 A1 and A3, T-013 A3 and A4, T-014 A2 and A6, T-015 A1, A2 and A3, T-016 A4, T-017b A2, T-018 A2. Q1's own copy of the test-file count is not - that is item (b) of O-2.
 
-## The call sites, checked line by line
+## The call sites
 
-Seven citations, all right at this tree: `simulation.mjs:112` is `export function step(`, `:82` is the `end-step` branch,
-`army.mjs:149` is `export function move`, `snapshot.mjs:199` is the army total, `commands.mjs:64-71` is the count validation,
-`match.mjs:104` is the harness loop with `STEP_LIMIT` at `:20`, `ai.mjs:135` is `export function decide`. Two of them were wrong
-when the plan first reached me and the architect corrected them before submitting; I record that because a corrected citation is
-worth more in the record than a silent one.
+Right at this candidate: `match.mjs:19` is `MATCH_SETUP` with `width: 24`; `match.mjs:104` is the harness's `for (let round = 0; round < steps; ...)`; `simulation.mjs:112` is `export function step(`; `:82` is the `end-step` branch; `commands.mjs:64-65` is the positive-integer count validation for `recruit` and `move`; `army.mjs:149` is `export function move`; `snapshot.mjs:199` is inside the army total the card prints. One is wrong: the table's `ai.mjs` row cites `decide` at `:135`, and at this candidate `export function decide` is at `:154` (`:135` is `export function isExpansionCandidate`). It was 135 at `0ba7fd2550`, the tree the earlier review checked. That is item (c) of O-2.
 
 ## The demonstration (A3), run
 
-`node agents/muse/evidence/t021-share-and-clock.mjs` runs in under four seconds and reproduces the plan's structural numbers
-exactly: 1970 orders, 29 at the fewest in a step and 94 at the most with 49.25 the mean, 2 settlements a step, 1190 stack
-observations with the largest stack 95, 400 land tiles with p1 at 150 and p2 at 250 at the end, 218 men for p1, a 201,333 byte
-SVG at 393x852 (201,277 at 844x390), 77 text elements, and p1's 83 men in 20 stacks at tick 12 with none of them drawn on the
-map. The share table is the demonstration's own output, not a hand-made table: 1026 of 1190 stacks are not a whole number at 25%
-and 591 would send nothing without the floor of one.
+`node agents/muse/evidence/t021-share-and-clock.mjs` runs in 1.9 s and reproduces the plan's numbers: 40 steps, a draw at the limit, **1970 orders** with 29 at the fewest, **49.25** the mean and 94 the most, two settlements a step, **1190 stack observations** with the largest stack 95, 400 land tiles with p1 at 150 and p2 at 250 at the end and p1's army at 218 men, **372.075 gold a step** and **12.4025 a second**, **21.1 gold lost by flooring over the match (4.3%)**, an SVG of **201,333 bytes** at 393x852 (201,277 at 844x390) with 77 text elements, and p1's 83 men in 20 stacks at tick 12 with none of them drawn on the map. My timings differ in the way the plan already says a reviewer's box does: 3.20 ms a step at the median and 62.94 us a command against the committed run's 2.88 ms and 64.4 us, and 25.04 ms a redraw against 24.96.
 
-The four timing figures are the committed run's - 2.88 ms a step at the median, 12.06 ms at the worst, 64.4 us a command, 24.96
-ms a redraw - and the plan says so and says the box is slower than the 2026-12-07 one. My own run of the same script on a loaded
-box gave 5.20 ms, 22.12 ms, 104.5 us and 36.51 ms, which the plan now names as the reviewer's box and which changes none of its
-conclusions: the drawing, not the simulation, is the phone's problem at every one of those numbers. The derived arithmetic is
-consistent with 24.96 ms: 250 ms at ten redraws a second, about 100 ms for the four-redraw budget, 40 redraws a second of
-headroom.
+The share table is the script's own output, not a hand-made table: 1026 of 1190 stacks are not a whole number of men at 25%, and 591 would send nothing without the floor of one.
+
+## The AI worst case, re-measured with the plan's own harness
+
+The plan's fourth point rests on one number and the plan names `agents/muse/evidence/t021-freeze-harness.mjs` beside it. That file is a module, not a runnable command, so I ran it: `runCase` from the harness with the candidate's own `createState`, `decide` and `step`, `setImmediate` as the frame clock and a no-op draw, cases `432-one` and `4000-one` at the harness's own cycle counts.
+
+- **4,000 / one nation**: cycle 1, on the fresh bench state, **142.42 ms**; cycle 2, after the AI's **739 orders** (739 accepted) grew the nation from 1,095 to **1,833 owned tiles**, **4,978.55 ms**; the step after it 97.46 ms.
+- **432 / one nation**: 35.36 ms, then 65.11 ms, then 58.93 ms, as the nation grows from 155 to 336 tiles.
+
+The plan's 138 ms and 4,834 ms hold within a few per cent, the shape is exactly the plan's (1,833 owned tiles, 738 orders), and the conclusion - the decision is seconds once the AI has expanded, and the cost follows owned tiles rather than map size - is not a table artefact. The number is sound; only its provenance in the document is a module name rather than a command, which is a note and not an objection, because I reproduced it.
+
+## The pace arithmetic, and the sixth point
+
+24 hexes at `MARCH_TICKS_PER_HEX = 50` is 1,200 ticks, which is 120 s at 10 ticks a second; today's 300 ticks a hex is 7,200 ticks, 720 s, which is the 12 minutes the owner objected to. Both figures are right on the plan's own dials. The video gate is in the stage table with the words that close it - "Nothing past this stage proceeds without that video" - and section 13 keeps `main` at `7dbc2638` with every commit landing on `loop/main`. `git diff --name-only e1287d1 2298008c5d -- src tests` is empty, and the round's own commit `8aa87b335a` touches five files, all under `loop/tasks/T-021-the-feel-of-the-two-games`.
 
 ## The boxes
 
-- **A1 - ticked.** The three rules are placed in sections 2.1, 2.2 and 2.3, each with its modules and call sites and the criteria
-  it re-baselines named by task and criterion; the untouched modules are named too, which is the half that matters for the hex
-  systems.
-- **A2 - ticked.** Section 3, the table above, every count with its command.
-- **A3 - ticked.** Section 5 and the two evidence files, and I ran the script.
-- **A4 - ticked.** `git diff --name-only origin/main HEAD -- src/ tests/` is empty at this candidate. The second half of the
-  criterion - nothing past the plan without Main's word in the record - is the loop's own gate rather than a fact I can check,
-  and the plan states it in section 0 and section 13.
-- **A5 - ticked.** Q1 to Q7 in the requester's order, each with its counted cost where a cost applies: Q1 the 11 modules and the
-  33 untouched test files, Q2 the 372.08 gold a step and the 4.3% the remainder keeps, Q3 the four modules and one re-baselined
-  criterion, Q4 and Q5 the march and the meeting rule with the temporary limits named, Q6 the five exploits and the answer to
-  each, Q7 the 24.96 ms redraw against the 10 ticks a second budget.
+- **A1 - ticked.** The three rules are placed in 2.1, 2.2 and 2.3 with their modules, call sites and the criteria they re-baseline, named by task and criterion; the untouched hex modules are named too. O-1 is about the dial set for the cap's alternative, not about whether rule 3 is placed.
+- **A2 - ticked.** Section 3, and every count in it re-run above with its command.
+- **A3 - ticked.** Section 5, and I ran the script: the numbers are its output.
+- **A4 - ticked.** No `src/` or `tests/` path in the round's diff.
+- **A5 - ticked.** Q1 to Q7 in the requester's order, each with its counted cost where a cost applies. Q1's stale test-file count is O-2 (b) and does not change the answer it gives.
 
-## What this plan does not claim, and I am not adding
+## What this plan gets right
 
-Interception is out of this arc and named as out. Terrain slowing a march is named and not built. The server question stays open
-with both sides in section 9, and nothing in the six stages depends on the answer. The phone's real performance and whether it
-feels right are left to stage 6 and to the owner's eyes, which is where they belong.
+The six points of the mandate are answered in one table and each answer is placed in a section; the three dials, the pace, the cap, the worker and its fallback each have a decision record with the alternatives it rejected; the two numbers the owner will judge (the pace and the cap) are dials with tests that move with them rather than pin them; and the stage table puts the owner's video before anything past stage 4. The two objections are repairable inside the plan and neither touches the demonstration, the counts or the stage order.
