@@ -148,18 +148,21 @@ export function advance({ state, commands = [], ticks = 1, attrition: attritionE
       outcomes.push({ index, playerId: command.playerId, ...applied, type: command.type });
     }
 
-    // T-018 (D-001, as revised): a force with no friendly path home loses a man a step. One call site, after the commands and
-    // before the tick, so every rule that moves a unit sees the attrition of the step it was ordered in.
-    // `attrition: false` is for the AI's own probes: a probe asks what one order does, not what a whole step does, and a
-    // probe that ran the per-step attrition would strip a man from every pocket tile on every candidate it considered,
-    // draining the force it was reasoning about and making orders it had just proved legal illegal a probe later.
-    for (const playerId of attritionEnabled ? players : []) {
-      const lost = attritionFor({ map: state.map, ownership: state.ownership, playerId, units: state.units });
-      if (lost.lost > 0) attrition.push({ playerId, ...lost });
-    }
-
     state.tick += 1;
     if (isStepBoundary(state.tick)) windowsClosed += 1;
+  }
+
+  // T-018 (D-001, as revised): a force with no friendly path home loses a man a STEP, and this call sits outside the tick
+  // loop for exactly that reason (O-6). One `advance` call is one step, so a call over a step's 300 ticks costs one man and
+  // not 300; the first version of this stage had the loop inside, which was green only because every caller passed
+  // `ticks: 1`. It is still after the commands and after the tick, so every rule that moves a unit sees the attrition of
+  // the step it was ordered in.
+  // `attrition: false` is for the AI's own probes: a probe asks what one order does, not what a whole step does, and a
+  // probe that ran the per-step attrition would strip a man from every pocket tile on every candidate it considered,
+  // draining the force it was reasoning about and making orders it had just proved legal illegal a probe later.
+  for (const playerId of attritionEnabled ? players : []) {
+    const lost = attritionFor({ map: state.map, ownership: state.ownership, playerId, units: state.units });
+    if (lost.lost > 0) attrition.push({ playerId, ...lost });
   }
 
   return { state, outcomes, tick: state.tick, attrition, windowsClosed, pending };

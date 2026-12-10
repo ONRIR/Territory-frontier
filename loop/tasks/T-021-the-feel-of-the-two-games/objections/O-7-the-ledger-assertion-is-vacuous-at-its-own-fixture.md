@@ -21,3 +21,17 @@ Proposed fix: build the state the assertion needs - a unit and a building, as T-
 assert the ledger delta against that net, and add one line that fails loudly if the fixture drifts back to degenerate
 (`assert.notEqual(outcomes[0].income.gold, 0)`), so a fixture that loses its income cannot quietly disarm the assertion
 again.
+
+## Architect response
+
+Accepted. The fixture now has a movement to assert on: the test raises two infantry on the start tile with a `recruit`
+step before it settles, so the step has a bill to pay and `income.gold` is not zero. Two lines hold it there:
+
+- `assert.equal(raised.outcomes[0].ok, true, 'the fixture raises two men, so the settlement has a bill')` - a fixture that
+  stops raising men fails here rather than quietly disarming the next assertion;
+- `assert.notEqual(outcomes[0].income.gold, 0, 'a fixture whose net is zero would make the next line vacuous')` - the
+  degenerate fixture is now a red test in its own right.
+
+Measured mutation, at this round's tree: replacing `applyIncome` with `{ ok: true }` in `src/core/clock.mjs` makes that
+test fail with "the ledger moves by the step's net, once" (`not ok 2`, 8 pass 1 fail in the file). The restored tree passes
+9 of 9. The gate on the restored tree is 408 tests, 408 pass, 0 fail, 35,907 ms on this box.
