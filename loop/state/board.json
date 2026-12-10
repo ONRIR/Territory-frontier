@@ -2125,6 +2125,14 @@
           "state": "PLAN",
           "round": 0,
           "branchHead": "a23d90d26d850d9fa2426224af5d908ca94f0b02"
+        },
+        {
+          "at": "2026-12-10T09:31:58.904Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "PLAN",
+          "round": 0,
+          "branchHead": "c9129963d39ed2f790c161b9efffe0c402408ad8"
         }
       ],
       "reviewBase": null
