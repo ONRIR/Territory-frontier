@@ -98,7 +98,7 @@ export function decided(state) {
  * Play a whole match. Returns the final state, the step it stopped on, the decision if there was one, and
  * every command the engine refused - which must be none (A2).
  */
-export function runMatch({ seed = MATCH_SETUP.seed, steps = STEP_LIMIT, setup = {} } = {}) {
+export function runMatch({ seed = MATCH_SETUP.seed, steps = STEP_LIMIT, setup = {}, muster = false } = {}) {
   // The seed is the harness's parameter, not only the setup's: a run asked for a seed must be that seed,
   // or every measurement reports the demo seed's match under a different name.
   const state = createState({ ...MATCH_SETUP, ...setup, seed });
@@ -108,6 +108,16 @@ export function runMatch({ seed = MATCH_SETUP.seed, steps = STEP_LIMIT, setup = 
 
   for (let round = 0; round < steps; round += 1) {
     const orders = [];
+    // T-029 (D-003, as narrowed): when the match is asked to muster, it sends each nation's muster point on the tile it
+    // started from, before its orders. The AI never sends it, so `decide` stays byte-identical and T-028's golden is
+    // untouched - what the AI should do with a muster is its own task. Off by default: the harness's measured record
+    // (T-014, A3's drawn set) is a record of this match as it was, and a rule added later does not silently rewrite it.
+    if (muster) {
+      for (const playerId of players) {
+        const home = state.ownership.startOf(playerId);
+        if (home && state.ownership.ownerOf(home) === playerId) orders.push({ type: 'muster', playerId, tile: { q: home.q, r: home.r } });
+      }
+    }
     for (const playerId of players) orders.push(...decide(state, playerId, seed, orders));
     // One step is one tick until the tick stops being the step (T-021, D-012): the harness advances the
     // match through the clock rather than calling the step engine directly, so the loop that plays a

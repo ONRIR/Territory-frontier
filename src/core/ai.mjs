@@ -489,13 +489,9 @@ export function decide(state, playerId, seed = 0, pending = [], deps = {
   // The settlement, ordered last because it closes the step - and only when it is payable. A nation whose
   // army outruns its income after losing ground cannot settle at all; ordering it anyway would be a
   // refused command, so it settles nothing and spends nothing until the arithmetic allows it again (D-006).
-  // T-029 (D-003): the muster point. One order, on the tile the nation started from, so a match grows and the whole-match
-  // comparison has something to compare. Whether the AI should ever move it is a question about how it plays, and not
-  // this task's.
-  const home = scratch.ownership.startOf(playerId);
-  const holdsHome = home && scratch.ownership.ownerOf(home) === playerId
-    && scratch.map.tiles.get(`${home.q},${home.r}`)?.terrain !== 'water';
-  if (holdsHome) orders.push({ type: 'muster', playerId, tile: { q: home.q, r: home.r } });
+  // T-029 (D-003, as narrowed in the build round): the muster point is sent by the MATCH, not by this function. An AI that
+  // issued it would change what the AI decides, and that is its own task with its own golden (T-028's) and its own
+  // evidence - not a side effect of the economy's rule.
   if (settlementWillClear()) orders.push({ type: 'end-step', playerId });
   return orders;
 }

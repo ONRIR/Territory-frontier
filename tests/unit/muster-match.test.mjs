@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 
 import { createState, advance } from '../../src/core/simulation.mjs';
 import { decide } from '../../src/core/ai.mjs';
-import { MATCH_SETUP, STEP_LIMIT, decided } from '../../src/core/match.mjs';
+import { MATCH_SETUP, STEP_LIMIT, decided, runMatch } from '../../src/core/match.mjs';
 import { STEP_SECONDS } from '../../src/core/clock.mjs';
 
 const SEED = MATCH_SETUP.seed;
@@ -40,12 +40,14 @@ function play({ seed = SEED, steps = STEP_LIMIT, muster = true } = {}) {
   const gold = [];
   for (let round = 0; round < steps; round += 1) {
     const orders = [];
-    for (const playerId of players) {
-      for (const order of decide(state, playerId, seed, orders)) {
-        if (!muster && order.type === 'muster') continue;
-        orders.push(order);
+    // The match sends the muster (D-003 as narrowed); `decide` does not, so the run without it simply sends none.
+    if (muster) {
+      for (const playerId of players) {
+        const home = state.ownership.startOf(playerId);
+        if (home && state.ownership.ownerOf(home) === playerId) orders.push({ type: 'muster', playerId, tile: { q: home.q, r: home.r } });
       }
     }
+    for (const playerId of players) orders.push(...decide(state, playerId, seed, orders));
     advance({ state, commands: orders, ticks: 1 });
     log.push(orders.map((order) => ({ ...order })));
     counters.push(snapshot(state, players));
@@ -108,4 +110,29 @@ test('A6: the whole match with the muster and without it, and the treasury never
   // way it moved the figures is the evidence file's to report, not something the test should assume. At seed 7 the muster
   // costs the nation more than the AI's own recruiting does (the same gold, chosen worse), and the figures say so.
   assert.notDeepEqual(after, was, 'the muster changed nothing in the match, so there is no comparison to report');
+});
+
+test('A6 the match sends the muster and `decide` does not, so the AI\'s decisions are unchanged', () => {
+  // D-003 as narrowed: the order comes from the harness, and `decide` never emits one. Both halves are asserted, because
+  // either one alone would let the other side drift back.
+  const quiet = runMatch({ seed: 7, steps: 3 });
+  const mustered = runMatch({ seed: 7, steps: 3, muster: true });
+
+  assert.equal(quiet.state.musterCentre.p1, null, 'a match that was not asked to muster sets no point');
+  assert.equal(quiet.state.musterCentre.p2, null, 'a match that was not asked to muster sets no point');
+  assert.deepEqual(quiet.refusals, [], 'and nothing was refused for the want of one');
+
+  for (const playerId of ['p1', 'p2']) {
+    const home = mustered.state.ownership.startOf(playerId);
+    assert.ok(home, `${playerId} starts somewhere`);
+    assert.deepEqual(mustered.state.musterCentre[playerId], { q: home.q, r: home.r }, `${playerId}'s point is its start tile`);
+  }
+
+  // `decide` itself emits no muster order, at any seed: that is what keeps T-028's golden byte-identical.
+  const state = createState({ ...MATCH_SETUP });
+  for (const seed of [7, 5, 11]) {
+    const orders = [];
+    for (const playerId of Object.keys(state.taxLevels)) orders.push(...decide(state, playerId, seed, orders));
+    assert.equal(orders.filter((order) => order.type === 'muster').length, 0, `seed ${seed}: decide sends no muster`);
+  }
 });
