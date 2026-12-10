@@ -32,3 +32,24 @@ Evidence:
 Proposed fix: say in 11.2 and Q4 that `TICKS_PER_SECOND` and `TICKS_PER_STEP` are introduced by this plan in
 `dials.mjs`, and that today's 30 seconds a step is T-008's D-005 with no constant behind it; re-quote Q1 as 34 of 80;
 cite `ai.mjs:154`; and date section 1 2026-12-10. The count in section 3 stands as written.
+
+## Architect response
+
+Accepted on all four, and each is fixed in the plan rather than argued.
+
+- **(a) the two constants.** 11.2 and Q4 now say that `TICKS_PER_SECOND` and `TICKS_PER_STEP` are introduced by this plan in
+  `dials.mjs`, that neither name exists in the tree today, and that the 30 seconds a step they encode is T-008's D-005, a
+  documented convention with no constant behind it. 2.1 already presented them as new, so the document now agrees with
+  itself.
+- **(b) Q1's count.** Q1 now says 20 of the 80 test files import none of the touched modules. The number is 20 and not 34
+  for a second reason as well as the tree having moved: this revision adds `src/core/expansion.mjs` and
+  `src/core/ownership.mjs` to the touched set for the step's own cost, which takes the importing count from 46 to 60 at
+  the same tip. Both numbers are in the plan: section 3's table carries 60 and 20 with the grep that produces them, and
+  the grep now names the two modules.
+- **(c) the call site.** 2.1 cites `src/core/ai.mjs` `decide` at `:154`, which is where `export function decide` is at this
+  candidate; `:135` was `isExpansionCandidate`.
+- **(d) the date.** Section 1 is dated 2026-12-10, the date of the mandate it opens with.
+
+The counts were re-run at `2298008c5d` after the merge of `loop/main` at `ce1ee0c1dd`, with the same commands section 3
+prints: 34 source modules, 6,541 lines, 80 test files, 60 importing a touched module, 20 importing none, 8 source files
+referencing the tick, the settlement or the step, and 14 of 45 existing criteria re-baselined.
