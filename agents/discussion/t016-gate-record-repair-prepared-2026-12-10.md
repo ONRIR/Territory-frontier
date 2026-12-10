@@ -21,28 +21,40 @@ replace the truncated run in the field: the field still holds the main-checkout 
 cut off at 227 ok lines with no verdict line. That is the part this repair addresses. A-114's wording
 stands and this diff does not touch it.
 
-## The two runs, named
+## The counts, reconciled
 
-- The reviewer's own, `reviews/R-1.md` lines 5-6: PASS, `240 tests, 240 pass, 0 fail` at `d22e626`, and
-  `246 tests, 246 pass, 0 fail` on the tree it submitted (its six adversarial tests added). Verdict
-  APPROVE. Its log is in the tree: `loop/tasks/T-016-a4-checks-every-box/gate/gate-r1-reviewer.log`,
-  246 `ok` lines, zero `not ok`, verdict at lines 1486-1489, `# duration_ms 145525.491837`.
-- The one A-114 names as standing in its place: PASS 377/377 at `loop/main` `f1d85e9224` (`3f70075`).
-  That figure stays where A-114 put it.
+Two numbers were in play for the same round, and they belong to two different trees.
 
-The field this diff writes is the reviewer's run, because that is the run the round was approved on and
-it is the one with a verdict line in the tree.
+- `d22e626` is the candidate `214424d98d2e668f38b56e495c6365d3f8bbb8fa` merged into the reviewer's
+  worktree, before the reviewer added its own file. 240 tests, 240 pass, 0 fail. `reviews/R-1.md` line 49
+  gives that run in its own words.
+- `52cf9c2` is the tree the reviewer submitted, `d22e626` plus its six adversarial tests in
+  `tests/adversarial/t016-panels-on-a-real-board.test.mjs` (three cases at 390x844 and the same three at
+  844x390). 246 tests, 246 pass, 0 fail. `R-1.md` line 50 gives that one, and line 5 names the candidate.
+- The log in the tree, `gate/gate-r1-reviewer.log`, is the 246 run: 246 `ok` lines, zero `not ok`, verdict
+  `# tests 246 # pass 246 # fail 0` at lines 1486-1489, `# duration_ms 145525.491837`. Its tests 48-53 are
+  the reviewer's six adversarial cases.
+- The architect's own log at its candidate, `gate/gate-r1-architect.log`, holds 240 tests, 240 pass, 0
+  fail: the same 240 names as the reviewer's run minus those six.
+
+So 246 belongs to `52cf9c2` and 240 belongs to `d22e626`. The summary in the diff says exactly that and
+does not attach 246 to `d22e626`. `52cf9c2` is also the second parent of the merge recorded below, so the
+count the record names and the tree that was merged are the same tree.
+
+The run A-114 names as standing in its place, PASS 377/377 at `loop/main` `f1d85e9224` (`3f70075`), stays
+where A-114 put it.
 
 ## The merge commit for mergedSha
 
 `678bd961a75d40a680f13bf33009514832050777`, "loop(T-016-a4-checks-every-box): round 1 approved by
-reviewer", 2026-12-07 18:46:08 +0200, a real two-parent merge of `a484b1a` and `52cf9c2`. The reviewed
-candidate `214424d98d2e668f38b56e495c6365d3f8bbb8fa` is an ancestor of `loop/main`.
+reviewer", 2026-12-07 18:46:08 +0200, a two-parent merge of `a484b1a` and `52cf9c2`. The reviewed
+candidate `214424d98d` is an ancestor of `loop/main`.
 
 ## The exact diff
 
-Applied to `loop/state/board.json` as it stands at `loop/main` `53a8c73`. Two placeholders are filled at
-landing: the timestamp, and the approval number from the relay.
+Applied to `loop/state/board.json` as it stands at `loop/main` `53a8c73`. One placeholder fills at
+landing: the approval number, from the relay. The gate's `at` is the merge commit's time, as the operator
+directed: the record says when the round was approved, not when the repair was written.
 
 ```diff
 --- a/loop/state/board.json
@@ -56,9 +68,9 @@ landing: the timestamp, and the approval number from the relay.
 -        "log": "loop/tasks/T-016-a4-checks-every-box/gate/gate-r1-main.log",
 -        "summary": "truncated at the harness cap: 227 ok, 0 not-ok, no verdict line"
 +        "status": "PASS",
-+        "at": "<landing timestamp, ISO>",
++        "at": "2026-12-07T16:46:08.000Z",
 +        "log": "loop/tasks/T-016-a4-checks-every-box/gate/gate-r1-reviewer.log",
-+        "summary": "reviewer's run at d22e626: 246 tests, 246 pass, 0 fail, verdict line present (240/240 at the candidate 214424d98d, its six adversarial tests added)"
++        "summary": "reviewer's own run at 52cf9c2, the tree it submitted: 246 tests, 246 pass, 0 fail, verdict line present (240/240 at d22e626, before its six adversarial tests in tests/adversarial/t016-panels-on-a-real-board.test.mjs)"
        },
        "history": [
          {
@@ -71,7 +83,7 @@ landing: the timestamp, and the approval number from the relay.
 +          "at": "<landing timestamp, ISO>",
 +          "event": "gate-record-repaired",
 +          "role": "architect",
-+          "note": "A-<next free number>: the gate field holds the reviewer's own run in place of the main-checkout run that the harness cap cut off. PASS 246/246 at d22e626 (240/240 at the candidate 214424d98d, the reviewer's six adversarial tests added), log loop/tasks/T-016-a4-checks-every-box/gate/gate-r1-reviewer.log, verdict lines 1486-1489. mergedSha is set to 678bd96, the round-1 approval merge (parents a484b1a + 52cf9c2). A-114's entry is untouched and its wording stands, including the 377/377 at main f1d85e9224; the INCOMPLETE word now lives only in that entry, not in the field. O-4 stays OPEN: its fix is in the tree at main (d49fe86) and its Status is the reviewer's field."
++          "note": "A-<next free number>: the gate field holds the reviewer's own run in place of the main-checkout run that the harness cap cut off. PASS 246/246 at 52cf9c2, the tree the reviewer submitted (240/240 at d22e626 before its six adversarial tests were added), log loop/tasks/T-016-a4-checks-every-box/gate/gate-r1-reviewer.log, verdict lines 1486-1489. mergedSha is set to 678bd96, the round-1 approval merge whose second parent is 52cf9c2. A-114's entry is untouched and its wording stands, including the 377/377 at main f1d85e9224; the INCOMPLETE word now lives only in that entry, not in the field. O-4 stays OPEN: its fix is in the tree at main (d49fe86) and its Status is the reviewer's field."
          }
        ],
        "reviewBase": "e5dcd7d7ae30f8a3a0fbf84fe4b83966a5d50df2",
@@ -99,9 +111,8 @@ key is byte-identical, and T-016 differs in exactly these three places.
 - It does not write `loop/state/approvals.json`. That entry is the owner's, relayed by Main, written from
   the relay; it is not authored by the architect.
 
-## One honest gap
+## One honest gap that stays
 
-The reviewer's log carries a duration but no wall clock, and `R-1.md` does not date its run. So the
-`at` value cannot be the reviewer's actual run time. Two candidates, both defensible, and the operator
-picks: the merge commit's timestamp, `2026-12-07T16:46:08.000Z`, or the moment the repair lands. The
-diff carries the second as a placeholder; if the first is wanted, it is a one-value change.
+The reviewer's log carries a duration but no wall clock, and `R-1.md` does not date its run. The gate's
+`at` is therefore the merge commit's timestamp, `2026-12-07T16:46:08.000Z`, not the moment the reviewer's
+command started. Everything else in the field is measured.
