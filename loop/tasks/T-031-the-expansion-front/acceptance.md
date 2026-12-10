@@ -18,7 +18,8 @@
 
 - [ ] **A5. The budget and where the front runs are decided in the plan and measured.** The plan states the per-tick budget
   and whether the front's work is inside the simulation tick or its own, with the measurement behind the choice, against
-  the drawing figure already measured on the architect's box (70 ms at 3,888 hexes).
+  the drawing figure his own review records, measured on a 1 vCPU server (70 ms at 3,888 hexes) - the device is part of
+  the measurement, and this is not a figure from the architect's box.
 
 - [ ] **A6. Stage 1 ends with a video on his Realme 10, and the drawing time and the worst tick are two separate
   numbers.** A screen recording of the front advancing on his phone, and, for the first minute and the last, hexes per

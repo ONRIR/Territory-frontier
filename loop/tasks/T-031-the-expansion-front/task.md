@@ -33,7 +33,8 @@ the calibration against video are stage 2.
    measures as the bottleneck, and the measurement is what says so.
 5. **The budget and where the front runs, decided and stated in the plan.** Whether the front's work is inside the
    simulation tick or its own, and what the per-tick budget is, with the measurement behind the choice. Drawing was
-   measured at 70 ms at 3,888 hexes on the architect's box, so a 100 ms tick with a front inside it is not free.
+   measured at 70 ms at 3,888 hexes on a 1 vCPU server, in section 5 of his review, so a 100 ms tick with a front inside
+   it is not free.
 6. **The force cap's curve, stated here and calibrated in stage 2.** His instruction of 2026-12-10 17:47: a ceiling that
    grows **slower than area**, around `area^0.6` in his own figure, as a changeable setting rather than a constant, and
    compared against video. Stage 1 states the setting and the shape it takes; stage 2 calibrates it, because the cap is

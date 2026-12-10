@@ -1849,6 +1849,20 @@
       "approvedBy": "Main, at 17:48 EET on 2026-12-10, relaying the owner's direction change of 17:41",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 17:48 EET on 2026-12-10",
       "note": "T-030 was registered at 17:31 from a measurement and cancelled by Main seventeen minutes later, before any plan existed, because the owner's review replaces the acquisition model the muster point belonged to. Recorded with its reasoning rather than as 'no longer needed': the A6 finding is real and is what made the prerequisite argument for the front, and the AI work returns after stage 1 shaped by the front."
+    },
+    {
+      "id": "A-131",
+      "kind": "protected-path change",
+      "paths": [
+        "loop/tasks/T-031-the-expansion-front/task.md",
+        "loop/tasks/T-031-the-expansion-front/acceptance.md",
+        "loop/state/approvals.json"
+      ],
+      "commit": "the commit that carries this entry",
+      "date": "2026-12-10",
+      "approvedBy": "Main, in his ruling on T-031's round 0 at 18:14 EET on 2026-12-10",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 18:14 EET on 2026-12-10",
+      "note": "Not a change of direction: a correction of the record. Both files attributed a 70 ms drawing figure to the architect's box; it was measured on a 1 vCPU server and is in section 5 of the owner's review. The reviewer raised it as a note rather than an objection and Main made fixing it a condition of the resubmit. The owner's words are unchanged and no criterion's substance moved."
     }
   ]
 }
