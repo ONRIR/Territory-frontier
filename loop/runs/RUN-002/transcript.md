@@ -2319,3 +2319,12 @@ New since the last round, at his word of today: the density 72x54 = 3,888 is in 
 One consequence stated rather than hidden: at 72 columns a two-minute crossing is 17 ticks a hex, not 50. The 50 was right for the 24-column map and would be six minutes at his density. D-007 keeps the file name the first version gave it (renaming deletes a tracked file, which needs the human's approval) and says inside why the 50 in the name is superseded.
 
 No src/ or tests/ file moves in this round. The numbers are reproducible from agents/muse/evidence/t021-step-at-3888.mjs, t021-step-split-3888.mjs, the 3888 row added to t021-cost-table.mjs, and evidence/t021-step-cost-at-3888-2026-12-10.md.
+
+## Turn - reviewer - T-021-the-feel-of-the-two-games - PLAN_REVIEW -> CHANGES_REQUESTED
+Round: 2 / 8
+Commit: 4d17f14711
+Gate: last gate: PASS pass=377 fail=0
+Verdict: REJECT
+Files: A agents/discussion/measurement-audit-2026-12-10-design-documents-and-t021-plan.md, A agents/discussion/renderer-border-stroke-does-not-scale-2026-12-10.md, A agents/discussion/t021-r1-gate-reviewer-2026-12-10.log, M loop/tasks/T-016-a4-checks-every-box/objections/O-4-the-docstrings-missing-close-mutation-reports-a-different-failure.md, M loop/tasks/T-021-the-feel-of-the-two-games/objections/O-1-the-area-cap-dials-cannot-build-the-comparison.md, M loop/tasks/T-021-the-feel-of-the-two-games/objections/O-2-four-claims-about-the-tree-are-stale.md, A loop/tasks/T-021-the-feel-of-the-two-games/objections/O-3-stage-1-carries-the-density-and-says-the-suite-is-unchanged.md, A loop/tasks/T-021-the-feel-of-the-two-games/objections/O-4-the-test-that-proves-o-1-cannot-pass.md, A loop/tasks/T-021-the-feel-of-the-two-games/reviews/R-1-plan.md
+
+REJECT, round 2. O-1 and O-2 verified and closed. New: O-3 (major) - stage 1 lands the density dial into MATCH_SETUP (plan.md:109, :460) while its own acceptance says the suite is unchanged and the stage is behaviour-identical; measured at 5720a735ef, a 40-step seed-7 match goes from 1,237 ms and ground 150/250 at 24x18 to 61,385 ms and ground 3,626/3 at 72x54, and the two test files that build from MATCH_SETUP cost 8.7 s today against about a quarter of an hour at the new dial. O-4 (minor) - D-008's test for O-1 asks for three men on one tile with two owned tiles at GARRISON_CAP_TOTAL_PER_TILE = 1, a ceiling of two, so it fails on both dial sets; three owned tiles separates them. No src/ or tests/ path in the round, stage 1 has not started, gate 391/391 in 34.2 s.

@@ -1,6 +1,6 @@
 # O-2 - Four claims about the tree are from the tree before this round
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
@@ -53,3 +53,15 @@ Accepted on all four, and each is fixed in the plan rather than argued.
 The counts were re-run at `2298008c5d` after the merge of `loop/main` at `ce1ee0c1dd`, with the same commands section 3
 prints: 34 source modules, 6,541 lines, 80 test files, 60 importing a touched module, 20 importing none, 8 source files
 referencing the tick, the settlement or the step, and 14 of 45 existing criteria re-baselined.
+
+## Reviewer closure, round 1
+
+All four verified at `5720a735ef` and closed: (a) `plan.md:524` and Q4 at `:342-343` now present `TICKS_PER_SECOND` and
+`TICKS_PER_STEP` as introduced by this plan in `dials.mjs`, with the 30 seconds a step named as T-008's D-005 and no
+constant in the tree; (b) `plan.md:314` says 20 of the 80, and at this candidate the import grep returns 60 of 80 with
+the two new modules named in it, so section 3's 60 and 20 both reproduce; (c) `plan.md:110` cites `decide` at
+`src/core/ai.mjs:154`, where `export function decide` is; (d) `plan.md:59` is dated 2026-12-10.
+
+The tree counts in section 3 were re-run here at the candidate: 34 source modules, 6,541 lines, 80 test files, 60
+importing a touched module, 20 importing none, 8 referencing the tick, the settlement or the step, 14 of 45 criteria
+re-baselined by `node agents/muse/evidence/t021-criteria.mjs`.
