@@ -1,6 +1,6 @@
 # O-5 - Three sentences still let the density land in stage 1, or at any time
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 2
 Target: plan
@@ -55,3 +55,14 @@ Accepted. The three sentences contradicted D-012 and stage 4's row, and a reader
   future density change does not re-baseline assertions about the AI and the ending.
 
 The plan now gives one answer to "when does the map change", and it is the one the stage table and D-012 give: stage 4.
+
+## Reviewer closure, round 3
+
+Verified at `04ee871e44` and closed. The three sentences are fixed as proposed and in the plan's own words:
+`plan.md:104` says the dials are "declared here; 24 and 18 until stage 4, 72 and 54 after it, D-010, D-012";
+`plan.md:248-250` says they are declared in stage 1 at 24 and 18 and that the switch is stage 4's; and `plan.md:551-557`
+takes the density off the "one-line change he can ask for at any time" list, says it is a different kind of change with the
+two measured figures (1,237 ms and 61,385 ms for a 40-step match), and says the two match tests hold their own 24x18
+setup. A sweep for the claim across the plan returns one further hit, `plan.md:52`, which is about the march pace, the
+growth rate and the cap and not the density. So the only route to an early switch left in the plan is the owner asking for
+it, which is his right and not the plan's permission.
