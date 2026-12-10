@@ -2047,15 +2047,15 @@
     },
     "T-021-the-feel-of-the-two-games": {
       "id": "T-021-the-feel-of-the-two-games",
-      "state": "IMPLEMENTING",
+      "state": "REVIEW",
       "round": 3,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "04ee871e44ef0f40e934981ccad6930fb8b9ff15",
+      "candidate": "09e4cd4979a2e5a0e42cc34f83ed88c0c9a5b008",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-09T00:16:43.242Z",
-        "log": "loop/tasks/T-021-the-feel-of-the-two-games/gate/gate-r0-architect.log",
-        "summary": "pass=377 fail=0"
+        "at": "2026-12-10T12:20:26.773Z",
+        "log": "loop/tasks/T-021-the-feel-of-the-two-games/gate/gate-r3-architect.log",
+        "summary": "pass=407 fail=0"
       },
       "history": [
         {
