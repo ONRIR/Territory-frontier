@@ -2047,7 +2047,7 @@
     },
     "T-021-the-feel-of-the-two-games": {
       "id": "T-021-the-feel-of-the-two-games",
-      "state": "ESCALATED",
+      "state": "PLAN",
       "round": 0,
       "returnTo": "IMPLEMENTING",
       "candidate": "0ba7fd2550f0abf6298b2d80df781febf06055a0",
@@ -2111,6 +2111,12 @@
           "event": "escalated",
           "role": "architect",
           "note": "Main at 02:16 EET on 2026-12-09: T-021 becomes ESCALATED, not PARKED. It is the truth and not a dodge - the owner said no T-021 code until he approves, the plan is approved 5/5 and intact with its five decisions, and `resolve` is the way back. PARKED was a state no role owns, and a live task owned by nobody sorts first in the picker and blocks every other task; ESCALATED is the loop's own state for 'a human acts now' and is excluded from the live set. Nothing about the task's content changes."
+        },
+        {
+          "at": "2026-12-10T09:31:30.381Z",
+          "event": "human-resolve",
+          "decision": "PLAN",
+          "note": "Owner, 2026-12-10, relayed by the operator: start T-021. Mandate is the feel of the two games, not preserving the role-system numbers. Six points: (1) march speed, growth rate and the cap become constants in one place that is easy to change; (2) march target: infantry cross the map in about two minutes, not twelve, final number his after he sees it; (3) recruit cap 1 per tile for now, plan and design doc corrected (landed e1287d1), and an area-linked global cap prepared as an alternative to compare; (4) the AI decision must not run on the render thread - worker or split - worst case measured with the machine named; (5) a video on his Realme 10 after the march phase before anything else; (6) main stays frozen, no merge."
         }
       ],
       "reviewBase": null
@@ -2978,11 +2984,16 @@
     },
     "T-026-the-strip-draws-its-income": {
       "id": "T-026-the-strip-draws-its-income",
-      "state": "IMPLEMENTING",
+      "state": "DONE",
       "round": 0,
       "returnTo": null,
-      "candidate": "c392a7f177d92f22d68bd848e6869985236e0e8b",
-      "gate": null,
+      "candidate": "90d728dfb54c5c3c37e2fbc0cd700dfe2cd93b48",
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-09T08:47:54.013Z",
+        "log": "loop/tasks/T-026-the-strip-draws-its-income/gate/gate-r0-main-skipped.log",
+        "summary": "pass=391 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-08T07:21:00.000Z",
@@ -3012,8 +3023,48 @@
           "round": 0,
           "state": "IMPLEMENTING",
           "branchHead": "323f0d30c5569d100298d823067778d84b591881"
+        },
+        {
+          "at": "2026-12-09T08:29:55.313Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "IMPLEMENTING",
+          "round": 0,
+          "branchHead": "36ae6b135ad33c220e411c2b78afcb269074f470"
+        },
+        {
+          "at": "2026-12-09T08:40:01.207Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 0,
+          "state": "REVIEW",
+          "branchHead": "90d728dfb54c5c3c37e2fbc0cd700dfe2cd93b48"
+        },
+        {
+          "at": "2026-12-09T08:46:09.843Z",
+          "event": "review-base",
+          "base": "d8f73725463a5ff49604cd2800f601fa69b02a6c",
+          "candidate": "90d728dfb54c5c3c37e2fbc0cd700dfe2cd93b48"
+        },
+        {
+          "at": "2026-12-09T08:46:09.843Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 0,
+          "branchHead": "d8f73725463a5ff49604cd2800f601fa69b02a6c"
+        },
+        {
+          "at": "2026-12-09T08:47:54.083Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 0,
+          "state": "DONE",
+          "branchHead": "83274d63d9e1ce5868fbdbaeed8d85ab76659cef"
         }
-      ]
+      ],
+      "reviewBase": "d8f73725463a5ff49604cd2800f601fa69b02a6c",
+      "mergedSha": "4029af050238b9e389f444a892ee7a2cb0b76863"
     },
     "T-027-one-home-for-the-nation-income": {
       "id": "T-027-one-home-for-the-nation-income",

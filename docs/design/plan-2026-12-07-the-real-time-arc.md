@@ -168,9 +168,8 @@ actually holds at the end of the measured match. From the 274 it holds today to 
 seconds at that rate, which is the "grows over time" the owner asked for and is fast enough to watch.
 
 `TILE_SECONDS_PER_MAN` stays at the proposed **300**. `GARRISON_CAP_PER_TILE` was proposed at 3 in this document and
-**the owner set it at 1** on 2026-12-09: one man of the raised kind per owned tile, the rule the build implements. His
-words, relayed the same day: the cap is one man per tile, the pool keeps the fractional remainder, banks at most one man
-when every tile is full, and places that man the moment a tile frees. Nothing in the engine changes for it.
+**the owner set it at 1** on 2026-12-09: one man of the raised kind per owned tile, the rule the build implements. He
+judges the rate after seeing a match, and this document does not move it.
 
 ### 2.3 (Q3) How sending 25, 50, 75 and 100 percent of a force works
 

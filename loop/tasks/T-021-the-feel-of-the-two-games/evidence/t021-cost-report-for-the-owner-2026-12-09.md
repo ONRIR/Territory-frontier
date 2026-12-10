@@ -43,6 +43,10 @@ not reopen it.
   distance then by tile key, so the order is fixed and a replay reproduces it. One muster point never throttles growth.
 - A tile holds at most **3 men** of the raised kind. Gold binds first: 372.08 gold a step is about 12.4 a second, far
   above 0.5 men a second, so the cap is a backstop, not a throttle.
+  > **Correction, 2026-12-09, added after this report was delivered.** The owner set the cap at **one man per owned
+  > tile**, not 3, so the sentence above is wrong in its conclusion and not only in its number: at 150 tiles the ceiling
+  > is 150 men, and at 0.5 men a second the muster reaches it in about five minutes, so the capacity binds and gold does
+  > not. The report itself is left exactly as it was delivered.
 - If every owned tile is full the pool stops at one man's worth instead of banking a burst.
 - What is raised is **infantry**, the cheapest line unit. Everything else still comes from `recruit`.
 

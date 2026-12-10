@@ -37,3 +37,6 @@ node loop/orchestrator.mjs resolve T-021-the-feel-of-the-two-games --decision IM
 ```
 
 `returnTo` already records IMPLEMENTING.
+
+## Human decision (2026-12-10T09:31:30.386Z)
+PLAN: Owner, 2026-12-10, relayed by the operator: start T-021. Mandate is the feel of the two games, not preserving the role-system numbers. Six points: (1) march speed, growth rate and the cap become constants in one place that is easy to change; (2) march target: infantry cross the map in about two minutes, not twelve, final number his after he sees it; (3) recruit cap 1 per tile for now, plan and design doc corrected (landed e1287d1), and an area-linked global cap prepared as an alternative to compare; (4) the AI decision must not run on the render thread - worker or split - worst case measured with the machine named; (5) a video on his Realme 10 after the march phase before anything else; (6) main stays frozen, no merge.
