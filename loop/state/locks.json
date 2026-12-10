@@ -1,6 +1,6 @@
 {
-  "holder": null,
-  "task": null,
-  "acquiredAt": null,
-  "expiresAt": null
+  "holder": "reviewer",
+  "task": "T-031-the-expansion-front",
+  "acquiredAt": "2026-12-10T16:22:29.902Z",
+  "expiresAt": "2026-12-10T18:22:29.900Z"
 }
