@@ -900,7 +900,7 @@ function cmdRevise(role, opts) {
     message,
   });
   task.candidate = head;
-  task.gate = { status: 'PASS', at: nowIso(), log: gate.logRel, summary: gate.summary };
+  task.gate = { status: 'PASS', at: nowIso(), log: gate.logRel, summary: gate.summary, round: task.round, role };
   saveBoard(board);
   commitState(`loop(${task.id}): ${role} revised the candidate in ${task.state} (${head.slice(0, 10)})`);
   pushUp([INTEGRATION]);
@@ -1040,6 +1040,13 @@ function cmdSubmit(role, opts) {
   const before = task.state;
   let gateNote = 'not run';
   let verdictNote = '';
+  // A plan stage runs no gate, so the record from an earlier round must not survive it: a stored PASS from another
+  // round is read as this round's and is worse than no field at all. The old record is kept here only so the turn can
+  // print it as history - "no gate this round (previous: ...)" - and never as this round's verdict.
+  const previousGate = task.gate ? { ...task.gate } : null;
+  const noGateThisRound = previousGate
+    ? `no gate this round (previous: ${previousGate.status} ${previousGate.summary || ''} at ${previousGate.at})`
+    : 'no gate this round';
   // The reviewer's own gate, kept in this scope: the skip below needs its summary and its log, and the gate
   // itself is declared inside the reviewer branch.
   let reviewerGate = null;
@@ -1051,7 +1058,8 @@ function cmdSubmit(role, opts) {
     if (task.state === 'PLAN' || returningToPlan) {
       task.state = 'PLAN_REVIEW';
       task.candidate = head;
-      gateNote = 'n/a (plan stage)';
+      task.gate = null;
+      gateNote = noGateThisRound;
       const landed = landPaths(head, [
         `loop/tasks/${task.id}/plan.md`,
         `loop/tasks/${task.id}/decisions`,
@@ -1081,7 +1089,7 @@ function cmdSubmit(role, opts) {
           + mainGate.out.split('\n').slice(-40).join('\n'));
       }
       const gate = runGate(wt, task.id, `gate-r${task.round}-architect`);
-      task.gate = { status: gate.ok ? 'PASS' : 'FAIL', at: nowIso(), log: gate.logRel, summary: gate.summary };
+      task.gate = { status: gate.ok ? 'PASS' : 'FAIL', at: nowIso(), log: gate.logRel, summary: gate.summary, round: task.round, role };
       if (!gate.ok) {
         task.history.push({ at: nowIso(), event: 'gate-failed', role, state: task.state, summary: gate.summary });
         saveBoard(board);
@@ -1140,7 +1148,8 @@ function cmdSubmit(role, opts) {
       let candidateGateSummary = null;
       if (atPlan) {
         task.state = 'IMPLEMENTING';
-        gateNote = 'n/a (plan stage)';
+        task.gate = null;
+        gateNote = noGateThisRound;
       } else {
         const acc = readAcceptance(task.id, wt);
         if (!acc.exists || acc.total === 0) die(`Refused: loop/tasks/${task.id}/acceptance.md is missing or has no checkboxes.`);
@@ -1159,7 +1168,7 @@ function cmdSubmit(role, opts) {
         candidateGateSummary = task.gate ? task.gate.summary : null;
         const gate = runGate(wt, task.id, `gate-r${task.round}-reviewer`);
         reviewerGate = gate;
-        task.gate = { status: gate.ok ? 'PASS' : 'FAIL', at: nowIso(), log: gate.logRel, summary: gate.summary };
+        task.gate = { status: gate.ok ? 'PASS' : 'FAIL', at: nowIso(), log: gate.logRel, summary: gate.summary, round: task.round, role };
         if (!gate.ok) {
           task.history.push({ at: nowIso(), event: 'gate-failed', role, state: task.state, summary: gate.summary });
           saveBoard(board);
