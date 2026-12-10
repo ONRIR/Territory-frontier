@@ -2307,9 +2307,23 @@
           "round": 4,
           "state": "REVIEW",
           "branchHead": "13b2a5a6c805f8fe9604eae4e9a2830dd874eb35"
+        },
+        {
+          "at": "2026-12-10T13:08:27.443Z",
+          "event": "review-base",
+          "base": "3cd28a27dd8b520c55e6982d5a01340ec761e15f",
+          "candidate": "13b2a5a6c805f8fe9604eae4e9a2830dd874eb35"
+        },
+        {
+          "at": "2026-12-10T13:08:27.445Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 4,
+          "branchHead": "3cd28a27dd8b520c55e6982d5a01340ec761e15f"
         }
       ],
-      "reviewBase": "9afa816b0794e2832ba93b3e471ee40c28efd61f"
+      "reviewBase": "3cd28a27dd8b520c55e6982d5a01340ec761e15f"
     },
     "T-022-the-wider-layers": {
       "id": "T-022-the-wider-layers",
