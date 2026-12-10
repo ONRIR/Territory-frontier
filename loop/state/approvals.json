@@ -1758,6 +1758,19 @@
       "approvedBy": "Main, in his message to the architect at 06:00 EET",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 06:00 EET on 2026-12-09",
       "note": "The third guard, asked for as the same class of failure twice in a row: at the plan submit, validate the plan's declared file list against the submitting role's write scope with the loop's own scopeViolations, and refuse a plan that names a path its author could not commit. T-027's uncountable acceptance file and T-028's out-of-scope fixture path are the same defect wearing two coats, and both would have died at plan submit. Recorded as protocol section 7e and loop/README.md note 5, with both incidents named; exercised with a probe plan naming a forbidden path, refused with the board untouched.\n"
+    },
+    {
+      "id": "A-125",
+      "kind": "protected-path change",
+      "paths": [
+        "loop/tasks/T-029-the-economy-runs-per-second/task.md",
+        "loop/tasks/T-029-the-economy-runs-per-second/acceptance.md"
+      ],
+      "commit": "f9f37e0, the registration; this entry lands in its own commit",
+      "date": "2026-12-10",
+      "approvedBy": "the owner, by his standing authorisation of the T-021 arc and its stages, 10 Dec 11:30 EET, wamid ...AC796091DF310E1A2963AF67EA370B9D",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 15:15 EET on 2026-12-10",
+      "note": "Stage registration is the mechanism that carries the stages he authorised; it is not a per-item review. He has not seen T-029's seven criteria and has not been asked to approve them individually. The structural choice to make each stage its own task rather than add a stage field to the orchestrator was Main's, taken at 15:15 because the increment pattern already exists in this project and a stage field would be a protected-path change to machinery built for one arc."
     }
   ]
 }
