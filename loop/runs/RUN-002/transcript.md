@@ -2654,3 +2654,12 @@ Both notes done. The 70 ms figure's device is corrected in the two protected fil
 The reviewer's four "should survive" points are untouched: D-004's no-quantisation decision, the loss function built and tested in stage 1 with the stall, 3.6's statement of the linear baseline in the owner's terms, and the licence position.
 
 Evidence: loop/tasks/T-031-the-expansion-front/evidence/front-probe-tick-output.md (five runs) and front-probe-heap-output.md, both regenerated from this candidate's scripts.
+
+## Turn - reviewer - T-031-the-expansion-front - PLAN_REVIEW -> CHANGES_REQUESTED
+Round: 2 / 8
+Commit: edc3bd5525
+Gate: not run
+Verdict: REJECT
+Files: A loop/tasks/T-031-the-expansion-front/objections/O-5-the-corrected-figures-did-not-propagate.md, A loop/tasks/T-031-the-expansion-front/reviews/R-1-plan.md
+
+REJECT - O-1 to O-4 closed and verified (budget per game-second with both rows, cap dials out, tables equal the committed outputs with the device measured, ownership.version hook with D-006). One objection holds it: O-5, the corrected figures did not propagate - D-002 and D-004 still quote the old heap run, 3.5 still says p95 4.6 ms, D-004 under 1 percent is 1.1 percent of the p95, and section 2 p95 is stable is not what the five values say. Four textual edits, no new measurement.
