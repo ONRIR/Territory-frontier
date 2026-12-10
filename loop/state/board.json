@@ -2047,10 +2047,10 @@
     },
     "T-021-the-feel-of-the-two-games": {
       "id": "T-021-the-feel-of-the-two-games",
-      "state": "PLAN",
+      "state": "PLAN_REVIEW",
       "round": 0,
       "returnTo": "IMPLEMENTING",
-      "candidate": "0ba7fd2550f0abf6298b2d80df781febf06055a0",
+      "candidate": "2298008c5daea200de11278e5b68ebd4db646035",
       "gate": {
         "status": "PASS",
         "at": "2026-12-09T00:16:43.242Z",
