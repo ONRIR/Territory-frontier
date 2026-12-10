@@ -2390,3 +2390,24 @@ Gate on this box (Node v22.23.5, 1 vCPU): 407 tests, 407 pass, 0 fail, 35,637 ms
 Behaviour-identical, measured rather than argued: runMatch at seeds 7, 5 and 11 with serializeState over the final state gives d54f8b8fc7e35eb6 / 2802bef053a12375 / e82c8b2be6462144 in both trees, same steps (40, 18, 27), same outcomes, zero refusals. Evidence: loop/tasks/T-021-the-feel-of-the-two-games/evidence/t021-stage-1-2026-12-10.md.
 
 Two constraints held: MARCH_TICKS_PER_HEX is 17, not treated as his choice, and the density is 24x18 - the switch is stage 4's and did not move. Nothing from other tasks is in this round: the diff is the six src files, the two new test files, the regenerated demo page and the evidence file, all inside the plan's Files list.
+
+## Turn - reviewer - T-021-the-feel-of-the-two-games - REVIEW -> CHANGES_REQUESTED
+Round: 4 / 8
+Commit: 55329cfa96
+Gate: last gate: PASS pass=407 fail=0
+Verdict: REJECT
+Files: A agents/discussion/t021-r3-gate-reviewer-2026-12-10.log, A loop/tasks/T-021-the-feel-of-the-two-games/objections/O-6-the-attrition-runs-once-per-tick.md, A loop/tasks/T-021-the-feel-of-the-two-games/objections/O-7-the-ledger-assertion-is-vacuous-at-its-own-fixture.md, A loop/tasks/T-021-the-feel-of-the-two-games/reviews/R-3.md, A tests/adversarial/t021-stage-1-clock.test.mjs
+
+Round 3 code review, stage 1: REJECT. Two objections, both with a fix.
+
+Gate on my box at 09e4cd4979: 407 tests, 407 pass, 0 fail, 36,927 ms. Log at agents/discussion/t021-r3-gate-reviewer-2026-12-10.log.
+
+Behaviour-identical reproduced on my own canonical form, not the architect's report: seeds 7, 5 and 11 hash identically at 8c80b7e and at the candidate (e1844fdc6ee07858 / 269b7e617d02222c / 12fe83b603eb5218, 40/18/27 steps, 0 refusals).
+
+O-6 (major): the attrition call site moved inside advance's tick loop (src/core/simulation.mjs:156-159, the loop opens at :131), so ticks:n applies it n times. Measured: a pocketed force of 20 goes to 19 on advance(ticks:1) and to 14 on advance(ticks:5), one man per tick. T-018's rule is one a step, and the code's own comment still says so. Every caller passes ticks:1 today, so the gate is green; stage 2's 300-tick step would strip 300 men a step with no test failing.
+
+O-7 (minor): tests/unit/clock-advance.test.mjs:51 asserts the ledger moves by the settlement's net, but at its own fixture (budget 4000, no units, no buildings) the net is gold 0, so it is 0 === 0. Proven by mutation: applyIncome gutted leaves that file at 8/8 green while 14 tests fail elsewhere.
+
+What holds: density still 24x18 and read from the dials (src/core/match.mjs:24), pace 17 declared and unused, the dials guard fails when a dial is declared elsewhere, step() is advance over one tick byte for byte, at is shape-or-refusal. Five adversarial tests added at tests/adversarial/t021-stage-1-clock.test.mjs, all green.
+
+Merge payload at this candidate, 38 files: T-021's five src files, two unit tests, demo/index.html and two evidence pages; T-016's O-4 closure evidence; T-022's D-005 to D-008; seven agents/discussion notes of 2026-12-09; fifteen agents/muse/evidence files; one line of agents/muse/status.md.
