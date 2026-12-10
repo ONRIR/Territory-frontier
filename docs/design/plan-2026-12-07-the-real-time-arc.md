@@ -154,11 +154,8 @@ quietly throttle growth, so the rule is written as a distribution centre, not as
   > income of 393.7 gold a step pays for about 394 men at 1 gold a man a step. **Gold binds first at every measured
   > point, and the capacity is a backstop, not a throttle.**" That was true of 3 and is not true of 1. The owner set the
   > cap at 1 on 2026-12-09, so the argument is withdrawn; the arithmetic above it is his to revisit if he moves the cap.
-- **The pool does not bank a burst, and it resumes the moment there is room.** If every owned tile is full, the pool
-  stops at one man's worth - 300 tile-seconds - instead of accumulating, and the fraction below a man stays where it is.
-  The moment a tile frees, the banked man is placed there and the count resumes from zero, so nothing raised is lost and
-  nothing accumulates without a limit. The owner asked for this behaviour to be held by tests on 2026-12-09: no loss of
-  the fractional remainder, no unbounded accumulation, and no man raised past the cap.
+- **The pool does not bank a burst.** If every owned tile is full, the pool stops at one man's worth instead of
+  accumulating, so taking a new tile later does not release a hundred men at once.
 - **What is raised.** `infantry`, the cheapest line unit. Everything else still comes from `recruit`, so the eight-type
   army keeps its meaning and its price list.
 
