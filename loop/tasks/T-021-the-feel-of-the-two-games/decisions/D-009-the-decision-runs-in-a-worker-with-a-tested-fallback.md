@@ -11,6 +11,13 @@ follows the tiles the nation owns rather than the size of the map. A split over 
 work across a 100 ms tick budget, which is 40 ticks of deferral and a decision that answers a world 4 seconds old; a worker
 answers in the same wall time without blocking a frame. So: a worker, and the split is not built.
 
+His second condition of 2026-12-10 puts the cadence in words the plan repeats: the decision runs **once every few seconds,
+in a worker, nation by nation, not on every tick**. Ten ticks a second and none of them is a decision; `ai-worker.mjs`
+takes one nation per message, so the two never share a block; and how often it runs is `AI_DECISION_SECONDS`, whose floor
+the measurement sets - 246 ms on the fresh state at 3,888 cells and 3.4 to 5.5 seconds once the AI's own orders have grown
+the nation, so a nation cannot decide more often than every few seconds and the 30-second cycle is the cadence in force
+until the owner moves the dial.
+
 `decide` is already a pure function of a state and a seed, so what travels is a clone of the state and what comes back is
 an order set that the next `step` applies and validates exactly as it validates a command from a player. Three small
 modules: `ai-request.mjs` (the message shape, pure, so both paths cannot disagree about it), `ai-worker.mjs` (the worker's
