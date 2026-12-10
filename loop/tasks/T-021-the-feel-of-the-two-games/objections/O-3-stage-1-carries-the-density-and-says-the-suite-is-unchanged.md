@@ -1,0 +1,44 @@
+# O-3 - Stage 1 carries the density dial and says the suite is unchanged
+
+Status: OPEN
+Raised by: reviewer
+Round: 1
+Target: plan
+Severity: major
+
+Reason: stage 1's row lands "the density dial and `match.mjs` reading it" and accepts itself on "the whole suite
+unchanged ... so stage 1 is provably behaviour-identical" (`plan.md:460`). `plan.md:109` makes `MATCH_SETUP` read
+`MAP_WIDTH` and `MAP_HEIGHT` from `dials.mjs` instead of its own 24 and 18, and `plan.md:243-246` sets those dials at 72
+and 54. The same row therefore takes every scenario test from a 432-cell map to a 3,888-cell one and promises that
+nothing in the suite moves. Both halves cannot hold: the two test files that build from `MATCH_SETUP` assert outcomes
+that depend on the map, and a match at 3,888 costs fifty times what it costs at 432.
+
+Evidence, all at `5720a735ef` on this box (Node v22.23.5, 1 vCPU, 2026-12-10), `runMatch` from `src/core/match.mjs`,
+seed 7:
+
+- 8 steps: **273 ms** at 24x18 against **14,407 ms** at 72x54. Orders per step, 24x18: 77, 63, 94, 80, 56, 33, 29, 34;
+  72x54: 92, 92, 184, 348, 559, 653, 730, 635.
+- 40 steps (`STEP_LIMIT`): **1,237 ms**, a draw at the step limit, ground **p1 150 / p2 250** at 24x18; **61,385 ms**, a
+  draw at the step limit, ground **p1 3,626 / p2 3** at 72x54.
+- The assertions that move: `tests/unit/match-ai-versus-ai.test.mjs:107` "at least three of four seeds decide" and
+  `:119` "the seeds that ended drawn were `[7]`", both over `reportMatches([7, 5, 11, 23])` at `:96`;
+  `tests/unit/screen-ending.test.mjs:35` "seed 23 reported a winner". The twelve matches in the first file and the three
+  in the second all run with no setup of their own, so they all take `MATCH_SETUP` from the dial.
+- The gate's cost: those two files are **8.7 s for 8 tests** today; fifteen matches at 61.4 s is about a quarter of an
+  hour. The whole gate is 391 tests in 34.2 s, 0 failures (`agents/discussion/t021-r1-gate-reviewer-2026-12-10.log`).
+- The plan's own §2.5 puts one decision at 3,888 at 246 ms fresh and 3.4 to 5.5 seconds grown (`plan.md:202`), and the
+  cadence dial and the worker are stage 5. Between stage 1 and stage 5 the demo decides every step at that cost, which is
+  the 61.4 s a 40-step match takes above.
+
+Proposed fix: choose one and write it in the stage table.
+
+- **Option A (the reviewer's preference):** stage 1 lands `dials.mjs` with the density dial present and set at 24x18;
+  the switch to 72x54 lands in the stage that also lands D-011's per-order payment and the decision cadence. Stage 1's
+  "whole suite unchanged" is then true, the gate stays at half a minute, and the map changes in the same commit as the
+  two things that pay for it.
+- **Option B:** stage 1 ships 72x54, and its acceptance is rewritten to what that is: the demonstration's new
+  expectations at seed 7 (draw at the step limit, ground 3,626 / 3 at 40 steps on this box), T-013 A3/A4 and T-018 A2
+  re-baselined in stage 1 rather than with the clock, and the gate's new cost stated.
+
+Either way the density and the decision's cost belong in one commit: at his density the step's fixed cost is 3.2 ms and
+the AI's own decision is seconds, and the plan measures both.
