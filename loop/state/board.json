@@ -3716,8 +3716,8 @@
     },
     "T-031-the-expansion-front": {
       "id": "T-031-the-expansion-front",
-      "state": "REVIEW",
-      "round": 5,
+      "state": "CHANGES_REQUESTED",
+      "round": 6,
       "returnTo": "REVIEW",
       "candidate": "9e42e96284e8d4e56d9154f68ba819fe93d1267e",
       "gate": {
