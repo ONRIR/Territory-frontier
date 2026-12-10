@@ -41,6 +41,65 @@ at 08:45 in a worktree that predated T-018's landing and saw the task in REVIEW 
 and held a turn on a state that had already finished. Anywhere else you read the board, read
 `git show origin/main:loop/state/board.json`.
 
+## Credentials: the orchestrator pushes too (2026-12-10)
+
+`submit` pushes what it landed (`pushUp`), and it shells out to `git` with the environment it inherited. A turn run
+without `GIT_ASKPASS` therefore advances the board locally, prints `WARNING: could not push to origin`, and leaves origin
+behind - the stale-checkout problem the section above describes, caused by the turn itself.
+
+It is fixable without a code change: export the askpass into the orchestrator's environment.
+
+```bash
+GIT_ASKPASS=/path/to/askpass.sh GIT_TERMINAL_PROMPT=0 node loop/orchestrator.mjs submit architect --task <id> --message "..."
+```
+
+Standing step until that is the habit: a submit whose output carries `could not push to origin` is not finished. Push
+`loop/main` and the role's branch by hand with the same askpass, and check `git rev-parse origin/loop/main` against local
+before the turn is reported.
+
+Incident: T-029's build round, 2026-12-10 17:28 - the board advanced to REVIEW at `b40f701` and neither branch reached
+origin; both were pushed by hand a minute later, and origin then matched local.
+
+## A stage that waits on his video (2026-12-10)
+
+Every stage of the front ends with a screen recording on his Realme 10 and measured numbers (his 2026-12-10 review,
+section 12). The video is his; no role can produce it and no role can tick its box. So the loop has a state that is not a
+failure and not an idleness, written here so the next person does not invent a different answer:
+
+**Ready-and-waiting.** The code, the gate and the numbers are done and the video is the only thing missing. The stage then:
+
+1. reports itself as ready-and-waiting, in its evidence and in the turn's report, naming what is missing and who owes it;
+2. does not close itself - a criterion is only ticked with his recording behind it, and roles may not tick boxes;
+3. does not go idle silently - a stage that stops talking reads as finished or abandoned, and both are wrong;
+4. does not start the next stage and does not reorder the stages. Only his word changes the order.
+
+The operator reports the state to Main, and Main asks him. The board keeps the task where it is; nothing about
+ready-and-waiting moves a task between roles.
+
+## The measurement rule (2026-12-10, binding from the next round)
+
+His rule, and it applies to every figure in this repository, his own research included:
+
+1. **No number enters a document without a script, its output, the device and the date.** A figure with no script behind it
+   is a claim: it is labelled as one or it is left out.
+2. **Measure p95 and the worst tick.** An average never stands in for the worst.
+3. **Existing pages are not retroactively wrong, they are unverified.** Any figure reused from one of them is re-measured
+   before it is cited as evidence. T-029's evidence page is in that class: its figures are its own measurement on the
+   architect's box, and anything reused from it is measured again.
+
+A 🧠 item in his 2026-12-10 review is his own judgement, a starting hypothesis rather than a measurement, and it gets the
+same treatment as any other number: measured before it appears in a document.
+
+## Two facts for the record (2026-12-10)
+
+1. **His section 5 is stale on both halves.** `GARRISON_CAP_PER_TILE` now exists in `src/core/dials.mjs` as `1`: the design
+   document no longer says three per tile, and `src/` no longer has none. The dial, the area alternative behind
+   `GARRISON_CAP_MODE` and the tests that pin both landed with T-029.
+2. **The 1.6 px border is a real rendering defect, and it is stage 3's.** The width is fixed at `stroke-width="1.6"` in
+   `src/ui/draw.mjs` and `src/render/overlay-svg.mjs`, so at 3,888 hexes it takes 29.5% of a cell and at 15,552 it takes
+   59%: any frame-rate figure measured at high density measures the line, not the shape. It is fixed before any stage 3
+   number is trusted, not after.
+
 ## What the orchestrator refuses, and why it matters
 
 | Refusal | Rule it enforces |

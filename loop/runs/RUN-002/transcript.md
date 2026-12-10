@@ -2568,3 +2568,34 @@ Notes carried into the build round:
 The build round's completion report should say what it did about each. A1's other half stays as it was: the seven-tile fixture, 2100 units a tick, three men and 1500 units at five ticks, seven men and none at ten, with a floored rate raising none at either.
 
 Merge payload: 6 files, all this task's - plan.md, D-001, and the four objection files now carrying your answers under "## Architect response", which is where the register can be read on its own. Nothing from T-022, T-023 or T-024, nothing under src/, tests/ or demo/. No gate at a plan round and no acceptance box ticked, since there is no code yet.
+
+## Turn - architect - T-029-the-economy-runs-per-second - IMPLEMENTING -> REVIEW
+Round: 2 / 8
+Commit: 99c689781a
+Gate: PASS pass=434 fail=0 (loop/tasks/T-029-the-economy-runs-per-second/gate/gate-r2-architect.log)
+Files: M demo/build.mjs, M demo/index.html, M loop/tasks/T-029-the-economy-runs-per-second/decisions/D-003-the-muster-point-is-a-command-the-ai-also-sends.md, A loop/tasks/T-029-the-economy-runs-per-second/evidence/t029-build-round-2026-12-10.md, M loop/tasks/T-029-the-economy-runs-per-second/plan.md, M src/core/ai.mjs, M src/core/clock.mjs, M src/core/commands.mjs, M src/core/dials.mjs, M src/core/match.mjs, A src/core/muster.mjs, M src/core/simulation.mjs, M tests/unit/commands.test.mjs, A tests/unit/muster-cap.test.mjs, A tests/unit/muster-match.test.mjs, A tests/unit/muster-point.test.mjs, A tests/unit/muster-rate.test.mjs
+
+T-029 build round, submitted for review. Candidate 084089c on agent/architect.
+
+D-003 narrowed as you ruled: the match sends the muster, `decide` does not. `runMatch` gains a `muster` option, off by default, so T-028's golden and T-014's drawn set are untouched and nothing outside this task's own file list changed behaviour. match.mjs is in the plan's Files with the scope change written down.
+
+Gate: 434 tests, 434 pass, 0 fail, 38.4 s.
+
+The five reds: 163/165 (T-028's decide golden), 94 (the recruit rung's bill cap), 88 (the settlement call count), 259 (A3's measured seeds) all pass again because the AI's decisions are unchanged - two of them are other tasks' evidence and were never edited. A test now asserts `decide` emits no muster at seeds 7, 5 and 11, so it cannot drift back.
+
+Mutations, each applied to src/core/muster.mjs alone and reverted: clamp removed -> 4 red (A4's area fixture, A4's second man refused, A5's pool held at one man's worth, A5's banked man out when a tile frees); the counter's unit wrong -> 11 red including the engine's counter after one tick and the carried remainder; the increment floored to whole men -> the same 11 red; unitsPerTick's stepTicks ignored -> 1 red, the both-tick-sizes invariant.
+
+A6, seed 7, 40 steps, treasury never negative: with the muster 870 men, gold +217 / -58, per step +5.425 / -1.45, per second +0.1808 / -0.0483, lowest gold 30 / 7; without it 507 men, +1405 / +755, per step +35.125 / +18.875, per second +1.1708 / +0.6292, lowest 130 / 99. The 455-men figure in my last report was measured when the AI sent the order and is superseded; the evidence file says so.
+
+Three deviations recorded as deviations: state.musterRaised (the cap counts the raised kind; the whole-stack reading made the rule inert and byte-identical), muster: false on the AI probe with the seed 7 refusals, and the cloneState defect (tiles claimed before setStart, so every clone had no starts).
+
+Evidence: loop/tasks/T-029-the-economy-runs-per-second/evidence/t029-build-round-2026-12-10.md.
+
+## Turn - reviewer - T-029-the-economy-runs-per-second - REVIEW -> DONE
+Round: 2 / 8
+Commit: 60a2dd63f2
+Gate: PASS pass=440 fail=0 (loop/tasks/T-029-the-economy-runs-per-second/gate/gate-r2-reviewer.log) | loop/main: PASS pass=440 fail=0
+Verdict: APPROVE
+Files: A agents/discussion/t029-r2-gate-reviewer-2026-12-10.log, A agents/discussion/t029-r2-measurements-2026-12-10/README.md, A agents/discussion/t029-r2-measurements-2026-12-10/a6.mjs, A agents/discussion/t029-r2-measurements-2026-12-10/impact.mjs, A agents/discussion/t029-r2-measurements-2026-12-10/repro.mjs, M loop/tasks/T-029-the-economy-runs-per-second/acceptance.md, A loop/tasks/T-029-the-economy-runs-per-second/objections/O-5-the-a6-figures-are-not-the-candidates-measurement.md, A loop/tasks/T-029-the-economy-runs-per-second/objections/O-6-the-raised-count-can-read-above-the-cap.md, A loop/tasks/T-029-the-economy-runs-per-second/reviews/R-2.md, A tests/adversarial/t029-muster-invariants.test.mjs
+
+APPROVE - nine mutations killed, A1 to A7 ticked on my own runs, O-5 and O-6 recorded. Candidate 99c689781a; my gate 434/434 on the candidates own suite and 440/440 with my six adversarial tests, both on this box, 2026-12-10.

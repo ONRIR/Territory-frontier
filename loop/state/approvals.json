@@ -1771,6 +1771,84 @@
       "approvedBy": "the owner, by his standing authorisation of the T-021 arc and its stages, 10 Dec 11:30 EET, wamid ...AC796091DF310E1A2963AF67EA370B9D",
       "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 15:15 EET on 2026-12-10",
       "note": "Stage registration is the mechanism that carries the stages he authorised; it is not a per-item review. He has not seen T-029's seven criteria and has not been asked to approve them individually. The structural choice to make each stage its own task rather than add a stage field to the orchestrator was Main's, taken at 15:15 because the increment pattern already exists in this project and a stage field would be a protected-path change to machinery built for one arc."
+    },
+    {
+      "id": "A-126",
+      "kind": "protected-path change",
+      "paths": [
+        "loop/tasks/T-030-the-ai-learns-the-muster/task.md",
+        "loop/tasks/T-030-the-ai-learns-the-muster/acceptance.md",
+        "loop/README.md",
+        "loop/state/approvals.json",
+        "loop/state/board.json"
+      ],
+      "commit": "the commit that carries this entry",
+      "date": "2026-12-10",
+      "approvedBy": "Main, at 17:31 EET, as part of the owner's standing authorisation of the T-021 arc - not a per-item review by the owner",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 17:31 EET on 2026-12-10",
+      "note": "T-030 was not requested by the owner. It came out of a measurement during T-029: an AI that does not know the muster exists spends gold on men it did not choose, and the A6 comparison shows it costing the nation more than its own recruiting buys. That is a gap in the arc's economy work, not a new direction. The owner has not seen T-030's five criteria and has not been asked to approve them individually. If he wants this to wait, cancelling T-030 costs nothing but the plan round."
+    },
+    {
+      "id": "A-127",
+      "kind": "protected-path change",
+      "paths": [
+        "loop/tasks/T-031-the-expansion-front/task.md",
+        "loop/tasks/T-031-the-expansion-front/acceptance.md",
+        "loop/README.md",
+        "docs/reviews/2026-12-10-territory-frontier-review.md",
+        "loop/state/approvals.json",
+        "loop/state/board.json"
+      ],
+      "commit": "the commit that carries this entry",
+      "date": "2026-12-10",
+      "approvedBy": "the owner: by his 2026-12-10 17:41 review, section 10 and section 12 stage 1, for T-031's files; and by his instruction to add that review to the repository as received, for the document itself - relayed by Main",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 17:43 EET on 2026-12-10",
+      "note": "Not a per-item review. He set the direction and the stage order in his own document; the eight criteria are ours and he has not seen them. If he wants a different first stage, cancelling T-031 costs the plan round and nothing else. The review document is his own bytes, added untranslated and untidied, checked byte-identical against the attachment he sent (27868 bytes, sha256 774521530ee189b4d596635308f32a0647cafab7a54a347081ea5cbaa78f345e); it is the source of T-031's direction and its criticism of the project is part of what it is for."
+    },
+    {
+      "id": "A-128",
+      "kind": "protected-path change",
+      "paths": [
+        "loop/tasks/T-029-the-economy-runs-per-second/evidence/t029-build-round-2026-12-10.md",
+        "loop/tasks/T-029-the-economy-runs-per-second/decisions/D-003-the-muster-point-is-a-command-the-ai-also-sends.md",
+        "loop/tasks/T-030-the-ai-learns-the-muster/task.md",
+        "loop/tasks/T-030-the-ai-learns-the-muster/acceptance.md",
+        "loop/README.md",
+        "loop/state/approvals.json"
+      ],
+      "commit": "the commit that carries this entry",
+      "date": "2026-12-10",
+      "approvedBy": "Main, in his instruction at 17:47 EET on 2026-12-10",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 17:47 EET on 2026-12-10",
+      "note": "Correcting the record, not a change of direction, and the owner was not involved: replace T-029's four A6 gold cells with the candidate's re-measured figures rather than labelling the wrong ones; record the measurement rule in the loop's notes and say that existing evidence pages are unverified rather than retroactively wrong; record that D-003's narrowing is the loop operator's decision and not the owner's; and add the two facts his section 5 makes stale plus the 1.6 px border defect that stage 3 must fix before any stage 3 frame-rate figure is trusted. The same corrected figures were carried into T-030's task and acceptance text so no page quotes a number the candidate did not measure."
+    },
+    {
+      "id": "A-129",
+      "kind": "protected-path change",
+      "paths": [
+        "loop/tasks/T-031-the-expansion-front/task.md",
+        "loop/tasks/T-031-the-expansion-front/acceptance.md",
+        "loop/state/approvals.json"
+      ],
+      "commit": "the commit that carries this entry",
+      "date": "2026-12-10",
+      "approvedBy": "the owner, by his message of 2026-12-10 17:47 EET, relayed by Main",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 17:48 EET on 2026-12-10",
+      "note": "Both changes are his words, not ours: A6's split of drawing time from the worst tick, and the slower-than-area force cap curve as a changeable setting calibrated against video - carried as A9 so no plan, diff or comment can present the linear baseline as the curve. They came after he read our exchange against the repository himself and corrected it. The correction is recorded in the task file as well: Main's earlier description of the 'area' mode as 'already in the code and tested, it needs a curve not new machinery' overstated it, because that mode's ceiling is one man per owned tile and therefore linear in area - it is the baseline the curve has to beat, not the curve. The reviewer confirmed the baseline in the code: garrisonLimits under 'area' gives perTile 3 and total ceil(ownedTiles x 1)."
+    },
+    {
+      "id": "A-130",
+      "kind": "protected-path change",
+      "paths": [
+        "loop/tasks/T-030-the-ai-learns-the-muster/cancellation.md",
+        "loop/state/board.json",
+        "loop/state/approvals.json"
+      ],
+      "commit": "the commit that carries this entry",
+      "date": "2026-12-10",
+      "approvedBy": "Main, at 17:48 EET on 2026-12-10, relaying the owner's direction change of 17:41",
+      "relayedBy": "Main (agent-01M87N04N936TS32C2EC39RJDW) at 17:48 EET on 2026-12-10",
+      "note": "T-030 was registered at 17:31 from a measurement and cancelled by Main seventeen minutes later, before any plan existed, because the owner's review replaces the acquisition model the muster point belonged to. Recorded with its reasoning rather than as 'no longer needed': the A6 finding is real and is what made the prerequisite argument for the front, and the AI work returns after stage 1 shaped by the front."
     }
   ]
 }

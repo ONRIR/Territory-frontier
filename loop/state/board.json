@@ -3541,11 +3541,16 @@
     },
     "T-029-the-economy-runs-per-second": {
       "id": "T-029-the-economy-runs-per-second",
-      "state": "IMPLEMENTING",
+      "state": "DONE",
       "round": 2,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "951988286c1f3c8361f65fce1e7ed502a3bf5a00",
-      "gate": null,
+      "candidate": "99c689781a579225636cfc7788fb299070d8426a",
+      "gate": {
+        "status": "PASS",
+        "at": "2026-12-10T15:47:06.299Z",
+        "log": "loop/tasks/T-029-the-economy-runs-per-second/gate/gate-r2-main.log",
+        "summary": "pass=440 fail=0"
+      },
       "history": [
         {
           "at": "2026-12-10T13:16:41.921Z",
@@ -3646,9 +3651,82 @@
           "round": 2,
           "state": "IMPLEMENTING",
           "branchHead": "f193c45b77d3e2bd322ac33aff8c90a20a8d4aee"
+        },
+        {
+          "at": "2026-12-10T15:07:51.867Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "IMPLEMENTING",
+          "round": 2,
+          "branchHead": "50200b1fb8b9789eaa2a6bda6c4af4f98a0d2444"
+        },
+        {
+          "at": "2026-12-10T15:29:42.150Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 2,
+          "state": "REVIEW",
+          "branchHead": "99c689781a579225636cfc7788fb299070d8426a"
+        },
+        {
+          "at": "2026-12-10T15:35:55.889Z",
+          "event": "review-base",
+          "base": "1faa7ffbe5e1cf80050985e4fa4201278f8886ae",
+          "candidate": "99c689781a579225636cfc7788fb299070d8426a"
+        },
+        {
+          "at": "2026-12-10T15:35:55.890Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 2,
+          "branchHead": "1faa7ffbe5e1cf80050985e4fa4201278f8886ae"
+        },
+        {
+          "at": "2026-12-10T15:47:06.363Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 2,
+          "state": "DONE",
+          "branchHead": "60a2dd63f2b96cb85792fc9d8c66404f57b8225d"
         }
       ],
-      "reviewBase": null
+      "reviewBase": "1faa7ffbe5e1cf80050985e4fa4201278f8886ae",
+      "mergedSha": "4730f8efd722e0e94c64f9b8a04e073a8997570c"
+    },
+    "T-030-the-ai-learns-the-muster": {
+      "id": "T-030-the-ai-learns-the-muster",
+      "state": "CANCELLED",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-10T15:32:17.638Z",
+          "event": "task-registered"
+        },
+        {
+          "at": "2026-12-10T17:48:00+02:00",
+          "event": "task-cancelled",
+          "by": "Main",
+          "reason": "The owner's 17:41 direction change replaces how tiles are acquired: the AI's order becomes a target plus a force ratio, not a muster point. Half of T-030 would be built against a model that is about to change, and the other half cannot take its shape until the front exists. See loop/tasks/T-030-the-ai-learns-the-muster/cancellation.md."
+        }
+      ]
+    },
+    "T-031-the-expansion-front": {
+      "id": "T-031-the-expansion-front",
+      "state": "PLAN",
+      "round": 0,
+      "returnTo": null,
+      "candidate": null,
+      "gate": null,
+      "history": [
+        {
+          "at": "2026-12-10T15:43:14.791Z",
+          "event": "task-registered"
+        }
+      ]
     }
   }
 }
