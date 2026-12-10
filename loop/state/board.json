@@ -2047,10 +2047,10 @@
     },
     "T-021-the-feel-of-the-two-games": {
       "id": "T-021-the-feel-of-the-two-games",
-      "state": "PLAN",
-      "round": 0,
-      "returnTo": "IMPLEMENTING",
-      "candidate": "0ba7fd2550f0abf6298b2d80df781febf06055a0",
+      "state": "CHANGES_REQUESTED",
+      "round": 1,
+      "returnTo": "PLAN_REVIEW",
+      "candidate": "2298008c5daea200de11278e5b68ebd4db646035",
       "gate": {
         "status": "PASS",
         "at": "2026-12-09T00:16:43.242Z",
@@ -2125,6 +2125,38 @@
           "state": "PLAN",
           "round": 0,
           "branchHead": "a23d90d26d850d9fa2426224af5d908ca94f0b02"
+        },
+        {
+          "at": "2026-12-10T09:31:58.904Z",
+          "event": "turn-started",
+          "role": "architect",
+          "state": "PLAN",
+          "round": 0,
+          "branchHead": "c9129963d39ed2f790c161b9efffe0c402408ad8"
+        },
+        {
+          "at": "2026-12-10T09:34:02.749Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 0,
+          "state": "PLAN_REVIEW",
+          "branchHead": "2298008c5daea200de11278e5b68ebd4db646035"
+        },
+        {
+          "at": "2026-12-10T09:37:36.419Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 0,
+          "branchHead": "0eb8f0efa11b6044585f13c9819b666f303289dd"
+        },
+        {
+          "at": "2026-12-10T09:43:01.896Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 1,
+          "state": "CHANGES_REQUESTED",
+          "branchHead": "8293b6ec9789b12d4844fb2e40ad164d8d8e1ed6"
         }
       ],
       "reviewBase": null
