@@ -8,7 +8,15 @@ prepared as an alternative he can compare against. Two ceilings are being compar
 comparison measures nothing: **one man per owned tile** is the total either way, and what differs is whether the men can
 mass. So `GARRISON_CAP_MODE = 'per-tile'` keeps today's rule - a tile holds one, the army is spread by construction - and
 `'area'` makes the nation's ceiling `ceil(ownedTiles * GARRISON_CAP_TOTAL_PER_TILE)` men in total while letting a tile hold
-up to `GARRISON_CAP_PER_TILE` (3, the number this plan used to carry). At 150 tiles both ceilings are 150 men.
+up to `GARRISON_CAP_STACK_PER_TILE = 3`. At 150 tiles both ceilings are 150 men.
+
+Three names and not one, which is what O-1 found wrong with the first version of this decision: it gave the area mode's
+stack as `GARRISON_CAP_PER_TILE`, the same name the owner's rule fixes at 1. At 1 the area mode would be the per-tile rule
+under another name, and at 3 the default would hold three men a tile, so the comparison measured nothing either way. The
+three are `GARRISON_CAP_PER_TILE = 1` (the per-tile mode's ceiling, his number of 2026-12-09), `GARRISON_CAP_TOTAL_PER_TILE
+= 1` (the area mode's men per owned tile) and `GARRISON_CAP_STACK_PER_TILE = 3` (the area mode's stack, read only when the
+mode is `'area'`). The test that fails without the third name: two owned tiles, mode `'area'`, three men on one tile and
+the nation still inside its owned-tile total - a state the per-tile mode refuses to reach.
 
 Why a dial and not a second system: the muster already has to answer "is there room" once per man raised, and both modes
 answer it from the same two numbers - the nation's owned tiles and the men it already holds. A branch of two lines covers

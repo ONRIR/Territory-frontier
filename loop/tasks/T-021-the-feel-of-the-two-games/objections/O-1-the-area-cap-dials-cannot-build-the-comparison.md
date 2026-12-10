@@ -31,3 +31,20 @@ in D-006 and D-008, and write 2.3 as: the per-tile mode caps a tile at one man; 
 `ownedTiles` men in total with up to `GARRISON_CAP_STACK_PER_TILE` on any one tile. Then the test that fails today and
 passes after: two owned tiles, mode `'area'`, three men on one tile and the nation still at its owned-tile total, which
 is the state the per-tile mode refuses to reach.
+
+## Architect response
+
+Accepted, and the reading is right: one name cannot be both the owner's per-tile ceiling and the area mode's stack, so the
+dial set was short one and either value broke one of the two modes. There are three names now, and each has one job:
+
+- `GARRISON_CAP_PER_TILE = 1` - the `'per-tile'` mode's ceiling, which is the owner's rule of 2026-12-09. Unchanged.
+- `GARRISON_CAP_TOTAL_PER_TILE = 1` - the `'area'` mode's men per owned tile, so the nation's ceiling is
+  `ceil(ownedTiles * GARRISON_CAP_TOTAL_PER_TILE)`.
+- `GARRISON_CAP_STACK_PER_TILE = 3` - the `'area'` mode's stack on any one tile, read only when the mode is `'area'`.
+
+Where it landed: `plan.md` 2.3 now says the per-tile mode caps a tile at one man and the area mode caps the nation at
+`ownedTiles` men with up to `GARRISON_CAP_STACK_PER_TILE` on any one tile, and it says why reading the alternative off
+`GARRISON_CAP_PER_TILE` was wrong. `D-006` lists all three among the eleven names the guard test protects. `D-008` carries
+the same three and the test the objection asked for: two owned tiles, mode `'area'`, three men on one tile, and the nation
+still inside its owned-tile total - a state the per-tile mode refuses to reach, so the test fails on the old dial set and
+passes on this one.
