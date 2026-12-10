@@ -47,3 +47,16 @@ export const GARRISON_CAP_TOTAL_PER_TILE = 1;
  * to 5.5 seconds once the AI's own orders have grown the nation.
  */
 export const AI_DECISION_SECONDS = 30;
+
+/**
+ * The expansion front (T-031, D-003, D-005). `FRONT_HEXES_PER_GAME_SECOND` is a hypothesis with no video behind it: two
+ * seconds of game time for a plain hex, chosen so that a match crosses today's map in about fourteen game-minutes, and
+ * stage 2 calibrates it. `FRONT_HEX_COST` is what a plain hex takes from the budget, so a dearer hex costs
+ * `FRONT_HEX_COST * FRONT_TERRAIN_COST[terrain]`. `FRONT_LOSS_SHARE` scales the men the attacker pays per hex.
+ * `NEIGHBOUR_WEIGHT` and the terrain costs are the priority's coefficients, ours and untried.
+ */
+export const FRONT_HEXES_PER_GAME_SECOND = 0.5;
+export const FRONT_HEX_COST = 1;
+export const FRONT_LOSS_SHARE = 1;
+export const NEIGHBOUR_WEIGHT = 0.35;
+export const FRONT_TERRAIN_COST = Object.freeze({ plains: 1, river: 1, forest: 1.5, desert: 1.5, mountains: 2 });

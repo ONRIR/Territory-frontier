@@ -15,6 +15,7 @@ import { createBuildings } from './buildings.mjs';
 import { createTreasury } from './economy.mjs';
 import { settleStep, isStepBoundary, STEP_TICKS_NOW } from './clock.mjs';
 import { musterTick, setMusterPoint } from './muster.mjs';
+import { frontTick, setAttack } from './front.mjs';
 import { expand } from './expansion.mjs';
 import { validateCommand } from './commands.mjs';
 import { recruit, move } from './army.mjs';
@@ -55,7 +56,8 @@ export function createState({ width, height, seed, players, budget }) {
   // How many men the muster raised on each tile: the cap's own subject (2.3, "of the raised kind"). Empty until the first
   // man is raised, and read back through the men standing there so a raised man who dies or marches off frees his tile.
   const musterRaised = Object.fromEntries(players.map((playerId) => [playerId, {}]));
-  return { map, ownership, ledger, treasury, buildings, units: [], taxLevels, muster, musterCentre, musterRaised, tick: 0 };
+  // T-031 (D-001): `front` is empty until a nation sends an `attack`, derived from (seed, log, tick) and not in the byte form.
+  return { map, ownership, ledger, treasury, buildings, units: [], taxLevels, muster, musterCentre, musterRaised, front: {}, tick: 0 };
 }
 
 /** Apply one well-formed command through the module that owns its rule. */
@@ -86,6 +88,9 @@ function applyCommand(state, command, settled) {
       state.musterCentre[playerId] = set.tile;
       return { ok: true, centre: set.tile };
     }
+    case 'attack':
+      // T-031 (D-001): the order is player intent, so it is a command like the rest - validated, logged and replayed.
+      return setAttack({ state, playerId, target: command.target, ratio: command.ratio });
     case 'move':
       return move(state, command);
     case 'upgrade':
@@ -122,7 +127,7 @@ function applyCommand(state, command, settled) {
  * step's worth of ticks. Nothing settles on that count yet - the end-step command asks for its own
  * settlement - and it is what the page's loop will read when the tick stops being the step (D-012).
  */
-export function advance({ state, commands = [], ticks = 1, attrition: attritionEnabled = true, muster: musterEnabled = true }) {
+export function advance({ state, commands = [], ticks = 1, attrition: attritionEnabled = true, muster: musterEnabled = true, front: frontEnabled = true }) {
   if (!state || typeof state !== 'object') throw new Error('advance needs a state');
   if (!Array.isArray(commands)) throw new Error('advance needs an array of commands');
   if (!Number.isInteger(ticks) || ticks < 1) {
@@ -134,6 +139,7 @@ export function advance({ state, commands = [], ticks = 1, attrition: attritionE
   const outcomes = [];
   const attrition = [];
   const mustered = [];
+  const fronts = [];
   let windowsClosed = 0;
 
   // Where each command belongs: its own tick when it carries a well-formed `at` that is not in the
@@ -175,6 +181,15 @@ export function advance({ state, commands = [], ticks = 1, attrition: attritionE
     // which is exactly how its move orders came to be refused (measured at seed 7).
     if (musterEnabled) for (const playerId of players) mustered.push({ playerId, ...musterTick({ state, playerId }) });
 
+    // T-031 (A1, D-003): the front runs inside the tick, after the tick's commands and beside the muster, for the same
+    // reason the muster does: a rule written per tick and run per step is green only while a step is one tick. A nation
+    // with no attack order costs one property read. `front: false` is for the AI's probes, as `muster: false` is.
+    if (frontEnabled && state.front) {
+      for (const playerId of players) {
+        const ran = frontTick({ state, playerId });
+        if (ran.taken.length > 0) fronts.push({ playerId, tick, taken: ran.taken });
+      }
+    }
     state.tick += 1;
     if (isStepBoundary(state.tick)) windowsClosed += 1;
   }
@@ -192,7 +207,7 @@ export function advance({ state, commands = [], ticks = 1, attrition: attritionE
     if (lost.lost > 0) attrition.push({ playerId, ...lost });
   }
 
-  return { state, outcomes, tick: state.tick, attrition, mustered, windowsClosed, pending };
+  return { state, outcomes, tick: state.tick, attrition, mustered, fronts, windowsClosed, pending };
 }
 
 /**
@@ -200,8 +215,8 @@ export function advance({ state, commands = [], ticks = 1, attrition: attritionE
  * that same object with the outcome of every command, in order; the tick advances by exactly one
  * whatever happened.
  */
-export function step({ state, commands = [], attrition: attritionEnabled = true, muster: musterEnabled = true }) {
-  return advance({ state, commands, ticks: STEP_TICKS_NOW, attrition: attritionEnabled, muster: musterEnabled });
+export function step({ state, commands = [], attrition: attritionEnabled = true, muster: musterEnabled = true, front: frontEnabled = true }) {
+  return advance({ state, commands, ticks: STEP_TICKS_NOW, attrition: attritionEnabled, muster: musterEnabled, front: frontEnabled });
 }
 
 /**
