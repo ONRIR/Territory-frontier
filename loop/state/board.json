@@ -3716,10 +3716,10 @@
     },
     "T-031-the-expansion-front": {
       "id": "T-031-the-expansion-front",
-      "state": "CHANGES_REQUESTED",
+      "state": "PLAN_REVIEW",
       "round": 1,
       "returnTo": "PLAN_REVIEW",
-      "candidate": "d3bed41ce1291a142901fd52fc2f36e1e44eae16",
+      "candidate": "83d261614f06563ddb53d7a069999eb39c5e2dc8",
       "gate": null,
       "history": [
         {
