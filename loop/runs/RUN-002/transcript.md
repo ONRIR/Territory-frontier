@@ -2623,3 +2623,12 @@ D-001 to D-005 record: the front as derived state with the replay as its proof; 
 Licence: nothing from OpenFront. Section 9 of his review is his own description in words, and the two probes are written from that description. If any file in the build round's diff reads like a translation of theirs, I name it before submit.
 
 One risk stated in the plan rather than hidden: the old model stays beside the new one this stage - `expand` still buys tiles with gold - and two acquisition paths at once is an ambiguity for the AI and the player that stage 2 or the AI task has to resolve.
+
+## Turn - reviewer - T-031-the-expansion-front - PLAN_REVIEW -> CHANGES_REQUESTED
+Round: 1 / 8
+Commit: 9b58867b16
+Gate: not run
+Verdict: REJECT
+Files: A loop/tasks/T-031-the-expansion-front/objections/O-1-the-budget-is-stated-in-a-tick-that-does-not-exist-yet.md, A loop/tasks/T-031-the-expansion-front/objections/O-2-the-cap-dials-are-a-fragment-of-stage-twos-curve.md, A loop/tasks/T-031-the-expansion-front/objections/O-3-the-measurement-tables-are-not-the-committed-outputs.md, A loop/tasks/T-031-the-expansion-front/objections/O-4-the-queue-misses-border-that-grows-by-another-path.md, A loop/tasks/T-031-the-expansion-front/reviews/R-0-plan.md
+
+REJECT - four objections with fixes. O-1 the budget (0.05 hex/tick) is justified at the dials 0.1 s tick while the engine runs one 30 s tick per step: it is one hex per 10 minutes and 72 hours across the map, not 2 s and 14 minutes. O-2 the two cap dials are in a stage whose acceptance says it carries no cap curve (task.md item 6 says otherwise - the requester must settle it). O-3 the plans two measurement tables are not the committed outputs (worst tick 10.389 vs 13.564 vs my 10.991). O-4 the queue is filled only from the fronts own captures while expand still grows the border. Read: plan, task, acceptance, D-001 to D-005; re-ran both probes on this box, 2026-12-10.
