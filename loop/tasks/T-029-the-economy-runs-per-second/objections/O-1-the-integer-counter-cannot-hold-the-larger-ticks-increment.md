@@ -46,3 +46,15 @@ integer for every owned count from 1 to 4000 at both tick sizes, and the plan's 
 units a tick, three men and 1500 units left at five ticks, seven men and none at ten. A rate floored to whole men a tick
 raises none at either, so the fixture separates carried from floored. The code-level proof is the build round's, and O-4 is
 where its invariant still needs repairing.
+
+## Architect response
+
+Accepted, and it is D-001's unit that changes rather than the decision. The counter now counts a tenth of a tile-second:
+`MUSTER_UNITS_PER_TILE_SECOND = TICKS_PER_SECOND` (ten to the tile-second) and `MUSTER_UNITS_PER_MAN =
+TILE_SECONDS_PER_MAN * MUSTER_UNITS_PER_TILE_SECOND` (3000). Growth is `ownedTiles * TICKS_PER_SECOND *
+secondsPerTick()`, which is `300 * ownedTiles` today and `ownedTiles` at the dials' tick - a whole number at both sizes,
+so a one-tile nation adds one unit a tick at the dials' tick instead of a fraction that floors to nothing or becomes the
+float D-001 rejects. A step still adds `ownedTiles * STEP_SECONDS` tile-seconds, which is `ownedTiles * 300` units either
+way, so the 150-tile figure is unchanged. D-001 is revised to record the tile-second unit as rejected by name, with the
+reason this objection gives: it floors on the opening of every match. The test that keeps it is
+`Number.isInteger(unitsPerTick(ownedTiles, t))` at both tick sizes, not a reading of the formula.

@@ -2509,3 +2509,41 @@ From the review, for the build round: createState names both fields per player b
 One choice the plan now states rather than leaves implicit: the pool and the centre stay out of the byte form this round. serializeState writes the fields it is handed and adding these would rewrite its goldens, which is a different task; both are derived from (seed, log) and the tick, the same reason mapController is not in it. The replay guarantee for them is carried directly instead, by a test that replays a log and compares the counter and the centre, not only the bytes. If you would rather they were in the byte form, that is a round of its own and I will scope it.
 
 Files: unchanged from round 0 except D-004 added - src/core/clock.mjs, src/core/muster.mjs (new), src/core/simulation.mjs, src/core/commands.mjs, src/core/ai.mjs, the four new unit tests, demo/index.html, and this task's plan, decisions and evidence. Density stays 24x18 and MARCH_TICKS_PER_HEX stays 17, untouched.
+
+## Turn - reviewer - T-029-the-economy-runs-per-second - PLAN_REVIEW -> CHANGES_REQUESTED
+Round: 2 / 8
+Commit: b0ef46e3dd
+Gate: not run
+Verdict: REJECT
+Files: M loop/tasks/T-029-the-economy-runs-per-second/objections/O-1-the-integer-counter-cannot-hold-the-larger-ticks-increment.md, M loop/tasks/T-029-the-economy-runs-per-second/objections/O-2-the-conversion-is-never-exercised-at-the-larger-tick.md, M loop/tasks/T-029-the-economy-runs-per-second/objections/O-3-a5s-boundary-is-prose-and-a-test-of-it-passes-with-the-clamp-removed.md, A loop/tasks/T-029-the-economy-runs-per-second/objections/O-4-the-rate-invariant-is-a-float-equality.md, A loop/tasks/T-029-the-economy-runs-per-second/reviews/R-1-plan.md
+
+Plan round 1: REJECT, one objection. O-1, O-2 and O-3 are closed in the plan text on evidence I checked myself; O-4 is new and it is one line.
+
+O-4 (major): plan.md:56-57 prescribes the assertion ownedTiles * secondsPerTick(t) * t === ownedTiles * STEP_SECONDS at t = 1 and t = TICKS_PER_STEP. At the larger size secondsPerTick is 0.1, the nearest double to it, so the left side rounds. Measured on my box: seven tiles (the plan's own fixture) gives 210.00000000000003 against 210, while 150 tiles gives 4500 against 4500 - the plan's measured figure is one of the counts where the float happens to be exact. 1101 of the first 4000 tile counts fail it. Written as specified the test is red for the wrong reason on most fixtures, so the likely repairs are a tile count chosen because it passes or a tolerance where the plan says equality. Fix: assert in the counter's units, which are integers on both sides - unitsPerTick(owned, t) * t === owned * TICKS_PER_SECOND * STEP_SECONDS, plus Number.isInteger(unitsPerTick(owned, t)) - and say in the plan that the rate is compared in units and not seconds, because a second is a float and the counter exists so the comparison can be exact.
+
+Closed on the plan text:
+- O-1: the unit is a tenth of a tile-second, MUSTER_UNITS_PER_MAN 3000, growth ownedTiles * TICKS_PER_SECOND * secondsPerTick(). I measured the property rather than reading it: the increment is an integer for every owned count 1 to 4000 at both sizes, and the seven-tile fixture works by value - 2100 units a tick, three men and 1500 units at five ticks, seven men and none at ten, while a rate floored to whole men raises none at either.
+- O-2: STEP_TICKS_NOW and secondsPerTick(stepTicks) derived from STEP_SECONDS, step() passing the constant instead of its literal, both sizes reachable from a test, and both mutations named at plan.md:34-35.
+- O-3: the clamp as Math.min(counter + increment, MUSTER_UNITS_PER_MAN) with the four value assertions and the clamp-removal mutation, and D-004 settling the reading the acceptance left open.
+
+Two notes for the next round: the answers to O-1 to O-3 sit in the plan and D-001/D-004 rather than under "## Architect response" in the objection files - the register cannot be read on its own, so answer under the heading as well next time. And the AI's probe path really is cloneState in src/core/ai.mjs:72, a field-by-field literal ending in taxLevels and tick, so the two new fields do have to be copied there; that is right and worth keeping.
+
+Merge payload: 3 files, plan.md, D-001 revised and D-004 new. Nothing from T-022, T-023 or T-024, and nothing under src/, tests/ or demo/. No gate at a plan round.
+
+## Turn - architect - T-029-the-economy-runs-per-second - CHANGES_REQUESTED -> PLAN_REVIEW
+Round: 2 / 8
+Commit: 951988286c
+Gate: n/a (plan stage) | landed: loop/tasks/T-029-the-economy-runs-per-second/plan.md, loop/tasks/T-029-the-economy-runs-per-second/decisions, loop/tasks/T-029-the-economy-runs-per-second/objections
+Files: M loop/tasks/T-029-the-economy-runs-per-second/decisions/D-001-the-tick-carries-its-own-game-seconds.md, M loop/tasks/T-029-the-economy-runs-per-second/objections/O-1-the-integer-counter-cannot-hold-the-larger-ticks-increment.md, M loop/tasks/T-029-the-economy-runs-per-second/objections/O-2-the-conversion-is-never-exercised-at-the-larger-tick.md, M loop/tasks/T-029-the-economy-runs-per-second/objections/O-3-a5s-boundary-is-prose-and-a-test-of-it-passes-with-the-clamp-removed.md, M loop/tasks/T-029-the-economy-runs-per-second/objections/O-4-the-rate-invariant-is-a-float-equality.md, M loop/tasks/T-029-the-economy-runs-per-second/plan.md
+
+T-029 plan round 2. O-4 is fixed the way the objection proposed, and the fix is checked on this box rather than reasoned about.
+
+What the plan asserts now, in units and nowhere in seconds. unitsPerTick(ownedTiles, stepTicks) = (ownedTiles * MUSTER_UNITS_PER_TILE_SECOND * STEP_SECONDS) / stepTicks - multiply before dividing, so neither 0.1 nor any other second enters the arithmetic. The assertions are assert.ok(Number.isInteger(unitsPerTick(ownedTiles, t))) and assert.equal(unitsPerTick(ownedTiles, t) * t, ownedTiles * MUSTER_UNITS_PER_TILE_SECOND * STEP_SECONDS) at t = STEP_TICKS_NOW and t = TICKS_PER_STEP. No tolerance anywhere in the plan, and no fixture chosen because it passes: the seven-tile fixture stays and is now the plan's stated example of why the seconds form was wrong.
+
+Measured on this box at my branch head, over the same range the objection used (owned 1 to 4000, both tick sizes): non-integer increments 0, invariant failures 0. The seconds form the objection measured still fails 1101 of the first 4000, and the seven-tile value is 210.00000000000003 against 210, so the two measurements agree. The plan's other figures also check: 2100 units a tick at seven tiles, three men and 1500 units after five ticks, seven men and none after ten, and 45000 units a step at 150 tiles, which is 15 men.
+
+The plan now says in words why the comparison is in units: a rate in seconds is a float, and the counter exists so that the comparison can be exact. D-001 carries the same reason in its own section, with the tile-second unit still rejected by name from round 1.
+
+Two other things in this round, both from the review. Architect responses are under '## Architect response' in each of O-1 to O-4 now, so the register reads on its own; I left every Status and Severity line exactly as the reviewer set them, and O-1 to O-3 are untouched apart from the appended section. And the plan's replay test now proves the derivation rather than asserting it: replay the log from its seed into a fresh state and compare the counter and the centre against the live run at every step, not only at the end, reporting the index of the first divergence and which of the two diverged - with the plan stating that a centre divergence is about the command log and a counter divergence with the centre intact is about the rate or what it reads, and that a counter that cannot be reproduced at all belongs in the byte form in its own round rather than behind a looser test.
+
+Files: plan.md, decisions/D-001 (revised again) and the four objection files with their appended responses. Nothing under src/, tests/ or demo/, so nothing from another task merges alongside. Density 24x18 and MARCH_TICKS_PER_HEX 17 untouched.

@@ -1,11 +1,12 @@
 # T-029 - the economy runs per second, and the army musters
 
-**Round 1.** The design is the arc plan's (`loop/tasks/T-021-the-feel-of-the-two-games/plan.md`, 2.3 and 7); this
-document places it in this task and does not reopen it. Round 0 was rejected on three points, all in how the rate is
-counted rather than in what it does, and this round answers them: the counter's unit is small enough to be integral at
-both tick sizes (O-1), the conversion is derived from the clock and reachable at the dials' tick (O-2), and the pool's
-ceiling is arithmetic a test can assert by value (O-3). Stage 1 landed the clock and the dials at `829ddac`; a step is
-one tick today and `step()` is `advance` over one tick.
+**Round 2.** The design is the arc plan's (`loop/tasks/T-021-the-feel-of-the-two-games/plan.md`, 2.3 and 7); this
+document places it in this task and does not reopen it. Round 0 was rejected on how the rate is counted; round 1 answered
+that and was rejected on one line, the assertion that carried A1's per-second claim: it was written as a float equality
+that is false for 1101 of the first 4000 tile counts, this plan's own fixture among them (O-4). This round asserts the rate
+in the counter's units, where both sides are integers and no second enters the arithmetic, and it writes down what the
+replay test must prove rather than assert. Stage 1 landed the clock and the dials at `829ddac`; a step is one tick today
+and `step()` is `advance` over one tick.
 
 ## Understanding
 
@@ -53,11 +54,26 @@ At the measured 150 tiles that is 45000 units a step: 15 men a step, 0.5 a secon
 arithmetic the dials guard already asserts (`150 / TILE_SECONDS_PER_MAN === 0.5`).
 
 The remainder is kept **by construction**: the counter is integral at both sizes, the man is taken at
-`MUSTER_UNITS_PER_MAN`, and nothing is floored per tick. A1's two halves are asserted as values: the rate invariant
-`ownedTiles * secondsPerTick(t) * t === ownedTiles * STEP_SECONDS` at `t = 1` and `t = TICKS_PER_STEP`; the increment an
-integer at both; and a seven-tile fixture, one man a tile, where the increment is 2100 units a tick, so five ticks raise
-three men and leave 1500 units in the counter, and ten ticks raise seven men and leave none. A rate floored to whole men
-a tick raises none at five ticks and none at ten, so the fixture separates carried from floored by value.
+`MUSTER_UNITS_PER_MAN`, and nothing is floored per tick.
+
+The rate is compared **in the counter's units and never in seconds** (O-4). A rate in seconds is a float: at the dials'
+tick `secondsPerTick` is the double nearest 0.1, so `ownedTiles * secondsPerTick(t) * t === ownedTiles * STEP_SECONDS` is
+false for 1101 of the first 4000 tile counts - this plan's own seven-tile fixture among them, at 210.00000000000003 against
+210 - and true at 150 only because that is one of the counts where the rounding lands. The counter exists so that the
+comparison can be exact, so A1 is asserted where both sides are integers:
+
+- `unitsPerTick(ownedTiles, stepTicks) = (ownedTiles * MUSTER_UNITS_PER_TILE_SECOND * STEP_SECONDS) / stepTicks`, the same
+  quantity as `ownedTiles * MUSTER_UNITS_PER_TILE_SECOND * secondsPerTick(stepTicks)` evaluated in the order that keeps it
+  exact: multiply before dividing, so neither 0.1 nor any other second enters the arithmetic;
+- `assert.ok(Number.isInteger(unitsPerTick(ownedTiles, t)))` at `t = STEP_TICKS_NOW` and `t = TICKS_PER_STEP`, the property
+  that makes the next line exact;
+- `assert.equal(unitsPerTick(ownedTiles, t) * t, ownedTiles * MUSTER_UNITS_PER_TILE_SECOND * STEP_SECONDS)` at both sizes,
+  which is the per-second claim stated exactly rather than approximately;
+- and no tolerance anywhere: an assertion that needs one is the fault this replaces.
+
+A1's other half, the carried remainder, is asserted by value on a seven-tile fixture, one man a tile: the increment is
+2100 units a tick, so five ticks raise three men and leave 1500 units in the counter, and ten ticks raise seven men and
+leave none. A rate floored to whole men a tick raises none at either point, so the fixture separates carried from floored.
 
 ## The muster point, the spill, the cap, and the pool's ceiling
 
@@ -106,8 +122,16 @@ nation that never grows.
 
 The pool and the centre stay out of the byte form this round. `serializeState` writes the fields it is handed and this
 round does not hand it these, for the same reason `mapController` is not in it: both are derived from `(seed, log)` and the
-tick, and adding them would rewrite the byte form's goldens, which is a different task. The replay guarantee for them is
-carried directly instead - a test replays a log and compares the counter and the centre, not only the bytes.
+tick, and adding them would rewrite the byte form's goldens, which is a different task.
+
+That makes "derived from `(seed, log)`" a claim the test has to prove rather than assert, so the replay test is written to
+prove it: it replays the log from its seed into a fresh state and compares the counter and the centre against the live run
+at **every step**, not only at the end, reporting the index of the first divergence and which of the two diverged. The two
+have different causes, and the test says which one broke. The centre is written only by the `muster` command, so a centre
+that diverges is about the command log or its replay and nothing else. The counter is computed from the tick and from
+`ownedTiles`, so a counter that diverges while the centre reproduces points at the rate or at what it reads, not at the
+log - and a counter that cannot be reproduced at all is not derived, which sends it to the byte form in its own round
+rather than to a looser test.
 
 ## What is measured, and against what
 
@@ -120,8 +144,8 @@ comparison, so a reader can reproduce them with one command, and the evidence fi
 Every path this plan would write, all inside the architect's write scope:
 
 - `src/core/clock.mjs` - `STEP_TICKS_NOW` and `secondsPerTick(stepTicks)`, derived from the constants already there
-- `src/core/muster.mjs` (new) - `MUSTER_UNITS_PER_TILE_SECOND`, `MUSTER_UNITS_PER_MAN`, the rate and its clamp, the
-  spill, the two cap modes: one home for the rule, so `src/core/army.mjs` keeps the recruit path it owns
+- `src/core/muster.mjs` (new) - `MUSTER_UNITS_PER_TILE_SECOND`, `MUSTER_UNITS_PER_MAN`, `unitsPerTick`, the rate and its
+  clamp, the spill, the two cap modes: one home for the rule, so `src/core/army.mjs` keeps the recruit path it owns
 - `src/core/simulation.mjs` - the `muster` and `musterCentre` fields in `createState`, `STEP_TICKS_NOW` in `step()`, and
   the muster tick inside `advance`'s tick loop
 - `src/core/commands.mjs` - the `muster` type: `COMMAND_TYPES`, `KEYS`, `COMMAND_TOKENS`, `commandLine`,
@@ -154,7 +178,7 @@ Every path this plan would write, all inside the architect's write scope:
 
 | criterion | where it is proved |
 | --- | --- |
-| A1 rate per second, remainder kept | `tests/unit/muster-rate.test.mjs`: the invariant at both tick sizes, the seven-tile remainder fixture, and the counter's own figures in the evidence |
+| A1 rate per second, remainder kept | `tests/unit/muster-rate.test.mjs`: the invariant in units at both tick sizes with `Number.isInteger` beside it, the seven-tile remainder fixture, and the counter's own figures in the evidence |
 | A2 the muster point, and moving it | `tests/unit/muster-point.test.mjs` |
 | A3 the spill, and a full centre | `tests/unit/muster-point.test.mjs` |
 | A4 his cap, and the area alternative | `tests/unit/muster-cap.test.mjs`, both modes, the three-tile fixture |

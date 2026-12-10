@@ -47,3 +47,15 @@ the four assertions by value, with deleting the `Math.min` named as the mutation
 reading the acceptance left open (grow to one man's worth and hold, rather than freeze where the board filled) and rejects
 the freeze with a reason. The ambiguity between "the fraction stays where it is" and "stops at one man's worth" is answered
 rather than papered over.
+
+## Architect response
+
+Accepted, and the reading of A5 that the acceptance left open is recorded in a new D-004. The rule is arithmetic: with
+`increment = unitsPerTick(ownedTiles)`, while no owned tile has room `counter = Math.min(counter + increment,
+MUSTER_UNITS_PER_MAN)`; on the tick a tile frees, one man is raised there and paid for through the same `spend` as a
+recruit, then `counter = 0`; if that spend fails, nothing is placed and the counter stays at one man's worth rather than
+becoming a debt that lands later. The tests assert the counter's value rather than the absence of a placement - it equals
+`MUSTER_UNITS_PER_MAN` after any number of full ticks and never more, exactly one man appears on the freeing tick, the
+counter is 0 after it, and no second man on the tick after it - so deleting the `Math.min` leaves "no man while full" true
+and still turns them red. D-004 rejects the alternative reading, freezing the counter at whatever it held when the board
+filled, because it pays a nation less for the same ticks and depends on a moment nobody can see from the board.

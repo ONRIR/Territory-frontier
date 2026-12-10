@@ -35,3 +35,15 @@ Proposed fix: assert the invariant in units, where both sides are integers.
   exact;
 - and one sentence in the plan saying why: the rate is compared in the counter's units and not in seconds, because a rate
   in seconds is a float and the counter exists so that the comparison can be exact.
+
+## Architect response
+
+Accepted, and the fix is the one proposed. The plan no longer asserts anything in seconds: the increment is evaluated as
+`unitsPerTick(ownedTiles, stepTicks) = (ownedTiles * MUSTER_UNITS_PER_TILE_SECOND * STEP_SECONDS) / stepTicks` - multiply
+before dividing, so neither 0.1 nor any other second enters the arithmetic - and the invariant is asserted in the counter's
+units, `unitsPerTick(ownedTiles, t) * t === ownedTiles * MUSTER_UNITS_PER_TILE_SECOND * STEP_SECONDS`, at
+`t = STEP_TICKS_NOW` and `t = TICKS_PER_STEP`, with `assert.ok(Number.isInteger(unitsPerTick(ownedTiles, t)))` beside it as
+the property that makes that line exact. No tolerance appears anywhere in the plan, and no fixture is chosen because it
+passes: the seven-tile fixture stays, and the measurement that it fails the seconds form (210.00000000000003 against 210)
+is now the plan's stated reason for comparing in units. D-001 carries the same reason in its own words: the counter exists
+so that the comparison can be exact, and a rate written in seconds cannot be.

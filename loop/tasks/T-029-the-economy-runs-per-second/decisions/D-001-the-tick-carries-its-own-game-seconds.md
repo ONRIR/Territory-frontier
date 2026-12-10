@@ -2,9 +2,9 @@
 
 Status: PROPOSED
 Decided by: architect
-Revised in round 1 after O-1 and O-2. The decision is unchanged - the clock owns the conversion and the counter is integral
-- and two things are now exact that were prose: the conversion is derived rather than a constant, and the counter's unit
-is small enough to be integral at the dials' tick as well as today's.
+Revised in round 1 after O-1 and O-2, and again in round 2 after O-4. The decision is unchanged - the clock owns the
+conversion and the counter is integral - and what the revisions make exact is how the conversion is derived, what unit the
+counter counts in, and where the rate is compared: in the counter's units, never in seconds.
 
 Reason: the owner's rule is a rate per second, and the engine's tick is not a second. Today one tick is one step, and a
 step is 30 seconds of game time (`TICKS_PER_STEP / TICKS_PER_SECOND`); in stage 4 a tick becomes 0.1 s and a step stays
@@ -25,6 +25,16 @@ adds a fraction a tick, and one or two tiles is how every match opens, so the po
 raise a man or hold a float - which is the alternative rejected below by name. The remainder below a man is kept by
 construction rather than by a float that could lose it, and the tile-tenth is what makes that true at both sizes instead
 of only at today's.
+
+One consequence of counting in units is that the comparison has to be made there too. `secondsPerTick` at the dials' tick
+is the double nearest 0.1, so `ownedTiles * secondsPerTick(t) * t === ownedTiles * STEP_SECONDS` is false for 1101 of the
+first 4000 tile counts - the seven-tile fixture among them, at 210.00000000000003 against 210 - and true at 150 only
+because that count is one where the rounding lands (O-4). A tolerance would make the assertion stop meaning what it says,
+and a tile count chosen because it passes would be a test of the fixture. So the increment is evaluated as
+`(ownedTiles * MUSTER_UNITS_PER_TILE_SECOND * STEP_SECONDS) / stepTicks` - multiply before dividing, so no second enters
+the arithmetic - and the invariant is asserted there: `unitsPerTick * t === ownedTiles * MUSTER_UNITS_PER_TILE_SECOND *
+STEP_SECONDS`, with `Number.isInteger(unitsPerTick)` beside it. The counter exists so that this comparison can be exact; a
+rate written in seconds cannot be.
 
 Alternatives considered: **(a) count tile-seconds per tick** - rejected, it floors at the dials' tick, and the case it
 floors on is the opening of every match (O-1); **(b) count men per tick** - rejected, it is the O-6 fault with a different
