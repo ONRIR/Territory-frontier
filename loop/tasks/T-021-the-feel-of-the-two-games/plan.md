@@ -23,7 +23,7 @@ six points, and where this plan answers each:
 | 2 | infantry cross the map in about two minutes, not twelve, and the final number is his after he sees it | Q4, D-007 |
 | 3 | recruit cap 1 per tile for now, with an area-linked global cap prepared as an alternative to compare | 2.3, D-008 |
 | 4 | the AI decision must not run on the render thread - a worker or a split - worst case measured, machine named | 2.5, Q7, D-009 |
-| 5 | a video on his Realme 10 after the march phase, before anything else proceeds | 7, the gate at the end of stage 4 |
+| 5 | a video on his Realme 10 after the march phase, before anything else proceeds | 7, the gate at the end of stage 5 |
 | 6 | `main` stays frozen, no merge | 13 |
 
 He also corrected the record and he is right: this plan passed review at 5/5 while carrying a cap of 3 against his rule of
@@ -173,7 +173,11 @@ log now carries the tick each command was issued on.
   O-1 found: at 1 the two modes are one rule under two names, and at 3 the default holds three. Same ceiling, different
   distribution: under `'per-tile'` the army is spread thin by construction, under `'area'` it can mass on one front and
   leave another bare. That is the comparison he asked for, and it is one branch in the muster over three constants, so
-  the two can be played side by side in the demonstration instead of argued about.
+  the two can be played side by side in the demonstration instead of argued about. **The test that separates them, as O-4
+  corrected it:** three owned tiles, mode `'area'`, all three men on one tile - the ceiling is 3, the stack is 3, and the
+  nation is exactly at its total, where the per-tile mode refuses the second and third man on that tile. Two owned tiles
+  cannot show it: with `GARRISON_CAP_TOTAL_PER_TILE = 1` two tiles are a ceiling of 2, so three men on one tile is outside
+  the total by construction and the assertion would fail against correct code.
 - **No banked burst, and the pool resumes the moment there is room.** If every owned tile is full, the pool stops at one
   man's worth - 300 tile-seconds - instead of accumulating, and the fraction below a man stays where it is. The moment a
   tile frees, the banked man is placed there and the count resumes from zero: nothing raised is lost, and nothing
@@ -217,10 +221,10 @@ budget". They repeat at different rates, so one number hides which of them is sp
   measurement reports which of the two ran.
 - **The longest continuous block is the page's number, not the total.** Two nations deciding back to back in one loop
   block the page for the sum; a yield between the two nations caps the block at the longer single decision. That is why
-  the table lists the per-nation figure and the cycle figure separately, and why stage 5's test measures the longest
+  the table lists the per-nation figure and the cycle figure separately, and why stage 4's test measures the longest
   block on the phone.
 - **Nothing in this table is a promise about the phone.** Every figure is Node on the loop's box. The phone measurements
-  are stage 5's (the decision and the frame gap) and stage 6's (the drawing budget), and these are the numbers they will be
+  are stage 4's (the decision and the frame gap) and stage 6's (the drawing budget), and these are the numbers they will be
   compared against.
 
 ### 2.4 The modules the change touches, counted
@@ -264,8 +268,18 @@ The tick's fixed cost at 3,888 is **3.2 ms** and the rest is **about 150 µs a c
 quantity - a step carrying a grown nation's order set - and not a property of the map's size.
 
 **The target, and his phone is what checks it.** At 3,888 cells on his Realme 10: the fixed step at most **5 ms**, a
-command at most **50 µs** (a third of today's), and a cycle of 800 orders at most **45 ms**. Stage 5 runs the same harness
+command at most **50 µs** (a third of today's), and a cycle of 800 orders at most **45 ms**. Stage 4 runs the same harness
 on the phone and reports those three numbers with the machine named; the loop's box is the reference, not the verdict.
+
+**Where the switch to 72x54 lands, and why not in stage 1 (O-3, D-012).** Stage 1 lands `dials.mjs` with every name
+present and the density still at **24x18**, so its claim that the whole suite is unchanged is true and the gate stays at
+about 34 s. The switch to 72x54 lands in **stage 4**, in the same commit as the worker, the decision cadence and the step's
+per-order payment, because those are what pay for it: a 40-step match at 3,888 takes 61.4 s on this box, and the AI's
+decision there is seconds. Two things travel with the switch: the demonstration's expectations are re-taken at 72x54
+(section 5's numbers are the 432-cell run), and the two test files that build from `MATCH_SETUP` -
+`tests/unit/match-ai-versus-ai.test.mjs` and `tests/unit/screen-ending.test.mjs` - take a 24x18 setup of their own instead
+of the game's, so the suite keeps its assertions and its cost and no criterion is re-baselined by a density change. The
+march and the video follow in stage 5, which is where his gate sits, so the video shows his map rather than the old one.
 
 **How it comes down, taken from the profile.** `expansionCost` is a function of the nation's border and the tick, and it
 is being recomputed for every claim, so the first change is to compute it once per nation per tick and let the cycle's
@@ -277,7 +291,7 @@ the property survives a slower box where a millisecond budget would not.
 
 **If the phone misses it, that is a report and not a silent change.** The drawing at 3,888 is 70 ms on this box, so the
 100 ms tick cannot hold a full redraw and the orders at once; that is what the redraw rules and the one-path-per-nation
-fallback in Q7 are for. If stage 5 or 6 still misses, the plan stops there with the three measured numbers and the two
+fallback in Q7 are for. If stage 4 or 6 still misses, the plan stops there with the three measured numbers and the two
 ways to hold a tick at this density - a longer tick, or fewer drawn cells - and the owner picks. Neither is decided here.
 
 **Condition two: the decision is not on a tick.** The clock ticks ten times a second, the decision is not part of any of
@@ -400,7 +414,7 @@ The measurements say the simulation is not the problem and the drawing is.
 
 - **The simulation**: 64.4 µs per command applied at 432 cells and **about 150 µs at 3,888**, which is the number his
   condition one is about: a step with no orders costs 3.2 ms there, and the cycle's 792 claims cost 124.85 ms (2.6,
-  D-011). The target and the way it comes down are in 2.6, and the phone run that checks it is stage 5's.
+  D-011). The target and the way it comes down are in 2.6, and the phone run that checks it is stage 4's.
 - **The drawing**: one full redraw is **201,333 bytes and 24.96 ms** at 393x852. Ten a second would be 250 ms of work
   every second on one core, which is not a phone budget. So the page draws only what changed: the map layer when
   ownership or a march changes, the HUD once a second, and the drawn state built once per change rather than once per
@@ -434,6 +448,10 @@ would draw at 393x852, the phone the owner tests on. It writes `/tmp/t021-render
 - **The drawing**: 201,333 bytes, 24.96 ms, 77 text elements, p1's 83 men in 20 stacks - none of them drawn on the map,
   which is the third rule's visible cost.
 
+These are the 432-cell run. At his density of 72x54 the same match draws at the step limit with ground p1 3,626 / p2 3
+over 40 steps and takes 61.4 s on this box, so the demonstration is re-taken at the switch in stage 4 and these numbers are
+the reference it is compared against.
+
 `evidence/t021-demonstration.out.txt` in this task's directory carries the run's output, and
 `evidence/t021-criteria.out.txt` the re-baselined list.
 
@@ -457,11 +475,11 @@ engine with a command log. The gap was never that these systems do not exist; it
 
 | stage | what lands | how it is tested |
 | --- | --- | --- |
-| 1 | the clock, `advance`, `step()` as one step, commands carrying `at`, the density dial and `match.mjs` reading it, and the step's own cost: one expansion scan a tick instead of one a claim | the whole suite unchanged; a step still advances the tick by one; a settlement still happens once per step, so stage 1 is provably behaviour-identical; the cached `expansionCost` equals the uncached value for every claim of a cycle; 800 claims cost at most one scan plus 800 indexed writes |
-| 2 | the per-second rate with its remainder, the muster and the spill | the whole-match economy comparison against today's run, not a final-gold check: the measured net per step and per second, the lost-remainder figure, and a treasury that is never negative |
+| 1 | the clock, `advance`, `step()` as one step, commands carrying `at`, `dials.mjs` with every dial present and the density still at 24x18, and `match.mjs` reading the density from it | the whole suite unchanged and the gate still about 34 s; a step still advances the tick by one; a settlement still happens once per step, so stage 1 is provably behaviour-identical; the guard test fails if any of the eleven dial names is declared outside `dials.mjs` |
+| 2 | the per-second rate with its remainder, the muster and the spill, the cap at one with the area alternative behind its dial | the whole-match economy comparison against today's run, not a final-gold check: the measured net per step and per second, the lost-remainder figure, and a treasury that is never negative; the three-tile test of 2.3, which passes under `'area'` and fails under `'per-tile'` |
 | 3 | the share in the command, the log line, the floor of one | the share table reproduced from a fixture, the log round-trip with a share and a tick stamp, and a refusal for a line carrying both |
-| 4 | the march: path, hops, halt, cancel, and the pace dial at 17 ticks a hex | a two-hop march on the middle tile at the halfway tick; a halt when ownership changes under it; a cancel; the pace watched at several distances while another force defends. **Then the gate his fifth point sets: a screen recording of infantry crossing the map on his Realme 10, sent to him. Nothing past this stage proceeds without that video.** |
-| 5 | the page's loop, the decision in a worker with a tested fallback, no time controls | the page plays a match from `demo/index.html` with no control that stops the clock; the AI still reaches an ending; the worker path and the fallback path each return the same orders as `decide` for the same state and seed; the worst-case decision, the longest frame gap while one runs, and the step's three numbers of 2.6, all measured on his phone with the machine named |
+| 4 | the page's loop, the decision in a worker with a tested fallback, no time controls, the decision cadence, the step's per-order payment (D-011), and **the switch to 72x54** with the two test setups and the demonstration re-taken | the page plays a match from `demo/index.html` with no control that stops the clock; the AI still reaches an ending; the worker path and the fallback path each return the same orders as `decide` for the same state and seed; the worst-case decision, the longest frame gap while one runs, and the step's three numbers of 2.6, all measured on his phone with the machine named; the two match test files pass on their own 24x18 setup and the gate stays under a minute; the cached `expansionCost` equals the uncached value for every claim of a cycle |
+| 5 | the march: path, hops, halt, cancel, and the pace dial at 17 ticks a hex, at his density | a two-hop march on the middle tile at the halfway tick; a halt when ownership changes under it; a cancel; the pace watched at several distances while another force defends. **Then the gate his fifth point sets: a screen recording of infantry crossing the map on his Realme 10, sent to him. Nothing past this stage proceeds without that video.** |
 | 6 | the drawing budget and the redraw rules | the measured redraw budget on his phone, with the one-path-per-nation fallback if it does not hold |
 
 **The rollback**, per stage and for the arc: stage 1's `step()` keeps the old entry point, so a revert is a revert of the
@@ -484,7 +502,7 @@ than discovered later.
   named machine**, never the median and never a figure carried across from another box.
 - **The fourth risk, and his condition one**: at 3,888 cells the step's fixed cost is 3.2 ms but a cycle of 792 orders
   costs 124.85 ms, because each claim pays `expansionCost` again (2.6, D-011). That is over the 100 ms tick before the
-  drawing is counted, so the step is a stage 1 item with a target and a phone measurement rather than an assumption, and
+  drawing is counted, so the step is a stage 4 item with a target and a phone measurement rather than an assumption, and
   the drawing at 70 ms on this box is the second half of the same squeeze.
 - **The estimate**: 10 ticks a second of simulation at 0.16 AI orders a tick and 64.4 µs a command is under a
   millisecond a tick of engine work; the page's cost is the drawing, which is bounded by the redraw budget. Nothing in
@@ -512,7 +530,7 @@ already being built, because the simulation is deterministic, the RNG is seeded 
   asked for.
 - **Will it really give the feel of the two games?** The three rules are the three the owner named, each placed, and
   the demonstration shows their cost in play rather than in a table. Whether it feels right is his judgement when he
-  watches a march on his phone, which is the video gate at the end of stage 4.
+  watches a march on his phone, which is the video gate at the end of stage 5.
 - **Are there decisions that would force a rebuild later?** Yes, and they are named in section 11 rather than left to be
   discovered.
 
@@ -555,7 +573,8 @@ What he added on 2026-12-10 is in the plan as well: his density of 72x54 as a di
 comes down with a target his phone measures, and his condition that the decision runs once every few seconds, in a
 worker, nation by nation, not on every tick (2.6, D-010, D-011, D-009).
 
-The gate that is still ahead is his: **the video of a march on his Realme 10 at the end of stage 4.** Nothing past that
+The gate that is still ahead is his: **the video of a march on his Realme 10 at the end of stage 5, which is the end of
+the march phase.** Nothing past that
 stage is built, called good, or reported as released before he has seen it. And `main` stays at `7dbc2638`: every commit
 of this task lands on `loop/main` through the loop, and nothing is merged to `main` (his sixth point).
 
@@ -582,7 +601,8 @@ Every path this plan would write, all inside the architect's write scope:
   `loop/tasks/T-021-the-feel-of-the-two-games/decisions/D-008-the-cap-is-per-tile-with-an-area-alternative-behind-a-dial.md`,
   `loop/tasks/T-021-the-feel-of-the-two-games/decisions/D-009-the-decision-runs-in-a-worker-with-a-tested-fallback.md`,
   `loop/tasks/T-021-the-feel-of-the-two-games/decisions/D-010-the-density-is-a-dial.md`,
-  `loop/tasks/T-021-the-feel-of-the-two-games/decisions/D-011-the-step-pays-per-order-and-its-target-is-on-his-phone.md`
+  `loop/tasks/T-021-the-feel-of-the-two-games/decisions/D-011-the-step-pays-per-order-and-its-target-is-on-his-phone.md`,
+  `loop/tasks/T-021-the-feel-of-the-two-games/decisions/D-012-the-density-lands-with-the-worker-and-the-tests-do-not-follow-it.md`
 - `loop/tasks/T-021-the-feel-of-the-two-games/evidence/` - the runs behind every number above
 
 Everything in this list is inside the architect's write scope, and the submit checks it against the list. What this plan
