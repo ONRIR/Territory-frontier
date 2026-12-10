@@ -21,6 +21,10 @@ export const PAGE_MODULES = Object.freeze([
   // constants are initialized after the ones they read, and nothing in the engine reads another module's
   // binding while it loads. The page test runs the built script and compares what it draws with the test's own
   // call, which is what makes the claim checkable rather than argued.
+  // T-029: the page steps, and a step now grows a nation's army, so the dials, the clock and the muster are named here
+  // rather than left to be resolved at a call the page makes on its first frame. The dials come first because the clock
+  // and the muster read them while they load.
+  'core/dials.mjs',
   'core/hex.mjs',
   'core/map.mjs',
   'core/ledger.mjs',
@@ -29,6 +33,8 @@ export const PAGE_MODULES = Object.freeze([
   'core/combat.mjs',
   'core/army.mjs',
   'core/economy.mjs',
+  'core/clock.mjs',
+  'core/muster.mjs',
   'core/buildings.mjs',
   'core/expansion.mjs',
   'core/commands.mjs',

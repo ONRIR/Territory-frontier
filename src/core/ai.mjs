@@ -71,13 +71,17 @@ function tieSeed(seed, tick, playerId) {
  */
 export function cloneState(state) {
   const ownership = createOwnership();
+  // The starts go in before the claims: `setStart` refuses a tile that already has an owner, so a clone that claimed first
+  // kept no starts at all and every reader of `startOf` on a clone saw null (T-029: the AI's muster order, which sits on
+  // the start tile). A start tile is claimed by its nation in the live state, so the order has to be starts, then claims.
+  for (const [playerId, k] of state.ownership.startEntries()) {
+    const [q, r] = k.split(',').map(Number);
+    const started = ownership.setStart(playerId, { q, r }, state.map);
+    if (!started.ok) throw new Error(`cannot rebuild ${playerId}'s start at ${k} in the clone: ${started.reason}`);
+  }
   for (const [k, owner] of state.ownership.entries()) {
     const [q, r] = k.split(',').map(Number);
     ownership.claim({ q, r }, owner, state.map);
-  }
-  for (const [playerId, k] of state.ownership.startEntries()) {
-    const [q, r] = k.split(',').map(Number);
-    ownership.setStart(playerId, { q, r }, state.map);
   }
   // Buildings are rebuilt through the module's own `build`, which charges gold and checks the tile's owner.
   // Both checks are worked around rather than skipped: the payer is a ledger with room in it, so a rebuild
@@ -114,6 +118,11 @@ export function cloneState(state) {
     buildings,
     units: state.units.map((unit) => ({ ...unit })),
     taxLevels: { ...state.taxLevels },
+    // T-029 (N-2 of the plan round): the probe's state carries the muster pool and the point, or a probe reasons about a
+    // nation that never grows - and the legality check for an order would be answered against a different engine.
+    muster: { ...(state.muster ?? {}) },
+    musterCentre: Object.fromEntries(Object.entries(state.musterCentre ?? {}).map(([playerId, tile]) => [playerId, tile ? { q: tile.q, r: tile.r } : null])),
+    musterRaised: Object.fromEntries(Object.entries(state.musterRaised ?? {}).map(([playerId, tiles]) => [playerId, { ...tiles }])),
     tick: state.tick,
   };
 }
@@ -156,7 +165,7 @@ export function decide(state, playerId, seed = 0, pending = [], deps = {
 }) {
   const scratch = cloneState(state);
   if (pending.length) {
-    step({ state: scratch, commands: pending, attrition: false });
+    step({ state: scratch, commands: pending, attrition: false, muster: false });
     scratch.tick = state.tick;
   }
   const rng = createRng(tieSeed(seed, state.tick, playerId));
@@ -165,7 +174,7 @@ export function decide(state, playerId, seed = 0, pending = [], deps = {
   /** Apply a candidate on the clone through the engine. A check is not a step, so the tick is restored. */
   const tryOn = (command) => {
     const tick = scratch.tick;
-    const { outcomes } = step({ state: scratch, commands: [command], attrition: false });
+    const { outcomes } = step({ state: scratch, commands: [command], attrition: false, muster: false });
     scratch.tick = tick;
     return outcomes[0];
   };
@@ -480,6 +489,13 @@ export function decide(state, playerId, seed = 0, pending = [], deps = {
   // The settlement, ordered last because it closes the step - and only when it is payable. A nation whose
   // army outruns its income after losing ground cannot settle at all; ordering it anyway would be a
   // refused command, so it settles nothing and spends nothing until the arithmetic allows it again (D-006).
+  // T-029 (D-003): the muster point. One order, on the tile the nation started from, so a match grows and the whole-match
+  // comparison has something to compare. Whether the AI should ever move it is a question about how it plays, and not
+  // this task's.
+  const home = scratch.ownership.startOf(playerId);
+  const holdsHome = home && scratch.ownership.ownerOf(home) === playerId
+    && scratch.map.tiles.get(`${home.q},${home.r}`)?.terrain !== 'water';
+  if (holdsHome) orders.push({ type: 'muster', playerId, tile: { q: home.q, r: home.r } });
   if (settlementWillClear()) orders.push({ type: 'end-step', playerId });
   return orders;
 }
