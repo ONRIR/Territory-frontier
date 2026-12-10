@@ -3541,15 +3541,15 @@
     },
     "T-029-the-economy-runs-per-second": {
       "id": "T-029-the-economy-runs-per-second",
-      "state": "REVIEW",
+      "state": "DONE",
       "round": 2,
       "returnTo": "PLAN_REVIEW",
       "candidate": "99c689781a579225636cfc7788fb299070d8426a",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-10T15:29:42.091Z",
-        "log": "loop/tasks/T-029-the-economy-runs-per-second/gate/gate-r2-architect.log",
-        "summary": "pass=434 fail=0"
+        "at": "2026-12-10T15:47:06.299Z",
+        "log": "loop/tasks/T-029-the-economy-runs-per-second/gate/gate-r2-main.log",
+        "summary": "pass=440 fail=0"
       },
       "history": [
         {
@@ -3683,7 +3683,8 @@
           "branchHead": "1faa7ffbe5e1cf80050985e4fa4201278f8886ae"
         }
       ],
-      "reviewBase": "1faa7ffbe5e1cf80050985e4fa4201278f8886ae"
+      "reviewBase": "1faa7ffbe5e1cf80050985e4fa4201278f8886ae",
+      "mergedSha": "4730f8efd722e0e94c64f9b8a04e073a8997570c"
     },
     "T-030-the-ai-learns-the-muster": {
       "id": "T-030-the-ai-learns-the-muster",

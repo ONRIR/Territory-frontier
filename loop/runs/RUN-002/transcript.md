@@ -2590,3 +2590,12 @@ A6, seed 7, 40 steps, treasury never negative: with the muster 870 men, gold +21
 Three deviations recorded as deviations: state.musterRaised (the cap counts the raised kind; the whole-stack reading made the rule inert and byte-identical), muster: false on the AI probe with the seed 7 refusals, and the cloneState defect (tiles claimed before setStart, so every clone had no starts).
 
 Evidence: loop/tasks/T-029-the-economy-runs-per-second/evidence/t029-build-round-2026-12-10.md.
+
+## Turn - reviewer - T-029-the-economy-runs-per-second - REVIEW -> DONE
+Round: 2 / 8
+Commit: 60a2dd63f2
+Gate: PASS pass=440 fail=0 (loop/tasks/T-029-the-economy-runs-per-second/gate/gate-r2-reviewer.log) | loop/main: PASS pass=440 fail=0
+Verdict: APPROVE
+Files: A agents/discussion/t029-r2-gate-reviewer-2026-12-10.log, A agents/discussion/t029-r2-measurements-2026-12-10/README.md, A agents/discussion/t029-r2-measurements-2026-12-10/a6.mjs, A agents/discussion/t029-r2-measurements-2026-12-10/impact.mjs, A agents/discussion/t029-r2-measurements-2026-12-10/repro.mjs, M loop/tasks/T-029-the-economy-runs-per-second/acceptance.md, A loop/tasks/T-029-the-economy-runs-per-second/objections/O-5-the-a6-figures-are-not-the-candidates-measurement.md, A loop/tasks/T-029-the-economy-runs-per-second/objections/O-6-the-raised-count-can-read-above-the-cap.md, A loop/tasks/T-029-the-economy-runs-per-second/reviews/R-2.md, A tests/adversarial/t029-muster-invariants.test.mjs
+
+APPROVE - nine mutations killed, A1 to A7 ticked on my own runs, O-5 and O-6 recorded. Candidate 99c689781a; my gate 434/434 on the candidates own suite and 440/440 with my six adversarial tests, both on this box, 2026-12-10.
