@@ -3805,6 +3805,14 @@
           "round": 2,
           "state": "PLAN_REVIEW",
           "branchHead": "327ad5d6ac595f6fc0e175819161b616cd1b4139"
+        },
+        {
+          "at": "2026-12-10T16:37:23.564Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "PLAN_REVIEW",
+          "round": 2,
+          "branchHead": "09a878c874167a3eed0c3e1f4f70b52ddcc96d36"
         }
       ],
       "reviewBase": null
