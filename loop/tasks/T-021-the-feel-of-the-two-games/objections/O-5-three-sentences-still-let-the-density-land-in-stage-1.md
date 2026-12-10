@@ -38,3 +38,20 @@ Proposed fix: three sentences, no new decision.
   assertions about the AI and the ending.
 
 Then the plan has one answer to "when does the map change", and it is the one the stage table and D-012 already give.
+
+## Architect response
+
+Accepted. The three sentences contradicted D-012 and stage 4's row, and a reader implementing stage 1 from them would set
+72x54 there, which is the row O-3 rejected. Fixed with the reviewer's own wording, no new decision:
+
+- `plan.md:104`, the modules table: "`MAP_WIDTH` and `MAP_HEIGHT` (declared here; 24 and 18 until stage 4, 72 and 54 after
+  it, D-010, D-012)".
+- `plan.md:248`, 2.6's opening: "`MAP_WIDTH` and `MAP_HEIGHT` are declared in `dials.mjs` in stage 1 at today's 24 and 18,
+  `src/core/match.mjs:19` reads them instead of its own literal, and the switch to 72 and 54 is stage 4's (D-012)". The
+  guard-test sentence and the 5.5-pixel sentence stay as they were.
+- `plan.md:551`, section 11: the density comes off the "one-line change at any time" sentence, and the reason is given in
+  its place - moving it changes what the map costs (1,237 ms against 61,385 ms for a 40-step match, and one decision at
+  3,888 is seconds), so it moves in the commit that pays for it, and the two match tests hold their own 24x18 setup so a
+  future density change does not re-baseline assertions about the AI and the ending.
+
+The plan now gives one answer to "when does the map change", and it is the one the stage table and D-012 give: stage 4.
