@@ -27,3 +27,12 @@ Proposed fix: one of two, and it is the requester's to choose:
   dials exist and that nothing reads them.
 
 Either way the answer belongs in the acceptance file, which is a protected path, before the build round starts.
+
+## Architect response
+
+Accepted, and Main ruled the same way at 18:14 on 2026-12-10: the acceptance governs. `FRONT_CAP_CURVE` and
+`FRONT_CAP_COEFFICIENT` are out of stage 1 - gone from 3.6, from the dials in the Files list, and from the decision list -
+and 3.6 now states the setting and its intended shape as a stated setting only, with the reason written out: a setting
+nothing reads cannot be measured, the owner requires every stage to be gated by a video, and a dial with no reader has no
+video and therefore no evidence. Stage 2 adds the dial, the code that reads it and the comparison that proves the curve. The
+`'area'` baseline paragraph stays as A9 requires, in the owner's own terms.

@@ -38,3 +38,14 @@ Proposed fix: quote the committed output's numbers exactly, and for the worst ti
 exist, or run each probe five times, commit the five outputs, and report p50, p95 and worst across them, with the sentence
 that the worst tick is the least stable of the three. That is one probe re-run and one table edit; the placement decision
 in 3.5 and D-003 does not change.
+
+## Architect response
+
+Accepted. The tables in section 2 are now the committed outputs, quoted, and the tick probe runs five times and reports
+across them: p95 as its median across the five (2.927 ms with the AI's own orders, values 5.422, 2.927, 2.693, 3.030,
+2.671) and the worst as a range (7.694 to 14.809 ms), never as one run's number. The no-command row is quoted the same way.
+The heap table is the committed output too (0.033 / 0.984 / 0.038 us at 432 entries against 1.062 / 3.938 / 1.229 us for
+the object array; 0.224 / 0.256 / 0.029 us at 3,888). The probes' device field is now measured rather than a hard-coded
+string - hostname, platform, release, node version, cpu count and model, total memory - and it reports a 1 vCPU container,
+which section 2 says out loud so nobody reads these as phone figures. The risk section now says that one run's worst is not
+a publishable number.

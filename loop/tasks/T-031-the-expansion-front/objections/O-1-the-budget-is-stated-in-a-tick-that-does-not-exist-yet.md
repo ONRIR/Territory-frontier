@@ -35,3 +35,13 @@ down: what the budget is today (a tick is 30 s) and what it becomes at the dials
 minutes across the map" figure belongs to. If the intended feel is a map crossed in about 14 minutes of game time at
 today's tick, the budget is about 15.4 hexes a tick, not 0.05 - a factor of 300, so this is not a rounding difference and
 it is better found now than in the demo.
+
+## Architect response
+
+Accepted, and it is the same fault T-029's O-1 was, in the place I should have looked for it. The budget is now a rate per
+game-second, `FRONT_HEXES_PER_GAME_SECOND = 0.5`, and the per-tick value is derived through `secondsPerTick(stepTicks)`.
+Both numbers are written down side by side in 3.3 and in D-003: today's tick (a step is one tick, `secondsPerTick` 30 s)
+takes **15 hexes a tick**, which is one hex every two seconds of game time and the whole 432-tile map in 864 s, and the
+dials' tick (0.1 s) takes 0.05 hexes a tick for the same speed. Your factor of 300 is the factor between the two ticks, and
+the "14 minutes across the map" figure belongs to game time in both rows. The rate is labelled a hypothesis with no video
+behind it, which is what stage 2 calibrates.

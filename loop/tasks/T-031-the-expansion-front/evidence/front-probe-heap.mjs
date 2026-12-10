@@ -117,7 +117,15 @@ for (const n of SIZES) {
 console.log(JSON.stringify({
   script: 'loop/tasks/T-031-the-expansion-front/evidence/front-probe-heap.mjs',
   date: '2026-12-10',
-  box: `the architect's Linux box, node ${process.version}, ${os.cpus().length} cpus`,
+  device: {
+    hostname: os.hostname(),
+    platform: os.platform(),
+    release: os.release(),
+    node: process.version,
+    cpus: os.cpus().length,
+    cpuModel: os.cpus()[0]?.model ?? null,
+    totalMemGb: +(os.totalmem() / 1e9).toFixed(2),
+  },
   operation: 'N pushes then N pops, median and worst over the rounds, and microseconds per push-or-pop',
   results,
 }, null, 2));

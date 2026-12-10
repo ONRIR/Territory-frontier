@@ -8,30 +8,38 @@ Date: 2026-12-10
 {
   "script": "loop/tasks/T-031-the-expansion-front/evidence/front-probe-heap.mjs",
   "date": "2026-12-10",
-  "box": "the architect's Linux box, node v22.23.5, 1 cpus",
+  "device": {
+    "hostname": "modal",
+    "platform": "linux",
+    "release": "7.3.4",
+    "node": "v22.23.5",
+    "cpus": 1,
+    "cpuModel": "AMD EPYC 9655 96-Core Processor",
+    "totalMemGb": 2.09
+  },
   "operation": "N pushes then N pops, median and worst over the rounds, and microseconds per push-or-pop",
   "results": [
     {
       "entries": 432,
       "rounds": 20,
       "typedHeapMs": {
-        "p50": 0.034,
-        "worst": 0.528,
-        "perOpUs": 0.039
+        "p50": 0.033,
+        "worst": 0.984,
+        "perOpUs": 0.038
       },
       "objectArrayResortMs": {
-        "p50": 1.142,
-        "worst": 3.483,
-        "perOpUs": 1.321
+        "p50": 1.062,
+        "worst": 3.938,
+        "perOpUs": 1.229
       }
     },
     {
       "entries": 3888,
       "rounds": 20,
       "typedHeapMs": {
-        "p50": 0.221,
-        "worst": 0.277,
-        "perOpUs": 0.028
+        "p50": 0.224,
+        "worst": 0.256,
+        "perOpUs": 0.029
       },
       "objectArrayResortMs": "not run at this size (n^2 log n over 20 rounds)"
     }

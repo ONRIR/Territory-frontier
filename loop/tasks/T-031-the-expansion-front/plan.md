@@ -30,28 +30,33 @@ that task is this one's prerequisite rather than a parallel feature.
 
 ## 2. The two measured facts this plan rests on
 
-Both were measured on the architect's box on 2026-12-10, each by a script committed with its output, as the owner's rule
-requires. Neither is an average standing in for a worst case.
+Both were measured on this box on 2026-12-10 by a committed script, and the tables below are the committed outputs, quoted
+rather than paraphrased (O-3). The device is measured, not asserted: hostname `modal`, linux 7.3.4, node v22.23.5, one AMD
+EPYC 9655 vCPU, 2.09 GB. **This is a 1 vCPU container, not his phone and not his server**, and no figure in this plan is a
+phone figure.
 
-**A tick costs little today, so the front can live inside it.** `loop/tasks/T-031-the-expansion-front/evidence/front-probe-tick.mjs`, 300 single ticks at the
-current density (432 map tiles, seed 7):
+**A tick costs little today, so the front can live inside it.** `front-probe-tick.mjs`, five runs of 300 single ticks at
+the current density (432 map tiles, seed 7). p95 is stable across the five and is quoted as its median; the worst tick
+moved between runs, so it is quoted as a range and never as one run's number:
 
-| run | p50 | p95 | worst |
-| --- | --- | --- | --- |
-| no commands | 0.001 ms | 0.004 ms | 1.279 ms |
-| the AI's own orders, both nations | 1.310 ms | 4.615 ms | 10.389 ms |
+| run | p95, no commands | p95, the AI's own orders | worst, no commands | worst, the AI's own orders |
+| --- | --- | --- | --- | --- |
+| five runs | median 0.001 ms (values 0.005, 0.001, 0.001, 0, 0) | median 2.927 ms (values 5.422, 2.927, 2.693, 3.030, 2.671) | 0.099 to 1.326 ms | 7.694 to 14.809 ms |
 
-**The queue's shape is not the bottleneck, so priority is not quantised.** `loop/tasks/T-031-the-expansion-front/evidence/front-probe-heap.mjs`, N pushes and N
-pops of the same deterministic priority sequence, median and worst over 20 rounds:
+**The queue's shape is not the bottleneck, so priority is not quantised.** `front-probe-heap.mjs`, N pushes and N pops of
+the same deterministic priority sequence, median and worst over 20 rounds:
 
 | entries | binary heap over typed arrays | objects pushed and re-sorted |
 | --- | --- | --- |
-| 432 (today's map) | 0.034 ms p50, 1.012 ms worst, 0.039 us per operation | 1.108 ms p50, 2.729 ms worst, 1.283 us per operation |
-| 3,888 (stage 6's direction) | 0.223 ms p50, 0.266 ms worst, 0.029 us per operation | not run: n^2 log n over 20 rounds |
+| 432 (today's map) | 0.033 ms p50, 0.984 ms worst, 0.038 us per operation | 1.062 ms p50, 3.938 ms worst, 1.229 us per operation |
+| 3,888 (stage 6's direction) | 0.224 ms p50, 0.256 ms worst, 0.029 us per operation | not run: n^2 log n over 20 rounds |
 
-A whole map's worth of pushes and pops costs 0.034 ms against a tick's 1.310 ms p50, so a front drained by a budget of a
-few hexes a tick adds microseconds. Quantising the priority would be a change made because a queue might be slow, which is
-the fault the owner named; the measurement says it is not, so **no quantisation in this stage** (D-004).
+A whole map's worth of pushes and pops costs 0.033 ms against a tick's p95 of 2.927 ms, so a front drained by a budget of
+a few hexes a tick adds microseconds. Quantising the priority would be a change made because a queue might be slow, which
+is the fault the owner named; the measurement says it is not, so **no quantisation in this stage** (D-004).
+
+The one drawing figure in this plan is **his**, not this box's: 70 ms at 3,888 hexes, measured on a 1 vCPU server and
+recorded in section 5 of his review. This box has produced no drawing figure, and the stage that needs one is stage 3.
 
 ## 3. Approach
 
@@ -81,21 +86,38 @@ of the tile index and the seed in `0..7` - his term, kept because it is what sto
 break on tile index, so the heap is total and the order is reproducible. The coefficients are a starting hypothesis, to be
 calibrated against video in stage 2; the shape is his.
 
-A hex joins the queue when it is unowned land and it shares a border with a tile the front's nation owns. When a hex is
-captured, **its** neighbours join, and no other tile is rescanned: the border is discovered incrementally, not by walking
-the map.
+A hex joins the queue when it is unowned land and it shares a border with a tile the front's nation owns. When the front
+captures a hex, **its** neighbours join. And because the border also grows by another path - `expand` still buys tiles with
+gold this stage - the front watches `ownership.version()`: when it moves, every unowned land neighbour of the nation's own
+tiles is pushed. That is a walk of the nation's own border, not of the map, and it happens only on the ticks the ownership
+actually changed (O-4, D-006). A demo where the front sits idle beside a gold-bought tile is the failure this prevents.
 
 ### 3.3 The budget
 
-`FRONT_BUDGET_PER_TICK` is a float in hex units. A plain hex costs `FRONT_HEX_COST * terrainCost`, and the tick drains the
-queue while the budget covers the next hex. A budget smaller than the cheapest hex means one hex every few ticks; a budget
-of several hexes means a tick takes several. This is his "cheap tile is ~10 tiles in a tick" shape with a constant that is
-ours.
+The budget is a **rate per game-second**, not a per-tick constant: `FRONT_HEXES_PER_GAME_SECOND = 0.5` with
+`FRONT_HEX_COST = 1` is one plain hex every two seconds of game time, and the per-tick value is derived through the clock
+the way T-029 derives the muster's increment:
 
-**The starting value, stated as a hypothesis and not as a measurement:** `FRONT_HEX_COST = 1` and
-`FRONT_BUDGET_PER_TICK = 0.05`, which is one plain hex every 20 ticks, two seconds at the dials' ten ticks a second. The
-whole 432-tile map then takes about 14 minutes of ticks, which is the order of a match in the games he is measuring
-against. **No video has been recorded for this number**; it is where stage 1 starts and what stage 2 calibrates.
+```
+budgetPerTick = FRONT_HEXES_PER_GAME_SECOND * secondsPerTick(stepTicks)
+```
+
+so the constant means one thing at both tick sizes (O-1). Written down at both, because they are a factor of 300 apart and
+a reader who sees only one will take it for the demo's behaviour:
+
+| tick in force | `secondsPerTick` | budget per tick | a plain hex every | the 432-tile map in |
+| --- | --- | --- | --- | --- |
+| today: `STEP_TICKS_NOW = 1`, a step is one tick | 30 s | 15 hexes | 2 s of game time | 864 s = 14.4 game-minutes |
+| the dials' tick: 10 ticks a second | 0.1 s | 0.05 hexes | 2 s of game time | 864 s = 14.4 game-minutes |
+
+Both rows are the same speed. Today's tick takes fifteen hexes at once because it is thirty seconds long, which is what a
+per-game-second budget means at a 30-second tick, and it is the row the demo shows. A dearer hex costs
+`FRONT_HEX_COST * terrainCost`, so hills and mountains take longer, and a budget smaller than the cheapest hex means one hex
+every few ticks.
+
+**The rate is a starting hypothesis, not a measurement.** No video has been recorded for it: two seconds a hex is where
+stage 1 starts, chosen so a match crosses the current map in about fourteen game-minutes, and stage 2 calibrates it against
+video, which is what the owner's staged order says stage 2 is for.
 
 ### 3.4 The loss per hex
 
@@ -120,12 +142,16 @@ stage 3.
 
 ### 3.6 The force cap's curve
 
-Stage 1 **states the setting and does not calibrate it**. `FRONT_CAP_CURVE = 'area^0.6'` and
-`FRONT_CAP_COEFFICIENT` exist as dials, documented as a ceiling that grows slower than area, and the code that would read
-them is stage 2's. The `'area'` mode T-029 built is the **linear baseline this curve has to beat**: under it
-`garrisonLimits` gives `perTile: 3` and `total: ceil(ownedTiles * GARRISON_CAP_TOTAL_PER_TILE)` with that dial at 1, so its
-ceiling is one man per owned tile. Nothing in this plan, this stage's code or its comments presents that baseline as the
-curve (A9).
+Stage 1 **states the setting and adds nothing that reads it**. The curve stage 2 will carry is a ceiling that grows slower
+than area - around `area^0.6` in his own figure - as a changeable setting compared against video. **No dial is added in
+stage 1** (O-2, and Main's ruling of 2026-12-10 18:14): a setting nothing reads cannot be measured, the owner requires every
+stage to be gated by a video, and a dial with no reader has no video and therefore no evidence. Stage 2 adds the dial, the
+code that reads it, and the comparison that proves the curve.
+
+What stage 1 does carry is the position, in the owner's own terms: the `'area'` mode T-029 built is the **linear baseline
+this curve has to beat**. Under it `garrisonLimits` gives `perTile: 3` and `total: ceil(ownedTiles *
+GARRISON_CAP_TOTAL_PER_TILE)` with that dial at 1, so its ceiling is one man per owned tile. Nothing in this plan, this
+stage's code or its comments presents that baseline as the curve (A9).
 
 ## 4. Decisions
 
@@ -135,11 +161,14 @@ Each is a file under `decisions/`, because a reviewer could dispute it:
   `(seed, log, tick)`, so none of them is in the byte form, and a replay proves it.
 - `D-002-the-queue-is-a-binary-heap-over-typed-arrays.md` - the shape, the stable tile index, the total order, and why no
   object per entry.
-- `D-003-the-budget-is-in-hex-units-and-runs-inside-the-tick.md` - the unit, the starting constant as a hypothesis, and
-  the placement inside the tick loop with the measurement behind it.
+- `D-003-the-budget-is-a-rate-per-game-second-and-runs-inside-the-tick.md` - the unit, the per-tick derivation through
+  `secondsPerTick`, both tick sizes' numbers, the starting rate as a hypothesis, and the placement inside the tick loop with
+  the measurement behind it.
 - `D-004-priority-is-not-quantised-until-the-heap-measures-slow.md` - the measurement, and the rule that says what would
   change it.
 - `D-005-a-hex-costs-men-not-its-whole-defence.md` - the loss function, the defender's share, and the stall.
+- `D-006-the-border-is-watched-through-the-ownership-version.md` - how the queue learns about tiles bought by `expand`,
+  what that costs, and what would make the plan turn `expand` off instead.
 
 ## 5. What changes, and what does not
 
@@ -159,8 +188,8 @@ Every path this plan would write, all inside the architect's write scope:
   and the refusals for a target that is owned, not land, or not on the nation's border
 - `src/core/simulation.mjs` - the front fields in `createState`, the `attack` case in `applyCommand`, `frontTick` in the
   tick loop, and a `front` flag on `advance` and `step` for the AI's probes
-- `src/core/dials.mjs` - `FRONT_BUDGET_PER_TICK`, `FRONT_HEX_COST`, `FRONT_LOSS_SHARE`, `NEIGHBOUR_WEIGHT`,
-  `FRONT_TERRAIN_COST`, `FRONT_CAP_CURVE`, `FRONT_CAP_COEFFICIENT`
+- `src/core/dials.mjs` - `FRONT_HEXES_PER_GAME_SECOND`, `FRONT_HEX_COST`, `FRONT_LOSS_SHARE`, `NEIGHBOUR_WEIGHT`,
+  `FRONT_TERRAIN_COST`. No cap dial: stage 2 adds it with its reader (O-2)
 - `tests/unit/front-heap.test.mjs` (new) - A2: the heap's order, the total order on ties, the neighbours joining on capture
 - `tests/unit/front-budget.test.mjs` (new) - A3: the budget's exhaustion mid-queue, dearer hexes costing more
 - `tests/unit/front-loss.test.mjs` (new) - A3: the attacker's and the defender's men per hex against a defending stack
@@ -183,7 +212,7 @@ Every path this plan would write, all inside the architect's write scope:
 | A2 | `tests/unit/front-heap.test.mjs` | the heap's pop order against a hand-computed sequence, ties broken by tile index, and a captured hex's neighbours joining |
 | A3 | `tests/unit/front-budget.test.mjs`, `tests/unit/front-loss.test.mjs` | a budget of one taking several cheap hexes and fewer dear ones, the budget stopping mid-queue, and the attacker's and defender's men against a defending stack |
 | A4 | `tests/unit/front-stage-one.test.mjs` | one nation, no opponent, and no stage 2-6 machinery in the diff |
-| A5 | this plan, sections 2 and 3.5 | the budget and the placement, with the scripts, their outputs, the box and the date |
+| A5 | this plan, sections 2 and 3.5 | the budget and the placement, with the scripts, their outputs, the measured device and the date |
 | A6 | the build round's evidence | his recording on the phone, and the drawing time and the simulation time as two separate figures |
 | A7 | the diff, and the plan's licence section | no OpenFront code; the behaviour is from section 9's description |
 | A8 | the whole diff | the muster's arithmetic, the density and `MARCH_TICKS_PER_HEX` untouched |
@@ -201,7 +230,10 @@ the diff reads like a translation of theirs, it is named in the round's report b
 
 ## 9. Risks
 
-- **The budget constant is a hypothesis and the whole feel of the front depends on it.** It is stated as a hypothesis, its
+- **One run's worst tick is not a number.** The worst moved from 7.694 to 14.809 ms across five runs of the same code
+  (section 2), which is why p95 is quoted as the stable figure and the worst as a range. Any figure this round publishes
+  alone is a figure a reviewer can take apart by running the same script.
+- **The budget rate is a hypothesis and the whole feel of the front depends on it.** It is stated as a hypothesis, its
   arithmetic is written down (432 tiles at two seconds a hex is about 14 minutes), and stage 2 calibrates it against video.
   A plan that presented it as measured would be the fault the owner named.
 - **The priority's coefficients are untried.** Same treatment: his shape, our constants, calibrated later, and the shape

@@ -15,6 +15,7 @@ import { MATCH_SETUP } from '../../../../src/core/match.mjs';
 import { decide } from '../../../../src/core/ai.mjs';
 
 const TICKS = 300;
+const RUNS = 5;
 const pct = (sorted, p) => sorted[Math.min(sorted.length - 1, Math.floor((p / 100) * sorted.length))];
 
 function run({ withOrders, label }) {
@@ -45,9 +46,33 @@ function run({ withOrders, label }) {
   };
 }
 
+const runs = [];
+for (let r = 1; r <= RUNS; r += 1) {
+  runs.push({ run: r, noCommands: run({ withOrders: false, label: 'no commands' }), aiOrders: run({ withOrders: true, label: 'AI orders, both nations' }) });
+}
+const across = (pick) => {
+  const p95s = runs.map((r) => pick(r).p95);
+  const worsts = runs.map((r) => pick(r).worst);
+  return {
+    p95: { values: p95s, median: +p95s.slice().sort((a, b) => a - b)[Math.floor(p95s.length / 2)].toFixed(3) },
+    worst: { values: worsts, min: +Math.min(...worsts).toFixed(3), max: +Math.max(...worsts).toFixed(3) },
+  };
+};
+
 console.log(JSON.stringify({
   script: 'loop/tasks/T-031-the-expansion-front/evidence/front-probe-tick.mjs',
   date: '2026-12-10',
-  box: `the architect's Linux box, node ${process.version}, ${os.cpus().length} cpus`,
-  results: [run({ withOrders: false, label: 'no commands' }), run({ withOrders: true, label: 'AI orders, both nations' })],
+  device: {
+    hostname: os.hostname(),
+    platform: os.platform(),
+    release: os.release(),
+    node: process.version,
+    cpus: os.cpus().length,
+    cpuModel: os.cpus()[0]?.model ?? null,
+    totalMemGb: +(os.totalmem() / 1e9).toFixed(2),
+  },
+  runs: RUNS,
+  ticksPerRun: TICKS,
+  results: runs,
+  across: { noCommands: across((r) => r.noCommands), aiOrders: across((r) => r.aiOrders) },
 }, null, 2));
