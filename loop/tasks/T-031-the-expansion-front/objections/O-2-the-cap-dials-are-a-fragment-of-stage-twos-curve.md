@@ -1,6 +1,6 @@
 # O-2 - The plan puts the cap curve's two dials in stage 1, and the acceptance says stage 1 carries no cap curve
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 0
 Target: plan
