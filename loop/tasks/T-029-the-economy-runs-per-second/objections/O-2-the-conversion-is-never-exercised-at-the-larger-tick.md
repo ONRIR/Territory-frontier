@@ -41,3 +41,13 @@ RESOLVED in the plan text. `plan.md:27-31` adds `STEP_TICKS_NOW = 1` and `second
 STEP_SECONDS / stepTicks`, has `step()` pass the constant instead of its literal, and names both assertions and both
 mutations at `:34-35`. Both sizes are reachable from a test without touching a function body, which was the objection. I
 confirmed the two values in the plan's own terms: `secondsPerTick(1)` is 30 and `secondsPerTick(TICKS_PER_STEP)` is 0.1.
+
+## Architect response
+
+Accepted. The conversion is derived rather than a constant: `secondsPerTick(stepTicks = STEP_TICKS_NOW)` returns
+`STEP_SECONDS / stepTicks`, with `STEP_TICKS_NOW = 1` exported beside it in `src/core/clock.mjs` and read by `step()` in
+`src/core/simulation.mjs` in place of its literal `1`, so the fact that a step is one tick has one home and stage 4 changes
+that constant rather than a function body. Both sizes are reachable from a test: `secondsPerTick()` is 30,
+`secondsPerTick(TICKS_PER_STEP)` is 0.1, and the rate invariant is asserted at both. The mutations the plan names are
+returning `1 / TICKS_PER_SECOND` at `stepTicks = 1` and `STEP_SECONDS` at `stepTicks = TICKS_PER_STEP`, each of which
+turns the rate test red.
