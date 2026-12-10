@@ -161,7 +161,7 @@ Each is a file under `decisions/`, because a reviewer could dispute it:
   `(seed, log, tick)`, so none of them is in the byte form, and a replay proves it.
 - `D-002-the-queue-is-a-binary-heap-over-typed-arrays.md` - the shape, the stable tile index, the total order, and why no
   object per entry.
-- `D-003-the-budget-is-a-rate-per-game-second-and-runs-inside-the-tick.md` - the unit, the per-tick derivation through
+- `D-003-the-budget-is-in-hex-units-and-runs-inside-the-tick.md` - the unit, the per-tick derivation through
   `secondsPerTick`, both tick sizes' numbers, the starting rate as a hypothesis, and the placement inside the tick loop with
   the measurement behind it.
 - `D-004-priority-is-not-quantised-until-the-heap-measures-slow.md` - the measurement, and the rule that says what would
