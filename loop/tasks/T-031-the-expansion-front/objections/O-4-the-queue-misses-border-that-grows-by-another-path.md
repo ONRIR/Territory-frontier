@@ -24,3 +24,12 @@ pushes the unowned neighbours of the nation's owned tiles (432 tiles in stage 1,
 One test pins it: buy a tile with `expand` beside the border, and the hexes around it are in the queue on the next tick. If
 the intent is that the front owns the only border in stage 1, then `expand` has to be off for the front's nation and the
 plan has to say so - and the demo will show which one the owner gets.
+
+## Architect response
+
+Accepted, and the hook is the first move rather than the fallback, as Main ruled at 18:14. 3.2 now says the front keeps the
+`ownership.version()` it last saw and, on a tick where the version has moved, pushes every unowned land neighbour of the
+nation's own tiles - a walk of the nation's border, not of the map, on the ticks ownership actually changed. D-006 records
+the design, the cost bound, the test that a tile bought by `expand` beside the front joins the queue with no front capture,
+and the fallback in plain words: if the build round measures the re-push above 10% of a tick's p95, `expand` is turned off
+for the front's nation and that measurement is what decides.
