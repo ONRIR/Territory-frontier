@@ -3717,14 +3717,14 @@
     "T-031-the-expansion-front": {
       "id": "T-031-the-expansion-front",
       "state": "CHANGES_REQUESTED",
-      "round": 5,
+      "round": 6,
       "returnTo": "REVIEW",
-      "candidate": "a0d7c1777edfaa24efa345c8cc1312de9ca0db9c",
+      "candidate": "9e42e96284e8d4e56d9154f68ba819fe93d1267e",
       "gate": {
         "status": "PASS",
-        "at": "2026-12-10T19:31:19.222Z",
-        "log": "loop/tasks/T-031-the-expansion-front/gate/gate-r4-architect.log",
-        "summary": "pass=472 fail=0"
+        "at": "2026-12-10T19:44:28.767Z",
+        "log": "loop/tasks/T-031-the-expansion-front/gate/gate-r5-architect.log",
+        "summary": "pass=479 fail=0"
       },
       "history": [
         {
@@ -3942,9 +3942,39 @@
           "state": "CHANGES_REQUESTED",
           "round": 5,
           "branchHead": "1317d76ea5c90fe55a30b73904566f65d62d2cd2"
+        },
+        {
+          "at": "2026-12-10T19:44:28.835Z",
+          "event": "turn-ended",
+          "role": "architect",
+          "round": 5,
+          "state": "REVIEW",
+          "branchHead": "9e42e96284e8d4e56d9154f68ba819fe93d1267e"
+        },
+        {
+          "at": "2026-12-10T19:45:09.733Z",
+          "event": "review-base",
+          "base": "31b97a448fff2f45e12ba7823a2cbd2bde4d6aaa",
+          "candidate": "9e42e96284e8d4e56d9154f68ba819fe93d1267e"
+        },
+        {
+          "at": "2026-12-10T19:45:09.738Z",
+          "event": "turn-started",
+          "role": "reviewer",
+          "state": "REVIEW",
+          "round": 5,
+          "branchHead": "31b97a448fff2f45e12ba7823a2cbd2bde4d6aaa"
+        },
+        {
+          "at": "2026-12-10T20:40:11.723Z",
+          "event": "turn-ended",
+          "role": "reviewer",
+          "round": 6,
+          "state": "CHANGES_REQUESTED",
+          "branchHead": "0d590473a49b18c55bed2b1646944252aa2a10a4"
         }
       ],
-      "reviewBase": "1db16039372d4ba8887bad805b88b0e7ca2a9aa6"
+      "reviewBase": "31b97a448fff2f45e12ba7823a2cbd2bde4d6aaa"
     }
   }
 }
