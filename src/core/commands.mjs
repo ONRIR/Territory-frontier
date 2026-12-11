@@ -12,9 +12,11 @@
  */
 
 import { BUILDING_TYPES, MAX_LEVEL } from './buildings.mjs';
+import { FRONT_RATIOS } from './front.mjs';
 
-/** D-002: the seven types whose rules exist. `recruit` and `move` landed with T-012, `muster` with T-029. */
-export const COMMAND_TYPES = Object.freeze(['expand', 'build', 'upgrade', 'end-step', 'recruit', 'move', 'muster']);
+/** D-002: the eight types whose rules exist. `recruit` and `move` landed with T-012, `muster` with T-029, `attack` with T-031. */
+export const COMMAND_TYPES = Object.freeze(['expand', 'build', 'upgrade', 'end-step', 'recruit', 'move', 'muster', 'attack']);
+
 
 const KEYS = Object.freeze({
   expand: 'playerId,tile,type',
@@ -24,10 +26,11 @@ const KEYS = Object.freeze({
   recruit: 'count,playerId,tile,type,unit',
   move: 'count,from,playerId,to,type,unit',
   muster: 'playerId,tile,type',
+  attack: 'playerId,ratio,target,type',
 });
 
 /** The tokens a line of each type carries, counting the command word (T-012's D-007: 5 and 6). */
-export const COMMAND_TOKENS = Object.freeze({ expand: 3, upgrade: 3, build: 5, 'end-step': 2, recruit: 5, move: 6, muster: 3 });
+export const COMMAND_TOKENS = Object.freeze({ expand: 3, upgrade: 3, build: 5, 'end-step': 2, recruit: 5, move: 6, muster: 3, attack: 4 });
 
 function malformed(what) {
   return { ok: false, reason: `malformed: ${what}` };
@@ -74,7 +77,9 @@ export function validateCommand(command, { players, tick } = {}) {
   };
   const tileProblem = type === 'move'
     ? checkTile(command.from, 'from') ?? checkTile(command.to, 'to')
-    : checkTile(command.tile, '');
+    : type === 'attack'
+      ? checkTile(command.target, 'target')
+      : checkTile(command.tile, '');
   if (tileProblem) return malformed(tileProblem);
 
   if (type === 'recruit' || type === 'move') {
@@ -84,6 +89,10 @@ export function validateCommand(command, { players, tick } = {}) {
     if (typeof command.unit !== 'string' || command.unit.length === 0) {
       return malformed(`a ${type} needs a unit type in \`unit\` - \`type\` is the command's own`);
     }
+  }
+
+  if (type === 'attack' && !FRONT_RATIOS.includes(command.ratio)) {
+    return malformed(`an attack's ratio is a percent of the army, one of ${FRONT_RATIOS.join(', ')}, got ${JSON.stringify(command.ratio)}`);
   }
 
   if (type === 'build') {
@@ -117,6 +126,9 @@ export function commandLine(command) {
     case 'muster':
       // T-029 (D-003): the muster point is a command like the rest, so it round-trips through the log's own line.
       return `muster ${command.playerId} ${tile}`;
+    case 'attack':
+      // T-031 (D-001): the order is a target and a force ratio, and it round-trips through the log's own line.
+      return `attack ${command.playerId} ${command.target.q},${command.target.r} ${command.ratio}`;
     default:
       return `end-step ${command.playerId}`;
   }
@@ -142,6 +154,8 @@ export function parseCommandLine(line) {
     command = { type, playerId, tile: tileAt(parts[2] ?? '') };
   } else if (type === 'build') {
     command = { type, playerId, tile: tileAt(parts[2] ?? ''), building: parts[3], level: Number(parts[4]) };
+  } else if (type === 'attack') {
+    command = { type, playerId, target: tileAt(parts[2] ?? ''), ratio: Number(parts[3]) };
   } else if (type === 'end-step') {
     command = { type, playerId };
   } else if (type === 'recruit') {
