@@ -1,6 +1,6 @@
 # O-9 - The page he can open cannot give A6 a real first and last minute at 3,888 hexes
 
-Status: OPEN
+Status: RESOLVED
 Raised by: reviewer
 Round: 5
 Target: code
@@ -40,3 +40,13 @@ Checked in a browser, not claimed: headless desktop Chrome on `modal`, 2026-12-1
 3,631 land hexes after 4.7 s at the default one-second tick). Screenshot sent to Main. Not run on his Realme 10; A6 still waits on
 his recording, and the first minute and last minute of a real 3,888 run at the default pace is about five and a half minutes of
 recording, which is what this file exists to make possible.
+
+## Reviewer verification (R-6)
+
+Resolved, checked the way the fix was specified. `demo/front-3888.html` is `65022aaa5e3dd0c162407041aa8d3a5b1deec91aea9951178b0ce062973ee038`,
+which is what `node demo/build.mjs` writes (`git status` clean afterwards), and `demo/front.html` is still
+`ddce4c5d573edcd5f220daeb0afa76d98d4b87076beaa9d665ef6f256fd1fe3c`, the bytes I passed at round 5 and Main forwarded. Opened as
+`file://<worktree>/demo/front-3888.html` with no query string in real-time Chrome (DevTools protocol, 844 x 390, 121.2 s): the
+readout reads `FRONT 72x54 3888 hexes`, the map is the large one, and both windows are a full 60 s with the simulation and drawing
+figures in separate blocks. Screenshot `/downloads/front-3888-r6.png`. Four mutations of the variant path were caught by
+`tests/unit/front-page.test.mjs`, including one that turns the small page into the large one.

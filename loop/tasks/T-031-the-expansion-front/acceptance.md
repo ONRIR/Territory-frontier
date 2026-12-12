@@ -29,7 +29,7 @@
   and the numbers are ready and the only thing missing is his recording, the stage reports itself as ready-and-waiting: it
   does not close itself, does not go idle, and does not start stage 2.
 
-- [ ] **A7. No OpenFront code.** The behaviour is implemented from section 9 of his 2026-12-10 review and from the rules;
+- [x] **A7. No OpenFront code.** The behaviour is implemented from section 9 of his 2026-12-10 review and from the rules;
   nothing in the diff is a translation of their source, and any file that could read like one is named before submit.
 
 - [x] **A8. The change is confined.** The hexes, the economy, the units and weapons, the loop and the tests stay as they
