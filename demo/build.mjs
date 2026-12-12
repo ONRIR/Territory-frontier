@@ -35,6 +35,7 @@ export const PAGE_MODULES = Object.freeze([
   'core/economy.mjs',
   'core/clock.mjs',
   'core/muster.mjs',
+  'core/front.mjs',
   'core/buildings.mjs',
   'core/expansion.mjs',
   'core/commands.mjs',
@@ -88,8 +89,8 @@ export function inlineModule(name, source) {
 }
 
 /** The page script: the inlined modules, then the demo that draws one map into the page. */
-function pageScript(root) {
-  const bodies = PAGE_MODULES.map((name) => {
+function pageScript(root, { modules = PAGE_MODULES, tail = null } = {}) {
+  const bodies = modules.map((name) => {
     const source = readFileSync(join(root, 'src', name), 'utf8');
     return `/* ---- src/${name} ---- */\n${inlineModule(name, source).trimEnd()}\n`;
   });
@@ -103,7 +104,7 @@ function pageScript(root) {
   // `DEMO.viewport` and letting CSS stretch the result (D-002, D-004). `mountScreen` is one call
   // because the page's behaviour - reading the viewport, drawing, and drawing again on a resize -
   // is a module a node test drives with a stub window, and the tail has nothing left to get wrong.
-  const demo = `
+  const demo = tail ?? `
 /* ---- the demo ---- */
 mountScreen({ window, document, state: demoState(DEMO) });
 `;
@@ -137,6 +138,43 @@ ${pageScript(root)}</script>
 `;
 }
 
+/**
+ * T-031's A6: the front probe page, a second built file beside the first. It carries the same modules plus the probe, and its
+ * own tail, and it reads nothing from the network. `demo/index.html` is built exactly as before.
+ */
+// `core/attrition.mjs` is in this list and not in `PAGE_MODULES`: `advance` calls it every step, and the first page never ran a step
+// on its own (a press does, and would meet the same missing name). It sits just before the simulation, after the modules it reads.
+const BEFORE_SIMULATION = PAGE_MODULES.indexOf('core/simulation.mjs');
+export const FRONT_PAGE_MODULES = Object.freeze([
+  ...PAGE_MODULES.slice(0, BEFORE_SIMULATION),
+  'core/attrition.mjs',
+  ...PAGE_MODULES.slice(BEFORE_SIMULATION),
+  'ui/front-probe.mjs',
+]);
+
+export function buildFrontPage({ root, size = 'small' }) {
+  const page = buildPage({ root });
+  const script = pageScript(root, {
+    modules: FRONT_PAGE_MODULES,
+    // The small build is the reviewed page to the byte. Only the large build differs, and it differs by the one argument the
+    // probe already takes for the address: a file opened from a file manager carries no query string, so the variant hands the
+    // probe the address it would have had.
+    tail: size === 'small' ? `
+/* ---- the front probe ---- */
+mountFrontProbe({ window, document });
+` : `
+/* ---- the front probe ---- */
+mountFrontProbe({ window, document, search: '?size=3888' });
+`,
+  });
+  const before = page.slice(0, page.indexOf('<script type="module">'));
+  const head = before
+    .replace('<title>Territory Frontier - map</title>', '<title>Territory Frontier - front probe</title>')
+    .replace('#map svg { display: block; }', '#map svg { display: block; }\n  #readout { position: fixed; left: 4px; top: 4px; margin: 0; padding: 4px 6px; background: rgba(0, 0, 0, 0.72); color: #fff; font: 11px/1.25 monospace; white-space: pre; pointer-events: none; }')
+    .replace('<div id="map"></div>', '<div id="map"></div>\n<pre id="readout"></pre>');
+  return `${head}<script type="module">\n${script}</script>\n</body>\n</html>\n`;
+}
+
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 if (isMain) {
   const root = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -144,4 +182,13 @@ if (isMain) {
   const target = join(root, 'demo', 'index.html');
   writeFileSync(target, page, 'utf8');
   process.stdout.write(`wrote ${target} (${Buffer.byteLength(page, 'utf8')} bytes)\n`);
+  const frontPage = buildFrontPage({ root });
+  const frontTarget = join(root, 'demo', 'front.html');
+  writeFileSync(frontTarget, frontPage, 'utf8');
+  process.stdout.write(`wrote ${frontTarget} (${Buffer.byteLength(frontPage, 'utf8')} bytes)\n`);
+  // The same page with the 3,888-hex map already chosen, for a phone that cannot put a query string on a file address.
+  const largePage = buildFrontPage({ root, size: 'large' });
+  const largeTarget = join(root, 'demo', 'front-3888.html');
+  writeFileSync(largeTarget, largePage, 'utf8');
+  process.stdout.write(`wrote ${largeTarget} (${Buffer.byteLength(largePage, 'utf8')} bytes)\n`);
 }
