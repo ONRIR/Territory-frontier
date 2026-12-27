@@ -31,6 +31,13 @@ export const PAGE_MODULES = Object.freeze([
   'core/ownership.mjs',
   'core/supply.mjs',
   'core/combat.mjs',
+  // T-018's rule: `step()` asks `attritionFor` which tiles are cut off, on every step, and both `army.mjs` and
+  // `simulation.mjs` import it, so the page carries it too. It reads `hex` and `map` only, both above it.
+  // It was missing from this list from T-018 until 2026-12-19. Nothing in the gate pressed a control in the built page:
+  // the page test compares the committed bytes with the built bytes and the run test mounts the page, and neither
+  // takes a step - so every command in the page threw `ReferenceError` on a phone while the gate stayed green.
+  // `tests/unit/demo-page-command.test.mjs` now presses one, and checks this list against what the modules import.
+  'core/attrition.mjs',
   'core/army.mjs',
   'core/economy.mjs',
   'core/clock.mjs',
